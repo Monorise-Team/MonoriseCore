@@ -164,13 +164,25 @@ describe("akceptacja zaproszeń pracownika", () => {
       audit: await tx.auditLog.findFirstOrThrow({
         where: { action: "invitation.accepted", resourceId: invited.invitationId },
       }),
+      activatedEvent: await tx.outboxEvent.findFirstOrThrow({
+        where: { type: "organization.account.activated", resourceId: invited.accountId },
+      }),
     }));
     expect(dbState.account.status).toBe("ACTIVE");
+    expect(dbState.account.authzRevision).toBe(1);
     expect(dbState.invitation.status).toBe("ACCEPTED");
     expect(dbState.invitation.acceptedAt).not.toBeNull();
     expect(dbState.audit.actorType).toBe("ACCOUNT");
     expect(dbState.audit.actorAccountId).toBe(invited.accountId);
     expect(dbState.audit.ipAddress).toBe("127.0.0.1");
+    expect(dbState.activatedEvent.source).toBe("core");
+    expect(dbState.activatedEvent.version).toBe(1);
+    expect(dbState.activatedEvent.resourceType).toBe("account");
+    expect(dbState.activatedEvent.resourceVersion).toBe(1);
+    expect(dbState.activatedEvent.payload).toEqual({
+      employeeId: invited.employeeId,
+      authzRevision: 1,
+    });
 
     // Po aktywacji pracownik loguje się hasłem i dostaje token JWT EdDSA z org_id i employee_id
     const signInResponse = await auth.api.signInEmail({
@@ -192,7 +204,7 @@ describe("akceptacja zaproszeń pracownika", () => {
     expect(payload.sub).toBe(invited.accountId);
     expect(payload.org_id).toBe(organizationId);
     expect(payload.employee_id).toBe(invited.employeeId);
-    expect(payload.authz_rev).toBe(0);
+    expect(payload.authz_rev).toBe(1);
 
     // Ponowne użycie tego samego linku nie działa
     expect(await inspectInvitation(invited.token)).toEqual({ valid: false });

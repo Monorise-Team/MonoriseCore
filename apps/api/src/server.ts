@@ -12,6 +12,10 @@ import {
   effectiveWorkSchedule,
   emailDomain,
   EVENTS_READ_SCOPE,
+  EVENTS_PUBLISH_SCOPE,
+  AUDIT_WRITE_SCOPE,
+  CreateProductAuditEntry,
+  PublishProductEventsRequest,
   ProductEventsQuery,
   EntitlementStatus,
   getNotificationCategory,
@@ -22,6 +26,17 @@ import {
   MAX_DIRECTORY_FILTER_IDS,
   normalizeEmail,
   NOTIFICATIONS_SEND_SCOPE,
+  organizationAccountDeactivated,
+  organizationAccountReactivated,
+  organizationAppAccessGranted,
+  organizationAppAccessRevoked,
+  organizationEmployeeCreated,
+  organizationEmployeeUpdated,
+  organizationUnitArchived,
+  organizationUnitCreated,
+  organizationUnitMemberAdded,
+  organizationUnitMemberRemoved,
+  organizationUnitUpdated,
   PageQuery,
   PERMISSIONS_READ_SCOPE,
   PERMISSIONS_REGISTER_SCOPE,
@@ -63,7 +78,14 @@ import { Prisma, revokeUserAuthTokens, uuidv7, withOrganization, type PrismaClie
 import { PermissionError } from "@monorise-team/permissions";
 import Fastify, { type FastifyInstance, type FastifyRequest, type RouteOptions } from "fastify";
 import { z } from "zod";
-import { AuditCursorError, decodeAuditCursor, listAuditLogEntries, writeAudit, type AuditLogCursor } from "./audit.js";
+import {
+  AuditCursorError,
+  decodeAuditCursor,
+  listAuditLogEntries,
+  writeAudit,
+  writeProductAudit,
+  type AuditLogCursor,
+} from "./audit.js";
 import {
   assertCanAssignInScope,
   assertCanDelegateRole,
@@ -130,7 +152,8 @@ import {
   type NotificationAuditMeta,
 } from "./notifications.js";
 import { buildOpenApiDocument } from "./openapi.js";
-import { bumpAuthzRevisions } from "./outbox.js";
+import { bumpAuthzRevisions, emitCoreEvent } from "./outbox.js";
+import { hasActiveEntitlementForWrite, ProductEventsError, publishProductEvents } from "./product-events.js";
 import { ManifestValidationError, registerPermissions } from "./permissions-registry.js";
 import { registerRoleTemplates } from "./role-templates-registry.js";
 import { ROUTES, toFastifyPath, type RouteDefinition } from "./routes.js";
@@ -1169,6 +1192,17 @@ export function buildServer({
         jobTitle: body.jobTitle ?? null,
       },
     });
+    await emitCoreEvent(
+      tx,
+      organizationEmployeeCreated,
+      {
+        organizationId: who.organizationId,
+        resourceType: "employee",
+        resourceId: created.id,
+        resourceVersion: created.version,
+      },
+      { status: created.status, changed: [] },
+    );
     await writeAudit(tx, request, who, {
       action: "employee.created",
       resourceType: "employee",
@@ -1247,9 +1281,22 @@ export function buildServer({
             ...(workScheduleChanged
               ? { workSchedule: nextWorkSchedule === null ? Prisma.DbNull : nextWorkSchedule }
               : {}),
+            version: { increment: 1 },
           },
           include: { account: { select: { id: true, status: true } } },
         });
+
+        await emitCoreEvent(
+          tx,
+          organizationEmployeeUpdated,
+          {
+            organizationId: who.organizationId,
+            resourceType: "employee",
+            resourceId: saved.id,
+            resourceVersion: saved.version,
+          },
+          { status: saved.status, changed: changedFields },
+        );
 
         const nameChanged = nextFirstName !== employee.firstName || nextLastName !== employee.lastName;
         if (employee.account !== null && nameChanged) {
@@ -1359,7 +1406,20 @@ export function buildServer({
       where: { accountId: account.id, status: "PENDING" },
       data: { status: "REVOKED" },
     });
-    await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
+    const [deactivatedRevision] = await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
+    if (deactivatedRevision) {
+      await emitCoreEvent(
+        tx,
+        organizationAccountDeactivated,
+        {
+          organizationId: who.organizationId,
+          resourceType: "account",
+          resourceId: account.id,
+          resourceVersion: deactivatedRevision.authzRevision,
+        },
+        { employeeId: employee.id, authzRevision: deactivatedRevision.authzRevision },
+      );
+    }
     await writeAudit(tx, request, who, {
       action: "account.deactivated",
       resourceType: "account",
@@ -1388,7 +1448,20 @@ export function buildServer({
       data: { status: "ACTIVE", deactivatedAt: null },
       select: { id: true, status: true },
     });
-    await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
+    const [reactivatedRevision] = await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
+    if (reactivatedRevision) {
+      await emitCoreEvent(
+        tx,
+        organizationAccountReactivated,
+        {
+          organizationId: who.organizationId,
+          resourceType: "account",
+          resourceId: account.id,
+          resourceVersion: reactivatedRevision.authzRevision,
+        },
+        { employeeId: employee.id, authzRevision: reactivatedRevision.authzRevision },
+      );
+    }
     await writeAudit(tx, request, who, {
       action: "account.reactivated",
       resourceType: "account",
@@ -1581,6 +1654,17 @@ export function buildServer({
         type: body.type,
       },
     });
+    await emitCoreEvent(
+      tx,
+      organizationUnitCreated,
+      {
+        organizationId: who.organizationId,
+        resourceType: "unit",
+        resourceId: created.id,
+        resourceVersion: created.version,
+      },
+      { name: created.name, type: created.type, parentId: created.parentId, status: created.status },
+    );
     await writeAudit(tx, request, who, {
       action: "unit.created",
       resourceType: "unit",
@@ -1671,16 +1755,34 @@ export function buildServer({
             changes.status = { old: unit.status, new: body.status };
           }
 
+          const changed = Object.keys(changes).length > 0;
           const next = await tx.organizationUnit.update({
             where: { id: unit.id },
             data: {
               ...(body.name !== undefined ? { name: body.name } : {}),
               ...(body.parentId !== undefined ? { parentId: body.parentId } : {}),
               ...(body.status !== undefined ? { status: body.status } : {}),
+              ...(changed ? { version: { increment: 1 } } : {}),
             },
           });
 
-          if (Object.keys(changes).length > 0) {
+          if (changed) {
+            // Archiwizacja to osobne zdarzenie; przywrócenie i inne zmiany to `organization.unit.updated`
+            const archived = changes.status !== undefined && next.status === "ARCHIVED";
+            await emitCoreEvent(
+              tx,
+              archived ? organizationUnitArchived : organizationUnitUpdated,
+              {
+                organizationId: who.organizationId,
+                resourceType: "unit",
+                resourceId: next.id,
+                resourceVersion: next.version,
+              },
+              { name: next.name, type: next.type, parentId: next.parentId, status: next.status },
+            );
+          }
+
+          if (changed) {
             await writeAudit(tx, request, who, {
               action: "unit.updated",
               resourceType: "unit",
@@ -1754,6 +1856,10 @@ export function buildServer({
           select: { id: true },
         });
         if (!employee) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono pracownika");
+        const previous = await tx.unitMembership.findUnique({
+          where: { unitId_employeeId: { unitId: params.unitId, employeeId: params.employeeId } },
+          select: { role: true },
+        });
         const saved = await tx.unitMembership.upsert({
           where: { unitId_employeeId: { unitId: params.unitId, employeeId: params.employeeId } },
           create: {
@@ -1766,6 +1872,25 @@ export function buildServer({
           update: { role: body.role },
           include: { employee: { include: { account: { select: { id: true, status: true } } } } },
         });
+        // Nowe członkostwo albo zmiana roli: `added` z bieżącą rolą; członkostwo podbija wersję jednostki
+        if (previous?.role !== saved.role) {
+          const bumped = await tx.organizationUnit.update({
+            where: { id: params.unitId },
+            data: { version: { increment: 1 } },
+            select: { version: true },
+          });
+          await emitCoreEvent(
+            tx,
+            organizationUnitMemberAdded,
+            {
+              organizationId: who.organizationId,
+              resourceType: "unit",
+              resourceId: params.unitId,
+              resourceVersion: bumped.version,
+            },
+            { employeeId: params.employeeId, role: saved.role },
+          );
+        }
         await writeAudit(tx, request, who, {
           action: "unit.member.set",
           resourceType: "unit_member",
@@ -1805,6 +1930,22 @@ export function buildServer({
           throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono przypisania pracownika do jednostki");
         }
         await tx.unitMembership.delete({ where: { id: existing.id } });
+        const bumped = await tx.organizationUnit.update({
+          where: { id: params.unitId },
+          data: { version: { increment: 1 } },
+          select: { version: true },
+        });
+        await emitCoreEvent(
+          tx,
+          organizationUnitMemberRemoved,
+          {
+            organizationId: who.organizationId,
+            resourceType: "unit",
+            resourceId: params.unitId,
+            resourceVersion: bumped.version,
+          },
+          { employeeId: params.employeeId, role: existing.role },
+        );
         await writeAudit(tx, request, who, {
           action: "unit.member.removed",
           resourceType: "unit_member",
@@ -2600,6 +2741,112 @@ export function buildServer({
   });
 
   app.route({
+    method: ROUTES.publishProductEvents.method,
+    url: toFastifyPath(ROUTES.publishProductEvents.path),
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, EVENTS_PUBLISH_SCOPE);
+      const params = parseInput(ProductKeyParams, request.params);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może publikować zdarzeń wskazanego produktu",
+      );
+      const body = parseInput(PublishProductEventsRequest, request.body);
+      try {
+        const result = await publishProductEvents(db, {
+          productId: product.id,
+          productKey: product.key,
+          events: body.events,
+          now: getNow(),
+        });
+        return reply.status(ROUTES.publishProductEvents.successStatus).send(send(request, result));
+      } catch (error) {
+        if (error instanceof ProductEventsError) {
+          throw new ApiFailure(error.status, error.code, error.message, error.details);
+        }
+        throw error;
+      }
+    },
+  });
+
+  app.route({
+    method: ROUTES.createProductAuditEntry.method,
+    url: toFastifyPath(ROUTES.createProductAuditEntry.path),
+    config: { idempotent: true },
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, AUDIT_WRITE_SCOPE);
+      const idempotencyKey = parseIdempotencyKeyHeader(extractIdempotencyKeyHeader(request));
+      const params = parseInput(OrganizationIdParams, request.params);
+      const product = await db.product.findUnique({
+        where: { registrationClientId: machine.clientId },
+        select: { id: true, key: true },
+      });
+      if (!product) {
+        throw new ApiFailure(403, "PERMISSION_DENIED", "Ten klient nie jest przypisany do żadnego produktu");
+      }
+
+      const runWrite = async (tx: Tx, now: Date) => {
+        const body = parseInput(CreateProductAuditEntry, request.body);
+        if (!body.action.startsWith(`${product.key}.`)) {
+          throw new ApiFailure(422, "VALIDATION_FAILED", "Niepoprawne dane", [
+            { field: "action", message: `Akcja musi zaczynać się od „${product.key}.”` },
+          ]);
+        }
+        if (!(await hasActiveEntitlementForWrite(tx, params.organizationId, product.id, now))) {
+          throw new ApiFailure(403, "PERMISSION_DENIED", "Firma nie ma aktywnego dostępu do tego produktu");
+        }
+        if (body.actorAccountId) {
+          // RLS widzi tylko konta tej firmy, więc konto innej firmy wygląda jak nieistniejące
+          const actor = await tx.account.findUnique({ where: { id: body.actorAccountId }, select: { id: true } });
+          if (!actor) {
+            throw new ApiFailure(422, "VALIDATION_FAILED", "Niepoprawne dane", [
+              { field: "actorAccountId", message: "Konto nie należy do tej firmy" },
+            ]);
+          }
+        }
+        const entry = await writeProductAudit(tx, {
+          organizationId: params.organizationId,
+          productId: product.id,
+          actorAccountId: body.actorAccountId ?? null,
+          action: body.action,
+          resourceType: body.resourceType,
+          resourceId: body.resourceId,
+          metadata: body.metadata,
+          requestId: request.id,
+        });
+        return { id: entry.id, createdAt: entry.createdAt.toISOString() };
+      };
+
+      if (idempotencyKey === null) {
+        const created = await withOrganization(db, params.organizationId, (tx) => runWrite(tx, getNow()));
+        return reply.status(ROUTES.createProductAuditEntry.successStatus).send(send(request, created));
+      }
+
+      const routeParams =
+        request.params && typeof request.params === "object" ? (request.params as Record<string, unknown>) : undefined;
+      const outcome = await executeWithIdempotency({
+        db,
+        organizationId: params.organizationId,
+        principal: clientPrincipal(machine.clientId),
+        key: idempotencyKey,
+        method: ROUTES.createProductAuditEntry.method,
+        pathTemplate: ROUTES.createProductAuditEntry.path,
+        body: request.body,
+        params: routeParams,
+        getNow,
+        run: async (tx, now) => ({
+          status: ROUTES.createProductAuditEntry.successStatus,
+          body: send(request, await runWrite(tx, now)),
+        }),
+      });
+      if (outcome.replayed) {
+        void reply.header(IDEMPOTENCY_REPLAYED_HEADER, "true");
+      }
+      return reply.status(outcome.status).send(outcome.body);
+    },
+  });
+
+  app.route({
     method: ROUTES.listProductDirectoryEmployees.method,
     url: toFastifyPath(ROUTES.listProductDirectoryEmployees.path),
     handler: async (request) => {
@@ -2816,7 +3063,20 @@ export function buildServer({
         include: { product: { select: { key: true } } },
       });
 
-      await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
+      const [grantedRevision] = await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
+      if (grantedRevision) {
+        await emitCoreEvent(
+          tx,
+          organizationAppAccessGranted,
+          {
+            organizationId: who.organizationId,
+            resourceType: "account",
+            resourceId: account.id,
+            resourceVersion: grantedRevision.authzRevision,
+          },
+          { productKey: product.key, authzRevision: grantedRevision.authzRevision },
+        );
+      }
 
       await writeAudit(tx, request, who, {
         action: "app_access.granted",
@@ -2882,7 +3142,20 @@ export function buildServer({
           data: { status: "REVOKED", revokedAt: new Date() },
         });
 
-        await bumpAuthzRevisions(tx, who.organizationId, { id: access.accountId });
+        const [revokedRevision] = await bumpAuthzRevisions(tx, who.organizationId, { id: access.accountId });
+        if (revokedRevision) {
+          await emitCoreEvent(
+            tx,
+            organizationAppAccessRevoked,
+            {
+              organizationId: who.organizationId,
+              resourceType: "account",
+              resourceId: access.accountId,
+              resourceVersion: revokedRevision.authzRevision,
+            },
+            { productKey: access.product.key, authzRevision: revokedRevision.authzRevision },
+          );
+        }
 
         await writeAudit(tx, request, who, {
           action: "app_access.revoked",

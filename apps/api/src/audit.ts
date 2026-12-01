@@ -196,7 +196,7 @@ export async function listAuditLogEntries(
       id: true,
       actorType: true,
       actorAccountId: true,
-      product: { select: { key: true } },
+      product: { select: { key: true, name: true } },
       action: true,
       resourceType: true,
       resourceId: true,
@@ -243,6 +243,7 @@ export async function listAuditLogEntries(
     actorAccountId: row.actorAccountId,
     actorDisplayName: row.actorAccountId !== null ? (displayNameByAccountId.get(row.actorAccountId) ?? null) : null,
     product: row.product?.key ?? null,
+    productName: row.product?.name ?? null,
     action: row.action,
     actionLabel: getAuditActionLabel(row.action),
     resourceType: row.resourceType,
@@ -261,6 +262,43 @@ export async function listAuditLogEntries(
 function extractUserAgent(request: FastifyRequest): string | null {
   const header = request.headers["user-agent"];
   return typeof header === "string" && header.length > 0 ? header : null;
+}
+
+/**
+ * Wpis produktu we wspólnym dzienniku (ADR-0105): `actorType = PRODUCT`, produkt i opcjonalne konto osoby.
+ * `metadata` przechodzi przy zapisie to samo czyszczenie co przy odczycie (bez tokenów, sekretów, haseł, skrótów,
+ * nagłówków autoryzacji i ciasteczek), żeby takie dane z produktu w ogóle nie trafiły do bazy.
+ */
+export async function writeProductAudit(
+  tx: Tx,
+  input: {
+    organizationId: string;
+    productId: string;
+    actorAccountId: string | null;
+    action: string;
+    resourceType: string;
+    resourceId: string;
+    metadata: Record<string, unknown>;
+    requestId: string;
+  },
+): Promise<{ id: string; createdAt: Date }> {
+  return tx.auditLog.create({
+    data: {
+      id: uuidv7(),
+      organizationId: input.organizationId,
+      actorType: "PRODUCT",
+      actorAccountId: input.actorAccountId,
+      productId: input.productId,
+      action: input.action,
+      resourceType: input.resourceType,
+      resourceId: input.resourceId,
+      metadata: sanitizeAuditMetadata(input.metadata) as Prisma.InputJsonValue,
+      ipAddress: null,
+      userAgent: null,
+      requestId: input.requestId,
+    },
+    select: { id: true, createdAt: true },
+  });
 }
 
 /**

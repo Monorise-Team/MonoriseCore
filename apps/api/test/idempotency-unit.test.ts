@@ -114,10 +114,14 @@ function createInMemoryIdempotencyDb(options?: { onUpsert?: () => void }) {
               workEmail: null,
               jobTitle: null,
               status: "ACTIVE" as const,
+              version: 1,
             };
             stagedEmployees.push({ id: row.id, firstName: row.firstName, lastName: row.lastName });
             return row;
           },
+        },
+        outboxEvent: {
+          create: async () => ({}),
         },
         auditLog: {
           create: async () => ({}),

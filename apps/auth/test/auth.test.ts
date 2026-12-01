@@ -78,6 +78,15 @@ describe("samorejestracja firmy i logowanie", () => {
     );
     expect(account.lastLoginAt).not.toBeNull();
     expect(account.organization.ownerAccountId).toBe(account.id);
+
+    // Pierwsza osoba firmy trafia do kanału zdarzeń Core bez danych osobowych (ADR-0105)
+    const events = await withOrganization(db, organizationId, (tx) =>
+      tx.outboxEvent.findMany({ where: { organizationId }, orderBy: { type: "asc" } }),
+    );
+    expect(events.map((event) => [event.type, event.resourceId, event.resourceVersion, event.payload])).toEqual([
+      ["organization.account.activated", account.id, 0, { employeeId: account.employeeId, authzRevision: 0 }],
+      ["organization.employee.created", account.employeeId, 1, { status: "ACTIVE", changed: [] }],
+    ]);
   });
 
   it("odrzuca darmowe skrzynki (w tym subdomeny), niepoprawne domeny i zweryfikowane domeny innych firm, ale pozwala na rejestrację z domeną PENDING", async () => {

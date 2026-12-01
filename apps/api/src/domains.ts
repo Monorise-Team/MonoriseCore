@@ -4,6 +4,7 @@ import {
   domainVerificationHost,
   isFreeEmailDomain,
   MAX_ORGANIZATION_DOMAINS,
+  organizationUpdated,
   WorkSchedule,
   workScheduleEquals,
   type ApiErrorBody,
@@ -37,6 +38,7 @@ import {
   loadPermissionSnapshot,
   type AuthzSubject,
 } from "./authorization.js";
+import { emitCoreEvent } from "./outbox.js";
 
 export type ResolveTxtFn = (hostname: string) => Promise<string[][]>;
 
@@ -289,9 +291,22 @@ export async function updateOrganization(
       ...(defaultWorkScheduleChanged
         ? { defaultWorkSchedule: nextDefaultWorkSchedule === null ? Prisma.DbNull : nextDefaultWorkSchedule }
         : {}),
+      version: { increment: 1 },
     },
     include: { domains: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
   });
+
+  await emitCoreEvent(
+    tx,
+    organizationUpdated,
+    {
+      organizationId: updated.id,
+      resourceType: "organization",
+      resourceId: updated.id,
+      resourceVersion: updated.version,
+    },
+    { changed: changedFields },
+  );
 
   await writeAudit(tx, request, who, {
     action: "organization.updated",

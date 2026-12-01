@@ -1,7 +1,16 @@
 import "server-only";
-import { DomainName, emailDomain, isFreeEmailDomain, normalizeEmail, type SignUpRequest } from "@core/contracts";
+import {
+  DomainName,
+  emailDomain,
+  isFreeEmailDomain,
+  normalizeEmail,
+  organizationAccountActivated,
+  organizationEmployeeCreated,
+  type SignUpRequest,
+} from "@core/contracts";
 import { domainOwner, uuidv7, withOrganization } from "@core/db";
 import { auth } from "./auth";
+import { emitCoreEvent } from "./core-events";
 import { db } from "./db";
 import { domainTxtValue, hashToken } from "./domains";
 import { CoreError, isUniqueViolation } from "./errors";
@@ -67,7 +76,7 @@ export async function signUpOrganization(input: SignUpRequest): Promise<{ organi
           isPrimary: true,
         },
       });
-      await tx.employee.create({
+      const employee = await tx.employee.create({
         data: {
           id: employeeId,
           organizationId,
@@ -75,10 +84,25 @@ export async function signUpOrganization(input: SignUpRequest): Promise<{ organi
           lastName: input.lastName,
           workEmail: email,
         },
+        select: { status: true, version: true },
       });
-      await tx.account.create({
+      const account = await tx.account.create({
         data: { id: user.id, organizationId, employeeId, email, normalizedEmail: email, status: "ACTIVE" },
+        select: { authzRevision: true },
       });
+      // Pierwsza osoba firmy: pracownik i od razu aktywne konto (ADR-0105)
+      await emitCoreEvent(
+        tx,
+        organizationEmployeeCreated,
+        { organizationId, resourceType: "employee", resourceId: employeeId, resourceVersion: employee.version },
+        { status: employee.status, changed: [] },
+      );
+      await emitCoreEvent(
+        tx,
+        organizationAccountActivated,
+        { organizationId, resourceType: "account", resourceId: user.id, resourceVersion: account.authzRevision },
+        { employeeId, authzRevision: account.authzRevision },
+      );
       await tx.organization.update({
         where: { id: organizationId },
         data: { ownerAccountId: user.id },

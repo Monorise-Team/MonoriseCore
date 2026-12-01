@@ -20,8 +20,18 @@ export type OrganizationModel = runtime.Types.Result.DefaultSelection<Prisma.$Or
 
 export type AggregateOrganization = {
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
+}
+
+export type OrganizationAvgAggregateOutputType = {
+  version: number | null
+}
+
+export type OrganizationSumAggregateOutputType = {
+  version: number | null
 }
 
 export type OrganizationMinAggregateOutputType = {
@@ -36,6 +46,7 @@ export type OrganizationMinAggregateOutputType = {
   offboardingStartedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  version: number | null
 }
 
 export type OrganizationMaxAggregateOutputType = {
@@ -50,6 +61,7 @@ export type OrganizationMaxAggregateOutputType = {
   offboardingStartedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  version: number | null
 }
 
 export type OrganizationCountAggregateOutputType = {
@@ -65,9 +77,18 @@ export type OrganizationCountAggregateOutputType = {
   offboardingStartedAt: number
   createdAt: number
   updatedAt: number
+  version: number
   _all: number
 }
 
+
+export type OrganizationAvgAggregateInputType = {
+  version?: true
+}
+
+export type OrganizationSumAggregateInputType = {
+  version?: true
+}
 
 export type OrganizationMinAggregateInputType = {
   id?: true
@@ -81,6 +102,7 @@ export type OrganizationMinAggregateInputType = {
   offboardingStartedAt?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
 }
 
 export type OrganizationMaxAggregateInputType = {
@@ -95,6 +117,7 @@ export type OrganizationMaxAggregateInputType = {
   offboardingStartedAt?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
 }
 
 export type OrganizationCountAggregateInputType = {
@@ -110,6 +133,7 @@ export type OrganizationCountAggregateInputType = {
   offboardingStartedAt?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
   _all?: true
 }
 
@@ -151,6 +175,18 @@ export type OrganizationAggregateArgs<ExtArgs extends runtime.Types.Extensions.I
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: OrganizationAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: OrganizationSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: OrganizationMinAggregateInputType
@@ -181,6 +217,8 @@ export type OrganizationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   _count?: OrganizationCountAggregateInputType | true
+  _avg?: OrganizationAvgAggregateInputType
+  _sum?: OrganizationSumAggregateInputType
   _min?: OrganizationMinAggregateInputType
   _max?: OrganizationMaxAggregateInputType
 }
@@ -198,7 +236,10 @@ export type OrganizationGroupByOutputType = {
   offboardingStartedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  version: number
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
 }
@@ -234,6 +275,7 @@ export type OrganizationWhereInput = {
   offboardingStartedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  version?: Prisma.IntFilter<"Organization"> | number
   ownerAccount?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   domains?: Prisma.OrganizationDomainListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
@@ -266,6 +308,7 @@ export type OrganizationOrderByWithRelationInput = {
   offboardingStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   ownerAccount?: Prisma.AccountOrderByWithRelationInput
   domains?: Prisma.OrganizationDomainOrderByRelationAggregateInput
   employees?: Prisma.EmployeeOrderByRelationAggregateInput
@@ -301,6 +344,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   offboardingStartedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  version?: Prisma.IntFilter<"Organization"> | number
   ownerAccount?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   domains?: Prisma.OrganizationDomainListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
@@ -333,9 +377,12 @@ export type OrganizationOrderByWithAggregationInput = {
   offboardingStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
+  _avg?: Prisma.OrganizationAvgOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
   _min?: Prisma.OrganizationMinOrderByAggregateInput
+  _sum?: Prisma.OrganizationSumOrderByAggregateInput
 }
 
 export type OrganizationScalarWhereWithAggregatesInput = {
@@ -354,6 +401,7 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   offboardingStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
+  version?: Prisma.IntWithAggregatesFilter<"Organization"> | number
 }
 
 export type OrganizationCreateInput = {
@@ -368,6 +416,7 @@ export type OrganizationCreateInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -400,6 +449,7 @@ export type OrganizationUncheckedCreateInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -430,6 +480,7 @@ export type OrganizationUpdateInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -462,6 +513,7 @@ export type OrganizationUncheckedUpdateInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -493,6 +545,7 @@ export type OrganizationCreateManyInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
 }
 
 export type OrganizationUpdateManyMutationInput = {
@@ -507,6 +560,7 @@ export type OrganizationUpdateManyMutationInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type OrganizationUncheckedUpdateManyInput = {
@@ -522,6 +576,7 @@ export type OrganizationUncheckedUpdateManyInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type OrganizationCountOrderByAggregateInput = {
@@ -537,6 +592,11 @@ export type OrganizationCountOrderByAggregateInput = {
   offboardingStartedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type OrganizationAvgOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -551,6 +611,7 @@ export type OrganizationMaxOrderByAggregateInput = {
   offboardingStartedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
 }
 
 export type OrganizationMinOrderByAggregateInput = {
@@ -565,6 +626,11 @@ export type OrganizationMinOrderByAggregateInput = {
   offboardingStartedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type OrganizationSumOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -583,6 +649,14 @@ export type EnumOrganizationStatusFieldUpdateOperationsInput = {
 
 export type EnumOrganizationCreatedViaFieldUpdateOperationsInput = {
   set?: $Enums.OrganizationCreatedVia
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type OrganizationCreateNestedOneWithoutDomainsInput = {
@@ -859,6 +933,7 @@ export type OrganizationCreateWithoutDomainsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountCreateNestedManyWithoutOrganizationInput
@@ -890,6 +965,7 @@ export type OrganizationUncheckedCreateWithoutDomainsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -935,6 +1011,7 @@ export type OrganizationUpdateWithoutDomainsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutOrganizationNestedInput
@@ -966,6 +1043,7 @@ export type OrganizationUncheckedUpdateWithoutDomainsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -995,6 +1073,7 @@ export type OrganizationCreateWithoutEmployeesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountCreateNestedManyWithoutOrganizationInput
@@ -1026,6 +1105,7 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1071,6 +1151,7 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutOrganizationNestedInput
@@ -1102,6 +1183,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1131,6 +1213,7 @@ export type OrganizationCreateWithoutAccountsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -1162,6 +1245,7 @@ export type OrganizationUncheckedCreateWithoutAccountsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1196,6 +1280,7 @@ export type OrganizationCreateWithoutOwnerAccountInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountCreateNestedManyWithoutOrganizationInput
@@ -1226,6 +1311,7 @@ export type OrganizationUncheckedCreateWithoutOwnerAccountInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1272,6 +1358,7 @@ export type OrganizationUpdateWithoutAccountsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -1303,6 +1390,7 @@ export type OrganizationUncheckedUpdateWithoutAccountsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1343,6 +1431,7 @@ export type OrganizationUpdateWithoutOwnerAccountInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutOrganizationNestedInput
@@ -1373,6 +1462,7 @@ export type OrganizationUncheckedUpdateWithoutOwnerAccountInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1403,6 +1493,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -1434,6 +1525,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1479,6 +1571,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -1510,6 +1603,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1539,6 +1633,7 @@ export type OrganizationCreateWithoutUnitsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -1570,6 +1665,7 @@ export type OrganizationUncheckedCreateWithoutUnitsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1615,6 +1711,7 @@ export type OrganizationUpdateWithoutUnitsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -1646,6 +1743,7 @@ export type OrganizationUncheckedUpdateWithoutUnitsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1675,6 +1773,7 @@ export type OrganizationCreateWithoutUnitMembershipsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -1706,6 +1805,7 @@ export type OrganizationUncheckedCreateWithoutUnitMembershipsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1751,6 +1851,7 @@ export type OrganizationUpdateWithoutUnitMembershipsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -1782,6 +1883,7 @@ export type OrganizationUncheckedUpdateWithoutUnitMembershipsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1811,6 +1913,7 @@ export type OrganizationCreateWithoutRolesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -1842,6 +1945,7 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1887,6 +1991,7 @@ export type OrganizationUpdateWithoutRolesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -1918,6 +2023,7 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1947,6 +2053,7 @@ export type OrganizationCreateWithoutRoleAssignmentsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -1978,6 +2085,7 @@ export type OrganizationUncheckedCreateWithoutRoleAssignmentsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2023,6 +2131,7 @@ export type OrganizationUpdateWithoutRoleAssignmentsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -2054,6 +2163,7 @@ export type OrganizationUncheckedUpdateWithoutRoleAssignmentsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2083,6 +2193,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -2114,6 +2225,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2159,6 +2271,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -2190,6 +2303,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2219,6 +2333,7 @@ export type OrganizationCreateWithoutEntitlementsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -2250,6 +2365,7 @@ export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2295,6 +2411,7 @@ export type OrganizationUpdateWithoutEntitlementsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -2326,6 +2443,7 @@ export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2355,6 +2473,7 @@ export type OrganizationCreateWithoutAppAccessesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -2386,6 +2505,7 @@ export type OrganizationUncheckedCreateWithoutAppAccessesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2431,6 +2551,7 @@ export type OrganizationUpdateWithoutAppAccessesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -2462,6 +2583,7 @@ export type OrganizationUncheckedUpdateWithoutAppAccessesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2491,6 +2613,7 @@ export type OrganizationCreateWithoutOutboxEventsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -2522,6 +2645,7 @@ export type OrganizationUncheckedCreateWithoutOutboxEventsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2567,6 +2691,7 @@ export type OrganizationUpdateWithoutOutboxEventsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -2598,6 +2723,7 @@ export type OrganizationUncheckedUpdateWithoutOutboxEventsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2627,6 +2753,7 @@ export type OrganizationCreateWithoutIdempotencyKeysInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -2658,6 +2785,7 @@ export type OrganizationUncheckedCreateWithoutIdempotencyKeysInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2703,6 +2831,7 @@ export type OrganizationUpdateWithoutIdempotencyKeysInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -2734,6 +2863,7 @@ export type OrganizationUncheckedUpdateWithoutIdempotencyKeysInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2763,6 +2893,7 @@ export type OrganizationCreateWithoutMailOutboxInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -2794,6 +2925,7 @@ export type OrganizationUncheckedCreateWithoutMailOutboxInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2839,6 +2971,7 @@ export type OrganizationUpdateWithoutMailOutboxInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -2870,6 +3003,7 @@ export type OrganizationUncheckedUpdateWithoutMailOutboxInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2899,6 +3033,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -2930,6 +3065,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2975,6 +3111,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -3006,6 +3143,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3035,6 +3173,7 @@ export type OrganizationCreateWithoutNotificationPreferencesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
   domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
@@ -3066,6 +3205,7 @@ export type OrganizationUncheckedCreateWithoutNotificationPreferencesInput = {
   offboardingStartedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3111,6 +3251,7 @@ export type OrganizationUpdateWithoutNotificationPreferencesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
   domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -3142,6 +3283,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationPreferencesInput = {
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3338,6 +3480,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   offboardingStartedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   ownerAccount?: boolean | Prisma.Organization$ownerAccountArgs<ExtArgs>
   domains?: boolean | Prisma.Organization$domainsArgs<ExtArgs>
   employees?: boolean | Prisma.Organization$employeesArgs<ExtArgs>
@@ -3371,6 +3514,7 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   offboardingStartedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   ownerAccount?: boolean | Prisma.Organization$ownerAccountArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -3387,6 +3531,7 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   offboardingStartedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   ownerAccount?: boolean | Prisma.Organization$ownerAccountArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -3403,9 +3548,10 @@ export type OrganizationSelectScalar = {
   offboardingStartedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "timeZone" | "defaultWorkSchedule" | "createdVia" | "ownerAccountId" | "mfaRequiredForAll" | "suspendedAt" | "offboardingStartedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "timeZone" | "defaultWorkSchedule" | "createdVia" | "ownerAccountId" | "mfaRequiredForAll" | "suspendedAt" | "offboardingStartedAt" | "createdAt" | "updatedAt" | "version", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ownerAccount?: boolean | Prisma.Organization$ownerAccountArgs<ExtArgs>
   domains?: boolean | Prisma.Organization$domainsArgs<ExtArgs>
@@ -3467,6 +3613,10 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     offboardingStartedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    /**
+     * Licznik wersji zasobu w zdarzeniach (ADR-0105), rośnie przy każdym zdarzeniu tego zasobu
+     */
+    version: number
   }, ExtArgs["result"]["organization"]>
   composites: {}
 }
@@ -3919,6 +4069,7 @@ export interface OrganizationFieldRefs {
   readonly offboardingStartedAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly version: Prisma.FieldRef<"Organization", 'Int'>
 }
     
 

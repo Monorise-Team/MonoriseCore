@@ -50,6 +50,36 @@ export {
 } from "./notifications.js";
 
 export {
+  AccountEventData,
+  AppAccessEventData,
+  CORE_EVENT_CATALOG,
+  EmployeeAnonymizedEventData,
+  EmployeeCreatedEventData,
+  EmployeeUpdatedEventData,
+  ORGANIZATION_UPDATED_FIELDS,
+  OrganizationUpdatedData,
+  OrganizationUpdatedField,
+  UnitEventData,
+  UnitMemberEventData,
+  organizationAccountActivated,
+  organizationAccountDeactivated,
+  organizationAccountInvited,
+  organizationAccountReactivated,
+  organizationAppAccessGranted,
+  organizationAppAccessRevoked,
+  organizationEmployeeAnonymized,
+  organizationEmployeeCreated,
+  organizationEmployeeUpdated,
+  organizationPermissionsChanged,
+  organizationUnitArchived,
+  organizationUnitCreated,
+  organizationUnitMemberAdded,
+  organizationUnitMemberRemoved,
+  organizationUnitUpdated,
+  organizationUpdated,
+} from "./events.js";
+
+export {
   DEFAULT_ORGANIZATION_TIME_ZONE,
   effectiveWorkSchedule,
   isValidIanaTimeZone,
@@ -72,8 +102,14 @@ export const PERMISSIONS_REGISTER_SCOPE = "core:permissions.register";
 export const PERMISSIONS_READ_SCOPE = "core:permissions.read";
 export const DIRECTORY_READ_SCOPE = "core:directory.read";
 export const EVENTS_READ_SCOPE = "core:events.read";
+export const EVENTS_PUBLISH_SCOPE = "core:events.publish";
+export const AUDIT_WRITE_SCOPE = "core:audit.write";
 export const MAX_EVENT_FEED_LIMIT = 500;
 export const DEFAULT_EVENT_FEED_LIMIT = 100;
+export const MAX_PUBLISH_PRODUCT_EVENTS = 50;
+export const MAX_PRODUCT_EVENT_DATA_BYTES = 16 * 1024;
+export const MAX_PRODUCT_AUDIT_METADATA_BYTES = 4 * 1024;
+export const PRODUCT_AUDIT_ACTION_MAX_LENGTH = 100;
 export const MAX_PERMISSION_MANIFEST_ENTRIES = 500;
 export const MAX_ROLE_TEMPLATE_ENTRIES = 100;
 export const MAX_ROLE_PERMISSIONS = 200;
@@ -879,7 +915,45 @@ export function domainVerificationHost(domain: string): string {
   return `_monorise-verification.${domain}`;
 }
 
-// ── Kanał zdarzeń dla produktów (MonoriseCore#53, do czasu EventBridge i SQS z ADR-0045) ─────────────
+// ── Kanał zdarzeń dla produktów (MonoriseCore#53, ADR-0100, ADR-0105) ───────────────────────────────
+
+function utf8ByteLength(text: string): number {
+  let bytes = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 0x80) {
+      bytes += 1;
+    } else if (code < 0x800) {
+      bytes += 2;
+    } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        bytes += 4;
+        i += 1;
+      } else {
+        bytes += 3;
+      }
+    } else {
+      bytes += 3;
+    }
+  }
+  return bytes;
+}
+
+function jsonUtf8ByteLength(value: unknown): number | null {
+  try {
+    const serialized = JSON.stringify(value);
+    if (typeof serialized !== "string") return null;
+    return utf8ByteLength(serialized);
+  } catch {
+    return null;
+  }
+}
+
+/** Źródło zdarzenia w kanale: `core` albo klucz produktu (np. `hirahr`, `timotime`). */
+export const EVENT_SOURCE_REGEX = /^[a-z][a-z0-9-]{1,49}$/;
+export const EventSource = z.string().regex(EVENT_SOURCE_REGEX, "Nieprawidłowe źródło zdarzenia");
+export type EventSource = z.infer<typeof EventSource>;
 
 /** Numer zdarzenia w kanale: dodatnia liczba 64-bitowa zapisana dziesiętnie (bez zer wiodących). */
 export const EventSequence = z.string().regex(/^[1-9][0-9]{0,18}$/);
@@ -899,7 +973,7 @@ export const ProductEvent = z.object({
   id: z.uuid(),
   type: z.string(),
   version: z.number().int().min(1),
-  source: z.literal("core"),
+  source: EventSource,
   organizationId: z.uuid(),
   resourceType: z.string(),
   resourceId: z.string(),
@@ -909,7 +983,55 @@ export const ProductEvent = z.object({
 });
 export type ProductEvent = z.infer<typeof ProductEvent>;
 
-// ── Dziennik zdarzeń firmy (MonoriseCore#63, ADR-0039, ADR-0041) ──────────────────────────────────
+/** Wzorzec typu zdarzenia publikowanego przez produkt (`<productKey>.<zasób>.<zdarzenie>`). */
+export const PRODUCT_EVENT_TYPE_REGEX = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9_]*)+$/;
+/** Wzorzec nazwy typu zasobu w zdarzeniu produktu (`resourceType`). */
+export const PRODUCT_EVENT_RESOURCE_TYPE_REGEX = /^[a-z][a-z0-9_]{0,63}$/;
+const MAX_PG_INT32 = 2_147_483_647;
+
+/** Pojedyncza koperta zdarzenia wysyłana przez serwer produktu do `POST /core/v1/products/{productKey}/events`. */
+export const PublishProductEventInput = z
+  .object({
+    id: z.uuid(),
+    organizationId: z.uuid(),
+    type: z
+      .string()
+      .max(128, "Typ zdarzenia może mieć co najwyżej 128 znaków")
+      .regex(PRODUCT_EVENT_TYPE_REGEX, "Nieprawidłowy format typu zdarzenia"),
+    version: z.number().int().min(1).max(1000),
+    resourceType: z.string().regex(PRODUCT_EVENT_RESOURCE_TYPE_REGEX, "Nieprawidłowy format typu zasobu"),
+    resourceId: z.string().min(1).max(128),
+    resourceVersion: z.number().int().min(0).max(MAX_PG_INT32),
+    occurredAt: IsoDatetime,
+    data: z.record(z.string(), z.unknown()).refine(
+      (value) => {
+        const size = jsonUtf8ByteLength(value);
+        return size !== null && size <= MAX_PRODUCT_EVENT_DATA_BYTES;
+      },
+      { message: `Pole data nie może przekraczać ${MAX_PRODUCT_EVENT_DATA_BYTES} bajtów po serializacji JSON` },
+    ),
+  })
+  .strict();
+export type PublishProductEventInput = z.infer<typeof PublishProductEventInput>;
+
+/** Paczka 1–50 zdarzeń wysyłana przez serwer produktu (`core:events.publish`). */
+export const PublishProductEventsRequest = z
+  .object({
+    events: z
+      .array(PublishProductEventInput)
+      .min(1, "Podaj co najmniej jedno zdarzenie")
+      .max(MAX_PUBLISH_PRODUCT_EVENTS, `Jednorazowo można wysłać co najwyżej ${MAX_PUBLISH_PRODUCT_EVENTS} zdarzeń`),
+  })
+  .strict();
+export type PublishProductEventsRequest = z.infer<typeof PublishProductEventsRequest>;
+
+export const PublishProductEventsResult = z.object({
+  accepted: z.number().int().nonnegative(),
+  duplicates: z.number().int().nonnegative(),
+});
+export type PublishProductEventsResult = z.infer<typeof PublishProductEventsResult>;
+
+// ── Dziennik zdarzeń firmy (MonoriseCore#63, ADR-0039, ADR-0041, ADR-0105) ─────────────────────────
 
 export const AUDIT_LOG_RETENTION_DAYS = 730;
 export const AUDIT_LOG_RETENTION_MS = AUDIT_LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000;
@@ -920,6 +1042,44 @@ export type AuditActorType = z.infer<typeof AuditActorType>;
 export const AuditActionFilter = z.string().trim().min(1).max(120);
 export const AuditResourceTypeFilter = z.string().trim().min(1).max(64);
 export const AuditResourceIdFilter = z.string().trim().min(1).max(256);
+
+/** Wzorzec akcji audytu zgłaszanej przez produkt (`<productKey>.<zasób>.<akcja>`). */
+export const PRODUCT_AUDIT_ACTION_REGEX = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9_]*)+$/;
+
+/** Wpis audytu wysyłany przez serwer produktu do `POST /core/v1/organizations/{organizationId}/audit-log`. */
+export const CreateProductAuditEntry = z
+  .object({
+    action: z
+      .string()
+      .max(
+        PRODUCT_AUDIT_ACTION_MAX_LENGTH,
+        `Nazwa akcji może mieć co najwyżej ${PRODUCT_AUDIT_ACTION_MAX_LENGTH} znaków`,
+      )
+      .regex(PRODUCT_AUDIT_ACTION_REGEX, "Nieprawidłowy format nazwy akcji"),
+    resourceType: z.string().trim().min(1).max(64),
+    resourceId: z.string().trim().min(1).max(256),
+    actorAccountId: z.uuid().nullable().optional(),
+    metadata: z
+      .record(z.string(), z.unknown())
+      .default({})
+      .refine(
+        (value) => {
+          const size = jsonUtf8ByteLength(value);
+          return size !== null && size <= MAX_PRODUCT_AUDIT_METADATA_BYTES;
+        },
+        {
+          message: `Pole metadata nie może przekraczać ${MAX_PRODUCT_AUDIT_METADATA_BYTES} bajtów po serializacji JSON`,
+        },
+      ),
+  })
+  .strict();
+export type CreateProductAuditEntry = z.infer<typeof CreateProductAuditEntry>;
+
+export const ProductAuditLogResult = z.object({
+  id: z.uuid(),
+  createdAt: z.string(),
+});
+export type ProductAuditLogResult = z.infer<typeof ProductAuditLogResult>;
 
 export const ListAuditLogQuery = PageQuery.extend({
   actorAccountId: z.uuid().optional(),
@@ -946,6 +1106,8 @@ export const AuditLogEntry = z.object({
   actorAccountId: z.uuid().nullable(),
   actorDisplayName: z.string().nullable(),
   product: ProductKey.nullable(),
+  /** Nazwa produktu, który zapisał wpis (`actorType = PRODUCT`, ADR-0105) albo z którego pochodzi zmiana. */
+  productName: z.string().nullable(),
   action: z.string(),
   actionLabel: z.string(),
   resourceType: z.string(),

@@ -20,8 +20,18 @@ export type OrganizationUnitModel = runtime.Types.Result.DefaultSelection<Prisma
 
 export type AggregateOrganizationUnit = {
   _count: OrganizationUnitCountAggregateOutputType | null
+  _avg: OrganizationUnitAvgAggregateOutputType | null
+  _sum: OrganizationUnitSumAggregateOutputType | null
   _min: OrganizationUnitMinAggregateOutputType | null
   _max: OrganizationUnitMaxAggregateOutputType | null
+}
+
+export type OrganizationUnitAvgAggregateOutputType = {
+  version: number | null
+}
+
+export type OrganizationUnitSumAggregateOutputType = {
+  version: number | null
 }
 
 export type OrganizationUnitMinAggregateOutputType = {
@@ -33,6 +43,7 @@ export type OrganizationUnitMinAggregateOutputType = {
   status: $Enums.UnitStatus | null
   createdAt: Date | null
   updatedAt: Date | null
+  version: number | null
 }
 
 export type OrganizationUnitMaxAggregateOutputType = {
@@ -44,6 +55,7 @@ export type OrganizationUnitMaxAggregateOutputType = {
   status: $Enums.UnitStatus | null
   createdAt: Date | null
   updatedAt: Date | null
+  version: number | null
 }
 
 export type OrganizationUnitCountAggregateOutputType = {
@@ -55,9 +67,18 @@ export type OrganizationUnitCountAggregateOutputType = {
   status: number
   createdAt: number
   updatedAt: number
+  version: number
   _all: number
 }
 
+
+export type OrganizationUnitAvgAggregateInputType = {
+  version?: true
+}
+
+export type OrganizationUnitSumAggregateInputType = {
+  version?: true
+}
 
 export type OrganizationUnitMinAggregateInputType = {
   id?: true
@@ -68,6 +89,7 @@ export type OrganizationUnitMinAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
 }
 
 export type OrganizationUnitMaxAggregateInputType = {
@@ -79,6 +101,7 @@ export type OrganizationUnitMaxAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
 }
 
 export type OrganizationUnitCountAggregateInputType = {
@@ -90,6 +113,7 @@ export type OrganizationUnitCountAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
   _all?: true
 }
 
@@ -131,6 +155,18 @@ export type OrganizationUnitAggregateArgs<ExtArgs extends runtime.Types.Extensio
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: OrganizationUnitAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: OrganizationUnitSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: OrganizationUnitMinAggregateInputType
@@ -161,6 +197,8 @@ export type OrganizationUnitGroupByArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   _count?: OrganizationUnitCountAggregateInputType | true
+  _avg?: OrganizationUnitAvgAggregateInputType
+  _sum?: OrganizationUnitSumAggregateInputType
   _min?: OrganizationUnitMinAggregateInputType
   _max?: OrganizationUnitMaxAggregateInputType
 }
@@ -174,7 +212,10 @@ export type OrganizationUnitGroupByOutputType = {
   status: $Enums.UnitStatus
   createdAt: Date
   updatedAt: Date
+  version: number
   _count: OrganizationUnitCountAggregateOutputType | null
+  _avg: OrganizationUnitAvgAggregateOutputType | null
+  _sum: OrganizationUnitSumAggregateOutputType | null
   _min: OrganizationUnitMinAggregateOutputType | null
   _max: OrganizationUnitMaxAggregateOutputType | null
 }
@@ -206,6 +247,7 @@ export type OrganizationUnitWhereInput = {
   status?: Prisma.EnumUnitStatusFilter<"OrganizationUnit"> | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFilter<"OrganizationUnit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OrganizationUnit"> | Date | string
+  version?: Prisma.IntFilter<"OrganizationUnit"> | number
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   parent?: Prisma.XOR<Prisma.OrganizationUnitNullableScalarRelationFilter, Prisma.OrganizationUnitWhereInput> | null
   children?: Prisma.OrganizationUnitListRelationFilter
@@ -221,6 +263,7 @@ export type OrganizationUnitOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   parent?: Prisma.OrganizationUnitOrderByWithRelationInput
   children?: Prisma.OrganizationUnitOrderByRelationAggregateInput
@@ -240,6 +283,7 @@ export type OrganizationUnitWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumUnitStatusFilter<"OrganizationUnit"> | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFilter<"OrganizationUnit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OrganizationUnit"> | Date | string
+  version?: Prisma.IntFilter<"OrganizationUnit"> | number
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   parent?: Prisma.XOR<Prisma.OrganizationUnitNullableScalarRelationFilter, Prisma.OrganizationUnitWhereInput> | null
   children?: Prisma.OrganizationUnitListRelationFilter
@@ -255,9 +299,12 @@ export type OrganizationUnitOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   _count?: Prisma.OrganizationUnitCountOrderByAggregateInput
+  _avg?: Prisma.OrganizationUnitAvgOrderByAggregateInput
   _max?: Prisma.OrganizationUnitMaxOrderByAggregateInput
   _min?: Prisma.OrganizationUnitMinOrderByAggregateInput
+  _sum?: Prisma.OrganizationUnitSumOrderByAggregateInput
 }
 
 export type OrganizationUnitScalarWhereWithAggregatesInput = {
@@ -272,6 +319,7 @@ export type OrganizationUnitScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumUnitStatusWithAggregatesFilter<"OrganizationUnit"> | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OrganizationUnit"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OrganizationUnit"> | Date | string
+  version?: Prisma.IntWithAggregatesFilter<"OrganizationUnit"> | number
 }
 
 export type OrganizationUnitCreateInput = {
@@ -281,6 +329,7 @@ export type OrganizationUnitCreateInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutUnitsInput
   parent?: Prisma.OrganizationUnitCreateNestedOneWithoutChildrenInput
   children?: Prisma.OrganizationUnitCreateNestedManyWithoutParentInput
@@ -296,6 +345,7 @@ export type OrganizationUnitUncheckedCreateInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   children?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutParentInput
   memberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutUnitInput
 }
@@ -307,6 +357,7 @@ export type OrganizationUnitUpdateInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUnitsNestedInput
   parent?: Prisma.OrganizationUnitUpdateOneWithoutChildrenNestedInput
   children?: Prisma.OrganizationUnitUpdateManyWithoutParentNestedInput
@@ -322,6 +373,7 @@ export type OrganizationUnitUncheckedUpdateInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   children?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutParentNestedInput
   memberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutUnitNestedInput
 }
@@ -335,6 +387,7 @@ export type OrganizationUnitCreateManyInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
 }
 
 export type OrganizationUnitUpdateManyMutationInput = {
@@ -344,6 +397,7 @@ export type OrganizationUnitUpdateManyMutationInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type OrganizationUnitUncheckedUpdateManyInput = {
@@ -355,6 +409,7 @@ export type OrganizationUnitUncheckedUpdateManyInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type OrganizationUnitListRelationFilter = {
@@ -386,6 +441,11 @@ export type OrganizationUnitCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type OrganizationUnitAvgOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type OrganizationUnitMaxOrderByAggregateInput = {
@@ -397,6 +457,7 @@ export type OrganizationUnitMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
 }
 
 export type OrganizationUnitMinOrderByAggregateInput = {
@@ -408,6 +469,11 @@ export type OrganizationUnitMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type OrganizationUnitSumOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type OrganizationUnitScalarRelationFilter = {
@@ -544,6 +610,7 @@ export type OrganizationUnitCreateWithoutOrganizationInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   parent?: Prisma.OrganizationUnitCreateNestedOneWithoutChildrenInput
   children?: Prisma.OrganizationUnitCreateNestedManyWithoutParentInput
   memberships?: Prisma.UnitMembershipCreateNestedManyWithoutUnitInput
@@ -557,6 +624,7 @@ export type OrganizationUnitUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   children?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutParentInput
   memberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutUnitInput
 }
@@ -599,6 +667,7 @@ export type OrganizationUnitScalarWhereInput = {
   status?: Prisma.EnumUnitStatusFilter<"OrganizationUnit"> | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFilter<"OrganizationUnit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OrganizationUnit"> | Date | string
+  version?: Prisma.IntFilter<"OrganizationUnit"> | number
 }
 
 export type OrganizationUnitCreateWithoutChildrenInput = {
@@ -608,6 +677,7 @@ export type OrganizationUnitCreateWithoutChildrenInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutUnitsInput
   parent?: Prisma.OrganizationUnitCreateNestedOneWithoutChildrenInput
   memberships?: Prisma.UnitMembershipCreateNestedManyWithoutUnitInput
@@ -622,6 +692,7 @@ export type OrganizationUnitUncheckedCreateWithoutChildrenInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   memberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutUnitInput
 }
 
@@ -637,6 +708,7 @@ export type OrganizationUnitCreateWithoutParentInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutUnitsInput
   children?: Prisma.OrganizationUnitCreateNestedManyWithoutParentInput
   memberships?: Prisma.UnitMembershipCreateNestedManyWithoutUnitInput
@@ -650,6 +722,7 @@ export type OrganizationUnitUncheckedCreateWithoutParentInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   children?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutParentInput
   memberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutUnitInput
 }
@@ -682,6 +755,7 @@ export type OrganizationUnitUpdateWithoutChildrenInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUnitsNestedInput
   parent?: Prisma.OrganizationUnitUpdateOneWithoutChildrenNestedInput
   memberships?: Prisma.UnitMembershipUpdateManyWithoutUnitNestedInput
@@ -696,6 +770,7 @@ export type OrganizationUnitUncheckedUpdateWithoutChildrenInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   memberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutUnitNestedInput
 }
 
@@ -722,6 +797,7 @@ export type OrganizationUnitCreateWithoutMembershipsInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutUnitsInput
   parent?: Prisma.OrganizationUnitCreateNestedOneWithoutChildrenInput
   children?: Prisma.OrganizationUnitCreateNestedManyWithoutParentInput
@@ -736,6 +812,7 @@ export type OrganizationUnitUncheckedCreateWithoutMembershipsInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   children?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutParentInput
 }
 
@@ -762,6 +839,7 @@ export type OrganizationUnitUpdateWithoutMembershipsInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUnitsNestedInput
   parent?: Prisma.OrganizationUnitUpdateOneWithoutChildrenNestedInput
   children?: Prisma.OrganizationUnitUpdateManyWithoutParentNestedInput
@@ -776,6 +854,7 @@ export type OrganizationUnitUncheckedUpdateWithoutMembershipsInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   children?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutParentNestedInput
 }
 
@@ -787,6 +866,7 @@ export type OrganizationUnitCreateManyOrganizationInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
 }
 
 export type OrganizationUnitUpdateWithoutOrganizationInput = {
@@ -796,6 +876,7 @@ export type OrganizationUnitUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   parent?: Prisma.OrganizationUnitUpdateOneWithoutChildrenNestedInput
   children?: Prisma.OrganizationUnitUpdateManyWithoutParentNestedInput
   memberships?: Prisma.UnitMembershipUpdateManyWithoutUnitNestedInput
@@ -809,6 +890,7 @@ export type OrganizationUnitUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   children?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutParentNestedInput
   memberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutUnitNestedInput
 }
@@ -821,6 +903,7 @@ export type OrganizationUnitUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type OrganizationUnitCreateManyParentInput = {
@@ -831,6 +914,7 @@ export type OrganizationUnitCreateManyParentInput = {
   status?: $Enums.UnitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
 }
 
 export type OrganizationUnitUpdateWithoutParentInput = {
@@ -840,6 +924,7 @@ export type OrganizationUnitUpdateWithoutParentInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUnitsNestedInput
   children?: Prisma.OrganizationUnitUpdateManyWithoutParentNestedInput
   memberships?: Prisma.UnitMembershipUpdateManyWithoutUnitNestedInput
@@ -853,6 +938,7 @@ export type OrganizationUnitUncheckedUpdateWithoutParentInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   children?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutParentNestedInput
   memberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutUnitNestedInput
 }
@@ -865,6 +951,7 @@ export type OrganizationUnitUncheckedUpdateManyWithoutParentInput = {
   status?: Prisma.EnumUnitStatusFieldUpdateOperationsInput | $Enums.UnitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -916,6 +1003,7 @@ export type OrganizationUnitSelect<ExtArgs extends runtime.Types.Extensions.Inte
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.OrganizationUnit$parentArgs<ExtArgs>
   children?: boolean | Prisma.OrganizationUnit$childrenArgs<ExtArgs>
@@ -932,6 +1020,7 @@ export type OrganizationUnitSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.OrganizationUnit$parentArgs<ExtArgs>
 }, ExtArgs["result"]["organizationUnit"]>
@@ -945,6 +1034,7 @@ export type OrganizationUnitSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.OrganizationUnit$parentArgs<ExtArgs>
 }, ExtArgs["result"]["organizationUnit"]>
@@ -958,9 +1048,10 @@ export type OrganizationUnitSelectScalar = {
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
 }
 
-export type OrganizationUnitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "parentId" | "name" | "type" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organizationUnit"]>
+export type OrganizationUnitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "parentId" | "name" | "type" | "status" | "createdAt" | "updatedAt" | "version", ExtArgs["result"]["organizationUnit"]>
 export type OrganizationUnitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.OrganizationUnit$parentArgs<ExtArgs>
@@ -994,6 +1085,10 @@ export type $OrganizationUnitPayload<ExtArgs extends runtime.Types.Extensions.In
     status: $Enums.UnitStatus
     createdAt: Date
     updatedAt: Date
+    /**
+     * Licznik wersji zasobu w zdarzeniach (ADR-0105), rośnie przy każdym zdarzeniu tego zasobu
+     */
+    version: number
   }, ExtArgs["result"]["organizationUnit"]>
   composites: {}
 }
@@ -1429,6 +1524,7 @@ export interface OrganizationUnitFieldRefs {
   readonly status: Prisma.FieldRef<"OrganizationUnit", 'UnitStatus'>
   readonly createdAt: Prisma.FieldRef<"OrganizationUnit", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"OrganizationUnit", 'DateTime'>
+  readonly version: Prisma.FieldRef<"OrganizationUnit", 'Int'>
 }
     
 

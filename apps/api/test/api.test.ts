@@ -2101,7 +2101,14 @@ describe("Core API", () => {
       expect(snapAfterEnd.json().data.products).toEqual([]);
 
       // 10. Weryfikujemy zapisane zdarzenia outbox dla Jana: rosnące authzRevision, poprawny format koperty @monorise-team/events
-      const janEvents = await getOutboxEvents(company.id, jan.accountId);
+      const janOutbox = await getOutboxEvents(company.id, jan.accountId);
+      // Nadanie i odebranie dostępu do aplikacji ma też własne zdarzenia z katalogu Core (ADR-0105)
+      for (const row of janOutbox) {
+        if (row.type !== "organization.permissions.changed") {
+          expect(row.type).toMatch(/^organization\.app_access\.(granted|revoked)$/);
+        }
+      }
+      const janEvents = janOutbox.filter((row) => row.type === "organization.permissions.changed");
       expect(janEvents.length).toBeGreaterThanOrEqual(8);
       const finalJanRev = await getAuthzRev(jan.accountId);
       expect(janEvents[janEvents.length - 1]?.resourceVersion).toBe(finalJanRev);

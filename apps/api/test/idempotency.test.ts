@@ -375,7 +375,7 @@ describe("Nagłówek Idempotency-Key dla operacji POST Core API (MonoriseCore#30
     expect(otherTargetResend.json().error.code).toBe("CONFLICT");
   });
 
-  it("powtórzone POST /roles, /role-assignments i /app-access tworzą 1 rekord, 1 zdarzenie outbox i raz podbijają authzRevision", async () => {
+  it("powtórzone POST /roles, /role-assignments i /app-access tworzą 1 rekord, jeden komplet zdarzeń outbox i raz podbijają authzRevision", async () => {
     const ownerToken = await token(acme);
 
     // 1. POST /core/v1/roles
@@ -460,7 +460,8 @@ describe("Nagłówek Idempotency-Key dla operacji POST Core API (MonoriseCore#30
     );
     expect(accessInDb).toHaveLength(1);
     expect(revAfterAccess).toBe(revAfterAssign + 1);
-    expect(outboxAfterAccess).toBe(outboxAfterAssign + 1);
+    // organization.permissions.changed i organization.app_access.granted (ADR-0105), oba tylko raz
+    expect(outboxAfterAccess).toBe(outboxAfterAssign + 2);
   });
 
   it("zwraca 409 CONFLICT, gdy ten sam klucz jest użyty z inną treścią albo na innej ścieżce POST", async () => {

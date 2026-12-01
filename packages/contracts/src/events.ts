@@ -1,0 +1,193 @@
+/**
+ * Katalog zdarzeń Core (ADR-0105, MonoriseCore#113).
+ *
+ * Zasada minimum danych: zdarzenia niosą wyłącznie identyfikatory, stany, nazwy zmienionych pól
+ * i strukturę firmy (nazwa/typ jednostki). Nigdy nie zawierają imion, nazwisk, adresów e-mail ani
+ * innych danych osobowych — produkty pobierają szczegóły z katalogu Core (`directory/*`).
+ */
+import { defineEvent, defineEventCatalog, organizationPermissionsChanged } from "@monorise-team/events";
+import { productNameSchema } from "@monorise-team/permissions";
+import { z } from "zod";
+
+export const ORGANIZATION_UPDATED_FIELDS = ["name", "timeZone", "defaultWorkSchedule"] as const;
+export const OrganizationUpdatedField = z.enum(ORGANIZATION_UPDATED_FIELDS);
+export type OrganizationUpdatedField = z.infer<typeof OrganizationUpdatedField>;
+
+const EventUnitType = z.enum(["BRANCH", "DEPARTMENT", "TEAM"]);
+const EventUnitStatus = z.enum(["ACTIVE", "ARCHIVED"]);
+const EventUnitMembershipRole = z.enum(["MEMBER", "LEADER"]);
+const EventEmployeeStatus = z.enum(["ACTIVE", "FORMER", "ANONYMIZED"]);
+
+export const OrganizationUpdatedData = z
+  .object({
+    changed: z.array(OrganizationUpdatedField).min(1),
+  })
+  .strict();
+export type OrganizationUpdatedData = z.infer<typeof OrganizationUpdatedData>;
+
+export const UnitEventData = z
+  .object({
+    name: z.string().min(1),
+    type: EventUnitType,
+    parentId: z.uuid().nullable(),
+    status: EventUnitStatus,
+  })
+  .strict();
+export type UnitEventData = z.infer<typeof UnitEventData>;
+
+export const UnitMemberEventData = z
+  .object({
+    employeeId: z.uuid(),
+    role: EventUnitMembershipRole,
+  })
+  .strict();
+export type UnitMemberEventData = z.infer<typeof UnitMemberEventData>;
+
+export const EmployeeCreatedEventData = z
+  .object({
+    status: EventEmployeeStatus,
+    changed: z.array(z.string().min(1)),
+  })
+  .strict();
+export type EmployeeCreatedEventData = z.infer<typeof EmployeeCreatedEventData>;
+
+export const EmployeeUpdatedEventData = z
+  .object({
+    status: EventEmployeeStatus,
+    changed: z.array(z.string().min(1)).min(1),
+  })
+  .strict();
+export type EmployeeUpdatedEventData = z.infer<typeof EmployeeUpdatedEventData>;
+
+export const EmployeeAnonymizedEventData = z.object({}).strict();
+export type EmployeeAnonymizedEventData = z.infer<typeof EmployeeAnonymizedEventData>;
+
+export const AccountEventData = z
+  .object({
+    employeeId: z.uuid(),
+    authzRevision: z.number().int().nonnegative(),
+  })
+  .strict();
+export type AccountEventData = z.infer<typeof AccountEventData>;
+
+export const AppAccessEventData = z
+  .object({
+    productKey: productNameSchema,
+    authzRevision: z.number().int().nonnegative(),
+  })
+  .strict();
+export type AppAccessEventData = z.infer<typeof AppAccessEventData>;
+
+// ── Definicje zdarzeń Core (wersja 1) ───────────────────────────────────────────────────────────
+
+export const organizationUpdated = defineEvent({
+  type: "organization.updated",
+  version: 1,
+  data: OrganizationUpdatedData,
+});
+
+export const organizationUnitCreated = defineEvent({
+  type: "organization.unit.created",
+  version: 1,
+  data: UnitEventData,
+});
+
+export const organizationUnitUpdated = defineEvent({
+  type: "organization.unit.updated",
+  version: 1,
+  data: UnitEventData,
+});
+
+export const organizationUnitArchived = defineEvent({
+  type: "organization.unit.archived",
+  version: 1,
+  data: UnitEventData,
+});
+
+export const organizationUnitMemberAdded = defineEvent({
+  type: "organization.unit.member.added",
+  version: 1,
+  data: UnitMemberEventData,
+});
+
+export const organizationUnitMemberRemoved = defineEvent({
+  type: "organization.unit.member.removed",
+  version: 1,
+  data: UnitMemberEventData,
+});
+
+export const organizationEmployeeCreated = defineEvent({
+  type: "organization.employee.created",
+  version: 1,
+  data: EmployeeCreatedEventData,
+});
+
+export const organizationEmployeeUpdated = defineEvent({
+  type: "organization.employee.updated",
+  version: 1,
+  data: EmployeeUpdatedEventData,
+});
+
+export const organizationEmployeeAnonymized = defineEvent({
+  type: "organization.employee.anonymized",
+  version: 1,
+  data: EmployeeAnonymizedEventData,
+});
+
+export const organizationAccountInvited = defineEvent({
+  type: "organization.account.invited",
+  version: 1,
+  data: AccountEventData,
+});
+
+export const organizationAccountActivated = defineEvent({
+  type: "organization.account.activated",
+  version: 1,
+  data: AccountEventData,
+});
+
+export const organizationAccountDeactivated = defineEvent({
+  type: "organization.account.deactivated",
+  version: 1,
+  data: AccountEventData,
+});
+
+export const organizationAccountReactivated = defineEvent({
+  type: "organization.account.reactivated",
+  version: 1,
+  data: AccountEventData,
+});
+
+export const organizationAppAccessGranted = defineEvent({
+  type: "organization.app_access.granted",
+  version: 1,
+  data: AppAccessEventData,
+});
+
+export const organizationAppAccessRevoked = defineEvent({
+  type: "organization.app_access.revoked",
+  version: 1,
+  data: AppAccessEventData,
+});
+
+export { organizationPermissionsChanged };
+
+/** Pełny katalog zdarzeń publikowanych przez Core (ADR-0100 + ADR-0105). */
+export const CORE_EVENT_CATALOG = defineEventCatalog([
+  organizationUpdated,
+  organizationUnitCreated,
+  organizationUnitUpdated,
+  organizationUnitArchived,
+  organizationUnitMemberAdded,
+  organizationUnitMemberRemoved,
+  organizationEmployeeCreated,
+  organizationEmployeeUpdated,
+  organizationEmployeeAnonymized,
+  organizationAccountInvited,
+  organizationAccountActivated,
+  organizationAccountDeactivated,
+  organizationAccountReactivated,
+  organizationAppAccessGranted,
+  organizationAppAccessRevoked,
+  organizationPermissionsChanged,
+] as const);

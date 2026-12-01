@@ -19,6 +19,12 @@ import {
   DirectoryEmployee,
   DirectoryOrganization,
   EVENTS_READ_SCOPE,
+  EVENTS_PUBLISH_SCOPE,
+  AUDIT_WRITE_SCOPE,
+  CreateProductAuditEntry,
+  ProductAuditLogResult,
+  PublishProductEventsRequest,
+  PublishProductEventsResult,
   EventFeedPosition,
   MAX_EVENT_FEED_LIMIT,
   DEFAULT_EVENT_FEED_LIMIT,
@@ -176,6 +182,11 @@ export interface RouteDefinition {
   responseSchemaName?: string;
   responseDescription: string;
   errors: RouteErrors;
+  /**
+   * `false`, gdy uwierzytelniona operacja POST nie przyjmuje nagłówka `Idempotency-Key`, bo ma własną idempotencję
+   * w treści (np. `id` każdego zdarzenia w paczce, która może dotyczyć wielu firm).
+   */
+  idempotencyKey?: false;
 }
 
 /** Dokument OpenAPI 3.1 zwracany przez `GET /core/v1/openapi.json` bez koperty `{ data, meta, error }`. */
@@ -346,7 +357,7 @@ export function toOpenApiPath(fastifyPath: string): string {
  * Jedno źródło prawdy dla rejestracji tras w `server.ts`, opisu OpenAPI w `openapi.ts` i testów w `openapi.test.ts`.
  */
 export function supportsIdempotencyKey(route: RouteDefinition): boolean {
-  return route.method === "POST" && route.auth !== false;
+  return route.method === "POST" && route.auth !== false && route.idempotencyKey !== false;
 }
 
 /**
@@ -1801,6 +1812,75 @@ export const ROUTES = {
     errors: {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
       403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  publishProductEvents: {
+    method: "POST",
+    path: `${API_PREFIX}/products/{productKey}/events`,
+    operationId: "publishProductEvents",
+    tag: "Events",
+    summary: "Publikacja zdarzeń produktu w kanale zdarzeń",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:events.publish`, ADR-0105). Klient musi należeć do produktu `productKey` (`403`). Przyjmuje 1–50 kopert " +
+      "`@monorise-team/events`; typ zdarzenia zaczyna się od klucza produktu (`422`), `data` ma najwyżej 16 KB, a każda " +
+      "firma musi mieć aktywny dostęp do produktu (`403`). Zdarzenia trafiają do `outbox_events` ze źródłem równym " +
+      "kluczowi produktu i są dostarczane innym produktom firmy (nigdy z powrotem do nadawcy). Ponowne wysłanie " +
+      "zdarzenia o tym samym `id` i tej samej treści jest bezpieczne (liczone jako duplikat); ten sam `id` z inną " +
+      "treścią daje `409`, dlatego operacja nie używa nagłówka `Idempotency-Key`. Zasada minimum danych: bez " +
+      "wynagrodzeń, danych o zdrowiu i treści poczty.",
+    auth: { scheme: "productOAuth", scopes: [EVENTS_PUBLISH_SCOPE] },
+    idempotencyKey: false,
+    successStatus: 202,
+    envelope: true,
+    parameters: [PRODUCT_KEY_PARAM],
+    requestBodySchemaName: "PublishProductEventsRequest",
+    requestBodySchema: PublishProductEventsRequest,
+    requestBodyDescription: "Zdarzenia produktu (1–50 kopert).",
+    dataSchemaName: "PublishProductEventsResult",
+    dataSchema: PublishProductEventsResult,
+    responseSchemaName: "PublishProductEventsResultResponse",
+    responseDescription: "Liczba przyjętych zdarzeń i duplikatów.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createProductAuditEntry: {
+    method: "POST",
+    path: `${API_PREFIX}/organizations/{organizationId}/audit-log`,
+    operationId: "createProductAuditEntry",
+    tag: "Audit",
+    summary: "Wpis produktu we wspólnym dzienniku zdarzeń firmy",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:audit.write`, obsługuje nagłówek `Idempotency-Key`, ADR-0105). Akcja zaczyna się od klucza produktu " +
+      "wywołującego klienta (`422`), opcjonalne `actorAccountId` musi być kontem tej firmy (`422`), `metadata` ma " +
+      "najwyżej 4 KB i nie zawiera danych osobowych poza identyfikatorami (klucze z tokenami, sekretami, hasłami, " +
+      "skrótami, nagłówkami autoryzacji i ciasteczkami Core usuwa przy zapisie), a firma musi mieć aktywny dostęp do " +
+      "produktu (`403`). Wpis ma `actorType = PRODUCT` i jest widoczny w dzienniku Portalu razem z nazwą produktu.",
+    auth: { scheme: "productOAuth", scopes: [AUDIT_WRITE_SCOPE] },
+    successStatus: 201,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM],
+    requestBodySchemaName: "CreateProductAuditEntry",
+    requestBodySchema: CreateProductAuditEntry,
+    requestBodyDescription: "Wpis audytu produktu.",
+    dataSchemaName: "ProductAuditLogResult",
+    dataSchema: ProductAuditLogResult,
+    responseSchemaName: "ProductAuditLogResultResponse",
+    responseDescription: "Identyfikator i czas zapisanego wpisu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },

@@ -8,7 +8,7 @@
  * Adresy produktów można zmienić zmiennymi środowiskowymi (domyślnie lokalne *.localhost).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { NOTIFICATIONS_SEND_SCOPE } from "@core/contracts";
+import { AUDIT_WRITE_SCOPE, EVENTS_PUBLISH_SCOPE, NOTIFICATIONS_SEND_SCOPE } from "@core/contracts";
 import { db } from "../src/server/db";
 import {
   BASE_PRODUCT_MACHINE_SCOPES,
@@ -47,7 +47,12 @@ const secrets = await ensureFirstPartyClients({
       redirectUris: [`${AVEN_WEB}/api/auth/callback`],
       confidential: true,
       resources: [AVEN_API, CORE_API],
-      clientCredentialsScopes: [...BASE_PRODUCT_MACHINE_SCOPES, NOTIFICATIONS_SEND_SCOPE],
+      clientCredentialsScopes: [
+        ...BASE_PRODUCT_MACHINE_SCOPES,
+        EVENTS_PUBLISH_SCOPE,
+        AUDIT_WRITE_SCOPE,
+        NOTIFICATIONS_SEND_SCOPE,
+      ],
     },
     {
       clientId: "avenmail-desktop",
@@ -71,7 +76,12 @@ const secrets = await ensureFirstPartyClients({
       redirectUris: [`${TIME_WEB}/api/auth/callback`],
       confidential: true,
       resources: [TIME_API, CORE_API],
-      clientCredentialsScopes: [...BASE_PRODUCT_MACHINE_SCOPES, NOTIFICATIONS_SEND_SCOPE],
+      clientCredentialsScopes: [
+        ...BASE_PRODUCT_MACHINE_SCOPES,
+        EVENTS_PUBLISH_SCOPE,
+        AUDIT_WRITE_SCOPE,
+        NOTIFICATIONS_SEND_SCOPE,
+      ],
     },
     {
       clientId: "timotime-mobile",
@@ -88,7 +98,12 @@ const secrets = await ensureFirstPartyClients({
       redirectUris: [`${KIVO_WEB}/api/auth/callback`],
       confidential: true,
       resources: [KIVO_API, CORE_API],
-      clientCredentialsScopes: [...BASE_PRODUCT_MACHINE_SCOPES, NOTIFICATIONS_SEND_SCOPE],
+      clientCredentialsScopes: [
+        ...BASE_PRODUCT_MACHINE_SCOPES,
+        EVENTS_PUBLISH_SCOPE,
+        AUDIT_WRITE_SCOPE,
+        NOTIFICATIONS_SEND_SCOPE,
+      ],
     },
     {
       // HiraHR (ADR-0104): tylko przeglądarka, BFF jak KivoTasks; e-maile o urlopach (`hirahr.leave`, etap 2b)
@@ -98,7 +113,12 @@ const secrets = await ensureFirstPartyClients({
       redirectUris: [`${HIRA_WEB}/api/auth/callback`],
       confidential: true,
       resources: [HIRA_API, CORE_API],
-      clientCredentialsScopes: [...BASE_PRODUCT_MACHINE_SCOPES, NOTIFICATIONS_SEND_SCOPE],
+      clientCredentialsScopes: [
+        ...BASE_PRODUCT_MACHINE_SCOPES,
+        EVENTS_PUBLISH_SCOPE,
+        AUDIT_WRITE_SCOPE,
+        NOTIFICATIONS_SEND_SCOPE,
+      ],
     },
     {
       // Panel klienta (BFF bez własnej bazy): tylko Core API, bez tokenów serwerowych i bez wpisu w products

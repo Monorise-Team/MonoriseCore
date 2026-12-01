@@ -57,6 +57,7 @@ interface FeedRow {
   sequence: bigint;
   id: string;
   organizationId: string;
+  source: string;
   type: string;
   version: number;
   resourceType: string;
@@ -80,7 +81,7 @@ export async function readProductEventFeed(
     id: row.id,
     type: row.type,
     version: row.version,
-    source: "core",
+    source: row.source,
     organizationId: row.organizationId,
     resourceType: row.resourceType,
     resourceId: row.resourceId,

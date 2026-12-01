@@ -1,7 +1,9 @@
 import "server-only";
 import { isIP } from "node:net";
+import { organizationAccountActivated } from "@core/contracts";
 import { hashToken, invitationByTokenHash, uuidv7, withOrganization } from "@core/db";
 import { auth } from "./auth";
+import { emitCoreEvent } from "./core-events";
 import { db } from "./db";
 import { CoreError } from "./errors";
 
@@ -162,10 +164,24 @@ export async function acceptInvitation(
       data: { status: "ACCEPTED", acceptedAt: now },
     });
 
-    await tx.account.update({
+    const activatedAccount = await tx.account.update({
       where: { id: invitation.accountId },
-      data: { status: "ACTIVE" },
+      data: { status: "ACTIVE", authzRevision: { increment: 1 } },
+      select: { employeeId: true, authzRevision: true },
     });
+
+    await emitCoreEvent(
+      tx,
+      organizationAccountActivated,
+      {
+        organizationId: ref.organizationId,
+        resourceType: "account",
+        resourceId: invitation.accountId,
+        resourceVersion: activatedAccount.authzRevision,
+      },
+      { employeeId: activatedAccount.employeeId, authzRevision: activatedAccount.authzRevision },
+      now,
+    );
 
     await tx.authUser.update({
       where: { id: invitation.accountId },

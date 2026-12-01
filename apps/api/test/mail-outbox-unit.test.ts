@@ -452,7 +452,7 @@ describe("Kolejka poczty mail_outbox — testy jednostkowe bez bazy", () => {
             create: async () => ({}),
           },
           employee: {
-            create: async () => ({}),
+            create: async ({ data }: { data: { id: string } }) => ({ id: data.id, status: "ACTIVE", version: 1 }),
           },
           account: {
             findUnique: async () => ({
@@ -462,7 +462,7 @@ describe("Kolejka poczty mail_outbox — testy jednostkowe bez bazy", () => {
               organization: { ownerAccountId: ACC_ID },
             }),
             findFirst: async () => null,
-            create: async () => ({}),
+            create: async () => ({ authzRevision: 0 }),
           },
           invitation: {
             create: async ({ data }: { data: { id: string; accountId: string; email: string; expiresAt: Date } }) => {
@@ -513,6 +513,9 @@ describe("Kolejka poczty mail_outbox — testy jednostkowe bez bazy", () => {
             },
             updateMany: async () => ({ count: 1 }),
             findFirst: async () => null,
+          },
+          outboxEvent: {
+            create: async () => ({}),
           },
           auditLog: {
             create: async () => ({}),
