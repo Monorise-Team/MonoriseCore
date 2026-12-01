@@ -289,7 +289,7 @@ const NOTIFICATION_CATEGORY_PARAM: ParameterDefinition = {
   in: "path",
   required: true,
   description:
-    "Klucz kategorii powiadomień z katalogu Core (np. `timotime.reminders`, `kivotasks.assignments`, `avenmail.alerts`).",
+    "Klucz kategorii powiadomień z katalogu Core (np. `timotime.reminders`, `kivotasks.assignments`, `hirahr.leave`).",
   schema: NotificationCategoryKey,
 };
 
