@@ -70,6 +70,15 @@ export const NOTIFICATION_CATEGORIES = [
     name: "Problemy ze skrzynką AvenMail",
     description: "Powiadomienia, gdy AvenMail traci połączenie z Twoją skrzynką, na przykład po zmianie hasła.",
   },
+  {
+    key: "hirahr.leave",
+    product: "hirahr",
+    channel: "notifications",
+    optional: true,
+    name: "Urlopy HiraHR",
+    description:
+      "Wnioski urlopowe do akceptacji, decyzje w sprawie Twoich wniosków oraz wpisy i wycofania nieobecności.",
+  },
 ] as const;
 
 export type NotificationCategoryDefinition = (typeof NOTIFICATION_CATEGORIES)[number];
@@ -81,6 +90,7 @@ export const NOTIFICATION_CATEGORY_KEYS = [
   "timotime.reminders",
   "kivotasks.assignments",
   "avenmail.alerts",
+  "hirahr.leave",
 ] as const satisfies readonly NotificationCategoryKey[];
 
 export const NotificationCategoryKey = z.enum(NOTIFICATION_CATEGORY_KEYS);

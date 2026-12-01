@@ -1053,8 +1053,14 @@ describe("kontrakty", () => {
       "timotime.reminders",
       "kivotasks.assignments",
       "avenmail.alerts",
+      "hirahr.leave",
     ]);
-    expect(NOTIFICATION_CATEGORIES).toHaveLength(5);
+    expect(NOTIFICATION_CATEGORIES).toHaveLength(6);
+    expect(getNotificationCategory("hirahr.leave")).toMatchObject({
+      product: "hirahr",
+      channel: "notifications",
+      optional: true,
+    });
     expect(getNotificationCategory("avenmail.alerts")).toMatchObject({
       product: "avenmail",
       channel: "notifications",

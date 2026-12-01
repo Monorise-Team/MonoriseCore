@@ -91,14 +91,14 @@ const secrets = await ensureFirstPartyClients({
       clientCredentialsScopes: [...BASE_PRODUCT_MACHINE_SCOPES, NOTIFICATIONS_SEND_SCOPE],
     },
     {
-      // HiraHR (ADR-0104): tylko przeglądarka, BFF jak KivoTasks; powiadomienia dojdą z urlopami (etap 2)
+      // HiraHR (ADR-0104): tylko przeglądarka, BFF jak KivoTasks; e-maile o urlopach (`hirahr.leave`, etap 2b)
       clientId: "hirahr-web",
       name: "HiraHR",
       uri: `${HIRA_WEB}/`,
       redirectUris: [`${HIRA_WEB}/api/auth/callback`],
       confidential: true,
       resources: [HIRA_API, CORE_API],
-      clientCredentialsScopes: [...BASE_PRODUCT_MACHINE_SCOPES],
+      clientCredentialsScopes: [...BASE_PRODUCT_MACHINE_SCOPES, NOTIFICATIONS_SEND_SCOPE],
     },
     {
       // Panel klienta (BFF bez własnej bazy): tylko Core API, bez tokenów serwerowych i bez wpisu w products

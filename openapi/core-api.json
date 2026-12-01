@@ -1853,7 +1853,7 @@
             "name": "category",
             "in": "path",
             "required": true,
-            "description": "Klucz kategorii powiadomień z katalogu Core (np. `timotime.reminders`, `kivotasks.assignments`, `avenmail.alerts`).",
+            "description": "Klucz kategorii powiadomień z katalogu Core (np. `timotime.reminders`, `kivotasks.assignments`, `hirahr.leave`).",
             "schema": {
               "$ref": "#/components/schemas/NotificationCategoryKey"
             }
@@ -6933,7 +6933,8 @@
           "account",
           "timotime.reminders",
           "kivotasks.assignments",
-          "avenmail.alerts"
+          "avenmail.alerts",
+          "hirahr.leave"
         ]
       },
       "NotificationMailChannel": {
