@@ -17,6 +17,7 @@
     "@better-auth/oauth-provider": "^1.7.27",
     "@core/contracts": "workspace:*",
     "@core/db": "workspace:*",
+    "@monorise-team/events": "0.0.1-dev.6",
     "@monorise-team/ui": "0.0.1-dev.6",
     "better-auth": "^1.7.0",
     "lucide-react": "^1.76.0",

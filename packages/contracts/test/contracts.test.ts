@@ -12,10 +12,13 @@ import {
   AppAccess,
   AUDIT_LOG_RETENTION_DAYS,
   AUDIT_LOG_RETENTION_MS,
+  AUDIT_WRITE_SCOPE,
   AuditActorType,
   AuditLogEntry,
+  AuditLogProduct,
   canManageOrganizationAssignments,
   canManageOrganizationSnapshot,
+  CORE_EVENT_CATALOG,
   CORE_PERMISSIONS,
   CORE_ROLE_TEMPLATES,
   CopyRole,
@@ -24,6 +27,7 @@ import {
   CreateInvitation,
   CreateNotification,
   CreateOrganizationDomain,
+  CreateProductAuditEntry,
   CreateRole,
   CreateRoleAssignment,
   CreateRoleFromScratch,
@@ -39,6 +43,9 @@ import {
   effectiveWorkSchedule,
   emailDomain,
   Entitlement,
+  EVENTS_PUBLISH_SCOPE,
+  EVENTS_READ_SCOPE,
+  EventSource,
   getNotificationCategory,
   Health,
   IDEMPOTENCY_KEY_HEADER,
@@ -60,6 +67,9 @@ import {
   MAX_ORGANIZATION_DOMAINS,
   MAX_PAGE_LIMIT,
   MAX_PERMISSION_MANIFEST_ENTRIES,
+  MAX_PRODUCT_AUDIT_METADATA_BYTES,
+  MAX_PRODUCT_EVENT_DATA_BYTES,
+  MAX_PUBLISH_PRODUCT_EVENTS,
   Me,
   NOTIFICATION_BODY_MAX_LENGTH,
   NOTIFICATION_CATEGORIES,
@@ -77,12 +87,31 @@ import {
   Organization,
   OrganizationDomain,
   OrganizationOwner,
+  organizationAccountActivated,
+  organizationAccountDeactivated,
+  organizationAccountInvited,
+  organizationAccountReactivated,
+  organizationAppAccessGranted,
+  organizationAppAccessRevoked,
+  organizationEmployeeAnonymized,
+  organizationEmployeeCreated,
+  organizationEmployeeUpdated,
+  organizationUnitArchived,
+  organizationUnitCreated,
+  organizationUnitMemberAdded,
+  organizationUnitMemberRemoved,
+  organizationUnitUpdated,
+  organizationUpdated,
   PageQuery,
   Permission,
   PERMISSIONS_READ_SCOPE,
   PERMISSIONS_REGISTER_SCOPE,
   PermissionSnapshot,
+  ProductAuditLogResult,
+  ProductEvent,
   ProductKey,
+  PublishProductEventsRequest,
+  PublishProductEventsResult,
   PutUnitMember,
   RegisterPermissionsRequest,
   RegisterPermissionsResult,
@@ -1362,5 +1391,283 @@ describe("kontrakty", () => {
     expect(UpdateOrganization.safeParse({ timeZone: "Mars/Olympus" }).success).toBe(false);
     expect(UpdateOrganization.safeParse({ defaultWorkSchedule: { "0": 480 } }).success).toBe(false);
     expect(UpdateOrganization.safeParse({ defaultWorkSchedule: [480] }).success).toBe(false);
+  });
+
+  it("definiuje pełny katalog zdarzeń Core (ADR-0105) bez danych osobowych", () => {
+    expect(EVENTS_READ_SCOPE).toBe("core:events.read");
+    expect(EVENTS_PUBLISH_SCOPE).toBe("core:events.publish");
+    expect(AUDIT_WRITE_SCOPE).toBe("core:audit.write");
+    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(16);
+
+    const occurredAt = new Date("2026-12-01T10:00:00.000Z");
+    const samples = [
+      organizationUpdated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "organization",
+        resourceId: UUID_1,
+        resourceVersion: 2,
+        occurredAt,
+        data: { changed: ["name", "timeZone"] },
+      }),
+      organizationUnitCreated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "unit",
+        resourceId: UUID_2,
+        resourceVersion: 1,
+        occurredAt,
+        data: { name: "Magazyn", type: "TEAM", parentId: null, status: "ACTIVE" },
+      }),
+      organizationUnitUpdated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "unit",
+        resourceId: UUID_2,
+        resourceVersion: 2,
+        occurredAt,
+        data: { name: "Logistyka", type: "TEAM", parentId: UUID_3, status: "ACTIVE" },
+      }),
+      organizationUnitArchived.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "unit",
+        resourceId: UUID_2,
+        resourceVersion: 3,
+        occurredAt,
+        data: { name: "Logistyka", type: "TEAM", parentId: UUID_3, status: "ARCHIVED" },
+      }),
+      organizationUnitMemberAdded.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "unit",
+        resourceId: UUID_2,
+        resourceVersion: 4,
+        occurredAt,
+        data: { employeeId: UUID_3, role: "LEADER" },
+      }),
+      organizationUnitMemberRemoved.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "unit",
+        resourceId: UUID_2,
+        resourceVersion: 5,
+        occurredAt,
+        data: { employeeId: UUID_3, role: "LEADER" },
+      }),
+      organizationEmployeeCreated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "employee",
+        resourceId: UUID_3,
+        resourceVersion: 1,
+        occurredAt,
+        data: { status: "ACTIVE", changed: ["firstName", "lastName"] },
+      }),
+      organizationEmployeeUpdated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "employee",
+        resourceId: UUID_3,
+        resourceVersion: 2,
+        occurredAt,
+        data: { status: "ACTIVE", changed: ["jobTitle", "workSchedule"] },
+      }),
+      organizationEmployeeAnonymized.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "employee",
+        resourceId: UUID_3,
+        resourceVersion: 3,
+        occurredAt,
+        data: {},
+      }),
+      organizationAccountInvited.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "account",
+        resourceId: UUID_2,
+        resourceVersion: 0,
+        occurredAt,
+        data: { employeeId: UUID_3, authzRevision: 0 },
+      }),
+      organizationAccountActivated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "account",
+        resourceId: UUID_2,
+        resourceVersion: 1,
+        occurredAt,
+        data: { employeeId: UUID_3, authzRevision: 1 },
+      }),
+      organizationAccountDeactivated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "account",
+        resourceId: UUID_2,
+        resourceVersion: 2,
+        occurredAt,
+        data: { employeeId: UUID_3, authzRevision: 2 },
+      }),
+      organizationAccountReactivated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "account",
+        resourceId: UUID_2,
+        resourceVersion: 3,
+        occurredAt,
+        data: { employeeId: UUID_3, authzRevision: 3 },
+      }),
+      organizationAppAccessGranted.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "account",
+        resourceId: UUID_2,
+        resourceVersion: 4,
+        occurredAt,
+        data: { productKey: "timotime", authzRevision: 4 },
+      }),
+      organizationAppAccessRevoked.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "account",
+        resourceId: UUID_2,
+        resourceVersion: 5,
+        occurredAt,
+        data: { productKey: "timotime", authzRevision: 5 },
+      }),
+    ];
+
+    for (const sample of samples) {
+      const parsed = CORE_EVENT_CATALOG.parse(sample);
+      expect(parsed.status).toBe("known");
+      if (parsed.status === "known") {
+        expect(parsed.event.type).toBe(sample.type);
+        expect(parsed.event.version).toBe(1);
+      }
+    }
+
+    // Schematy data są ścisłe — nie przepuszczają danych osobowych ani obcych pól
+    expect(
+      organizationEmployeeUpdated.dataSchema.safeParse({
+        status: "ACTIVE",
+        changed: ["firstName"],
+        firstName: "Anna",
+      }).success,
+    ).toBe(false);
+    expect(organizationUpdated.dataSchema.safeParse({ changed: [] }).success).toBe(false);
+    expect(organizationUpdated.dataSchema.safeParse({ changed: ["status"] }).success).toBe(false);
+    expect(organizationEmployeeAnonymized.dataSchema.safeParse({ reason: "gdpr" }).success).toBe(false);
+  });
+
+  it("waliduje schematy publikacji zdarzeń produktów, źródła w kanale i wpisów audytu z produktów", () => {
+    expect(MAX_PUBLISH_PRODUCT_EVENTS).toBe(50);
+    expect(MAX_PRODUCT_EVENT_DATA_BYTES).toBe(16 * 1024);
+    expect(MAX_PRODUCT_AUDIT_METADATA_BYTES).toBe(4 * 1024);
+
+    expect(EventSource.parse("core")).toBe("core");
+    expect(EventSource.parse("hirahr")).toBe("hirahr");
+    expect(EventSource.parse("my-app")).toBe("my-app");
+    expect(EventSource.safeParse("HiraHR").success).toBe(false);
+    expect(EventSource.safeParse("a").success).toBe(false);
+
+    expect(
+      ProductEvent.parse({
+        sequence: "42",
+        id: UUID_1,
+        type: "hirahr.absence.approved",
+        version: 1,
+        source: "hirahr",
+        organizationId: UUID_2,
+        resourceType: "absence",
+        resourceId: UUID_3,
+        resourceVersion: 1,
+        occurredAt: "2026-12-01T10:00:00.000Z",
+        data: { employeeId: UUID_3, from: "2026-12-02", to: "2026-12-04" },
+      }).source,
+    ).toBe("hirahr");
+
+    const validEvent = {
+      id: UUID_1,
+      organizationId: UUID_2,
+      type: "hirahr.absence.approved",
+      version: 1,
+      resourceType: "absence",
+      resourceId: UUID_3,
+      resourceVersion: 1,
+      occurredAt: "2026-12-01T10:00:00.000Z",
+      data: { employeeId: UUID_3, from: "2026-12-02", to: "2026-12-04" },
+    };
+    expect(PublishProductEventsRequest.parse({ events: [validEvent] }).events).toHaveLength(1);
+    expect(PublishProductEventsRequest.safeParse({ events: [] }).success).toBe(false);
+    expect(
+      PublishProductEventsRequest.safeParse({
+        events: Array.from({ length: MAX_PUBLISH_PRODUCT_EVENTS + 1 }, () => validEvent),
+      }).success,
+    ).toBe(false);
+    expect(PublishProductEventsRequest.safeParse({ events: [{ ...validEvent, type: "hirahr" }] }).success).toBe(false);
+    expect(PublishProductEventsRequest.safeParse({ events: [{ ...validEvent, version: 0 }] }).success).toBe(false);
+    expect(PublishProductEventsRequest.safeParse({ events: [{ ...validEvent, version: 1001 }] }).success).toBe(false);
+    expect(
+      PublishProductEventsRequest.safeParse({ events: [{ ...validEvent, resourceType: "Bad-Type" }] }).success,
+    ).toBe(false);
+    expect(PublishProductEventsRequest.safeParse({ events: [{ ...validEvent, resourceVersion: -1 }] }).success).toBe(
+      false,
+    );
+    expect(
+      PublishProductEventsRequest.safeParse({
+        events: [{ ...validEvent, data: { note: "ą".repeat(MAX_PRODUCT_EVENT_DATA_BYTES / 2) } }],
+      }).success,
+    ).toBe(false);
+    expect(PublishProductEventsRequest.safeParse({ events: [{ ...validEvent, extra: true }] }).success).toBe(false);
+    expect(PublishProductEventsResult.parse({ accepted: 2, duplicates: 1 })).toEqual({ accepted: 2, duplicates: 1 });
+
+    expect(
+      CreateProductAuditEntry.parse({
+        action: "hirahr.documents.deleted",
+        resourceType: "document",
+        resourceId: UUID_3,
+        actorAccountId: UUID_1,
+        metadata: { part: "B" },
+      }),
+    ).toEqual({
+      action: "hirahr.documents.deleted",
+      resourceType: "document",
+      resourceId: UUID_3,
+      actorAccountId: UUID_1,
+      metadata: { part: "B" },
+    });
+    expect(
+      CreateProductAuditEntry.parse({
+        action: "hirahr.documents.deleted",
+        resourceType: "document",
+        resourceId: UUID_3,
+      }).metadata,
+    ).toEqual({});
+    expect(
+      CreateProductAuditEntry.safeParse({
+        action: "hirahr",
+        resourceType: "document",
+        resourceId: UUID_3,
+      }).success,
+    ).toBe(false);
+    expect(
+      CreateProductAuditEntry.safeParse({
+        action: `hirahr.${"a".repeat(95)}`,
+        resourceType: "document",
+        resourceId: UUID_3,
+      }).success,
+    ).toBe(false);
+    expect(
+      CreateProductAuditEntry.safeParse({
+        action: "hirahr.documents.deleted",
+        resourceType: "document",
+        resourceId: UUID_3,
+        metadata: { payload: "ż".repeat(MAX_PRODUCT_AUDIT_METADATA_BYTES / 2) },
+      }).success,
+    ).toBe(false);
+
+    expect(ProductAuditLogResult.parse({ id: UUID_1, createdAt: "2026-12-01T10:00:00.000Z" }).id).toBe(UUID_1);
+    expect(AuditLogProduct.parse({ key: "hirahr", name: "HiraHR" })).toEqual({ key: "hirahr", name: "HiraHR" });
   });
 });
