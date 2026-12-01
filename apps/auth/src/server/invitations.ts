@@ -1,6 +1,8 @@
 import "server-only";
 import { isIP } from "node:net";
-import { hashToken, invitationByTokenHash, uuidv7, withOrganization } from "@core/db";
+import { organizationAccountActivated } from "@core/contracts";
+import { hashToken, invitationByTokenHash, uuidv7, withOrganization, type Prisma } from "@core/db";
+import { toOutboxRecord } from "@monorise-team/events";
 import { auth } from "./auth";
 import { db } from "./db";
 import { CoreError } from "./errors";
@@ -162,9 +164,39 @@ export async function acceptInvitation(
       data: { status: "ACCEPTED", acceptedAt: now },
     });
 
-    await tx.account.update({
+    const activatedAccount = await tx.account.update({
       where: { id: invitation.accountId },
-      data: { status: "ACTIVE" },
+      data: { status: "ACTIVE", authzRevision: { increment: 1 } },
+      select: { employeeId: true, authzRevision: true },
+    });
+
+    const activatedEnvelope = organizationAccountActivated.create({
+      source: "core",
+      organizationId: ref.organizationId,
+      resourceType: "account",
+      resourceId: invitation.accountId,
+      resourceVersion: activatedAccount.authzRevision,
+      occurredAt: now,
+      data: {
+        employeeId: activatedAccount.employeeId,
+        authzRevision: activatedAccount.authzRevision,
+      },
+    });
+    const activatedRecord = toOutboxRecord(activatedEnvelope);
+    await tx.outboxEvent.create({
+      data: {
+        id: activatedRecord.id,
+        organizationId: activatedRecord.organizationId,
+        source: "core",
+        type: activatedRecord.type,
+        version: activatedRecord.version,
+        resourceType: activatedRecord.resourceType,
+        resourceId: activatedRecord.resourceId,
+        resourceVersion: activatedRecord.resourceVersion,
+        payload: activatedRecord.payload as Prisma.InputJsonValue,
+        occurredAt: activatedRecord.occurredAt,
+        publishedAt: activatedRecord.publishedAt,
+      },
     });
 
     await tx.authUser.update({
