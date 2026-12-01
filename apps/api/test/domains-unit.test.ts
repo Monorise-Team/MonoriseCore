@@ -60,6 +60,7 @@ interface MockOrg {
   defaultWorkSchedule: WorkSchedule | null;
   ownerAccountId: string;
   createdAt: Date;
+  version?: number;
 }
 
 interface MockDomain {
@@ -93,6 +94,7 @@ interface MockEmployee {
   workEmail: string | null;
   jobTitle: string | null;
   status: "ACTIVE" | "FORMER" | "ANONYMIZED";
+  version?: number;
 }
 
 interface MockInvitation {
@@ -490,7 +492,14 @@ function createInMemoryDomainDb() {
                 : data.defaultWorkSchedule === Prisma.DbNull
                   ? null
                   : (data.defaultWorkSchedule as WorkSchedule | null);
-            const next: MockOrg = { ...org, ...data, defaultWorkSchedule: nextDefaultWorkSchedule };
+            // Licznik wersji zasobu w zdarzeniach (ADR-0105): `version: { increment: 1 }`
+            const { version: versionChange, ...rest } = data as typeof data & { version?: { increment: number } };
+            const next: MockOrg = {
+              ...org,
+              ...rest,
+              defaultWorkSchedule: nextDefaultWorkSchedule,
+              version: (org.version ?? 1) + (versionChange?.increment ?? 0),
+            };
             orgs.set(org.id, next);
             return { ...next, domains: sortedDomainsForOrg(org.id) };
           },
@@ -752,6 +761,7 @@ function createInMemoryDomainDb() {
               workEmail: data.workEmail ?? null,
               jobTitle: data.jobTitle ?? null,
               status: "ACTIVE",
+              version: 1,
             };
             employees.set(row.id, row);
             return row;
@@ -837,6 +847,9 @@ function createInMemoryDomainDb() {
             idempotencyKeys.set(k, next);
             return next;
           },
+        },
+        outboxEvent: {
+          create: async ({ data }: { data: unknown }) => data,
         },
         auditLog: {
           create: async ({ data }: { data: MockAudit }) => {

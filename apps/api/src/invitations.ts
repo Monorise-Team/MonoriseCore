@@ -4,6 +4,9 @@ import {
   INVITATION_TTL_MS,
   isFreeEmailDomain,
   normalizeEmail,
+  organizationAccountInvited,
+  organizationEmployeeCreated,
+  organizationEmployeeUpdated,
   type ApiErrorBody,
   type ErrorCode,
   type Invitation,
@@ -14,6 +17,7 @@ import {
 import { domainOwner, hashToken, uuidv7, withOrganization, type Prisma, type PrismaClient, type Tx } from "@core/db";
 import { z } from "zod";
 import { lockOrganizationDomains } from "./domains.js";
+import { emitCoreEvent } from "./outbox.js";
 
 const UuidSchema = z.uuid();
 const EmailSchema = z.email().max(254);
@@ -361,7 +365,7 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
   let created: SerializableInvitationRow;
   try {
     if (input.employeeId === undefined) {
-      await tx.employee.create({
+      const employee = await tx.employee.create({
         data: {
           id: employeeId,
           organizationId: input.organizationId,
@@ -369,12 +373,36 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
           lastName,
           workEmail: normalized,
         },
+        select: { id: true, status: true, version: true },
       });
+      await emitCoreEvent(
+        tx,
+        organizationEmployeeCreated,
+        {
+          organizationId: input.organizationId,
+          resourceType: "employee",
+          resourceId: employee.id,
+          resourceVersion: employee.version,
+        },
+        { status: employee.status, changed: [] },
+      );
     } else if (backfillWorkEmail) {
-      await tx.employee.update({
+      const employee = await tx.employee.update({
         where: { id: employeeId },
-        data: { workEmail: normalized },
+        data: { workEmail: normalized, version: { increment: 1 } },
+        select: { id: true, status: true, version: true },
       });
+      await emitCoreEvent(
+        tx,
+        organizationEmployeeUpdated,
+        {
+          organizationId: input.organizationId,
+          resourceType: "employee",
+          resourceId: employee.id,
+          resourceVersion: employee.version,
+        },
+        { status: employee.status, changed: ["workEmail"] },
+      );
     }
 
     await tx.authUser.create({
@@ -386,7 +414,7 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
       },
     });
 
-    await tx.account.create({
+    const account = await tx.account.create({
       data: {
         id: accountId,
         organizationId: input.organizationId,
@@ -395,7 +423,19 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
         normalizedEmail: normalized,
         status: "INVITED",
       },
+      select: { authzRevision: true },
     });
+    await emitCoreEvent(
+      tx,
+      organizationAccountInvited,
+      {
+        organizationId: input.organizationId,
+        resourceType: "account",
+        resourceId: accountId,
+        resourceVersion: account.authzRevision,
+      },
+      { employeeId, authzRevision: account.authzRevision },
+    );
 
     created = await tx.invitation.create({
       data: {

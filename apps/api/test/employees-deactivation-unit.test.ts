@@ -589,7 +589,7 @@ function buildTestApp(db: PrismaClient, getNow: () => Date) {
 }
 
 describe("Wyłączanie i przywracanie konta pracownika (testy jednostkowe HTTP bez bazy)", () => {
-  it("wyłącza konto, usuwa sesje i tokeny OAuth (zostawiając cudze), cofa stray PENDING zaproszenie, emituje 1 zdarzenie, blokuje GET /me i pozwala na idempotentne powtórki oraz przywrócenie", async () => {
+  it("wyłącza konto, usuwa sesje i tokeny OAuth (zostawiając cudze), cofa stray PENDING zaproszenie, emituje zdarzenia konta, blokuje GET /me i pozwala na idempotentne powtórki oraz przywrócenie", async () => {
     let now = new Date("2026-11-26T10:00:00.000Z");
     const state = createInMemoryDeactivationDb();
     const app = buildTestApp(state.db, () => now);
@@ -637,14 +637,22 @@ describe("Wyłączanie i przywracanie konta pracownika (testy jednostkowe HTTP b
       expect(state.invitations.find((i) => i.id === "inv-stray-piotr")?.status).toBe("REVOKED");
       expect(state.invitations.find((i) => i.id === "inv-karol")?.status).toBe("PENDING");
 
-      // Jedno zdarzenie outbox organization.permissions.changed z nową rewizją
-      expect(state.outboxEvents).toHaveLength(1);
+      // Zdarzenia outbox z nową rewizją: organization.permissions.changed i organization.account.deactivated (ADR-0105)
+      expect(state.outboxEvents).toHaveLength(2);
       expect(state.outboxEvents[0]).toMatchObject({
         type: "organization.permissions.changed",
         organizationId: ORG_ACME,
         resourceType: "account",
         resourceId: PIOTR_ACC,
         resourceVersion: 3,
+      });
+      expect(state.outboxEvents[1]).toMatchObject({
+        type: "organization.account.deactivated",
+        organizationId: ORG_ACME,
+        resourceType: "account",
+        resourceId: PIOTR_ACC,
+        resourceVersion: 3,
+        payload: { employeeId: PIOTR_EMP, authzRevision: 3 },
       });
 
       // Jeden wpis audytu account.deactivated bez PII i z metadanymi nieusuwanymi przez sanitizeAuditMetadata
@@ -687,7 +695,7 @@ describe("Wyłączanie i przywracanie konta pracownika (testy jednostkowe HTTP b
       expect(replayRes.headers[IDEMPOTENCY_REPLAYED_HEADER.toLowerCase()]).toBe("true");
       expect(replayRes.json().data).toEqual(deactivateRes.json().data);
       expect(state.accounts.get(PIOTR_ACC)?.authzRevision).toBe(3);
-      expect(state.outboxEvents).toHaveLength(1);
+      expect(state.outboxEvents).toHaveLength(2);
       expect(state.audits).toHaveLength(1);
 
       // 3. Idempotentne powtórzenie bez Idempotency-Key (później w czasie) -> 200 z bieżącym stanem, bez zdarzenia/audytu/zmiany deactivatedAt
@@ -703,7 +711,7 @@ describe("Wyłączanie i przywracanie konta pracownika (testy jednostkowe HTTP b
       expect(idempotentDeactivate.json().data.accountStatus).toBe("DEACTIVATED");
       expect(state.accounts.get(PIOTR_ACC)?.deactivatedAt).toEqual(firstDeactivatedAt);
       expect(state.accounts.get(PIOTR_ACC)?.authzRevision).toBe(3);
-      expect(state.outboxEvents).toHaveLength(1);
+      expect(state.outboxEvents).toHaveLength(2);
       expect(state.audits).toHaveLength(1);
 
       // 4. Przywrócenie konta Piotra przez konto HR z core.employees.manage (ORGANIZATION)
@@ -727,11 +735,17 @@ describe("Wyłączanie i przywracanie konta pracownika (testy jednostkowe HTTP b
       expect(piotrAfterReactivate.status).toBe("ACTIVE");
       expect(piotrAfterReactivate.deactivatedAt).toBeNull();
       expect(piotrAfterReactivate.authzRevision).toBe(4);
-      expect(state.outboxEvents).toHaveLength(2);
-      expect(state.outboxEvents[1]).toMatchObject({
+      expect(state.outboxEvents).toHaveLength(4);
+      expect(state.outboxEvents[2]).toMatchObject({
         type: "organization.permissions.changed",
         resourceId: PIOTR_ACC,
         resourceVersion: 4,
+      });
+      expect(state.outboxEvents[3]).toMatchObject({
+        type: "organization.account.reactivated",
+        resourceId: PIOTR_ACC,
+        resourceVersion: 4,
+        payload: { employeeId: PIOTR_EMP, authzRevision: 4 },
       });
       expect(state.audits).toHaveLength(2);
       expect(state.audits[1]).toEqual({
@@ -751,7 +765,7 @@ describe("Wyłączanie i przywracanie konta pracownika (testy jednostkowe HTTP b
       expect(idempotentReactivate.statusCode).toBe(200);
       expect(idempotentReactivate.json().data.accountStatus).toBe("ACTIVE");
       expect(state.accounts.get(PIOTR_ACC)?.authzRevision).toBe(4);
-      expect(state.outboxEvents).toHaveLength(2);
+      expect(state.outboxEvents).toHaveLength(4);
       expect(state.audits).toHaveLength(2);
 
       // Po przywróceniu GET /me Piotra znowu działa

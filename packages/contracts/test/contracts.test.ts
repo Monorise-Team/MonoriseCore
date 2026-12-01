@@ -15,7 +15,6 @@ import {
   AUDIT_WRITE_SCOPE,
   AuditActorType,
   AuditLogEntry,
-  AuditLogProduct,
   canManageOrganizationAssignments,
   canManageOrganizationSnapshot,
   CORE_EVENT_CATALOG,
@@ -1056,6 +1055,7 @@ describe("kontrakty", () => {
       actorAccountId: UUID_2,
       actorDisplayName: "Anna Kowalska",
       product: "timotime",
+      productName: "TimoTime",
       action: "app_access.revoked",
       actionLabel: "Wyłączono dostęp do aplikacji",
       resourceType: "app_access",
@@ -1069,6 +1069,7 @@ describe("kontrakty", () => {
     });
     expect(entry.actorDisplayName).toBe("Anna Kowalska");
     expect(entry.product).toBe("timotime");
+    expect(entry.productName).toBe("TimoTime");
   });
 
   it("definiuje stały katalog kategorii powiadomień, zakres i schematy API (ADR-0048)", () => {
@@ -1668,6 +1669,5 @@ describe("kontrakty", () => {
     ).toBe(false);
 
     expect(ProductAuditLogResult.parse({ id: UUID_1, createdAt: "2026-12-01T10:00:00.000Z" }).id).toBe(UUID_1);
-    expect(AuditLogProduct.parse({ key: "hirahr", name: "HiraHR" })).toEqual({ key: "hirahr", name: "HiraHR" });
   });
 });

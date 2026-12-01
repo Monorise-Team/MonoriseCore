@@ -1043,13 +1043,6 @@ export const AuditActionFilter = z.string().trim().min(1).max(120);
 export const AuditResourceTypeFilter = z.string().trim().min(1).max(64);
 export const AuditResourceIdFilter = z.string().trim().min(1).max(256);
 
-/** Produkt, który zapisał wpis w dzienniku zdarzeń firmy. */
-export const AuditLogProduct = z.object({
-  key: ProductKey,
-  name: z.string(),
-});
-export type AuditLogProduct = z.infer<typeof AuditLogProduct>;
-
 /** Wzorzec akcji audytu zgłaszanej przez produkt (`<productKey>.<zasób>.<akcja>`). */
 export const PRODUCT_AUDIT_ACTION_REGEX = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9_]*)+$/;
 
@@ -1113,6 +1106,8 @@ export const AuditLogEntry = z.object({
   actorAccountId: z.uuid().nullable(),
   actorDisplayName: z.string().nullable(),
   product: ProductKey.nullable(),
+  /** Nazwa produktu, który zapisał wpis (`actorType = PRODUCT`, ADR-0105) albo z którego pochodzi zmiana. */
+  productName: z.string().nullable(),
   action: z.string(),
   actionLabel: z.string(),
   resourceType: z.string(),

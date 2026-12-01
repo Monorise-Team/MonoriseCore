@@ -35,6 +35,7 @@ interface MockEmployee {
   jobTitle: string | null;
   workSchedule: WorkSchedule | null;
   status: EmployeeStatus;
+  version?: number;
 }
 
 interface MockAccount {
@@ -452,7 +453,7 @@ function createInMemoryEmployeeDb() {
             );
           },
           create: async ({ data }: { data: Omit<MockEmployee, "status" | "workSchedule"> }) => {
-            const row: MockEmployee = { ...data, workSchedule: null, status: "ACTIVE" };
+            const row: MockEmployee = { ...data, workSchedule: null, status: "ACTIVE", version: 1 };
             employees.set(row.id, row);
             return row;
           },
@@ -473,7 +474,14 @@ function createInMemoryEmployeeDb() {
                 : data.workSchedule === Prisma.DbNull
                   ? null
                   : (data.workSchedule as WorkSchedule | null);
-            const next: MockEmployee = { ...prev, ...data, workSchedule: nextWorkSchedule };
+            // Licznik wersji zasobu w zdarzeniach (ADR-0105): `version: { increment: 1 }`
+            const { version: versionChange, ...rest } = data as typeof data & { version?: { increment: number } };
+            const next: MockEmployee = {
+              ...prev,
+              ...rest,
+              workSchedule: nextWorkSchedule,
+              version: (prev.version ?? 1) + (versionChange?.increment ?? 0),
+            };
             employees.set(next.id, next);
             const acc = accountByEmployeeId(next.id);
             return {
@@ -490,6 +498,9 @@ function createInMemoryEmployeeDb() {
             authUsers.set(where.id, next);
             return next;
           },
+        },
+        outboxEvent: {
+          create: async ({ data }: { data: unknown }) => data,
         },
         auditLog: {
           create: async ({ data }: { data: MockAudit }) => {

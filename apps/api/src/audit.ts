@@ -196,7 +196,7 @@ export async function listAuditLogEntries(
       id: true,
       actorType: true,
       actorAccountId: true,
-      product: { select: { key: true } },
+      product: { select: { key: true, name: true } },
       action: true,
       resourceType: true,
       resourceId: true,
@@ -243,6 +243,7 @@ export async function listAuditLogEntries(
     actorAccountId: row.actorAccountId,
     actorDisplayName: row.actorAccountId !== null ? (displayNameByAccountId.get(row.actorAccountId) ?? null) : null,
     product: row.product?.key ?? null,
+    productName: row.product?.name ?? null,
     action: row.action,
     actionLabel: getAuditActionLabel(row.action),
     resourceType: row.resourceType,
@@ -267,6 +268,39 @@ function extractUserAgent(request: FastifyRequest): string | null {
  * Zapisuje wpis w centralnym dzienniku zdarzeń firmy w tej samej transakcji co zmiana (`withOrganization`).
  * W polu `metadata` nie zapisujemy danych osobowych poza identyfikatorami (ADR-0039).
  */
+/** Wpis produktu we wspólnym dzienniku (ADR-0105): `actorType = PRODUCT`, produkt i opcjonalne konto osoby. */
+export async function writeProductAudit(
+  tx: Tx,
+  input: {
+    organizationId: string;
+    productId: string;
+    actorAccountId: string | null;
+    action: string;
+    resourceType: string;
+    resourceId: string;
+    metadata: Prisma.InputJsonValue;
+    requestId: string;
+  },
+): Promise<{ id: string; createdAt: Date }> {
+  return tx.auditLog.create({
+    data: {
+      id: uuidv7(),
+      organizationId: input.organizationId,
+      actorType: "PRODUCT",
+      actorAccountId: input.actorAccountId,
+      productId: input.productId,
+      action: input.action,
+      resourceType: input.resourceType,
+      resourceId: input.resourceId,
+      metadata: input.metadata,
+      ipAddress: null,
+      userAgent: null,
+      requestId: input.requestId,
+    },
+    select: { id: true, createdAt: true },
+  });
+}
+
 export async function writeAudit(
   tx: Tx,
   request: FastifyRequest,
