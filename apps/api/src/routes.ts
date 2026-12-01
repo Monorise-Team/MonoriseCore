@@ -1862,7 +1862,8 @@ export const ROUTES = {
       "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
       "`core:audit.write`, obsługuje nagłówek `Idempotency-Key`, ADR-0105). Akcja zaczyna się od klucza produktu " +
       "wywołującego klienta (`422`), opcjonalne `actorAccountId` musi być kontem tej firmy (`422`), `metadata` ma " +
-      "najwyżej 4 KB i nie zawiera danych osobowych poza identyfikatorami, a firma musi mieć aktywny dostęp do " +
+      "najwyżej 4 KB i nie zawiera danych osobowych poza identyfikatorami (klucze z tokenami, sekretami, hasłami, " +
+      "skrótami, nagłówkami autoryzacji i ciasteczkami Core usuwa przy zapisie), a firma musi mieć aktywny dostęp do " +
       "produktu (`403`). Wpis ma `actorType = PRODUCT` i jest widoczny w dzienniku Portalu razem z nazwą produktu.",
     auth: { scheme: "productOAuth", scopes: [AUDIT_WRITE_SCOPE] },
     successStatus: 201,

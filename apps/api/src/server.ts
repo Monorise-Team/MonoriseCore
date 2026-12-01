@@ -153,7 +153,7 @@ import {
 } from "./notifications.js";
 import { buildOpenApiDocument } from "./openapi.js";
 import { bumpAuthzRevisions, emitCoreEvent } from "./outbox.js";
-import { hasActiveEntitlement, ProductEventsError, publishProductEvents } from "./product-events.js";
+import { hasActiveEntitlementForWrite, ProductEventsError, publishProductEvents } from "./product-events.js";
 import { ManifestValidationError, registerPermissions } from "./permissions-registry.js";
 import { registerRoleTemplates } from "./role-templates-registry.js";
 import { ROUTES, toFastifyPath, type RouteDefinition } from "./routes.js";
@@ -2792,7 +2792,7 @@ export function buildServer({
             { field: "action", message: `Akcja musi zaczynać się od „${product.key}.”` },
           ]);
         }
-        if (!(await hasActiveEntitlement(tx, product.id, now))) {
+        if (!(await hasActiveEntitlementForWrite(tx, params.organizationId, product.id, now))) {
           throw new ApiFailure(403, "PERMISSION_DENIED", "Firma nie ma aktywnego dostępu do tego produktu");
         }
         if (body.actorAccountId) {
@@ -2811,7 +2811,7 @@ export function buildServer({
           action: body.action,
           resourceType: body.resourceType,
           resourceId: body.resourceId,
-          metadata: body.metadata as Prisma.InputJsonValue,
+          metadata: body.metadata,
           requestId: request.id,
         });
         return { id: entry.id, createdAt: entry.createdAt.toISOString() };

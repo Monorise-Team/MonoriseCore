@@ -265,10 +265,10 @@ function extractUserAgent(request: FastifyRequest): string | null {
 }
 
 /**
- * Zapisuje wpis w centralnym dzienniku zdarzeń firmy w tej samej transakcji co zmiana (`withOrganization`).
- * W polu `metadata` nie zapisujemy danych osobowych poza identyfikatorami (ADR-0039).
+ * Wpis produktu we wspólnym dzienniku (ADR-0105): `actorType = PRODUCT`, produkt i opcjonalne konto osoby.
+ * `metadata` przechodzi przy zapisie to samo czyszczenie co przy odczycie (bez tokenów, sekretów, haseł, skrótów,
+ * nagłówków autoryzacji i ciasteczek), żeby takie dane z produktu w ogóle nie trafiły do bazy.
  */
-/** Wpis produktu we wspólnym dzienniku (ADR-0105): `actorType = PRODUCT`, produkt i opcjonalne konto osoby. */
 export async function writeProductAudit(
   tx: Tx,
   input: {
@@ -278,7 +278,7 @@ export async function writeProductAudit(
     action: string;
     resourceType: string;
     resourceId: string;
-    metadata: Prisma.InputJsonValue;
+    metadata: Record<string, unknown>;
     requestId: string;
   },
 ): Promise<{ id: string; createdAt: Date }> {
@@ -292,7 +292,7 @@ export async function writeProductAudit(
       action: input.action,
       resourceType: input.resourceType,
       resourceId: input.resourceId,
-      metadata: input.metadata,
+      metadata: sanitizeAuditMetadata(input.metadata) as Prisma.InputJsonValue,
       ipAddress: null,
       userAgent: null,
       requestId: input.requestId,
@@ -301,6 +301,10 @@ export async function writeProductAudit(
   });
 }
 
+/**
+ * Zapisuje wpis w centralnym dzienniku zdarzeń firmy w tej samej transakcji co zmiana (`withOrganization`).
+ * W polu `metadata` nie zapisujemy danych osobowych poza identyfikatorami (ADR-0039).
+ */
 export async function writeAudit(
   tx: Tx,
   request: FastifyRequest,

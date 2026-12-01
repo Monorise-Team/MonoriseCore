@@ -125,10 +125,10 @@ vi.mock("@core/db", async (importOriginal) => {
           },
         },
         employee: {
-          create: async ({ data }: { data: Record<string, unknown> }) => data,
+          create: async ({ data }: { data: Record<string, unknown> }) => ({ status: "ACTIVE", version: 1, ...data }),
         },
         account: {
-          create: async ({ data }: { data: Record<string, unknown> }) => data,
+          create: async ({ data }: { data: Record<string, unknown> }) => ({ authzRevision: 0, ...data }),
         },
         roleAssignment: {
           findMany: async ({ where }: { where: { accountId: string } }) => {
@@ -166,6 +166,9 @@ vi.mock("@core/db", async (importOriginal) => {
             }
             return [];
           },
+        },
+        outboxEvent: {
+          create: async ({ data }: { data: Record<string, unknown> }) => data,
         },
         auditLog: {
           create: async ({ data }: { data: MockState["audits"][number] }) => {

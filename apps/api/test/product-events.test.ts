@@ -256,6 +256,15 @@ describe("Zdarzenia produktów w kanale Core (ADR-0105, MonoriseCore#113)", () =
     expect(crossCompany.statusCode).toBe(409);
   });
 
+  it("równoległe wysłanie tego samego zdarzenia zapisuje je raz, a drugie liczy jako duplikat", async () => {
+    const event = productEvent(acme);
+    const responses = await Promise.all([publish([event]), publish([event]), publish([event])]);
+    expect(responses.map((response) => response.statusCode)).toEqual([202, 202, 202]);
+    const totals = responses.map((response) => response.json().data as { accepted: number; duplicates: number });
+    expect(totals.reduce((sum, item) => sum + item.accepted, 0)).toBe(1);
+    expect(totals.reduce((sum, item) => sum + item.duplicates, 0)).toBe(2);
+  });
+
   it("odrzuca obcy prefiks typu, powtórzony identyfikator i za duże dane", async () => {
     const wrongPrefix = await publish([productEvent(acme, { type: `${consumerKey}.entry.created` })]);
     expect(wrongPrefix.statusCode).toBe(422);
@@ -324,6 +333,20 @@ describe("Wpisy audytu z produktów (ADR-0105)", () => {
       resourceId,
       metadata: { days: 5 },
     });
+  });
+
+  it("usuwa z metadanych tokeny, sekrety i hasła już przy zapisie", async () => {
+    const response = await writeAudit(acme.id, {
+      action: `${publisherKey}.integration.connected`,
+      resourceType: "integration",
+      resourceId: uuidv7(),
+      metadata: { provider: "kalendarz", accessToken: "abc", nested: { password: "x", scope: "read" } },
+    });
+    expect(response.statusCode).toBe(201);
+    const stored = await withOrganization(db, acme.id, (tx) =>
+      tx.auditLog.findUniqueOrThrow({ where: { id: response.json().data.id }, select: { metadata: true } }),
+    );
+    expect(stored.metadata).toEqual({ provider: "kalendarz", nested: { scope: "read" } });
   });
 
   it("powtarza odpowiedź dla tego samego Idempotency-Key", async () => {
