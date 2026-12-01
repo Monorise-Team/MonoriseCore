@@ -298,31 +298,33 @@ enum OrganizationCreatedVia {
 }
 
 model Organization {
-  id                   String                 @id @db.Uuid
-  name                 String
-  status               OrganizationStatus     @default(PENDING_VERIFICATION)
-  timeZone             String                 @default("Europe/Warsaw")
-  defaultWorkSchedule  Json?
-  createdVia           OrganizationCreatedVia
-  ownerAccountId       String?                @unique @db.Uuid
-  ownerAccount         Account?               @relation("OrganizationOwner", fields: [ownerAccountId], references: [id], onDelete: Restrict)
-  mfaRequiredForAll    Boolean                @default(false)
-  suspendedAt          DateTime?              @db.Timestamptz(3)
-  offboardingStartedAt DateTime?              @db.Timestamptz(3)
-  createdAt            DateTime               @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime               @updatedAt @db.Timestamptz(3)
-  domains              OrganizationDomain[]
-  employees            Employee[]
-  accounts             Account[]              @relation("OrganizationAccounts")
-  invitations          Invitation[]
-  units                OrganizationUnit[]
-  unitMemberships      UnitMembership[]
-  roles                Role[]
-  roleAssignments      RoleAssignment[]
-  entitlements         Entitlement[]
-  appAccesses          AppAccess[]
-  outboxEvents         OutboxEvent[]
-  auditLogs            AuditLog[]
+  id                      String                   @id @db.Uuid
+  name                    String
+  status                  OrganizationStatus       @default(PENDING_VERIFICATION)
+  timeZone                String                   @default("Europe/Warsaw")
+  defaultWorkSchedule     Json?
+  createdVia              OrganizationCreatedVia
+  ownerAccountId          String?                  @unique @db.Uuid
+  ownerAccount            Account?                 @relation("OrganizationOwner", fields: [ownerAccountId], references: [id], onDelete: Restrict)
+  mfaRequiredForAll       Boolean                  @default(false)
+  suspendedAt             DateTime?                @db.Timestamptz(3)
+  offboardingStartedAt    DateTime?                @db.Timestamptz(3)
+  createdAt               DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime                 @updatedAt @db.Timestamptz(3)
+  /// Licznik wersji zasobu w zdarzeniach (ADR-0105), rośnie przy każdym zdarzeniu tego zasobu
+  version                 Int                      @default(1)
+  domains                 OrganizationDomain[]
+  employees               Employee[]
+  accounts                Account[]                @relation("OrganizationAccounts")
+  invitations             Invitation[]
+  units                   OrganizationUnit[]
+  unitMemberships         UnitMembership[]
+  roles                   Role[]
+  roleAssignments         RoleAssignment[]
+  entitlements            Entitlement[]
+  appAccesses             AppAccess[]
+  outboxEvents            OutboxEvent[]
+  auditLogs               AuditLog[]
   idempotencyKeys         IdempotencyKey[]
   mailOutbox              MailOutbox[]
   notifications           Notification[]
@@ -394,6 +396,8 @@ model Employee {
   anonymizedAt    DateTime?        @db.Timestamptz(3)
   createdAt       DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  /// Licznik wersji zasobu w zdarzeniach (ADR-0105), rośnie przy każdym zdarzeniu tego zasobu
+  version         Int              @default(1)
   account         Account?
   unitMemberships UnitMembership[]
 
@@ -413,22 +417,22 @@ enum AccountStatus {
 
 /// Konto pracownika w firmie. Jeden adres e-mail to jedno konto w jednej firmie (ADR-0018).
 model Account {
-  id                String           @id @db.Uuid
-  authUser          AuthUser         @relation(fields: [id], references: [id], onDelete: Cascade)
-  organizationId    String           @db.Uuid
-  organization      Organization     @relation("OrganizationAccounts", fields: [organizationId], references: [id], onDelete: Cascade)
-  ownedOrganization Organization?    @relation("OrganizationOwner")
-  employeeId        String           @unique @db.Uuid
-  employee          Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
-  email             String           @db.Citext
-  normalizedEmail   String           @unique @db.Citext
-  status            AccountStatus    @default(INVITED)
-  authzRevision     Int              @default(0)
-  lastLoginAt       DateTime?        @db.Timestamptz(3)
-  createdAt         DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime         @updatedAt @db.Timestamptz(3)
-  deactivatedAt     DateTime?        @db.Timestamptz(3)
-  invitations       Invitation[]
+  id                      String                   @id @db.Uuid
+  authUser                AuthUser                 @relation(fields: [id], references: [id], onDelete: Cascade)
+  organizationId          String                   @db.Uuid
+  organization            Organization             @relation("OrganizationAccounts", fields: [organizationId], references: [id], onDelete: Cascade)
+  ownedOrganization       Organization?            @relation("OrganizationOwner")
+  employeeId              String                   @unique @db.Uuid
+  employee                Employee                 @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  email                   String                   @db.Citext
+  normalizedEmail         String                   @unique @db.Citext
+  status                  AccountStatus            @default(INVITED)
+  authzRevision           Int                      @default(0)
+  lastLoginAt             DateTime?                @db.Timestamptz(3)
+  createdAt               DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime                 @updatedAt @db.Timestamptz(3)
+  deactivatedAt           DateTime?                @db.Timestamptz(3)
+  invitations             Invitation[]
   roleAssignments         RoleAssignment[]
   appAccesses             AppAccess[]
   notificationPreferences NotificationPreference[]
@@ -505,6 +509,8 @@ model OrganizationUnit {
   status         UnitStatus         @default(ACTIVE)
   createdAt      DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+  /// Licznik wersji zasobu w zdarzeniach (ADR-0105), rośnie przy każdym zdarzeniu tego zasobu
+  version        Int                @default(1)
   memberships    UnitMembership[]
 
   @@unique([organizationId, id])
@@ -785,6 +791,8 @@ model OutboxEvent {
   id              String        @id @db.Uuid
   organizationId  String?       @db.Uuid
   organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// `core` albo klucz produktu, który opublikował zdarzenie (ADR-0105)
+  source          String        @default("core")
   type            String
   version         Int
   resourceType    String

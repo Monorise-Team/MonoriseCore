@@ -20,8 +20,18 @@ export type EmployeeModel = runtime.Types.Result.DefaultSelection<Prisma.$Employ
 
 export type AggregateEmployee = {
   _count: EmployeeCountAggregateOutputType | null
+  _avg: EmployeeAvgAggregateOutputType | null
+  _sum: EmployeeSumAggregateOutputType | null
   _min: EmployeeMinAggregateOutputType | null
   _max: EmployeeMaxAggregateOutputType | null
+}
+
+export type EmployeeAvgAggregateOutputType = {
+  version: number | null
+}
+
+export type EmployeeSumAggregateOutputType = {
+  version: number | null
 }
 
 export type EmployeeMinAggregateOutputType = {
@@ -35,6 +45,7 @@ export type EmployeeMinAggregateOutputType = {
   anonymizedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  version: number | null
 }
 
 export type EmployeeMaxAggregateOutputType = {
@@ -48,6 +59,7 @@ export type EmployeeMaxAggregateOutputType = {
   anonymizedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  version: number | null
 }
 
 export type EmployeeCountAggregateOutputType = {
@@ -62,9 +74,18 @@ export type EmployeeCountAggregateOutputType = {
   anonymizedAt: number
   createdAt: number
   updatedAt: number
+  version: number
   _all: number
 }
 
+
+export type EmployeeAvgAggregateInputType = {
+  version?: true
+}
+
+export type EmployeeSumAggregateInputType = {
+  version?: true
+}
 
 export type EmployeeMinAggregateInputType = {
   id?: true
@@ -77,6 +98,7 @@ export type EmployeeMinAggregateInputType = {
   anonymizedAt?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
 }
 
 export type EmployeeMaxAggregateInputType = {
@@ -90,6 +112,7 @@ export type EmployeeMaxAggregateInputType = {
   anonymizedAt?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
 }
 
 export type EmployeeCountAggregateInputType = {
@@ -104,6 +127,7 @@ export type EmployeeCountAggregateInputType = {
   anonymizedAt?: true
   createdAt?: true
   updatedAt?: true
+  version?: true
   _all?: true
 }
 
@@ -145,6 +169,18 @@ export type EmployeeAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: EmployeeAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: EmployeeSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: EmployeeMinAggregateInputType
@@ -175,6 +211,8 @@ export type EmployeeGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   _count?: EmployeeCountAggregateInputType | true
+  _avg?: EmployeeAvgAggregateInputType
+  _sum?: EmployeeSumAggregateInputType
   _min?: EmployeeMinAggregateInputType
   _max?: EmployeeMaxAggregateInputType
 }
@@ -191,7 +229,10 @@ export type EmployeeGroupByOutputType = {
   anonymizedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  version: number
   _count: EmployeeCountAggregateOutputType | null
+  _avg: EmployeeAvgAggregateOutputType | null
+  _sum: EmployeeSumAggregateOutputType | null
   _min: EmployeeMinAggregateOutputType | null
   _max: EmployeeMaxAggregateOutputType | null
 }
@@ -226,6 +267,7 @@ export type EmployeeWhereInput = {
   anonymizedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
+  version?: Prisma.IntFilter<"Employee"> | number
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   unitMemberships?: Prisma.UnitMembershipListRelationFilter
@@ -243,6 +285,7 @@ export type EmployeeOrderByWithRelationInput = {
   anonymizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   account?: Prisma.AccountOrderByWithRelationInput
   unitMemberships?: Prisma.UnitMembershipOrderByRelationAggregateInput
@@ -264,6 +307,7 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   anonymizedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
+  version?: Prisma.IntFilter<"Employee"> | number
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   unitMemberships?: Prisma.UnitMembershipListRelationFilter
@@ -281,9 +325,12 @@ export type EmployeeOrderByWithAggregationInput = {
   anonymizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   _count?: Prisma.EmployeeCountOrderByAggregateInput
+  _avg?: Prisma.EmployeeAvgOrderByAggregateInput
   _max?: Prisma.EmployeeMaxOrderByAggregateInput
   _min?: Prisma.EmployeeMinOrderByAggregateInput
+  _sum?: Prisma.EmployeeSumOrderByAggregateInput
 }
 
 export type EmployeeScalarWhereWithAggregatesInput = {
@@ -301,6 +348,7 @@ export type EmployeeScalarWhereWithAggregatesInput = {
   anonymizedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
+  version?: Prisma.IntWithAggregatesFilter<"Employee"> | number
 }
 
 export type EmployeeCreateInput = {
@@ -314,6 +362,7 @@ export type EmployeeCreateInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
   account?: Prisma.AccountCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutEmployeeInput
@@ -331,6 +380,7 @@ export type EmployeeUncheckedCreateInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutEmployeeInput
 }
@@ -346,6 +396,7 @@ export type EmployeeUpdateInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
   account?: Prisma.AccountUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutEmployeeNestedInput
@@ -363,6 +414,7 @@ export type EmployeeUncheckedUpdateInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUncheckedUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutEmployeeNestedInput
 }
@@ -379,6 +431,7 @@ export type EmployeeCreateManyInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
 }
 
 export type EmployeeUpdateManyMutationInput = {
@@ -392,6 +445,7 @@ export type EmployeeUpdateManyMutationInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type EmployeeUncheckedUpdateManyInput = {
@@ -406,6 +460,7 @@ export type EmployeeUncheckedUpdateManyInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type EmployeeListRelationFilter = {
@@ -435,6 +490,11 @@ export type EmployeeCountOrderByAggregateInput = {
   anonymizedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type EmployeeAvgOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type EmployeeMaxOrderByAggregateInput = {
@@ -448,6 +508,7 @@ export type EmployeeMaxOrderByAggregateInput = {
   anonymizedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
 }
 
 export type EmployeeMinOrderByAggregateInput = {
@@ -461,6 +522,11 @@ export type EmployeeMinOrderByAggregateInput = {
   anonymizedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type EmployeeSumOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type EmployeeScalarRelationFilter = {
@@ -553,6 +619,7 @@ export type EmployeeCreateWithoutOrganizationInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   account?: Prisma.AccountCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutEmployeeInput
 }
@@ -568,6 +635,7 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutEmployeeInput
 }
@@ -613,6 +681,7 @@ export type EmployeeScalarWhereInput = {
   anonymizedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
+  version?: Prisma.IntFilter<"Employee"> | number
 }
 
 export type EmployeeCreateWithoutAccountInput = {
@@ -626,6 +695,7 @@ export type EmployeeCreateWithoutAccountInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
   unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutEmployeeInput
 }
@@ -642,6 +712,7 @@ export type EmployeeUncheckedCreateWithoutAccountInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
@@ -672,6 +743,7 @@ export type EmployeeUpdateWithoutAccountInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
   unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutEmployeeNestedInput
 }
@@ -688,6 +760,7 @@ export type EmployeeUncheckedUpdateWithoutAccountInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
@@ -702,6 +775,7 @@ export type EmployeeCreateWithoutUnitMembershipsInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
   account?: Prisma.AccountCreateNestedOneWithoutEmployeeInput
 }
@@ -718,6 +792,7 @@ export type EmployeeUncheckedCreateWithoutUnitMembershipsInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutEmployeeInput
 }
 
@@ -748,6 +823,7 @@ export type EmployeeUpdateWithoutUnitMembershipsInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
   account?: Prisma.AccountUpdateOneWithoutEmployeeNestedInput
 }
@@ -764,6 +840,7 @@ export type EmployeeUncheckedUpdateWithoutUnitMembershipsInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUncheckedUpdateOneWithoutEmployeeNestedInput
 }
 
@@ -778,6 +855,7 @@ export type EmployeeCreateManyOrganizationInput = {
   anonymizedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  version?: number
 }
 
 export type EmployeeUpdateWithoutOrganizationInput = {
@@ -791,6 +869,7 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutEmployeeNestedInput
 }
@@ -806,6 +885,7 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUncheckedUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutEmployeeNestedInput
 }
@@ -821,6 +901,7 @@ export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -866,6 +947,7 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   anonymizedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   account?: boolean | Prisma.Employee$accountArgs<ExtArgs>
   unitMemberships?: boolean | Prisma.Employee$unitMembershipsArgs<ExtArgs>
@@ -884,6 +966,7 @@ export type EmployeeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   anonymizedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employee"]>
 
@@ -899,6 +982,7 @@ export type EmployeeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   anonymizedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employee"]>
 
@@ -914,9 +998,10 @@ export type EmployeeSelectScalar = {
   anonymizedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  version?: boolean
 }
 
-export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "firstName" | "lastName" | "workEmail" | "jobTitle" | "workSchedule" | "status" | "anonymizedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
+export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "firstName" | "lastName" | "workEmail" | "jobTitle" | "workSchedule" | "status" | "anonymizedAt" | "createdAt" | "updatedAt" | "version", ExtArgs["result"]["employee"]>
 export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   account?: boolean | Prisma.Employee$accountArgs<ExtArgs>
@@ -949,6 +1034,10 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     anonymizedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    /**
+     * Licznik wersji zasobu w zdarzeniach (ADR-0105), rośnie przy każdym zdarzeniu tego zasobu
+     */
+    version: number
   }, ExtArgs["result"]["employee"]>
   composites: {}
 }
@@ -1386,6 +1475,7 @@ export interface EmployeeFieldRefs {
   readonly anonymizedAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Employee", 'DateTime'>
+  readonly version: Prisma.FieldRef<"Employee", 'Int'>
 }
     
 

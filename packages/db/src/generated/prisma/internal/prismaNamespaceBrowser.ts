@@ -326,7 +326,8 @@ export const OrganizationScalarFieldEnum = {
   suspendedAt: 'suspendedAt',
   offboardingStartedAt: 'offboardingStartedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  version: 'version'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -359,7 +360,8 @@ export const EmployeeScalarFieldEnum = {
   status: 'status',
   anonymizedAt: 'anonymizedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  version: 'version'
 } as const
 
 export type EmployeeScalarFieldEnum = (typeof EmployeeScalarFieldEnum)[keyof typeof EmployeeScalarFieldEnum]
@@ -408,7 +410,8 @@ export const OrganizationUnitScalarFieldEnum = {
   type: 'type',
   status: 'status',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  version: 'version'
 } as const
 
 export type OrganizationUnitScalarFieldEnum = (typeof OrganizationUnitScalarFieldEnum)[keyof typeof OrganizationUnitScalarFieldEnum]
@@ -549,6 +552,7 @@ export type AppAccessScalarFieldEnum = (typeof AppAccessScalarFieldEnum)[keyof t
 export const OutboxEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  source: 'source',
   type: 'type',
   version: 'version',
   resourceType: 'resourceType',
