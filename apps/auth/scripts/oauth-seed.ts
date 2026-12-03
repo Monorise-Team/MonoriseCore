@@ -8,7 +8,12 @@
  * Adresy produktów można zmienić zmiennymi środowiskowymi (domyślnie lokalne *.localhost).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { AUDIT_WRITE_SCOPE, EVENTS_PUBLISH_SCOPE, NOTIFICATIONS_SEND_SCOPE } from "@core/contracts";
+import {
+  AUDIT_WRITE_SCOPE,
+  EMPLOYEES_SYNC_SCOPE,
+  EVENTS_PUBLISH_SCOPE,
+  NOTIFICATIONS_SEND_SCOPE,
+} from "@core/contracts";
 import { db } from "../src/server/db";
 import {
   BASE_PRODUCT_MACHINE_SCOPES,
@@ -118,6 +123,8 @@ const secrets = await ensureFirstPartyClients({
         EVENTS_PUBLISH_SCOPE,
         AUDIT_WRITE_SCOPE,
         NOTIFICATIONS_SEND_SCOPE,
+        // Tylko produkt kadrowy zatrudnia i zmienia pracowników w Core (ADR-0106)
+        EMPLOYEES_SYNC_SCOPE,
       ],
     },
     {

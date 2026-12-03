@@ -14,6 +14,9 @@ import {
   EVENTS_READ_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   AUDIT_WRITE_SCOPE,
+  EMPLOYEES_SYNC_SCOPE,
+  HrCreateEmployee,
+  HrUpdateEmployee,
   CreateProductAuditEntry,
   PublishProductEventsRequest,
   ProductEventsQuery,
@@ -1212,6 +1215,108 @@ export function buildServer({
     return serializeEmployee({ ...created, account: null });
   });
 
+  type EmployeeChangedField = "firstName" | "lastName" | "workEmail" | "jobTitle" | "workSchedule" | "status";
+
+  /**
+   * Wspólna zmiana pracownika dla Portalu (token osoby, `core.employees.manage`) i produktu kadrowego
+   * (`core:employees.sync`, ADR-0106): walidacja, zapis z wersją zasobu, zdarzenie `organization.employee.updated`
+   * i nazwa konta logowania. `authorize` sprawdza dostęp, gdy wiadomo już, że pracownik istnieje; `audit` zapisuje
+   * wpis dziennika tylko przy faktycznej zmianie.
+   */
+  async function updateEmployeeRecord(
+    tx: Tx,
+    organizationId: string,
+    employeeId: string,
+    body: UpdateEmployee & { status?: "ACTIVE" | "FORMER" },
+    hooks: {
+      authorize: () => Promise<void>;
+      audit: (employeeId: string, fields: EmployeeChangedField[]) => Promise<void>;
+    },
+  ) {
+    const employee = await tx.employee.findUnique({
+      where: { id: employeeId },
+      include: { account: { select: { id: true, status: true, normalizedEmail: true } } },
+    });
+    if (!employee) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono pracownika");
+
+    await hooks.authorize();
+
+    if (employee.status === "ANONYMIZED") {
+      throw new ApiFailure(409, "CONFLICT", "Nie można edytować zanonimizowanego pracownika");
+    }
+
+    let nextWorkEmail = employee.workEmail;
+    if (body.workEmail !== undefined) {
+      if (employee.account !== null) {
+        const accountNormalized = normalizeEmail(employee.account.normalizedEmail);
+        if (body.workEmail === null || normalizeEmail(body.workEmail) !== accountNormalized) {
+          throw new ApiFailure(
+            409,
+            "CONFLICT",
+            "Nie można zmienić służbowego adresu e-mail pracownika powiązanego z kontem logowania",
+          );
+        }
+        nextWorkEmail = accountNormalized;
+      } else if (body.workEmail === null) {
+        nextWorkEmail = null;
+      } else {
+        nextWorkEmail = await validateOrganizationWorkEmail(tx, organizationId, body.workEmail, employee.id);
+      }
+    }
+
+    const nextFirstName = body.firstName ?? employee.firstName;
+    const nextLastName = body.lastName ?? employee.lastName;
+    const nextJobTitle = body.jobTitle !== undefined ? body.jobTitle : employee.jobTitle;
+    const nextStatus = body.status ?? employee.status;
+    const currentWorkSchedule = serializeWorkSchedule(employee.workSchedule);
+    const nextWorkSchedule = body.workSchedule !== undefined ? body.workSchedule : currentWorkSchedule;
+    const workScheduleChanged = !workScheduleEquals(currentWorkSchedule, nextWorkSchedule);
+
+    const changedFields: EmployeeChangedField[] = [];
+    if (nextFirstName !== employee.firstName) changedFields.push("firstName");
+    if (nextLastName !== employee.lastName) changedFields.push("lastName");
+    if (nextWorkEmail !== employee.workEmail) changedFields.push("workEmail");
+    if (nextJobTitle !== employee.jobTitle) changedFields.push("jobTitle");
+    if (workScheduleChanged) changedFields.push("workSchedule");
+    if (nextStatus !== employee.status) changedFields.push("status");
+
+    if (changedFields.length === 0) {
+      return serializeEmployee(employee);
+    }
+
+    const saved = await tx.employee.update({
+      where: { id: employee.id },
+      data: {
+        ...(nextFirstName !== employee.firstName ? { firstName: nextFirstName } : {}),
+        ...(nextLastName !== employee.lastName ? { lastName: nextLastName } : {}),
+        ...(nextWorkEmail !== employee.workEmail ? { workEmail: nextWorkEmail } : {}),
+        ...(nextJobTitle !== employee.jobTitle ? { jobTitle: nextJobTitle } : {}),
+        ...(workScheduleChanged ? { workSchedule: nextWorkSchedule === null ? Prisma.DbNull : nextWorkSchedule } : {}),
+        ...(nextStatus !== employee.status ? { status: nextStatus } : {}),
+        version: { increment: 1 },
+      },
+      include: { account: { select: { id: true, status: true } } },
+    });
+
+    await emitCoreEvent(
+      tx,
+      organizationEmployeeUpdated,
+      { organizationId, resourceType: "employee", resourceId: saved.id, resourceVersion: saved.version },
+      { status: saved.status, changed: changedFields },
+    );
+
+    const nameChanged = nextFirstName !== employee.firstName || nextLastName !== employee.lastName;
+    if (employee.account !== null && nameChanged) {
+      await tx.authUser.update({
+        where: { id: employee.account.id },
+        data: { name: `${nextFirstName} ${nextLastName}` },
+      });
+    }
+
+    await hooks.audit(saved.id, changedFields);
+    return serializeEmployee(saved);
+  }
+
   app.route({
     method: ROUTES.updateEmployee.method,
     url: toFastifyPath(ROUTES.updateEmployee.path),
@@ -1220,101 +1325,21 @@ export function buildServer({
       const params = parseInput(EmployeeIdParams, request.params);
       const body = parseInput(UpdateEmployee, request.body);
 
-      const updated = await withOrganization(db, who.organizationId, async (tx) => {
-        const employee = await tx.employee.findUnique({
-          where: { id: params.employeeId },
-          include: { account: { select: { id: true, status: true, normalizedEmail: true } } },
-        });
-        if (!employee) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono pracownika");
-
-        const snapshot = await loadPermissionSnapshot(tx, who);
-        assertCorePermission(snapshot, CORE_PERMISSIONS.keys["employees.manage"], {});
-
-        if (employee.status === "ANONYMIZED") {
-          throw new ApiFailure(409, "CONFLICT", "Nie można edytować zanonimizowanego pracownika");
-        }
-
-        let nextWorkEmail = employee.workEmail;
-        if (body.workEmail !== undefined) {
-          if (employee.account !== null) {
-            const accountNormalized = normalizeEmail(employee.account.normalizedEmail);
-            if (body.workEmail === null || normalizeEmail(body.workEmail) !== accountNormalized) {
-              throw new ApiFailure(
-                409,
-                "CONFLICT",
-                "Nie można zmienić służbowego adresu e-mail pracownika powiązanego z kontem logowania",
-              );
-            }
-            nextWorkEmail = accountNormalized;
-          } else if (body.workEmail === null) {
-            nextWorkEmail = null;
-          } else {
-            nextWorkEmail = await validateOrganizationWorkEmail(tx, who.organizationId, body.workEmail, employee.id);
-          }
-        }
-
-        const nextFirstName = body.firstName ?? employee.firstName;
-        const nextLastName = body.lastName ?? employee.lastName;
-        const nextJobTitle = body.jobTitle !== undefined ? body.jobTitle : employee.jobTitle;
-        const currentWorkSchedule = serializeWorkSchedule(employee.workSchedule);
-        const nextWorkSchedule = body.workSchedule !== undefined ? body.workSchedule : currentWorkSchedule;
-        const workScheduleChanged = !workScheduleEquals(currentWorkSchedule, nextWorkSchedule);
-
-        const changedFields: ("firstName" | "lastName" | "workEmail" | "jobTitle" | "workSchedule")[] = [];
-        if (nextFirstName !== employee.firstName) changedFields.push("firstName");
-        if (nextLastName !== employee.lastName) changedFields.push("lastName");
-        if (nextWorkEmail !== employee.workEmail) changedFields.push("workEmail");
-        if (nextJobTitle !== employee.jobTitle) changedFields.push("jobTitle");
-        if (workScheduleChanged) changedFields.push("workSchedule");
-
-        if (changedFields.length === 0) {
-          return serializeEmployee(employee);
-        }
-
-        const saved = await tx.employee.update({
-          where: { id: employee.id },
-          data: {
-            ...(nextFirstName !== employee.firstName ? { firstName: nextFirstName } : {}),
-            ...(nextLastName !== employee.lastName ? { lastName: nextLastName } : {}),
-            ...(nextWorkEmail !== employee.workEmail ? { workEmail: nextWorkEmail } : {}),
-            ...(nextJobTitle !== employee.jobTitle ? { jobTitle: nextJobTitle } : {}),
-            ...(workScheduleChanged
-              ? { workSchedule: nextWorkSchedule === null ? Prisma.DbNull : nextWorkSchedule }
-              : {}),
-            version: { increment: 1 },
+      const updated = await withOrganization(db, who.organizationId, (tx) =>
+        updateEmployeeRecord(tx, who.organizationId, params.employeeId, body, {
+          authorize: async () => {
+            const snapshot = await loadPermissionSnapshot(tx, who);
+            assertCorePermission(snapshot, CORE_PERMISSIONS.keys["employees.manage"], {});
           },
-          include: { account: { select: { id: true, status: true } } },
-        });
-
-        await emitCoreEvent(
-          tx,
-          organizationEmployeeUpdated,
-          {
-            organizationId: who.organizationId,
-            resourceType: "employee",
-            resourceId: saved.id,
-            resourceVersion: saved.version,
-          },
-          { status: saved.status, changed: changedFields },
-        );
-
-        const nameChanged = nextFirstName !== employee.firstName || nextLastName !== employee.lastName;
-        if (employee.account !== null && nameChanged) {
-          await tx.authUser.update({
-            where: { id: employee.account.id },
-            data: { name: `${nextFirstName} ${nextLastName}` },
-          });
-        }
-
-        await writeAudit(tx, request, who, {
-          action: "employee.updated",
-          resourceType: "employee",
-          resourceId: saved.id,
-          metadata: { fields: changedFields },
-        });
-
-        return serializeEmployee(saved);
-      });
+          audit: (employeeId, fields) =>
+            writeAudit(tx, request, who, {
+              action: "employee.updated",
+              resourceType: "employee",
+              resourceId: employeeId,
+              metadata: { fields },
+            }),
+        }),
+      );
 
       return send(request, updated);
     },
@@ -2843,6 +2868,137 @@ export function buildServer({
         void reply.header(IDEMPOTENCY_REPLAYED_HEADER, "true");
       }
       return reply.status(outcome.status).send(outcome.body);
+    },
+  });
+
+  // ── Zmiany kadrowe z produktu kadrowego (core:employees.sync, ADR-0106) ─────────────────────────
+  async function productForMachineClient(clientId: string) {
+    const product = await db.product.findUnique({
+      where: { registrationClientId: clientId },
+      select: { id: true, key: true },
+    });
+    if (!product) {
+      throw new ApiFailure(403, "PERMISSION_DENIED", "Ten klient nie jest przypisany do żadnego produktu");
+    }
+    return product;
+  }
+
+  async function assertProductWriteAccess(tx: Tx, organizationId: string, productId: string, now: Date) {
+    if (!(await hasActiveEntitlementForWrite(tx, organizationId, productId, now))) {
+      throw new ApiFailure(403, "PERMISSION_DENIED", "Firma nie ma aktywnego dostępu do tego produktu");
+    }
+  }
+
+  app.route({
+    method: ROUTES.createHrEmployee.method,
+    url: toFastifyPath(ROUTES.createHrEmployee.path),
+    config: { idempotent: true },
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, EMPLOYEES_SYNC_SCOPE);
+      const idempotencyKey = parseIdempotencyKeyHeader(extractIdempotencyKeyHeader(request));
+      const params = parseInput(OrganizationIdParams, request.params);
+      const product = await productForMachineClient(machine.clientId);
+
+      const runCreate = async (tx: Tx, now: Date) => {
+        const body = parseInput(HrCreateEmployee, request.body);
+        await assertProductWriteAccess(tx, params.organizationId, product.id, now);
+        const workEmail =
+          body.workEmail !== undefined
+            ? await validateOrganizationWorkEmail(tx, params.organizationId, body.workEmail)
+            : null;
+        const created = await tx.employee.create({
+          data: {
+            id: uuidv7(),
+            organizationId: params.organizationId,
+            firstName: body.firstName,
+            lastName: body.lastName,
+            workEmail,
+            jobTitle: body.jobTitle ?? null,
+            ...(body.workSchedule ? { workSchedule: body.workSchedule } : {}),
+          },
+        });
+        await emitCoreEvent(
+          tx,
+          organizationEmployeeCreated,
+          {
+            organizationId: params.organizationId,
+            resourceType: "employee",
+            resourceId: created.id,
+            resourceVersion: created.version,
+          },
+          { status: created.status, changed: [] },
+        );
+        await writeProductAudit(tx, {
+          organizationId: params.organizationId,
+          productId: product.id,
+          actorAccountId: null,
+          action: "employee.created",
+          resourceType: "employee",
+          resourceId: created.id,
+          metadata: {},
+          requestId: request.id,
+        });
+        return serializeEmployee({ ...created, account: null });
+      };
+
+      if (idempotencyKey === null) {
+        const created = await withOrganization(db, params.organizationId, (tx) => runCreate(tx, getNow()));
+        return reply.status(ROUTES.createHrEmployee.successStatus).send(send(request, created));
+      }
+
+      const routeParams =
+        request.params && typeof request.params === "object" ? (request.params as Record<string, unknown>) : undefined;
+      const outcome = await executeWithIdempotency({
+        db,
+        organizationId: params.organizationId,
+        principal: clientPrincipal(machine.clientId),
+        key: idempotencyKey,
+        method: ROUTES.createHrEmployee.method,
+        pathTemplate: ROUTES.createHrEmployee.path,
+        body: request.body,
+        params: routeParams,
+        getNow,
+        run: async (tx, now) => ({
+          status: ROUTES.createHrEmployee.successStatus,
+          body: send(request, await runCreate(tx, now)),
+        }),
+      });
+      if (outcome.replayed) {
+        void reply.header(IDEMPOTENCY_REPLAYED_HEADER, "true");
+      }
+      return reply.status(outcome.status).send(outcome.body);
+    },
+  });
+
+  app.route({
+    method: ROUTES.updateHrEmployee.method,
+    url: toFastifyPath(ROUTES.updateHrEmployee.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, EMPLOYEES_SYNC_SCOPE);
+      const params = parseInput(OrganizationIdParams.extend(EmployeeIdParams.shape), request.params);
+      const product = await productForMachineClient(machine.clientId);
+      const body = parseInput(HrUpdateEmployee, request.body);
+
+      // Dostęp firmy sprawdzamy przed szukaniem pracownika, żeby produkt bez dostępu nie poznał, kto istnieje
+      const updated = await withOrganization(db, params.organizationId, async (tx) => {
+        await assertProductWriteAccess(tx, params.organizationId, product.id, getNow());
+        return updateEmployeeRecord(tx, params.organizationId, params.employeeId, body, {
+          authorize: async () => {},
+          audit: async (employeeId, fields) => {
+            await writeProductAudit(tx, {
+              organizationId: params.organizationId,
+              productId: product.id,
+              actorAccountId: null,
+              action: "employee.updated",
+              resourceType: "employee",
+              resourceId: employeeId,
+              metadata: { fields },
+              requestId: request.id,
+            });
+          },
+        });
+      });
+      return send(request, updated);
     },
   });
 

@@ -21,6 +21,9 @@ import {
   EVENTS_READ_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   AUDIT_WRITE_SCOPE,
+  EMPLOYEES_SYNC_SCOPE,
+  HrCreateEmployee,
+  HrUpdateEmployee,
   CreateProductAuditEntry,
   ProductAuditLogResult,
   PublishProductEventsRequest,
@@ -1876,6 +1879,69 @@ export const ROUTES = {
     dataSchema: ProductAuditLogResult,
     responseSchemaName: "ProductAuditLogResultResponse",
     responseDescription: "Identyfikator i czas zapisanego wpisu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createHrEmployee: {
+    method: "POST",
+    path: `${API_PREFIX}/organizations/{organizationId}/hr/employees`,
+    operationId: "createHrEmployee",
+    tag: "People",
+    summary: "Zatrudnienie pracownika z produktu kadrowego",
+    description:
+      "Endpoint maszynowy tylko dla produktu kadrowego (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:employees.sync`, obsługuje nagłówek `Idempotency-Key`, ADR-0106). Tworzy pracownika bez konta: imię, " +
+      "nazwisko, stanowisko, grafik i opcjonalny służbowy e-mail w zweryfikowanej domenie firmy (`422`). Firma musi " +
+      "mieć aktywny dostęp do produktu (`403`). Zapisuje wpis w dzienniku firmy (`actorType = PRODUCT`) i zdarzenie " +
+      "`organization.employee.created`; zaproszenie wysyła Portal.",
+    auth: { scheme: "productOAuth", scopes: [EMPLOYEES_SYNC_SCOPE] },
+    successStatus: 201,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM],
+    requestBodySchemaName: "HrCreateEmployee",
+    requestBodySchema: HrCreateEmployee,
+    requestBodyDescription: "Dane zatrudnianego pracownika.",
+    dataSchemaName: "Employee",
+    dataSchema: Employee,
+    responseSchemaName: "EmployeeResponse",
+    responseDescription: "Utworzony pracownik.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  updateHrEmployee: {
+    method: "PATCH",
+    path: `${API_PREFIX}/organizations/{organizationId}/hr/employees/{employeeId}`,
+    operationId: "updateHrEmployee",
+    tag: "People",
+    summary: "Zmiana pracownika z produktu kadrowego",
+    description:
+      "Endpoint maszynowy tylko dla produktu kadrowego (zakres `core:employees.sync`, ADR-0106). Zmienia imię, " +
+      "nazwisko, stanowisko, grafik `workSchedule` i status zatrudnienia (`ACTIVE`/`FORMER`; koniec umowy to " +
+      "`FORMER`). Nie zmienia konta: koniec umowy nie wyłącza logowania, Portal pokazuje podpowiedź. Zanonimizowany " +
+      "pracownik daje `409`, nieznany `404`, firma bez aktywnego dostępu `403`. Zmiana bez efektu niczego nie zapisuje; " +
+      "inaczej wpis w dzienniku (`actorType = PRODUCT`) i zdarzenie `organization.employee.updated`.",
+    auth: { scheme: "productOAuth", scopes: [EMPLOYEES_SYNC_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, EMPLOYEE_ID_PARAM],
+    requestBodySchemaName: "HrUpdateEmployee",
+    requestBodySchema: HrUpdateEmployee,
+    requestBodyDescription: "Zmieniane pola pracownika.",
+    dataSchemaName: "Employee",
+    dataSchema: Employee,
+    responseSchemaName: "EmployeeResponse",
+    responseDescription: "Pracownik po zmianie.",
     errors: {
       401: ["UNAUTHENTICATED"],
       403: ["PERMISSION_DENIED"],
