@@ -42,6 +42,8 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "organization.domain.verified": "Zweryfikowano domenę firmy",
   "organization.domain.removed": "Usunięto domenę firmy",
   "organization.domain.primary_changed": "Zmieniono główną domenę firmy",
+  "organization.day_off.created": "Dodano dzień wolny firmy",
+  "organization.day_off.deleted": "Usunięto dzień wolny firmy",
   "employee.created": "Dodano pracownika",
   "employee.updated": "Zaktualizowano dane pracownika",
   "account.deactivated": "Wyłączono konto pracownika",

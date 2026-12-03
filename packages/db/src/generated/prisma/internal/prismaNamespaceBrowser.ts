@@ -65,6 +65,7 @@ export const ModelName = {
   AuthOAuthClientAssertion: 'AuthOAuthClientAssertion',
   Organization: 'Organization',
   OrganizationDomain: 'OrganizationDomain',
+  OrganizationDayOff: 'OrganizationDayOff',
   Employee: 'Employee',
   Account: 'Account',
   Invitation: 'Invitation',
@@ -347,6 +348,18 @@ export const OrganizationDomainScalarFieldEnum = {
 } as const
 
 export type OrganizationDomainScalarFieldEnum = (typeof OrganizationDomainScalarFieldEnum)[keyof typeof OrganizationDomainScalarFieldEnum]
+
+
+export const OrganizationDayOffScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  date: 'date',
+  name: 'name',
+  createdAt: 'createdAt',
+  createdByAccountId: 'createdByAccountId'
+} as const
+
+export type OrganizationDayOffScalarFieldEnum = (typeof OrganizationDayOffScalarFieldEnum)[keyof typeof OrganizationDayOffScalarFieldEnum]
 
 
 export const EmployeeScalarFieldEnum = {

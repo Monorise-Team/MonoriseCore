@@ -6,16 +6,19 @@ import {
   AuditLogEntry,
   AuditResourceIdFilter,
   AuditResourceTypeFilter,
+  CalendarYear,
   CreateAppAccess,
   CreateEmployee,
   CreateInvitation,
   CreateNotification,
+  CreateOrganizationDayOff,
   CreateOrganizationDomain,
   CreateRole,
   CreateRoleAssignment,
   CreateUnit,
   DEFAULT_PAGE_LIMIT,
   DIRECTORY_READ_SCOPE,
+  DirectoryCalendar,
   DirectoryEmployee,
   DirectoryOrganization,
   EVENTS_READ_SCOPE,
@@ -50,6 +53,8 @@ import {
   NotificationResult,
   NOTIFICATIONS_SEND_SCOPE,
   Organization,
+  OrganizationCalendar,
+  OrganizationDayOff,
   OrganizationDomain,
   OrganizationOwner,
   PageCursor,
@@ -288,6 +293,22 @@ const DOMAIN_ID_PARAM: ParameterDefinition = {
   required: true,
   description: "Identyfikator domeny firmy (UUID v7).",
   schema: UuidParam,
+};
+
+const DAY_OFF_ID_PARAM: ParameterDefinition = {
+  name: "dayOffId",
+  in: "path",
+  required: true,
+  description: "Identyfikator dnia wolnego firmy (UUID v7).",
+  schema: UuidParam,
+};
+
+const CALENDAR_YEAR_PARAM: ParameterDefinition = {
+  name: "year",
+  in: "query",
+  required: true,
+  description: "Rok kalendarzowy w formacie czterocyfrowym (np. `2026`).",
+  schema: CalendarYear,
 };
 
 const ORGANIZATION_ID_PARAM: ParameterDefinition = {
@@ -619,6 +640,83 @@ export const ROUTES = {
       403: ["PERMISSION_DENIED"],
       404: ["NOT_FOUND"],
       409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  getOrganizationCalendar: {
+    method: "GET",
+    path: `${API_PREFIX}/organization/calendar`,
+    operationId: "getOrganizationCalendar",
+    tag: "Organization",
+    summary: "Pobierz roczny kalendarz dni wolnych firmy",
+    description:
+      "Zwraca posortowaną listę polskich świąt ustawowych (`STATUTORY`) i dni wolnych wyznaczonych przez firmę " +
+      "(`COMPANY_DAY_OFF`, z polem `id`) w podanym roku oraz listę świąt ustawowych przypadających w sobotę " +
+      "(`weekendHolidays`, podpowiedź dla Portalu z art. 130 § 2 KP, ADR-0107). Dostępny dla każdego aktywnego " +
+      "pracownika firmy.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    parameters: [CALENDAR_YEAR_PARAM],
+    dataSchemaName: "OrganizationCalendar",
+    dataSchema: OrganizationCalendar,
+    responseSchemaName: "OrganizationCalendarResponse",
+    responseDescription: "Roczny kalendarz dni wolnych firmy wraz ze świętami przypadającymi w sobotę.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createOrganizationDayOff: {
+    method: "POST",
+    path: `${API_PREFIX}/organization/days-off`,
+    operationId: "createOrganizationDayOff",
+    tag: "Organization",
+    summary: "Dodaj dzień wolny firmy",
+    description:
+      "Wyznacza dodatkowy dzień wolny obowiązujący wszystkich pracowników firmy (ADR-0107), np. w zamian za święto " +
+      "przypadające w sobotę. Zwraca `409 CONFLICT`, gdy podana data jest już dniem wolnym firmy, zapisuje wpis " +
+      "w dzienniku (`organization.day_off.created`) i publikuje zdarzenie `organization.calendar.updated`. " +
+      "Wymaga uprawnienia `core.organization.manage` w zakresie całej firmy albo roli Ownera.",
+    auth: "bearer",
+    successStatus: 201,
+    envelope: true,
+    requestBodySchemaName: "CreateOrganizationDayOff",
+    requestBodySchema: CreateOrganizationDayOff,
+    requestBodyDescription: "Data (`RRRR-MM-DD`) oraz nazwa dnia wolnego firmy.",
+    dataSchemaName: "OrganizationDayOff",
+    dataSchema: OrganizationDayOff,
+    responseSchemaName: "OrganizationDayOffResponse",
+    responseDescription: "Utworzony dzień wolny firmy.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  deleteOrganizationDayOff: {
+    method: "DELETE",
+    path: `${API_PREFIX}/organization/days-off/{dayOffId}`,
+    operationId: "deleteOrganizationDayOff",
+    tag: "Organization",
+    summary: "Usuń dzień wolny firmy",
+    description:
+      "Usuwa wcześniej wyznaczony dzień wolny firmy (ADR-0107), zapisuje wpis w dzienniku " +
+      "(`organization.day_off.deleted`) i publikuje zdarzenie `organization.calendar.updated`. " +
+      "Wymaga uprawnienia `core.organization.manage` w zakresie całej firmy albo roli Ownera.",
+    auth: "bearer",
+    successStatus: 204,
+    envelope: false,
+    parameters: [DAY_OFF_ID_PARAM],
+    responseDescription: "Dzień wolny firmy został usunięty.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },
@@ -1600,6 +1698,43 @@ export const ROUTES = {
     dataSchema: DirectoryOrganization,
     responseSchemaName: "DirectoryOrganizationResponse",
     responseDescription: "Podstawowe dane firmy wraz ze strefą czasową IANA.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  getProductDirectoryCalendar: {
+    method: "GET",
+    path: `${API_PREFIX}/products/{productKey}/directory/calendar`,
+    operationId: "getProductDirectoryCalendar",
+    tag: "Directory",
+    summary: "Roczny kalendarz dni wolnych firmy dla serwera produktu",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:directory.read`, ADR-0107). Zwraca posortowaną listę polskich świąt ustawowych (`STATUTORY`) " +
+      "oraz dni wolnych wyznaczonych przez firmę (`COMPANY_DAY_OFF`, z polem `id`) we wskazanym roku. " +
+      "Wymaga zgodności klienta produktu oraz aktywnego dostępu firmy (`Entitlement`). Działa pod RLS.",
+    auth: { scheme: "productOAuth", scopes: [DIRECTORY_READ_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    parameters: [
+      PRODUCT_KEY_PARAM,
+      {
+        name: "organizationId",
+        in: "query",
+        required: true,
+        description: "Identyfikator firmy (UUID v7), której kalendarz jest pobierany.",
+        schema: UuidParam,
+      },
+      CALENDAR_YEAR_PARAM,
+    ],
+    dataSchemaName: "DirectoryCalendar",
+    dataSchema: DirectoryCalendar,
+    responseSchemaName: "DirectoryCalendarResponse",
+    responseDescription: "Roczny kalendarz dni wolnych firmy.",
     errors: {
       401: ["UNAUTHENTICATED"],
       403: ["PERMISSION_DENIED"],

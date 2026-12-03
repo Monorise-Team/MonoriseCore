@@ -411,6 +411,7 @@ export const ModelName = {
   AuthOAuthClientAssertion: 'AuthOAuthClientAssertion',
   Organization: 'Organization',
   OrganizationDomain: 'OrganizationDomain',
+  OrganizationDayOff: 'OrganizationDayOff',
   Employee: 'Employee',
   Account: 'Account',
   Invitation: 'Invitation',
@@ -444,7 +445,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1481,6 +1482,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OrganizationDomainCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OrganizationDomainCountAggregateOutputType> | number
+        }
+      }
+    }
+    OrganizationDayOff: {
+      payload: Prisma.$OrganizationDayOffPayload<ExtArgs>
+      fields: Prisma.OrganizationDayOffFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationDayOffFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationDayOffFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationDayOffFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationDayOffFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationDayOffFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationDayOffCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationDayOffCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationDayOffCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationDayOffDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>
+        }
+        update: {
+          args: Prisma.OrganizationDayOffUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationDayOffDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationDayOffUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationDayOffUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationDayOffUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDayOffPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationDayOffAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationDayOff>
+        }
+        groupBy: {
+          args: Prisma.OrganizationDayOffGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDayOffGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationDayOffCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDayOffCountAggregateOutputType> | number
         }
       }
     }
@@ -3103,6 +3178,18 @@ export const OrganizationDomainScalarFieldEnum = {
 export type OrganizationDomainScalarFieldEnum = (typeof OrganizationDomainScalarFieldEnum)[keyof typeof OrganizationDomainScalarFieldEnum]
 
 
+export const OrganizationDayOffScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  date: 'date',
+  name: 'name',
+  createdAt: 'createdAt',
+  createdByAccountId: 'createdByAccountId'
+} as const
+
+export type OrganizationDayOffScalarFieldEnum = (typeof OrganizationDayOffScalarFieldEnum)[keyof typeof OrganizationDayOffScalarFieldEnum]
+
+
 export const EmployeeScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -3993,6 +4080,7 @@ export type GlobalOmitConfig = {
   authOAuthClientAssertion?: Prisma.AuthOAuthClientAssertionOmit
   organization?: Prisma.OrganizationOmit
   organizationDomain?: Prisma.OrganizationDomainOmit
+  organizationDayOff?: Prisma.OrganizationDayOffOmit
   employee?: Prisma.EmployeeOmit
   account?: Prisma.AccountOmit
   invitation?: Prisma.InvitationOmit

@@ -50,6 +50,28 @@ export {
 } from "./notifications.js";
 
 export {
+  CALENDAR_DAY_KINDS,
+  CalendarDate,
+  CalendarDay,
+  CalendarDayKind,
+  CalendarYear,
+  CreateOrganizationDayOff,
+  DirectoryCalendar,
+  easterSunday,
+  isIsoDateSaturday,
+  isValidIsoCalendarDate,
+  MAX_CALENDAR_YEAR,
+  MIN_CALENDAR_YEAR,
+  ORGANIZATION_DAY_OFF_NAME_MAX_LENGTH,
+  OrganizationCalendar,
+  OrganizationDayOff,
+  polishPublicHolidays,
+  polishSaturdayHolidays,
+  WeekendHoliday,
+  type PublicHoliday,
+} from "./calendar.js";
+
+export {
   AccountEventData,
   AppAccessEventData,
   CORE_EVENT_CATALOG,
@@ -57,6 +79,7 @@ export {
   EmployeeCreatedEventData,
   EmployeeUpdatedEventData,
   ORGANIZATION_UPDATED_FIELDS,
+  OrganizationCalendarUpdatedData,
   OrganizationUpdatedData,
   OrganizationUpdatedField,
   UnitEventData,
@@ -67,6 +90,7 @@ export {
   organizationAccountReactivated,
   organizationAppAccessGranted,
   organizationAppAccessRevoked,
+  organizationCalendarUpdated,
   organizationEmployeeAnonymized,
   organizationEmployeeCreated,
   organizationEmployeeUpdated,

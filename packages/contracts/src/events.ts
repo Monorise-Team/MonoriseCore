@@ -8,6 +8,7 @@
 import { defineEvent, defineEventCatalog, organizationPermissionsChanged } from "@monorise-team/events";
 import { productNameSchema } from "@monorise-team/permissions";
 import { z } from "zod";
+import { CalendarYear } from "./calendar.js";
 
 export const ORGANIZATION_UPDATED_FIELDS = ["name", "timeZone", "defaultWorkSchedule"] as const;
 export const OrganizationUpdatedField = z.enum(ORGANIZATION_UPDATED_FIELDS);
@@ -24,6 +25,13 @@ export const OrganizationUpdatedData = z
   })
   .strict();
 export type OrganizationUpdatedData = z.infer<typeof OrganizationUpdatedData>;
+
+export const OrganizationCalendarUpdatedData = z
+  .object({
+    year: CalendarYear,
+  })
+  .strict();
+export type OrganizationCalendarUpdatedData = z.infer<typeof OrganizationCalendarUpdatedData>;
 
 export const UnitEventData = z
   .object({
@@ -84,6 +92,12 @@ export const organizationUpdated = defineEvent({
   type: "organization.updated",
   version: 1,
   data: OrganizationUpdatedData,
+});
+
+export const organizationCalendarUpdated = defineEvent({
+  type: "organization.calendar.updated",
+  version: 1,
+  data: OrganizationCalendarUpdatedData,
 });
 
 export const organizationUnitCreated = defineEvent({
@@ -175,6 +189,7 @@ export { organizationPermissionsChanged };
 /** Pełny katalog zdarzeń publikowanych przez Core (ADR-0100 + ADR-0105). */
 export const CORE_EVENT_CATALOG = defineEventCatalog([
   organizationUpdated,
+  organizationCalendarUpdated,
   organizationUnitCreated,
   organizationUnitUpdated,
   organizationUnitArchived,

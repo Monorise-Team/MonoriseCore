@@ -92,6 +92,7 @@ import {
   organizationAccountReactivated,
   organizationAppAccessGranted,
   organizationAppAccessRevoked,
+  organizationCalendarUpdated,
   organizationEmployeeAnonymized,
   organizationEmployeeCreated,
   organizationEmployeeUpdated,
@@ -1398,7 +1399,7 @@ describe("kontrakty", () => {
     expect(EVENTS_READ_SCOPE).toBe("core:events.read");
     expect(EVENTS_PUBLISH_SCOPE).toBe("core:events.publish");
     expect(AUDIT_WRITE_SCOPE).toBe("core:audit.write");
-    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(16);
+    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(17);
 
     const occurredAt = new Date("2026-12-01T10:00:00.000Z");
     const samples = [
@@ -1410,6 +1411,15 @@ describe("kontrakty", () => {
         resourceVersion: 2,
         occurredAt,
         data: { changed: ["name", "timeZone"] },
+      }),
+      organizationCalendarUpdated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "organization",
+        resourceId: UUID_1,
+        resourceVersion: 3,
+        occurredAt,
+        data: { year: 2026 },
       }),
       organizationUnitCreated.create({
         source: "core",
@@ -1558,6 +1568,8 @@ describe("kontrakty", () => {
     ).toBe(false);
     expect(organizationUpdated.dataSchema.safeParse({ changed: [] }).success).toBe(false);
     expect(organizationUpdated.dataSchema.safeParse({ changed: ["status"] }).success).toBe(false);
+    expect(organizationCalendarUpdated.dataSchema.safeParse({ year: 2026, extra: true }).success).toBe(false);
+    expect(organizationCalendarUpdated.dataSchema.safeParse({ year: 2026.5 }).success).toBe(false);
     expect(organizationEmployeeAnonymized.dataSchema.safeParse({ reason: "gdpr" }).success).toBe(false);
   });
 

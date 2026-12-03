@@ -1,9 +1,11 @@
 import {
+  CalendarYear,
   CORE_PERMISSIONS,
   CreateAppAccess,
   CreateEmployee,
   CreateInvitation,
   CreateNotification,
+  CreateOrganizationDayOff,
   CreateOrganizationDomain,
   CreateRole,
   CreateRoleAssignment,
@@ -101,6 +103,13 @@ import {
   loadPermissionSnapshot,
   toGrantScope,
 } from "./authorization.js";
+import {
+  CalendarError,
+  createOrganizationDayOff,
+  deleteOrganizationDayOff,
+  getDirectoryCalendar,
+  getOrganizationCalendar,
+} from "./calendar.js";
 import {
   addOrganizationDomain,
   commitVerifyOrganizationDomain,
@@ -216,7 +225,23 @@ const AssignmentIdParams = z.object({ assignmentId: z.uuid() });
 const AppAccessIdParams = z.object({ appAccessId: z.uuid() });
 const InvitationIdParams = z.object({ invitationId: z.uuid() });
 const DomainIdParams = z.object({ domainId: z.uuid() });
+const DayOffIdParams = z.object({ dayOffId: z.uuid() });
 const OrganizationIdParams = z.object({ organizationId: z.uuid() });
+const QueryCalendarYear = z.union([
+  CalendarYear,
+  z
+    .string()
+    .regex(/^\d{4}$/, "Podaj czterocyfrowy rok kalendarzowy (np. 2026)")
+    .transform((value) => Number(value))
+    .pipe(CalendarYear),
+]);
+const OrganizationCalendarQuery = z.object({
+  year: QueryCalendarYear,
+});
+const DirectoryCalendarQuery = z.object({
+  organizationId: z.uuid(),
+  year: QueryCalendarYear,
+});
 const ListInvitationsFilter = z.object({ status: InvitationStatus.optional() });
 const PermissionSnapshotQuery = z.object({
   organizationId: z.uuid(),
@@ -787,15 +812,17 @@ export function buildServer({
               ? new ApiFailure(error.status, error.code, error.message, error.details)
               : error instanceof NotificationError
                 ? new ApiFailure(error.status, error.code, error.message, error.details)
-                : error instanceof PermissionError
-                  ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
-                  : statusCode === 404
-                    ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
-                    : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
-                      ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
-                      : statusCode === 400
-                        ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
-                        : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
+                : error instanceof CalendarError
+                  ? new ApiFailure(error.status, error.code, error.message, error.details)
+                  : error instanceof PermissionError
+                    ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
+                    : statusCode === 404
+                      ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
+                      : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
+                        ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
+                        : statusCode === 400
+                          ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
+                          : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
     if (failure.status >= 500) request.log.error({ err: error }, "błąd Core API");
     const body: ApiResponse<null> = {
       data: null,
@@ -1112,6 +1139,37 @@ export function buildServer({
         setPrimaryOrganizationDomain(tx, request, who, params.domainId, domainOptions),
       );
       return send(request, organization);
+    },
+  });
+
+  app.route({
+    method: ROUTES.getOrganizationCalendar.method,
+    url: toFastifyPath(ROUTES.getOrganizationCalendar.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const query = parseInput(OrganizationCalendarQuery, request.query ?? {});
+      const calendar = await withOrganization(db, who.organizationId, (tx) =>
+        getOrganizationCalendar(tx, who.organizationId, query.year),
+      );
+      return send(request, calendar);
+    },
+  });
+
+  registerPostRoute(ROUTES.createOrganizationDayOff, async ({ request, who, tx }) => {
+    const body = parseInput(CreateOrganizationDayOff, request.body);
+    return createOrganizationDayOff(tx, request, who, body);
+  });
+
+  app.route({
+    method: ROUTES.deleteOrganizationDayOff.method,
+    url: toFastifyPath(ROUTES.deleteOrganizationDayOff.path),
+    handler: async (request, reply) => {
+      const who = await caller(request);
+      const params = parseInput(DayOffIdParams, request.params);
+      await withOrganization(db, who.organizationId, (tx) =>
+        deleteOrganizationDayOff(tx, request, who, params.dayOffId),
+      );
+      return reply.status(204).send();
     },
   });
 
@@ -3085,6 +3143,28 @@ export function buildServer({
         timeZone: organization.timeZone,
         defaultWorkSchedule: serializeWorkSchedule(organization.defaultWorkSchedule),
       } satisfies DirectoryOrganization);
+    },
+  });
+
+  app.route({
+    method: ROUTES.getProductDirectoryCalendar.method,
+    url: toFastifyPath(ROUTES.getProductDirectoryCalendar.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, DIRECTORY_READ_SCOPE);
+      const params = parseInput(ProductKeyParams, request.params);
+      const query = parseInput(DirectoryCalendarQuery, request.query ?? {});
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może odczytywać katalogu wskazanego produktu",
+      );
+
+      const calendar = await withOrganization(db, query.organizationId, async (tx) => {
+        await assertOrganizationHasActiveEntitlement(tx, query.organizationId, product.id);
+        return getDirectoryCalendar(tx, query.organizationId, query.year);
+      });
+
+      return send(request, calendar);
     },
   });
 
