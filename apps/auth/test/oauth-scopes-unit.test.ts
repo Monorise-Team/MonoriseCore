@@ -1,0 +1,12 @@
+import { EMPLOYEES_SYNC_SCOPE } from "@core/contracts";
+import { describe, expect, it } from "vitest";
+import { BASE_PRODUCT_MACHINE_SCOPES, PRODUCT_MACHINE_SCOPES } from "@/server/oauth-clients";
+
+describe("zakresy maszynowe produktów", () => {
+  it("core:employees.sync nie należy do zakresów bazowych, które dostaje każdy produkt (ADR-0106)", () => {
+    // Zakres nadaje tylko rejestracja klienta produktu kadrowego (hirahr-web w oauth-seed)
+    expect(BASE_PRODUCT_MACHINE_SCOPES).not.toContain(EMPLOYEES_SYNC_SCOPE);
+    // Zasób Core API musi go jednak dopuszczać, żeby hirahr-web mógł o niego prosić
+    expect(PRODUCT_MACHINE_SCOPES).toContain(EMPLOYEES_SYNC_SCOPE);
+  });
+});
