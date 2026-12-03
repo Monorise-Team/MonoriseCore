@@ -19,7 +19,6 @@ export const BASE_PRODUCT_MACHINE_SCOPES = [
   PERMISSIONS_REGISTER_SCOPE,
   PERMISSIONS_READ_SCOPE,
   DIRECTORY_READ_SCOPE,
-  EMPLOYEES_SYNC_SCOPE,
   EVENTS_READ_SCOPE,
 ];
 /** Wszystkie zakresy maszynowe (client_credentials) obsługiwane przez Core API dla poufnych serwerów produktów. */
