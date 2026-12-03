@@ -14,6 +14,7 @@ import {
 import { uuidv7, withOrganization, type PrismaClient, type Tx } from "@core/db";
 import { z } from "zod";
 import { escapeHtml } from "./mail.js";
+import { insertPendingMailJob } from "./mail-queue.js";
 
 export const MIN_NOTIFICATIONS_UNSUBSCRIBE_SECRET_LENGTH = 32;
 
@@ -502,20 +503,28 @@ export async function createNotification(tx: Tx, input: CreateNotificationInput)
     },
   });
 
-  const mailJob = await tx.mailOutbox.create({
-    data: {
-      id: uuidv7(now.getTime()),
-      organizationId: input.organizationId,
-      kind: "NOTIFICATION",
-      notificationId,
-      status: "PENDING",
-      attempts: 0,
-      ...(explicitNow !== undefined
-        ? { nextAttemptAt: explicitNow, createdAt: explicitNow, updatedAt: explicitNow }
-        : {}),
-    },
-    select: { id: true },
-  });
+  const mailJob =
+    explicitNow !== undefined
+      ? await tx.mailOutbox.create({
+          data: {
+            id: uuidv7(now.getTime()),
+            organizationId: input.organizationId,
+            kind: "NOTIFICATION",
+            notificationId,
+            status: "PENDING",
+            attempts: 0,
+            nextAttemptAt: explicitNow,
+            createdAt: explicitNow,
+            updatedAt: explicitNow,
+          },
+          select: { id: true },
+        })
+      : await insertPendingMailJob(tx, {
+          id: uuidv7(now.getTime()),
+          organizationId: input.organizationId,
+          kind: "NOTIFICATION",
+          notificationId,
+        });
 
   return {
     result: { id: notificationId, status: "QUEUED", skipReason: null },

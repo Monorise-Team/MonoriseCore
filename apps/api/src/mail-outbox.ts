@@ -76,6 +76,12 @@ export type ClaimedMailJob = ClaimedMailOutboxJob;
 export interface ClaimMailJobsOptions {
   limit?: number | undefined;
   leaseMs?: number | undefined;
+  /**
+   * Tylko zadania tej firmy (rezerwacja w kontekście firmy, RLS). Bez niej — wszystkie firmy przez funkcję bazy
+   * `mail_outbox_claim` (proces w tle). Testy wysyłają tylko pocztę swojej firmy, żeby równoległe pliki testów
+   * nie zabierały sobie nawzajem zadań.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface DeliverMailJobOptions {
@@ -306,10 +312,48 @@ async function scheduleJobRetryFenced(
  * zawsze według zegara bazy `now()`, ustawiając dzierżawę `lockedUntil` oraz podbijając `attempts` i `lastAttemptAt`.
  */
 export async function claimMailJobs(db: PrismaClient, options: ClaimMailJobsOptions = {}): Promise<ClaimedMailJob[]> {
-  return claimMailOutboxJobs(db, {
-    limit: options.limit ?? MAIL_CLAIM_BATCH_SIZE,
-    leaseMs: options.leaseMs ?? MAIL_LEASE_MS,
-  });
+  const limit = options.limit ?? MAIL_CLAIM_BATCH_SIZE;
+  const leaseMs = options.leaseMs ?? MAIL_LEASE_MS;
+  if (options.organizationId) {
+    return claimMailJobsForOrganization(db, options.organizationId, { limit, leaseMs });
+  }
+  return claimMailOutboxJobs(db, { limit, leaseMs });
+}
+
+/**
+ * To samo co `mail_outbox_claim`, ale tylko dla jednej firmy, w jej kontekście (RLS): gotowe zadania `PENDING`
+ * z minionym `nextAttemptAt` i bez ważnej dzierżawy, `FOR UPDATE SKIP LOCKED`, zegar bazy `now()`.
+ */
+async function claimMailJobsForOrganization(
+  db: PrismaClient,
+  organizationId: string,
+  options: { limit: number; leaseMs: number },
+): Promise<ClaimedMailJob[]> {
+  return withOrganization(
+    db,
+    organizationId,
+    (tx) =>
+      tx.$queryRaw<ClaimedMailJob[]>`
+      WITH candidates AS (
+        SELECT m."id"
+        FROM "public"."mail_outbox" m
+        WHERE m."organizationId" = ${organizationId}::uuid
+          AND m."status" = 'PENDING'
+          AND m."nextAttemptAt" <= now()
+          AND (m."lockedUntil" IS NULL OR m."lockedUntil" < now())
+        ORDER BY m."nextAttemptAt" ASC, m."id" ASC
+        LIMIT ${options.limit}::integer
+        FOR UPDATE SKIP LOCKED
+      )
+      UPDATE "public"."mail_outbox" m
+      SET "lockedUntil" = now() + (${options.leaseMs}::integer * interval '1 millisecond'),
+          "attempts" = m."attempts" + 1,
+          "lastAttemptAt" = now(),
+          "updatedAt" = now()
+      FROM candidates
+      WHERE m."id" = candidates."id"
+      RETURNING m."id", m."organizationId", m."kind", m."invitationId", m."notificationId", m."attempts"`,
+  );
 }
 
 /**
@@ -828,6 +872,7 @@ export async function deliverPendingMail(
   const jobs = await claimMailJobs(db, {
     limit: options.limit,
     leaseMs: options.leaseMs,
+    organizationId: options.organizationId,
   });
 
   const resolveNow =

@@ -452,6 +452,10 @@ function createInMemoryDomainDb() {
             }
             return [{ deleted }];
           }
+          if (sql.includes(`INSERT INTO "public"."mail_outbox"`)) {
+            // insertPendingMailJob: nowe zadanie PENDING z zegarem bazy
+            return [{ id: String(values[0]), status: "PENDING", attempts: 0, lastAttemptAt: null, sentAt: null }];
+          }
           return [];
         },
         authUser: {
