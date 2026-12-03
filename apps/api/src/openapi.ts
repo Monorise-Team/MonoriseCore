@@ -13,11 +13,16 @@ import {
   AppAccessStatus,
   AuditActorType,
   AuditLogEntry,
+  CalendarDate,
+  CalendarDay,
+  CalendarDayKind,
+  CalendarYear,
   CopyRole,
   CreateAppAccess,
   CreateEmployee,
   CreateInvitation,
   CreateNotification,
+  CreateOrganizationDayOff,
   CreateOrganizationDomain,
   CreateRole,
   CreateRoleAssignment,
@@ -25,6 +30,7 @@ import {
   CreateUnit,
   DIRECTORY_READ_SCOPE,
   EVENTS_READ_SCOPE,
+  DirectoryCalendar,
   DirectoryEmployee,
   DirectoryOrganization,
   DirectoryUnitMember,
@@ -53,6 +59,8 @@ import {
   NotificationStatus,
   NOTIFICATIONS_SEND_SCOPE,
   Organization,
+  OrganizationCalendar,
+  OrganizationDayOff,
   OrganizationDomain,
   OrganizationOwner,
   OrganizationStatus,
@@ -86,6 +94,7 @@ import {
   UpdateRole,
   UpdateUnit,
   VerifyOrganizationDomain,
+  WeekendHoliday,
   WorkSchedule,
 } from "@core/contracts";
 import { z } from "zod";
@@ -249,6 +258,14 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
   register("VerifyOrganizationDomain", VerifyOrganizationDomain);
   register("OrganizationOwner", OrganizationOwner);
   register("TransferOrganizationOwner", TransferOrganizationOwner);
+  register("CalendarYear", CalendarYear);
+  register("CalendarDate", CalendarDate);
+  register("CalendarDayKind", CalendarDayKind);
+  register("CalendarDay", CalendarDay);
+  register("WeekendHoliday", WeekendHoliday);
+  register("OrganizationCalendar", OrganizationCalendar);
+  register("OrganizationDayOff", OrganizationDayOff);
+  register("CreateOrganizationDayOff", CreateOrganizationDayOff);
   register("EmployeeStatus", EmployeeStatus);
   register("WorkSchedule", WorkSchedule);
   register("Employee", Employee);
@@ -300,6 +317,7 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
   register("DirectoryUnitMember", DirectoryUnitMember);
   register("DirectoryEmployee", DirectoryEmployee);
   register("DirectoryOrganization", DirectoryOrganization);
+  register("DirectoryCalendar", DirectoryCalendar);
   register("NotificationCategoryKey", NotificationCategoryKey);
   register("NotificationMailChannel", NotificationMailChannel);
   register("NotificationStatus", NotificationStatus);
