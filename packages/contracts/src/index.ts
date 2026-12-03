@@ -104,6 +104,8 @@ export const DIRECTORY_READ_SCOPE = "core:directory.read";
 export const EVENTS_READ_SCOPE = "core:events.read";
 export const EVENTS_PUBLISH_SCOPE = "core:events.publish";
 export const AUDIT_WRITE_SCOPE = "core:audit.write";
+/** Zatrudnienie i zmiany pracowników z produktu kadrowego (tylko HiraHR, ADR-0106). */
+export const EMPLOYEES_SYNC_SCOPE = "core:employees.sync";
 export const MAX_EVENT_FEED_LIMIT = 500;
 export const DEFAULT_EVENT_FEED_LIMIT = 100;
 export const MAX_PUBLISH_PRODUCT_EVENTS = 50;
@@ -397,6 +399,39 @@ export const UpdateEmployee = z
     },
   );
 export type UpdateEmployee = z.infer<typeof UpdateEmployee>;
+
+/** Zatrudnienie z produktu kadrowego (`core:employees.sync`, ADR-0106): pracownik bez konta. */
+export const HrCreateEmployee = z
+  .object({
+    firstName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().min(1).max(80),
+    workEmail: z.email().max(254).optional(),
+    jobTitle: z.string().trim().min(1).max(120).nullable().optional(),
+    workSchedule: WorkSchedule.nullable().optional(),
+  })
+  .strict();
+export type HrCreateEmployee = z.infer<typeof HrCreateEmployee>;
+
+/** Zmiana pracownika z produktu kadrowego (`core:employees.sync`, ADR-0106); koniec umowy to `status: FORMER`. */
+export const HrUpdateEmployee = z
+  .object({
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    jobTitle: z.string().trim().min(1).max(120).nullable().optional(),
+    workSchedule: WorkSchedule.nullable().optional(),
+    status: z.enum(["ACTIVE", "FORMER"]).optional(),
+  })
+  .strict()
+  .refine(
+    (data) =>
+      data.firstName !== undefined ||
+      data.lastName !== undefined ||
+      data.jobTitle !== undefined ||
+      data.workSchedule !== undefined ||
+      data.status !== undefined,
+    { message: "Podaj co najmniej jedno pole do zmiany" },
+  );
+export type HrUpdateEmployee = z.infer<typeof HrUpdateEmployee>;
 
 /** Kim jestem: konto, pracownik (z efektywnym harmonogramem pracy) i firma z tokenu. */
 export const Me = z.object({

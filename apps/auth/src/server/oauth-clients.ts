@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import {
   AUDIT_WRITE_SCOPE,
   DIRECTORY_READ_SCOPE,
+  EMPLOYEES_SYNC_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   EVENTS_READ_SCOPE,
   NOTIFICATIONS_SEND_SCOPE,
@@ -18,6 +19,7 @@ export const BASE_PRODUCT_MACHINE_SCOPES = [
   PERMISSIONS_REGISTER_SCOPE,
   PERMISSIONS_READ_SCOPE,
   DIRECTORY_READ_SCOPE,
+  EMPLOYEES_SYNC_SCOPE,
   EVENTS_READ_SCOPE,
 ];
 /** Wszystkie zakresy maszynowe (client_credentials) obsługiwane przez Core API dla poufnych serwerów produktów. */
@@ -26,6 +28,8 @@ export const PRODUCT_MACHINE_SCOPES = [
   EVENTS_PUBLISH_SCOPE,
   AUDIT_WRITE_SCOPE,
   NOTIFICATIONS_SEND_SCOPE,
+  // Tylko dla klienta produktu kadrowego, nadawane w rejestracji klienta (ADR-0106)
+  EMPLOYEES_SYNC_SCOPE,
 ];
 
 /** Skrót sekretu klienta (ten sam w konfiguracji wtyczki OAuth i przy rejestracji aplikacji). */
