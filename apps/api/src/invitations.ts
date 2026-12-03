@@ -17,6 +17,7 @@ import {
 import { domainOwner, hashToken, uuidv7, withOrganization, type Prisma, type PrismaClient, type Tx } from "@core/db";
 import { z } from "zod";
 import { lockOrganizationDomains } from "./domains.js";
+import { insertPendingMailJob } from "./mail-queue.js";
 import { emitCoreEvent } from "./outbox.js";
 
 const UuidSchema = z.uuid();
@@ -461,23 +462,31 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
     throw error;
   }
 
-  const mailJob = await tx.mailOutbox.create({
-    data: {
-      id: uuidv7(now.getTime()),
-      organizationId: input.organizationId,
-      kind: "INVITATION",
-      invitationId: created.id,
-      status: "PENDING",
-      attempts: 0,
-      ...(explicitNow !== undefined
-        ? { nextAttemptAt: explicitNow, createdAt: explicitNow, updatedAt: explicitNow }
-        : {}),
-    },
-    select: {
-      id: true,
-      ...MAIL_OUTBOX_DELIVERY_SELECT,
-    },
-  });
+  const mailJob =
+    explicitNow !== undefined
+      ? await tx.mailOutbox.create({
+          data: {
+            id: uuidv7(now.getTime()),
+            organizationId: input.organizationId,
+            kind: "INVITATION",
+            invitationId: created.id,
+            status: "PENDING",
+            attempts: 0,
+            nextAttemptAt: explicitNow,
+            createdAt: explicitNow,
+            updatedAt: explicitNow,
+          },
+          select: {
+            id: true,
+            ...MAIL_OUTBOX_DELIVERY_SELECT,
+          },
+        })
+      : await insertPendingMailJob(tx, {
+          id: uuidv7(now.getTime()),
+          organizationId: input.organizationId,
+          kind: "INVITATION",
+          invitationId: created.id,
+        });
 
   await writeInvitationAudit(tx, input.organizationId, input.actor, {
     action: "invitation.created",
@@ -620,19 +629,11 @@ export async function resendInvitation(tx: Tx, input: ResendInvitationInput): Pr
       RETURNING "id", "status", "attempts", "lastAttemptAt", "sentAt"`;
     mailJob = inserted[0]!;
   } else {
-    mailJob = await tx.mailOutbox.create({
-      data: {
-        id: uuidv7(now.getTime()),
-        organizationId: input.organizationId,
-        kind: "INVITATION",
-        invitationId: updated.id,
-        status: "PENDING",
-        attempts: 0,
-      },
-      select: {
-        id: true,
-        ...MAIL_OUTBOX_DELIVERY_SELECT,
-      },
+    mailJob = await insertPendingMailJob(tx, {
+      id: uuidv7(now.getTime()),
+      organizationId: input.organizationId,
+      kind: "INVITATION",
+      invitationId: updated.id,
     });
   }
 

@@ -335,7 +335,7 @@ describe("Nagłówek Idempotency-Key dla operacji POST Core API (MonoriseCore#30
         SET "nextAttemptAt" = now() - interval '1 second'
         WHERE "status" = 'PENDING' AND "nextAttemptAt" > now()`,
     );
-    await deliverPendingMail(db, { authUrl: AUTH_URL, mailer: testMailer, now: currentNow });
+    await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL, mailer: testMailer, now: currentNow });
     expect(mailerCalls.filter((m) => m.to === email)).toHaveLength(1);
 
     // /resend z Idempotency-Key: pierwsze wywołanie kolejkuje 1 nowe zadanie, powtórka nie dubluje
@@ -366,7 +366,7 @@ describe("Nagłówek Idempotency-Key dla operacji POST Core API (MonoriseCore#30
         SET "nextAttemptAt" = now() - interval '1 second'
         WHERE "status" = 'PENDING' AND "nextAttemptAt" > now()`,
     );
-    await deliverPendingMail(db, { authUrl: AUTH_URL, mailer: testMailer, now: currentNow });
+    await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL, mailer: testMailer, now: currentNow });
     expect(mailerCalls.filter((m) => m.to === email)).toHaveLength(1);
 
     // Ten sam klucz /resend dla innego invitationId -> 409 CONFLICT

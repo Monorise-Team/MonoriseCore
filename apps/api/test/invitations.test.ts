@@ -157,7 +157,7 @@ async function deliverAcmePendingMail() {
       SET "nextAttemptAt" = now() - interval '1 second'
       WHERE "status" = 'PENDING' AND "nextAttemptAt" > now()`,
   );
-  return deliverPendingMail(db, { authUrl: AUTH_URL, now: currentNow });
+  return deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL, now: currentNow });
 }
 
 beforeAll(async () => {

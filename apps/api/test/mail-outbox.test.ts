@@ -211,12 +211,12 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     expect(invitations).toHaveLength(0);
     expect(jobs).toHaveLength(0);
 
-    const summary = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    const summary = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(summary.claimed).toBe(0);
     expect(sentMails()).toHaveLength(0);
   });
 
-  it("deliverPendingMail(db) bez jawnego now używa wyłącznie zegara PostgreSQL now() od kolejkowania po zapis SENT", async () => {
+  it("deliverPendingMail(db, { organizationId: acme.id }) bez jawnego now używa wyłącznie zegara PostgreSQL now() od kolejkowania po zapis SENT", async () => {
     const ownerToken = await token(acme);
     const email = `real-clock-${uuidv7().slice(-6)}@${acme.domain}`;
 
@@ -228,7 +228,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     expect(createRes.statusCode).toBe(201);
     const invId = createRes.json().data.id as string;
 
-    const summary = await deliverPendingMail(db);
+    const summary = await deliverPendingMail(db, { organizationId: acme.id });
     expect(summary).toEqual({ claimed: 1, sent: 1, retried: 0, failed: 0, cancelled: 0, skipped: 0 });
 
     const job = await withOrganization(db, acme.id, (tx) =>
@@ -250,6 +250,35 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     });
   });
 
+  it("bez jawnego now nextAttemptAt nowego zadania pochodzi z zegara bazy (początek transakcji), nie z zegara aplikacji", async () => {
+    const email = `db-clock-${uuidv7().slice(-6)}@${acme.domain}`;
+
+    // Po pg_sleep zegar aplikacji jest wyraźnie później niż now() bazy (początek transakcji)
+    const { txStart, mailJobId } = await withOrganization(db, acme.id, async (tx) => {
+      const [start] = await tx.$queryRaw<{ t: Date }[]>`SELECT now() AS t`;
+      await tx.$queryRaw`SELECT pg_sleep(0.2)::text AS slept`;
+      const created = await createInvitation(tx, {
+        organizationId: acme.id,
+        email,
+        firstName: "Anna",
+        lastName: "ZegarBazy",
+        invitedBy: acme.accountId,
+        actor: { type: "ACCOUNT", accountId: acme.accountId },
+      });
+      return { txStart: start!.t, mailJobId: created.mailJobId };
+    });
+
+    const job = await withOrganization(db, acme.id, (tx) =>
+      tx.mailOutbox.findUniqueOrThrow({ where: { id: mailJobId } }),
+    );
+    // Kolumna ma precyzję milisekund (zaokrąglenie), now() mikrosekund (Date obcina): różnica najwyżej 1 ms
+    expect(Math.abs(job.nextAttemptAt.getTime() - txStart.getTime())).toBeLessThanOrEqual(1);
+    expect(Math.abs(job.createdAt.getTime() - txStart.getTime())).toBeLessThanOrEqual(1);
+
+    const summary = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
+    expect(summary).toEqual({ claimed: 1, sent: 1, retried: 0, failed: 0, cancelled: 0, skipped: 0 });
+  });
+
   it("błąd mailera nie wycofuje zaproszenia, planuje ponowienie z wykładniczym backoffem oraz cenzuruje i przycina lastError", async () => {
     const ownerToken = await token(acme);
     const email = `retry-${uuidv7().slice(-6)}@${acme.domain}`;
@@ -264,6 +293,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
     // Próba 1: chwilowy błąd SMTP -> zaproszenie zostaje PENDING, zadanie dostaje backoff 30 s
     const firstSummary = await deliverPendingMail(db, {
+      organizationId: acme.id,
       authUrl: AUTH_URL,
       mailer: async () => {
         throw new Error("421 SMTP connection refused via smtps://bot:tajne@smtp.acme.test:465");
@@ -290,12 +320,13 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     expect(jobAfter1.failedAt).toBeNull();
 
     // Przed upływem 30 s backoffu worker nie pobiera zadania
-    const tooEarly = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    const tooEarly = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(tooEarly.claimed).toBe(0);
 
     // Próba 2 po upływie backoffu: długi błąd (>500 znaków) zostaje przycięty, backoff rośnie do 60 s
     await makeJobDueNow(acme.id, jobAfter1.id);
     const secondSummary = await deliverPendingMail(db, {
+      organizationId: acme.id,
       authUrl: AUTH_URL,
       mailer: async () => {
         throw new Error(`SMTP ?token=secret123: ${"x".repeat(700)}`);
@@ -317,7 +348,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
     // Próba 3 kończy się sukcesem -> status SENT, wyczyszczony lastError
     await makeJobDueNow(acme.id, jobAfter2.id);
-    const thirdSummary = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    const thirdSummary = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(thirdSummary).toEqual({ claimed: 1, sent: 1, retried: 0, failed: 0, cancelled: 0, skipped: 0 });
 
     const jobAfter3 = await withOrganization(db, acme.id, (tx) =>
@@ -353,10 +384,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       if (attempt > 1) {
         await makeJobDueNow(acme.id, jobRow.id);
       }
-      const summary = await deliverPendingMail(db, {
-        authUrl: AUTH_URL,
-        mailer: alwaysFail,
-      });
+      const summary = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL, mailer: alwaysFail });
 
       const job = await withOrganization(db, acme.id, (tx) =>
         tx.mailOutbox.findUniqueOrThrow({ where: { id: jobRow.id } }),
@@ -382,7 +410,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
     // Po osiągnięciu limitu prób kolejne przebiegi nie pobierają już zadania FAILED (nawet po cofnięciu nextAttemptAt)
     await makeJobDueNow(acme.id, jobRow.id);
-    const later = await deliverPendingMail(db, { authUrl: AUTH_URL, mailer: alwaysFail });
+    const later = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL, mailer: alwaysFail });
     expect(later.claimed).toBe(0);
 
     // API zwraca delivery.status = FAILED, attempts = 8 i nigdy nie zawiera lastError
@@ -419,7 +447,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     expect(beforeDelivery.tokenHash).toMatch(/^[0-9a-f]{64}$/);
     expect(sentMails()).toHaveLength(0);
 
-    const summary = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    const summary = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(summary).toEqual({ claimed: 1, sent: 1, retried: 0, failed: 0, cancelled: 0, skipped: 0 });
 
     const mail = sentMails().find((m) => m.to === email)!;
@@ -475,7 +503,9 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
         },
       }),
     );
-    const straySummary = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    // Prisma wpisuje domyślne nextAttemptAt zegarem aplikacji; pobieranie porównuje z zegarem bazy
+    await makeJobDueNow(acme.id, strayJobId);
+    const straySummary = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(straySummary).toEqual({ claimed: 1, sent: 0, retried: 0, failed: 0, cancelled: 1, skipped: 0 });
     expect(sentMails()).toHaveLength(0);
     const strayJob = await withOrganization(db, acme.id, (tx) =>
@@ -512,7 +542,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     expect(jobsAfterFirstResend[0]?.status).toBe("CANCELLED");
     expect(jobsAfterFirstResend[1]?.status).toBe("PENDING");
 
-    const pass1 = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    const pass1 = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(pass1).toEqual({ claimed: 1, sent: 1, retried: 0, failed: 0, cancelled: 0, skipped: 0 });
     expect(sentMails()).toHaveLength(1);
     const token1 = extractTokenFromMail(sentMails()[0]!);
@@ -528,7 +558,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
     // Worker dostarcza nowy link, który działa
     clearSentMails();
-    const pass2 = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    const pass2 = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(pass2).toEqual({ claimed: 1, sent: 1, retried: 0, failed: 0, cancelled: 0, skipped: 0 });
     const token2 = extractTokenFromMail(sentMails()[0]!);
     expect(token2).not.toBe(token1);
@@ -559,7 +589,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     expect(job.status).toBe("CANCELLED");
     expect(job.lockedUntil).toBeNull();
 
-    const summary = await deliverPendingMail(db, { authUrl: AUTH_URL });
+    const summary = await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
     expect(summary.claimed).toBe(0);
     expect(sentMails()).toHaveLength(0);
 
@@ -590,6 +620,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       const releaseMailer = deferred();
 
       const p1 = deliverPendingMail(db, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async (mail) => {
           sentSingle.push(mail);
@@ -600,6 +631,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       await firstMailerEntered.promise;
 
       const p2 = deliverPendingMail(db2, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async (mail) => {
           sentSingle.push(mail);
@@ -633,11 +665,11 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       };
 
       await Promise.all([
-        deliverPendingMail(db, { limit: 3, authUrl: AUTH_URL, mailer: batchMailer }),
-        deliverPendingMail(db2, { limit: 3, authUrl: AUTH_URL, mailer: batchMailer }),
-        deliverPendingMail(db, { limit: 3, authUrl: AUTH_URL, mailer: batchMailer }),
+        deliverPendingMail(db, { organizationId: acme.id, limit: 3, authUrl: AUTH_URL, mailer: batchMailer }),
+        deliverPendingMail(db2, { organizationId: acme.id, limit: 3, authUrl: AUTH_URL, mailer: batchMailer }),
+        deliverPendingMail(db, { organizationId: acme.id, limit: 3, authUrl: AUTH_URL, mailer: batchMailer }),
       ]);
-      await deliverPendingMail(db, { limit: 20, authUrl: AUTH_URL, mailer: batchMailer });
+      await deliverPendingMail(db, { organizationId: acme.id, limit: 20, authUrl: AUTH_URL, mailer: batchMailer });
 
       expect(deliveredTo.sort()).toEqual([...batchEmails].sort());
       expect(new Set(deliveredTo).size).toBe(batchEmails.length);
@@ -660,7 +692,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
       // Po wygaśnięciu dzierżawy kolejna próba przejmuje zadanie (attempts = 2) i kończy wysyłkę
       await expireJobLease(acme.id, claimedOnly[0]!.id);
-      const recovered = await deliverPendingMail(db2, { authUrl: AUTH_URL });
+      const recovered = await deliverPendingMail(db2, { organizationId: acme.id, authUrl: AUTH_URL });
       expect(recovered).toEqual({ claimed: 1, sent: 1, retried: 0, failed: 0, cancelled: 0, skipped: 0 });
       const leaseJob = await withOrganization(db, acme.id, (tx) =>
         tx.mailOutbox.findFirstOrThrow({ where: { id: claimedOnly[0]!.id } }),
@@ -697,6 +729,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       let tokenW2A = "";
 
       const worker1A = deliverPendingMail(db, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async (mail) => {
           tokenW1A = extractTokenFromMail(mail);
@@ -708,6 +741,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
       await expireJobLease(acme.id, jobA.id);
       const worker2A = await deliverPendingMail(db2, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async (mail) => {
           tokenW2A = extractTokenFromMail(mail);
@@ -752,6 +786,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       const w2ReleaseB = deferred();
 
       const worker1B = deliverPendingMail(db, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async () => {
           w1PausedB.resolve();
@@ -762,6 +797,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
       await expireJobLease(acme.id, jobB.id);
       const worker2B = deliverPendingMail(db2, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async () => {
           w2PausedB.resolve();
@@ -791,6 +827,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       await makeJobDueNow(acme.id, jobB.id);
       let tokenW3B = "";
       const summaryW3B = await deliverPendingMail(db, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async (mail) => {
           tokenW3B = extractTokenFromMail(mail);
@@ -820,6 +857,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       let tokenW2C = "";
 
       const worker1C = deliverPendingMail(db, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async () => {
           w1PausedC.resolve();
@@ -831,6 +869,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
       await expireJobLease(acme.id, jobC.id);
       const worker2C = await deliverPendingMail(db2, {
+        organizationId: acme.id,
         authUrl: AUTH_URL,
         mailer: async (mail) => {
           tokenW2C = extractTokenFromMail(mail);
@@ -877,6 +916,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     const releaseResend = deferred();
     let staleToken = "";
     const inFlightResend = deliverPendingMail(db, {
+      organizationId: acme.id,
       authUrl: AUTH_URL,
       mailer: async (mail) => {
         staleToken = extractTokenFromMail(mail);
@@ -899,6 +939,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     // Nowe zadanie z resend dostarcza działający link
     let freshToken = "";
     const afterResend = await deliverPendingMail(db, {
+      organizationId: acme.id,
       authUrl: AUTH_URL,
       mailer: async (mail) => {
         freshToken = extractTokenFromMail(mail);
@@ -926,6 +967,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     const pausedRevoke = deferred();
     const releaseRevoke = deferred();
     const inFlightRevoke = deliverPendingMail(db, {
+      organizationId: acme.id,
       authUrl: AUTH_URL,
       mailer: async () => {
         pausedRevoke.resolve();
@@ -963,6 +1005,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     const pausedAcceptOk = deferred();
     const releaseAcceptOk = deferred();
     const inFlightAcceptOk = deliverPendingMail(db, {
+      organizationId: acme.id,
       authUrl: AUTH_URL,
       mailer: async () => {
         pausedAcceptOk.resolve();
@@ -1001,6 +1044,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
     const pausedAcceptFail = deferred();
     const releaseAcceptFail = deferred();
     const inFlightAcceptFail = deliverPendingMail(db, {
+      organizationId: acme.id,
       authUrl: AUTH_URL,
       mailer: async () => {
         pausedAcceptFail.resolve();
@@ -1052,7 +1096,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
 
       const [cliOutcome, workerOutcome] = await Promise.all([
         cliAttempt(),
-        deliverPendingMail(db2, { authUrl: AUTH_URL, mailer: sharedMailer }),
+        deliverPendingMail(db2, { organizationId: acme.id, authUrl: AUTH_URL, mailer: sharedMailer }),
       ]);
 
       const cliSent = cliOutcome?.status === "SENT" ? 1 : 0;
@@ -1082,7 +1126,7 @@ describe("Transakcyjna kolejka poczty mail_outbox (MonoriseCore#60)", () => {
       sentAt: null,
     });
 
-    await deliverPendingMail(db, { authUrl: AUTH_URL });
+    await deliverPendingMail(db, { organizationId: acme.id, authUrl: AUTH_URL });
 
     const listAfterSend = await request("GET", "/core/v1/invitations", ownerToken);
     expect(listAfterSend.statusCode).toBe(200);

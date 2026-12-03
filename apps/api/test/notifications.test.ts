@@ -330,6 +330,7 @@ describe("Moduł powiadomień Core (MonoriseCore#86, ADR-0048)", () => {
 
     const delivered: OutgoingMail[] = [];
     const summary = await deliverPendingMail(db, {
+      organizationId: acme.id,
       apiUrl: API_URL,
       notificationsUnsubscribeSecret: UNSUBSCRIBE_SECRET,
       notificationsMailer: async (mail) => {
@@ -441,6 +442,7 @@ describe("Moduł powiadomień Core (MonoriseCore#86, ADR-0048)", () => {
 
     const delivered: OutgoingMail[] = [];
     const summary = await deliverPendingMail(db, {
+      organizationId: acme.id,
       apiUrl: API_URL,
       notificationsUnsubscribeSecret: UNSUBSCRIBE_SECRET,
       notificationsMailer: async (mail) => {
@@ -735,6 +737,7 @@ describe("Moduł powiadomień Core (MonoriseCore#86, ADR-0048)", () => {
 
     const delivered: OutgoingMail[] = [];
     await deliverPendingMail(db, {
+      organizationId: acme.id,
       apiUrl: API_URL,
       notificationsUnsubscribeSecret: UNSUBSCRIBE_SECRET,
       notificationsMailer: async (mail) => {
@@ -812,6 +815,7 @@ describe("Moduł powiadomień Core (MonoriseCore#86, ADR-0048)", () => {
         await makeJobDueNow(acme.id, jobRow.id);
       }
       const summary = await deliverPendingMail(db, {
+        organizationId: acme.id,
         apiUrl: API_URL,
         notificationsUnsubscribeSecret: UNSUBSCRIBE_SECRET,
         notificationsMailer: async () => {
@@ -1032,6 +1036,7 @@ describe("Moduł powiadomień Core (MonoriseCore#86, ADR-0048)", () => {
         // Zakolejkowane wcześniej powiadomienie nie wychodzi -> SKIPPED/NO_ACCESS i CANCELLED
         const delivered: OutgoingMail[] = [];
         const summary = await deliverPendingMail(db, {
+          organizationId: acme.id,
           apiUrl: API_URL,
           notificationsUnsubscribeSecret: UNSUBSCRIBE_SECRET,
           notificationsMailer: async (mail) => {
