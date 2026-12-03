@@ -92,6 +92,12 @@ export type Organization = Prisma.OrganizationModel
  */
 export type OrganizationDomain = Prisma.OrganizationDomainModel
 /**
+ * Model OrganizationDayOff
+ * Dzień wolny wyznaczony przez firmę (ADR-0107, MonoriseCore#124).
+ * Działa jak święto dla wszystkich pracowników tej firmy; jedna firma ma co najwyżej jeden wpis na daną datę.
+ */
+export type OrganizationDayOff = Prisma.OrganizationDayOffModel
+/**
  * Model Employee
  * Pracownik firmy, niezależny od konta (ADR-0031). Produkty odwołują się do employeeId.
  */
