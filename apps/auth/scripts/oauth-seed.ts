@@ -13,6 +13,7 @@ import {
   EMPLOYEES_SYNC_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   NOTIFICATIONS_SEND_SCOPE,
+  RESOURCE_ROLES_WRITE_SCOPE,
 } from "@core/contracts";
 import { db } from "../src/server/db";
 import {
@@ -108,6 +109,8 @@ const secrets = await ensureFirstPartyClients({
         EVENTS_PUBLISH_SCOPE,
         AUDIT_WRITE_SCOPE,
         NOTIFICATIONS_SEND_SCOPE,
+        // Tylko dla klienta KivoTasks, nadawane w rejestracji klienta (ADR-0109)
+        RESOURCE_ROLES_WRITE_SCOPE,
       ],
     },
     {
