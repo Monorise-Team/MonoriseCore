@@ -2657,11 +2657,17 @@ export function buildServer({
         }
 
         const grantScope = toGrantScope(assignment.scopeType, assignment.scopeId);
+        // Dla RESOURCE oznacza to `core.roles.assign` w całej firmie
         assertCanAssignInScope(snapshot, grantScope);
-        const activePermissionKeys = assignment.role.permissions
-          .filter((rp) => rp.permission.deprecatedAt === null)
-          .map((rp) => rp.permission.key);
-        assertCanDelegateRole(snapshot, activePermissionKeys, grantScope);
+        // Przypisanie RESOURCE (np. gość projektu nadany przez produkt) odbiera każdy z `core.roles.assign`
+        // w całej firmie, także bez uprawnień tej roli: odebranie tylko zmniejsza dostęp (ADR-0109 pkt 8).
+        // W zakresie firmy i jednostek zostaje reguła delegowania (ADR-0035).
+        if (grantScope.type !== "RESOURCE") {
+          const activePermissionKeys = assignment.role.permissions
+            .filter((rp) => rp.permission.deprecatedAt === null)
+            .map((rp) => rp.permission.key);
+          assertCanDelegateRole(snapshot, activePermissionKeys, grantScope);
+        }
 
         await tx.roleAssignment.delete({ where: { id: assignment.id } });
         await bumpAuthzRevisions(tx, who.organizationId, { id: assignment.accountId });
