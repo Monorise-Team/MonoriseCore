@@ -118,6 +118,17 @@ function machineToken(client: string, scope: string) {
     .sign(signingKey);
 }
 
+function memberToken(company: Company, member: Member) {
+  return new SignJWT({ org_id: company.id, employee_id: member.employeeId, authz_rev: 0, amr: ["pwd"] })
+    .setProtectedHeader({ alg: "EdDSA" })
+    .setIssuer(ISSUER)
+    .setAudience(AUDIENCE)
+    .setSubject(member.accountId)
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(signingKey);
+}
+
 function ownerToken(company: Company) {
   return new SignJWT({ org_id: company.id, employee_id: company.employeeId, authz_rev: 0, amr: ["pwd"] })
     .setProtectedHeader({ alg: "EdDSA" })
@@ -541,5 +552,60 @@ describe("gotowe role produktu w zakresie zasobu (ADR-0109)", () => {
     // Powtórne usunięcie pustego zasobu również zwraca 204
     expect((await revokeAllResourceRoles(acme, alpha, acme.accountId)).statusCode).toBe(204);
     expect((await revokeAllResourceRoles(acme, beta, acme.accountId)).statusCode).toBe(204);
+  });
+
+  it("Administrator firmy bez uprawnień produktu odbiera w Portalu przypisanie RESOURCE, ale nie rolę produktu w całej firmie", async () => {
+    // Marek dostaje gotową rolę Core „Administrator firmy” (core.roles.assign w całej firmie), bez ról produktu
+    const [adminRole, memberRole] = await Promise.all([
+      db.role.findUniqueOrThrow({ where: { key: "core.company_admin" }, select: { id: true } }),
+      db.role.findUniqueOrThrow({ where: { key: `${kivoKey}.member` }, select: { id: true } }),
+    ]);
+    const orgWideMemberId = uuidv7();
+    await withOrganization(db, acme.id, async (tx) => {
+      await tx.roleAssignment.create({
+        data: {
+          id: uuidv7(),
+          organizationId: acme.id,
+          accountId: marek.accountId,
+          roleId: adminRole.id,
+          scopeType: "ORGANIZATION",
+          grantedByAccountId: acme.accountId,
+        },
+      });
+      await tx.roleAssignment.create({
+        data: {
+          id: orgWideMemberId,
+          organizationId: acme.id,
+          accountId: anna.accountId,
+          roleId: memberRole.id,
+          scopeType: "ORGANIZATION",
+          grantedByAccountId: acme.accountId,
+        },
+      });
+    });
+
+    const guest = await assignResourceRole(acme, {
+      accountId: anna.accountId,
+      roleKey: `${kivoKey}.guest`,
+      resourceId: "project:01a2-portal",
+      actorAccountId: acme.accountId,
+    });
+    expect(guest.statusCode, guest.body).toBe(201);
+
+    const bearer = await memberToken(acme, marek);
+    const revokeGuest = await app.inject({
+      method: "DELETE",
+      url: `/core/v1/role-assignments/${guest.json().data.id}`,
+      headers: { authorization: `Bearer ${bearer}` },
+    });
+    expect(revokeGuest.statusCode, revokeGuest.body).toBe(204);
+
+    // W zakresie firmy zostaje reguła delegowania (ADR-0035): Marek nie ma uprawnień tej roli
+    const revokeOrgWide = await app.inject({
+      method: "DELETE",
+      url: `/core/v1/role-assignments/${orgWideMemberId}`,
+      headers: { authorization: `Bearer ${bearer}` },
+    });
+    expect(revokeOrgWide.statusCode, revokeOrgWide.body).toBe(403);
   });
 });
