@@ -7,9 +7,12 @@ import {
   CreateNotification,
   CreateOrganizationDayOff,
   CreateOrganizationDomain,
+  CreateProductResourceRole,
   CreateRole,
   CreateRoleAssignment,
   CreateUnit,
+  DeleteProductResourceRoleQuery,
+  DeleteProductResourceRolesQuery,
   DIRECTORY_READ_SCOPE,
   effectiveWorkSchedule,
   emailDomain,
@@ -28,7 +31,9 @@ import {
   InvitationStatus,
   isFreeEmailDomain,
   ListAuditLogQuery,
+  ListProductResourceRolesQuery,
   MAX_DIRECTORY_FILTER_IDS,
+  MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE,
   normalizeEmail,
   NOTIFICATIONS_SEND_SCOPE,
   organizationAccountDeactivated,
@@ -47,6 +52,7 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   ProductKey,
   PutUnitMember,
+  RESOURCE_ROLES_WRITE_SCOPE,
   TransferOrganizationOwner,
   UnitStatus,
   UpdateEmployee,
@@ -73,6 +79,7 @@ import {
   type OrganizationDomain,
   type OrganizationOwner,
   type Permission,
+  type ProductResourceRole,
   type Role,
   type RoleAssignment,
   type ScopeType,
@@ -227,6 +234,8 @@ const InvitationIdParams = z.object({ invitationId: z.uuid() });
 const DomainIdParams = z.object({ domainId: z.uuid() });
 const DayOffIdParams = z.object({ dayOffId: z.uuid() });
 const OrganizationIdParams = z.object({ organizationId: z.uuid() });
+const OrganizationProductParams = OrganizationIdParams.extend(ProductKeyParams.shape);
+const OrganizationProductAssignmentParams = OrganizationProductParams.extend(AssignmentIdParams.shape);
 const QueryCalendarYear = z.union([
   CalendarYear,
   z
@@ -370,6 +379,17 @@ async function lockAccount(tx: Tx, accountId: string): Promise<void> {
 /** Serializuje zapisy tego samego służbowego adresu e-mail w jednej firmie na czas transakcji. */
 async function lockEmployeeWorkEmail(tx: Tx, organizationId: string, normalizedEmail: string): Promise<void> {
   const lockKey = `employee_work_email:${organizationId}:${normalizedEmail}`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}::text, 0))`;
+}
+
+/** Serializuje zapisy przypisań ról produktu na tym samym zasobie w firmie (limit na zasób). */
+async function lockProductResourceRoles(
+  tx: Tx,
+  organizationId: string,
+  productId: string,
+  resourceId: string,
+): Promise<void> {
+  const lockKey = `product_resource_roles:${organizationId}:${productId}:${resourceId}`;
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}::text, 0))`;
 }
 
@@ -3057,6 +3077,440 @@ export function buildServer({
         });
       });
       return send(request, updated);
+    },
+  });
+
+  // ── Gotowe role produktu w zakresie zasobu (core:resource_roles.write, ADR-0109) ────────────────
+  async function productForResourceRoles(clientId: string, productKey: string) {
+    const product = await productForMachineClient(clientId);
+    if (product.key !== productKey) {
+      throw new ApiFailure(
+        403,
+        "PERMISSION_DENIED",
+        "Ten klient nie może zarządzać przypisaniami ról wskazanego produktu",
+      );
+    }
+    return product;
+  }
+
+  async function assertActiveOrganizationAccount(
+    tx: Tx,
+    organizationId: string,
+    accountId: string,
+    notFoundMessage: string,
+    inactiveMessage: string,
+  ): Promise<void> {
+    // RLS już zawęża do firmy; jawny filtr to druga linia obrony na ścieżce nadawania uprawnień
+    const account = await tx.account.findFirst({
+      where: { id: accountId, organizationId },
+      select: { id: true, status: true },
+    });
+    if (!account) {
+      throw new ApiFailure(404, "NOT_FOUND", notFoundMessage);
+    }
+    if (account.status !== "ACTIVE") {
+      throw new ApiFailure(409, "CONFLICT", inactiveMessage);
+    }
+  }
+
+  function serializeProductResourceRoleAssignment(
+    assignment: {
+      id: string;
+      accountId: string;
+      scopeId: string | null;
+      validUntil: Date | null;
+      grantedByAccountId: string;
+      createdAt: Date;
+    },
+    roleKey: string,
+  ): ProductResourceRole {
+    return {
+      id: assignment.id,
+      accountId: assignment.accountId,
+      roleKey,
+      resourceId: assignment.scopeId ?? "",
+      validUntil: assignment.validUntil ? assignment.validUntil.toISOString() : null,
+      grantedByAccountId: assignment.grantedByAccountId,
+      createdAt: assignment.createdAt.toISOString(),
+    };
+  }
+
+  function writeProductResourceRoleAudit(
+    tx: Tx,
+    input: {
+      organizationId: string;
+      productId: string;
+      actorAccountId: string;
+      action: "role.assigned" | "role.revoked";
+      assignmentId: string;
+      accountId: string;
+      roleKey: string;
+      resourceId: string | null;
+      validUntil: Date | null;
+      requestId: string;
+    },
+  ) {
+    return writeProductAudit(tx, {
+      organizationId: input.organizationId,
+      productId: input.productId,
+      actorAccountId: input.actorAccountId,
+      action: input.action,
+      resourceType: "role_assignment",
+      resourceId: input.assignmentId,
+      metadata: {
+        accountId: input.accountId,
+        roleKey: input.roleKey,
+        scopeType: "RESOURCE",
+        scopeId: input.resourceId,
+        validUntil: input.validUntil ? input.validUntil.toISOString() : null,
+      },
+      requestId: input.requestId,
+    });
+  }
+
+  app.route({
+    method: ROUTES.listProductResourceRoles.method,
+    url: toFastifyPath(ROUTES.listProductResourceRoles.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, RESOURCE_ROLES_WRITE_SCOPE);
+      const params = parseInput(OrganizationProductParams, request.params);
+      const query = parseInput(ListProductResourceRolesQuery, request.query);
+      const product = await productForResourceRoles(machine.clientId, params.productKey);
+
+      const rows = await withOrganization(db, params.organizationId, async (tx) => {
+        await assertProductWriteAccess(tx, params.organizationId, product.id, getNow());
+        return tx.roleAssignment.findMany({
+          where: {
+            organizationId: params.organizationId,
+            scopeType: "RESOURCE",
+            scopeId: query.resourceId,
+            role: { productId: product.id, organizationId: null, key: { not: null } },
+          },
+          select: {
+            id: true,
+            accountId: true,
+            scopeId: true,
+            validUntil: true,
+            grantedByAccountId: true,
+            createdAt: true,
+            role: { select: { key: true } },
+          },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          take: MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE,
+        });
+      });
+
+      return sendList(
+        request,
+        rows.map((row) => serializeProductResourceRoleAssignment(row, row.role.key!)),
+        null,
+      );
+    },
+  });
+
+  app.route({
+    method: ROUTES.createProductResourceRole.method,
+    url: toFastifyPath(ROUTES.createProductResourceRole.path),
+    config: { idempotent: true },
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, RESOURCE_ROLES_WRITE_SCOPE);
+      const idempotencyKey = parseIdempotencyKeyHeader(extractIdempotencyKeyHeader(request));
+      const params = parseInput(OrganizationProductParams, request.params);
+      const product = await productForResourceRoles(machine.clientId, params.productKey);
+
+      const runCreate = async (tx: Tx, now: Date): Promise<ProductResourceRole> => {
+        const body = parseInput(CreateProductResourceRole, request.body);
+        await assertProductWriteAccess(tx, params.organizationId, product.id, now);
+
+        const validUntil = body.validUntil ? new Date(body.validUntil) : null;
+        if (validUntil && validUntil.getTime() <= now.getTime()) {
+          throw new ApiFailure(422, "VALIDATION_FAILED", "Błędne dane wejściowe", [
+            { field: "validUntil", message: "Data validUntil musi być w przyszłości" },
+          ]);
+        }
+
+        const candidateRole = await tx.role.findFirst({
+          where: {
+            key: body.roleKey,
+            productId: product.id,
+            organizationId: null,
+            archivedAt: null,
+          },
+          select: { id: true },
+        });
+        if (!candidateRole) {
+          throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono gotowej roli tego produktu");
+        }
+
+        try {
+          await lockRole(tx, candidateRole.id);
+          const role = await tx.role.findFirst({
+            where: {
+              id: candidateRole.id,
+              productId: product.id,
+              organizationId: null,
+              archivedAt: null,
+            },
+            select: {
+              id: true,
+              key: true,
+              permissions: { select: { permission: { select: { productId: true, deprecatedAt: true } } } },
+            },
+          });
+          if (!role || !role.key) {
+            throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono gotowej roli tego produktu");
+          }
+
+          const hasForeignPermission = role.permissions.some(
+            (rp) => rp.permission.deprecatedAt === null && rp.permission.productId !== product.id,
+          );
+          if (hasForeignPermission) {
+            throw new ApiFailure(403, "PERMISSION_DENIED", "Rola zawiera uprawnienia spoza tego produktu");
+          }
+
+          await assertActiveOrganizationAccount(
+            tx,
+            params.organizationId,
+            body.actorAccountId,
+            "Nie znaleziono konta aktora",
+            "Konto aktora nie jest aktywne",
+          );
+          if (body.accountId !== body.actorAccountId) {
+            await assertActiveOrganizationAccount(
+              tx,
+              params.organizationId,
+              body.accountId,
+              "Nie znaleziono docelowego konta",
+              "Docelowe konto nie jest aktywne",
+            );
+          }
+
+          const appAccess = await tx.appAccess.findFirst({
+            where: {
+              organizationId: params.organizationId,
+              accountId: body.accountId,
+              productId: product.id,
+              status: "ACTIVE",
+            },
+            select: { id: true },
+          });
+          if (!appAccess) {
+            throw new ApiFailure(
+              409,
+              "APP_ACCESS_REQUIRED",
+              "Ta osoba nie ma włączonej aplikacji; poproś administratora firmy o jej włączenie",
+            );
+          }
+
+          await lockProductResourceRoles(tx, params.organizationId, product.id, body.resourceId);
+          const existingCount = await tx.roleAssignment.count({
+            where: {
+              organizationId: params.organizationId,
+              scopeType: "RESOURCE",
+              scopeId: body.resourceId,
+              role: { productId: product.id, organizationId: null, key: { not: null } },
+            },
+          });
+          if (existingCount >= MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE) {
+            throw new ApiFailure(
+              409,
+              "CONFLICT",
+              `Zasób może mieć co najwyżej ${MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE} przypisań ról tego produktu`,
+            );
+          }
+
+          const assignment = await tx.roleAssignment.create({
+            data: {
+              id: uuidv7(),
+              organizationId: params.organizationId,
+              accountId: body.accountId,
+              roleId: role.id,
+              scopeType: "RESOURCE",
+              scopeId: body.resourceId,
+              validFrom: null,
+              validUntil,
+              grantedByAccountId: body.actorAccountId,
+            },
+          });
+
+          await bumpAuthzRevisions(tx, params.organizationId, { id: body.accountId });
+          await writeProductResourceRoleAudit(tx, {
+            organizationId: params.organizationId,
+            productId: product.id,
+            actorAccountId: body.actorAccountId,
+            action: "role.assigned",
+            assignmentId: assignment.id,
+            accountId: assignment.accountId,
+            roleKey: role.key,
+            resourceId: assignment.scopeId,
+            validUntil: assignment.validUntil,
+            requestId: request.id,
+          });
+
+          return serializeProductResourceRoleAssignment(assignment, role.key);
+        } catch (error) {
+          if (isUniqueViolation(error)) {
+            throw new ApiFailure(409, "CONFLICT", "To konto ma już przypisaną tę rolę na tym zasobie");
+          }
+          throw error;
+        }
+      };
+
+      if (idempotencyKey === null) {
+        const created = await withOrganization(db, params.organizationId, (tx) => runCreate(tx, getNow()));
+        return reply.status(ROUTES.createProductResourceRole.successStatus).send(send(request, created));
+      }
+
+      const routeParams =
+        request.params && typeof request.params === "object" ? (request.params as Record<string, unknown>) : undefined;
+      const outcome = await executeWithIdempotency({
+        db,
+        organizationId: params.organizationId,
+        principal: clientPrincipal(machine.clientId),
+        key: idempotencyKey,
+        method: ROUTES.createProductResourceRole.method,
+        pathTemplate: ROUTES.createProductResourceRole.path,
+        body: request.body,
+        params: routeParams,
+        getNow,
+        run: async (tx, now) => ({
+          status: ROUTES.createProductResourceRole.successStatus,
+          body: send(request, await runCreate(tx, now)),
+        }),
+      });
+      if (outcome.replayed) {
+        void reply.header(IDEMPOTENCY_REPLAYED_HEADER, "true");
+      }
+      return reply.status(outcome.status).send(outcome.body);
+    },
+  });
+
+  app.route({
+    method: ROUTES.deleteProductResourceRole.method,
+    url: toFastifyPath(ROUTES.deleteProductResourceRole.path),
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, RESOURCE_ROLES_WRITE_SCOPE);
+      const params = parseInput(OrganizationProductAssignmentParams, request.params);
+      const query = parseInput(DeleteProductResourceRoleQuery, request.query);
+      const product = await productForResourceRoles(machine.clientId, params.productKey);
+
+      await withOrganization(db, params.organizationId, async (tx) => {
+        await assertProductWriteAccess(tx, params.organizationId, product.id, getNow());
+        await assertActiveOrganizationAccount(
+          tx,
+          params.organizationId,
+          query.actorAccountId,
+          "Nie znaleziono konta aktora",
+          "Konto aktora nie jest aktywne",
+        );
+
+        const assignment = await tx.roleAssignment.findFirst({
+          where: {
+            organizationId: params.organizationId,
+            id: params.assignmentId,
+            scopeType: "RESOURCE",
+            role: { productId: product.id, organizationId: null, key: { not: null } },
+          },
+          select: {
+            id: true,
+            accountId: true,
+            scopeId: true,
+            validUntil: true,
+            role: { select: { key: true } },
+          },
+        });
+        if (!assignment) {
+          throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono przypisania roli");
+        }
+
+        const deleted = await tx.roleAssignment.deleteMany({ where: { id: assignment.id } });
+        if (deleted.count === 0) {
+          throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono przypisania roli");
+        }
+
+        await bumpAuthzRevisions(tx, params.organizationId, { id: assignment.accountId });
+        await writeProductResourceRoleAudit(tx, {
+          organizationId: params.organizationId,
+          productId: product.id,
+          actorAccountId: query.actorAccountId,
+          action: "role.revoked",
+          assignmentId: assignment.id,
+          accountId: assignment.accountId,
+          roleKey: assignment.role.key!,
+          resourceId: assignment.scopeId,
+          validUntil: assignment.validUntil,
+          requestId: request.id,
+        });
+      });
+
+      return reply.status(204).send();
+    },
+  });
+
+  app.route({
+    method: ROUTES.deleteProductResourceRoles.method,
+    url: toFastifyPath(ROUTES.deleteProductResourceRoles.path),
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, RESOURCE_ROLES_WRITE_SCOPE);
+      const params = parseInput(OrganizationProductParams, request.params);
+      const query = parseInput(DeleteProductResourceRolesQuery, request.query);
+      const product = await productForResourceRoles(machine.clientId, params.productKey);
+
+      await withOrganization(db, params.organizationId, async (tx) => {
+        await assertProductWriteAccess(tx, params.organizationId, product.id, getNow());
+        await assertActiveOrganizationAccount(
+          tx,
+          params.organizationId,
+          query.actorAccountId,
+          "Nie znaleziono konta aktora",
+          "Konto aktora nie jest aktywne",
+        );
+
+        await lockProductResourceRoles(tx, params.organizationId, product.id, query.resourceId);
+        const assignments = await tx.roleAssignment.findMany({
+          where: {
+            organizationId: params.organizationId,
+            scopeType: "RESOURCE",
+            scopeId: query.resourceId,
+            role: { productId: product.id, organizationId: null, key: { not: null } },
+          },
+          select: {
+            id: true,
+            accountId: true,
+            scopeId: true,
+            validUntil: true,
+            role: { select: { key: true } },
+          },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        });
+        if (assignments.length === 0) {
+          return;
+        }
+
+        await tx.roleAssignment.deleteMany({
+          where: { id: { in: assignments.map((assignment) => assignment.id) } },
+        });
+
+        const affectedAccountIds = [...new Set(assignments.map((assignment) => assignment.accountId))];
+        await bumpAuthzRevisions(tx, params.organizationId, { id: { in: affectedAccountIds } });
+
+        for (const assignment of assignments) {
+          await writeProductResourceRoleAudit(tx, {
+            organizationId: params.organizationId,
+            productId: product.id,
+            actorAccountId: query.actorAccountId,
+            action: "role.revoked",
+            assignmentId: assignment.id,
+            accountId: assignment.accountId,
+            roleKey: assignment.role.key!,
+            resourceId: assignment.scopeId,
+            validUntil: assignment.validUntil,
+            requestId: request.id,
+          });
+        }
+      });
+
+      return reply.status(204).send();
     },
   });
 

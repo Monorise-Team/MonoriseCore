@@ -27,17 +27,21 @@ import {
   CreateNotification,
   CreateOrganizationDomain,
   CreateProductAuditEntry,
+  CreateProductResourceRole,
   CreateRole,
   CreateRoleAssignment,
   CreateRoleFromScratch,
   CreateUnit,
   DEFAULT_ORGANIZATION_TIME_ZONE,
   DEFAULT_PAGE_LIMIT,
+  DeleteProductResourceRoleQuery,
+  DeleteProductResourceRolesQuery,
   DIRECTORY_READ_SCOPE,
   DirectoryEmployee,
   DirectoryOrganization,
   DomainName,
   Employee,
+  ERROR_CODES,
   DirectoryUnitMember,
   effectiveWorkSchedule,
   emailDomain,
@@ -61,6 +65,7 @@ import {
   isFreeEmailDomain,
   isValidIanaTimeZone,
   ListAuditLogQuery,
+  ListProductResourceRolesQuery,
   MachineTokenClaims,
   MailDeliveryStatus,
   MAX_ORGANIZATION_DOMAINS,
@@ -110,6 +115,7 @@ import {
   ProductAuditLogResult,
   ProductEvent,
   ProductKey,
+  ProductResourceRole,
   PublishProductEventsRequest,
   PublishProductEventsResult,
   PutUnitMember,
@@ -117,6 +123,8 @@ import {
   RegisterPermissionsResult,
   RegisterRoleTemplatesRequest,
   RegisterRoleTemplatesResult,
+  RESOURCE_ROLES_WRITE_SCOPE,
+  ResourceRoleId,
   Role,
   RoleAssignment,
   RoleTemplateKey,
@@ -1681,5 +1689,67 @@ describe("kontrakty", () => {
     ).toBe(false);
 
     expect(ProductAuditLogResult.parse({ id: UUID_1, createdAt: "2026-12-01T10:00:00.000Z" }).id).toBe(UUID_1);
+  });
+
+  it("waliduje schematy ról produktowych na zasobie (ADR-0109) i kod APP_ACCESS_REQUIRED", () => {
+    expect(RESOURCE_ROLES_WRITE_SCOPE).toBe("core:resource_roles.write");
+    expect(ERROR_CODES).toContain("APP_ACCESS_REQUIRED");
+
+    expect(ResourceRoleId.parse("project:01a2_b-c.1")).toBe("project:01a2_b-c.1");
+    expect(ResourceRoleId.parse(`a:${"x".repeat(159)}`)).toHaveLength(161);
+    expect(ResourceRoleId.safeParse("project").success).toBe(false);
+    expect(ResourceRoleId.safeParse("Project:123").success).toBe(false);
+    expect(ResourceRoleId.safeParse("project:123/456").success).toBe(false);
+    expect(ResourceRoleId.safeParse(`${"a".repeat(40)}:${"x".repeat(160)}`).success).toBe(false);
+
+    expect(
+      CreateProductResourceRole.parse({
+        accountId: UUID_1,
+        roleKey: "kivotasks.guest",
+        resourceId: "project:01a2",
+        actorAccountId: UUID_2,
+      }),
+    ).toEqual({
+      accountId: UUID_1,
+      roleKey: "kivotasks.guest",
+      resourceId: "project:01a2",
+      actorAccountId: UUID_2,
+    });
+    expect(
+      CreateProductResourceRole.parse({
+        accountId: UUID_1,
+        roleKey: "kivotasks.guest",
+        resourceId: "project:01a2",
+        validUntil: "2027-01-01T00:00:00.000Z",
+        actorAccountId: UUID_2,
+      }).validUntil,
+    ).toBe("2027-01-01T00:00:00.000Z");
+    expect(
+      CreateProductResourceRole.safeParse({
+        accountId: UUID_1,
+        roleKey: "kivotasks.guest",
+        resourceId: "project:01a2",
+        actorAccountId: UUID_2,
+        extra: true,
+      }).success,
+    ).toBe(false);
+
+    expect(ListProductResourceRolesQuery.parse({ resourceId: "project:1" })).toEqual({ resourceId: "project:1" });
+    expect(DeleteProductResourceRoleQuery.parse({ actorAccountId: UUID_2 })).toEqual({ actorAccountId: UUID_2 });
+    expect(DeleteProductResourceRolesQuery.parse({ resourceId: "project:1", actorAccountId: UUID_2 })).toEqual({
+      resourceId: "project:1",
+      actorAccountId: UUID_2,
+    });
+    expect(
+      ProductResourceRole.parse({
+        id: UUID_3,
+        accountId: UUID_1,
+        roleKey: "kivotasks.guest",
+        resourceId: "project:01a2",
+        validUntil: null,
+        grantedByAccountId: UUID_2,
+        createdAt: "2026-12-01T10:00:00.000Z",
+      }).roleKey,
+    ).toBe("kivotasks.guest");
   });
 });

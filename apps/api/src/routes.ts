@@ -13,6 +13,7 @@ import {
   CreateNotification,
   CreateOrganizationDayOff,
   CreateOrganizationDomain,
+  CreateProductResourceRole,
   CreateRole,
   CreateRoleAssignment,
   CreateUnit,
@@ -47,6 +48,7 @@ import {
   IsoDatetime,
   MAX_DIRECTORY_FILTER_IDS,
   MAX_PAGE_LIMIT,
+  MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE,
   Me,
   NotificationCategoryKey,
   NotificationPreference,
@@ -64,11 +66,14 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   PermissionSnapshot,
   ProductKey,
+  ProductResourceRole,
   PutUnitMember,
   RegisterPermissionsRequest,
   RegisterPermissionsResult,
   RegisterRoleTemplatesRequest,
   RegisterRoleTemplatesResult,
+  RESOURCE_ROLES_WRITE_SCOPE,
+  ResourceRoleId,
   Role,
   RoleAssignment,
   TransferOrganizationOwner,
@@ -177,6 +182,8 @@ export interface RouteDefinition {
   htmlResponse?: boolean;
   /** Czy odpowiedź listy używa stronicowania kursorowego (`meta.nextCursor`). */
   paginated?: boolean;
+  /** Czy odpowiedź listy używa koperty listy (`meta.nextCursor`) bez stronicowania kursorowego (`limit`/`cursor`). */
+  listEnvelope?: boolean;
   /** Parametry ścieżki (`path`) i zapytania (`query`). */
   parameters?: readonly ParameterDefinition[];
   /** Nazwa i schemat treści żądania (dla POST/PUT/PATCH). */
@@ -216,6 +223,7 @@ export const UnitMemberList = z.array(UnitMember);
 export const PermissionList = z.array(Permission);
 export const RoleList = z.array(Role);
 export const RoleAssignmentList = z.array(RoleAssignment);
+export const ProductResourceRoleList = z.array(ProductResourceRole);
 export const EntitlementList = z.array(Entitlement);
 export const AppAccessList = z.array(AppAccess);
 export const DirectoryUnitMemberList = z.array(DirectoryUnitMember);
@@ -252,6 +260,22 @@ const ASSIGNMENT_ID_PARAM: ParameterDefinition = {
   in: "path",
   required: true,
   description: "Identyfikator przypisania roli (UUID v7).",
+  schema: UuidParam,
+};
+
+const RESOURCE_ID_QUERY_PARAM: ParameterDefinition = {
+  name: "resourceId",
+  in: "query",
+  required: true,
+  description: "Identyfikator zasobu produktu w formacie `<typ>:<id>` (np. `project:01a2...`, ADR-0109).",
+  schema: ResourceRoleId,
+};
+
+const ACTOR_ACCOUNT_ID_QUERY_PARAM: ParameterDefinition = {
+  name: "actorAccountId",
+  in: "query",
+  required: true,
+  description: "Identyfikator aktywnego konta użytkownika w firmie, w imieniu którego działa produkt (UUID v7).",
   schema: UuidParam,
 };
 
@@ -1486,6 +1510,115 @@ export const ROUTES = {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
       403: ["PERMISSION_DENIED"],
       404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  listProductResourceRoles: {
+    method: "GET",
+    path: `${API_PREFIX}/organizations/{organizationId}/products/{productKey}/resource-roles`,
+    operationId: "listProductResourceRoles",
+    tag: "Roles",
+    summary: "Lista przypisań gotowych ról produktu do zasobu",
+    description:
+      "Endpoint maszynowy dla serwera produktu (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:resource_roles.write`, ADR-0109). Zwraca do " +
+      `${MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE} przypisań gotowych ról wskazanego produktu w zakresie ` +
+      "`RESOURCE` dla podanego `resourceId`, posortowanych według `createdAt`, a następnie `id` (`meta.nextCursor = null`). " +
+      "Klient musi należeć do `productKey`, a firma musi mieć aktywny dostęp do produktu (`403`).",
+    auth: { scheme: "productOAuth", scopes: [RESOURCE_ROLES_WRITE_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    listEnvelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, PRODUCT_KEY_PARAM, RESOURCE_ID_QUERY_PARAM],
+    dataSchemaName: "ProductResourceRoleList",
+    dataSchema: ProductResourceRoleList,
+    responseSchemaName: "ProductResourceRoleListResponse",
+    responseDescription: "Lista przypisań gotowych ról produktu dla wskazanego zasobu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createProductResourceRole: {
+    method: "POST",
+    path: `${API_PREFIX}/organizations/{organizationId}/products/{productKey}/resource-roles`,
+    operationId: "createProductResourceRole",
+    tag: "Roles",
+    summary: "Nadaj gotową rolę produktu w zakresie zasobu w imieniu użytkownika",
+    description:
+      "Endpoint maszynowy dla serwera produktu (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:resource_roles.write`, obsługuje nagłówek `Idempotency-Key`, ADR-0109). Nadaje aktywną gotową rolę " +
+      "tego produktu w zakresie `RESOURCE` wskazanemu aktywnemu kontu z aktywnym `AppAccess` (brak dostępu do " +
+      `aplikacji zwraca \`409 APP_ACCESS_REQUIRED\`), z limitem ${MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE} przypisań na zasób. ` +
+      "Podbija `authzRevision` docelowego konta i zapisuje wpis w dzienniku firmy (`role.assigned`, `actorType = PRODUCT`).",
+    auth: { scheme: "productOAuth", scopes: [RESOURCE_ROLES_WRITE_SCOPE] },
+    successStatus: 201,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, PRODUCT_KEY_PARAM],
+    requestBodySchemaName: "CreateProductResourceRole",
+    requestBodySchema: CreateProductResourceRole,
+    requestBodyDescription: "Dane nowego przypisania gotowej roli produktu w zakresie zasobu.",
+    dataSchemaName: "ProductResourceRole",
+    dataSchema: ProductResourceRole,
+    responseSchemaName: "ProductResourceRoleResponse",
+    responseDescription: "Utworzone przypisanie gotowej roli produktu w zakresie zasobu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT", "APP_ACCESS_REQUIRED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  deleteProductResourceRole: {
+    method: "DELETE",
+    path: `${API_PREFIX}/organizations/{organizationId}/products/{productKey}/resource-roles/{assignmentId}`,
+    operationId: "deleteProductResourceRole",
+    tag: "Roles",
+    summary: "Odbierz pojedyncze przypisanie gotowej roli produktu na zasobie",
+    description:
+      "Endpoint maszynowy dla serwera produktu (zakres `core:resource_roles.write`, ADR-0109). Usuwa wskazane " +
+      "przypisanie gotowej roli tego produktu w zakresie `RESOURCE` w imieniu aktywnego konta `actorAccountId`, " +
+      "podbija `authzRevision` konta i zapisuje wpis w dzienniku firmy (`role.revoked`, `actorType = PRODUCT`).",
+    auth: { scheme: "productOAuth", scopes: [RESOURCE_ROLES_WRITE_SCOPE] },
+    successStatus: 204,
+    envelope: false,
+    parameters: [ORGANIZATION_ID_PARAM, PRODUCT_KEY_PARAM, ASSIGNMENT_ID_PARAM, ACTOR_ACCOUNT_ID_QUERY_PARAM],
+    responseDescription: "Przypisanie roli produktu zostało odebrane.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  deleteProductResourceRoles: {
+    method: "DELETE",
+    path: `${API_PREFIX}/organizations/{organizationId}/products/{productKey}/resource-roles`,
+    operationId: "deleteProductResourceRoles",
+    tag: "Roles",
+    summary: "Odbierz wszystkie przypisania gotowych ról produktu na zasobie",
+    description:
+      "Endpoint maszynowy dla serwera produktu (zakres `core:resource_roles.write`, ADR-0109). Usuwa wszystkie " +
+      "przypisania gotowych ról tego produktu w zakresie `RESOURCE` dla wskazanego `resourceId` (zwraca `204` także " +
+      "gdy nic nie pasowało), podbija `authzRevision` wszystkich dotkniętych kont oraz zapisuje po jednym wpisie " +
+      "`role.revoked` (`actorType = PRODUCT`) na każde usunięte przypisanie.",
+    auth: { scheme: "productOAuth", scopes: [RESOURCE_ROLES_WRITE_SCOPE] },
+    successStatus: 204,
+    envelope: false,
+    parameters: [ORGANIZATION_ID_PARAM, PRODUCT_KEY_PARAM, RESOURCE_ID_QUERY_PARAM, ACTOR_ACCOUNT_ID_QUERY_PARAM],
+    responseDescription: "Wszystkie pasujące przypisania ról produktu na zasobie zostały odebrane.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },

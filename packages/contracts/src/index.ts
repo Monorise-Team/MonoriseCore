@@ -130,6 +130,10 @@ export const EVENTS_PUBLISH_SCOPE = "core:events.publish";
 export const AUDIT_WRITE_SCOPE = "core:audit.write";
 /** Zatrudnienie i zmiany pracowników z produktu kadrowego (tylko HiraHR, ADR-0106). */
 export const EMPLOYEES_SYNC_SCOPE = "core:employees.sync";
+/** Nadawanie i odbieranie gotowych ról produktu w zakresie zasobu (RESOURCE) w imieniu osoby (tylko KivoTasks, ADR-0109). */
+export const RESOURCE_ROLES_WRITE_SCOPE = "core:resource_roles.write";
+export const MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE = 50;
+export const RESOURCE_ROLE_ID_MAX_LENGTH = 200;
 export const MAX_EVENT_FEED_LIMIT = 500;
 export const DEFAULT_EVENT_FEED_LIMIT = 100;
 export const MAX_PUBLISH_PRODUCT_EVENTS = 50;
@@ -174,6 +178,7 @@ export const ERROR_CODES = [
   "ORGANIZATION_EXISTS",
   "ORGANIZATION_NOT_ACTIVE",
   "ACCOUNT_DEACTIVATED",
+  "APP_ACCESS_REQUIRED",
   "INTERNAL_ERROR",
 ] as const;
 export const ErrorCode = z.enum(ERROR_CODES);
@@ -736,6 +741,59 @@ export const CreateRoleAssignment = z
     }
   });
 export type CreateRoleAssignment = z.infer<typeof CreateRoleAssignment>;
+
+/** Wzorzec identyfikatora zasobu produktu w zakresie `RESOURCE` (np. `project:01a2...`, ADR-0109). */
+export const RESOURCE_ROLE_ID_REGEX = /^[a-z][a-z0-9_]{0,39}:[A-Za-z0-9._-]{1,159}$/;
+
+/** Identyfikator zasobu produktu dla przypisania roli w zakresie `RESOURCE` (np. `project:01a2...`). */
+export const ResourceRoleId = z
+  .string()
+  .max(RESOURCE_ROLE_ID_MAX_LENGTH, `Identyfikator zasobu może mieć co najwyżej ${RESOURCE_ROLE_ID_MAX_LENGTH} znaków`)
+  .regex(RESOURCE_ROLE_ID_REGEX, "Nieprawidłowy format identyfikatora zasobu (wymagany format <typ>:<id>)");
+export type ResourceRoleId = z.infer<typeof ResourceRoleId>;
+
+/** Żądanie nadania gotowej roli produktu w zakresie zasobu (`RESOURCE`) w imieniu osoby (ADR-0109). */
+export const CreateProductResourceRole = z
+  .object({
+    accountId: z.uuid(),
+    roleKey: z.string().trim().min(1).max(120),
+    resourceId: ResourceRoleId,
+    validUntil: IsoDatetime.optional(),
+    actorAccountId: z.uuid(),
+  })
+  .strict();
+export type CreateProductResourceRole = z.infer<typeof CreateProductResourceRole>;
+
+/** Parametry zapytania listy przypisań gotowych ról produktu dla wskazanego zasobu (ADR-0109). */
+export const ListProductResourceRolesQuery = z.object({
+  resourceId: ResourceRoleId,
+});
+export type ListProductResourceRolesQuery = z.infer<typeof ListProductResourceRolesQuery>;
+
+/** Parametry zapytania odebrania pojedynczego przypisania roli produktu na zasobie (ADR-0109). */
+export const DeleteProductResourceRoleQuery = z.object({
+  actorAccountId: z.uuid(),
+});
+export type DeleteProductResourceRoleQuery = z.infer<typeof DeleteProductResourceRoleQuery>;
+
+/** Parametry zapytania odebrania wszystkich przypisań gotowych ról produktu na zasobie (ADR-0109). */
+export const DeleteProductResourceRolesQuery = z.object({
+  resourceId: ResourceRoleId,
+  actorAccountId: z.uuid(),
+});
+export type DeleteProductResourceRolesQuery = z.infer<typeof DeleteProductResourceRolesQuery>;
+
+/** Przypisanie gotowej roli produktu w zakresie zasobu (`RESOURCE`, ADR-0109). */
+export const ProductResourceRole = z.object({
+  id: z.uuid(),
+  accountId: z.uuid(),
+  roleKey: z.string(),
+  resourceId: ResourceRoleId,
+  validUntil: z.string().nullable(),
+  grantedByAccountId: z.uuid(),
+  createdAt: z.string(),
+});
+export type ProductResourceRole = z.infer<typeof ProductResourceRole>;
 
 // ── Dostęp do produktów, aplikacji i migawka uprawnień (ADR-0035, ADR-0036, ADR-0051) ──────────
 

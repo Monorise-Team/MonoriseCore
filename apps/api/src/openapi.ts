@@ -24,6 +24,7 @@ import {
   CreateNotification,
   CreateOrganizationDayOff,
   CreateOrganizationDomain,
+  CreateProductResourceRole,
   CreateRole,
   CreateRoleAssignment,
   CreateRoleFromScratch,
@@ -71,9 +72,12 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   PermissionSnapshot,
   ProductKey,
+  ProductResourceRole,
   PutUnitMember,
   RegisterPermissionsResult,
   RegisterRoleTemplatesResult,
+  RESOURCE_ROLES_WRITE_SCOPE,
+  ResourceRoleId,
   Role,
   RoleAssignment,
   RoleTemplateKey,
@@ -301,6 +305,9 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
   register("ScopeType", ScopeType);
   register("RoleAssignment", RoleAssignment);
   register("CreateRoleAssignment", CreateRoleAssignment);
+  register("ResourceRoleId", ResourceRoleId);
+  register("ProductResourceRole", ProductResourceRole);
+  register("CreateProductResourceRole", CreateProductResourceRole);
   register("EntitlementSourceType", EntitlementSourceType);
   register("EntitlementStatus", EntitlementStatus);
   register("EntitlementSuspendedReason", EntitlementSuspendedReason);
@@ -335,9 +342,10 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
     if (route.dataSchemaName && route.dataSchema) {
       register(route.dataSchemaName, route.dataSchema);
       if (route.envelope && route.responseSchemaName) {
-        const envelopeSchema = route.paginated
-          ? apiListSuccessSchema(route.dataSchema)
-          : apiSuccessSchema(route.dataSchema);
+        const envelopeSchema =
+          route.paginated || route.listEnvelope
+            ? apiListSuccessSchema(route.dataSchema)
+            : apiSuccessSchema(route.dataSchema);
         register(route.responseSchemaName, envelopeSchema);
       }
     }
@@ -599,6 +607,8 @@ export function buildOpenApiDocument(): OpenApiSpec {
                 [EVENTS_READ_SCOPE]: "Odczyt kanału zdarzeń Core dla firm z dostępem do produktu.",
                 [NOTIFICATIONS_SEND_SCOPE]:
                   "Zlecanie wysyłki powiadomień e-mail produktu przez moduł powiadomień Core.",
+                [RESOURCE_ROLES_WRITE_SCOPE]:
+                  "Nadawanie i odbieranie gotowych ról produktu w zakresie RESOURCE w imieniu użytkownika (ADR-0109).",
               },
             },
           },

@@ -9,6 +9,7 @@ import {
   NOTIFICATIONS_SEND_SCOPE,
   PERMISSIONS_READ_SCOPE,
   PERMISSIONS_REGISTER_SCOPE,
+  RESOURCE_ROLES_WRITE_SCOPE,
 } from "@core/contracts";
 import { uuidv7 } from "@core/db";
 import { db } from "./db";
@@ -29,6 +30,8 @@ export const PRODUCT_MACHINE_SCOPES = [
   NOTIFICATIONS_SEND_SCOPE,
   // Tylko dla klienta produktu kadrowego, nadawane w rejestracji klienta (ADR-0106)
   EMPLOYEES_SYNC_SCOPE,
+  // Tylko dla klienta KivoTasks, nadawane w rejestracji klienta (ADR-0109)
+  RESOURCE_ROLES_WRITE_SCOPE,
 ];
 
 /** Skrót sekretu klienta (ten sam w konfiguracji wtyczki OAuth i przy rejestracji aplikacji). */
