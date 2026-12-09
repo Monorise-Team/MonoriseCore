@@ -134,7 +134,7 @@ const secrets = await ensureFirstPartyClients({
       ],
     },
     {
-      // FynraFinance (ADR-0111): tylko przeglądarka, BFF jak HiraHR, bez zmian pracowników w Core
+      // FynraFinance (ADR-0111): tylko przeglądarka, BFF jak HiraHR, bez zmian pracowników w Core; e-maile o wydatkach (`fynrafinance.expenses`)
       clientId: "fynrafinance-web",
       name: "FynraFinance",
       uri: `${FYNRA_WEB}/`,

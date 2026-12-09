@@ -79,6 +79,14 @@ export const NOTIFICATION_CATEGORIES = [
     description:
       "Wnioski urlopowe do akceptacji, decyzje w sprawie Twoich wniosków oraz wpisy i wycofania nieobecności.",
   },
+  {
+    key: "fynrafinance.expenses",
+    product: "fynrafinance",
+    channel: "notifications",
+    optional: true,
+    name: "Wydatki FynraFinance",
+    description: "Wydatki do akceptacji oraz decyzje w sprawie Twoich wydatków (akceptacja, odrzucenie z powodem).",
+  },
 ] as const;
 
 export type NotificationCategoryDefinition = (typeof NOTIFICATION_CATEGORIES)[number];
@@ -91,6 +99,7 @@ export const NOTIFICATION_CATEGORY_KEYS = [
   "kivotasks.assignments",
   "avenmail.alerts",
   "hirahr.leave",
+  "fynrafinance.expenses",
 ] as const satisfies readonly NotificationCategoryKey[];
 
 export const NotificationCategoryKey = z.enum(NOTIFICATION_CATEGORY_KEYS);
