@@ -32,6 +32,8 @@ const KIVO_API = env("CORE_KIVOTASKS_API_URL", "http://kivo.localhost:3500");
 const KIVO_WEB = env("CORE_KIVOTASKS_WEB_URL", "http://kivotasks.localhost:3500");
 const HIRA_API = env("CORE_HIRAHR_API_URL", "http://hira.localhost:3600");
 const HIRA_WEB = env("CORE_HIRAHR_WEB_URL", "http://hirahr.localhost:3600");
+const FYNRA_API = env("CORE_FYNRAFINANCE_API_URL", "http://fynra.localhost:3700");
+const FYNRA_WEB = env("CORE_FYNRAFINANCE_WEB_URL", "http://fynrafinance.localhost:3700");
 const CORE_API = env("CORE_API_URL", "http://localhost:3200");
 const PORTAL_WEB = env("CORE_PORTAL_WEB_URL", "http://portal.localhost:3400");
 // Expo Go podczas pracy lokalnej wraca adresem exp:// serwera Metro (`expo start --localhost`)
@@ -43,6 +45,7 @@ const secrets = await ensureFirstPartyClients({
     { identifier: TIME_API, name: "TimoTime API" },
     { identifier: KIVO_API, name: "KivoTasks API" },
     { identifier: HIRA_API, name: "HiraHR API" },
+    { identifier: FYNRA_API, name: "FynraFinance API" },
     { identifier: CORE_API, name: "Core API", allowedScopes: [...PRODUCT_SCOPES, ...PRODUCT_MACHINE_SCOPES] },
   ],
   clients: [
@@ -131,6 +134,21 @@ const secrets = await ensureFirstPartyClients({
       ],
     },
     {
+      // FynraFinance (ADR-0111): tylko przeglądarka, BFF jak HiraHR, bez zmian pracowników w Core
+      clientId: "fynrafinance-web",
+      name: "FynraFinance",
+      uri: `${FYNRA_WEB}/`,
+      redirectUris: [`${FYNRA_WEB}/api/auth/callback`],
+      confidential: true,
+      resources: [FYNRA_API, CORE_API],
+      clientCredentialsScopes: [
+        ...BASE_PRODUCT_MACHINE_SCOPES,
+        EVENTS_PUBLISH_SCOPE,
+        AUDIT_WRITE_SCOPE,
+        NOTIFICATIONS_SEND_SCOPE,
+      ],
+    },
+    {
       // Panel klienta (BFF bez własnej bazy): tylko Core API, bez tokenów serwerowych i bez wpisu w products
       clientId: "monorise-portal",
       name: "MonorisePortal",
@@ -145,6 +163,7 @@ const secrets = await ensureFirstPartyClients({
     { key: "timotime", name: "TimoTime", registrationClientId: "timotime-web" },
     { key: "kivotasks", name: "KivoTasks", registrationClientId: "kivotasks-web" },
     { key: "hirahr", name: "HiraHR", registrationClientId: "hirahr-web" },
+    { key: "fynrafinance", name: "FynraFinance", registrationClientId: "fynrafinance-web" },
   ],
 });
 
