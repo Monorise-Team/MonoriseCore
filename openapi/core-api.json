@@ -8621,7 +8621,8 @@
           "timotime.reminders",
           "kivotasks.assignments",
           "avenmail.alerts",
-          "hirahr.leave"
+          "hirahr.leave",
+          "fynrafinance.expenses"
         ]
       },
       "NotificationMailChannel": {

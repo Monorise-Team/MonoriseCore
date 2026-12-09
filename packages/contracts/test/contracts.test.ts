@@ -1093,8 +1093,14 @@ describe("kontrakty", () => {
       "kivotasks.assignments",
       "avenmail.alerts",
       "hirahr.leave",
+      "fynrafinance.expenses",
     ]);
-    expect(NOTIFICATION_CATEGORIES).toHaveLength(6);
+    expect(NOTIFICATION_CATEGORIES).toHaveLength(7);
+    expect(getNotificationCategory("fynrafinance.expenses")).toMatchObject({
+      product: "fynrafinance",
+      channel: "notifications",
+      optional: true,
+    });
     expect(getNotificationCategory("hirahr.leave")).toMatchObject({
       product: "hirahr",
       channel: "notifications",
