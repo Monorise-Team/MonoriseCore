@@ -3095,12 +3095,14 @@ export function buildServer({
 
   async function assertActiveOrganizationAccount(
     tx: Tx,
+    organizationId: string,
     accountId: string,
     notFoundMessage: string,
     inactiveMessage: string,
   ): Promise<void> {
-    const account = await tx.account.findUnique({
-      where: { id: accountId },
+    // RLS już zawęża do firmy; jawny filtr to druga linia obrony na ścieżce nadawania uprawnień
+    const account = await tx.account.findFirst({
+      where: { id: accountId, organizationId },
       select: { id: true, status: true },
     });
     if (!account) {
@@ -3179,6 +3181,7 @@ export function buildServer({
         await assertProductWriteAccess(tx, params.organizationId, product.id, getNow());
         return tx.roleAssignment.findMany({
           where: {
+            organizationId: params.organizationId,
             scopeType: "RESOURCE",
             scopeId: query.resourceId,
             role: { productId: product.id, organizationId: null, key: { not: null } },
@@ -3267,6 +3270,7 @@ export function buildServer({
 
           await assertActiveOrganizationAccount(
             tx,
+            params.organizationId,
             body.actorAccountId,
             "Nie znaleziono konta aktora",
             "Konto aktora nie jest aktywne",
@@ -3274,6 +3278,7 @@ export function buildServer({
           if (body.accountId !== body.actorAccountId) {
             await assertActiveOrganizationAccount(
               tx,
+              params.organizationId,
               body.accountId,
               "Nie znaleziono docelowego konta",
               "Docelowe konto nie jest aktywne",
@@ -3282,6 +3287,7 @@ export function buildServer({
 
           const appAccess = await tx.appAccess.findFirst({
             where: {
+              organizationId: params.organizationId,
               accountId: body.accountId,
               productId: product.id,
               status: "ACTIVE",
@@ -3299,6 +3305,7 @@ export function buildServer({
           await lockProductResourceRoles(tx, params.organizationId, product.id, body.resourceId);
           const existingCount = await tx.roleAssignment.count({
             where: {
+              organizationId: params.organizationId,
               scopeType: "RESOURCE",
               scopeId: body.resourceId,
               role: { productId: product.id, organizationId: null, key: { not: null } },
@@ -3391,6 +3398,7 @@ export function buildServer({
         await assertProductWriteAccess(tx, params.organizationId, product.id, getNow());
         await assertActiveOrganizationAccount(
           tx,
+          params.organizationId,
           query.actorAccountId,
           "Nie znaleziono konta aktora",
           "Konto aktora nie jest aktywne",
@@ -3398,6 +3406,7 @@ export function buildServer({
 
         const assignment = await tx.roleAssignment.findFirst({
           where: {
+            organizationId: params.organizationId,
             id: params.assignmentId,
             scopeType: "RESOURCE",
             role: { productId: product.id, organizationId: null, key: { not: null } },
@@ -3451,6 +3460,7 @@ export function buildServer({
         await assertProductWriteAccess(tx, params.organizationId, product.id, getNow());
         await assertActiveOrganizationAccount(
           tx,
+          params.organizationId,
           query.actorAccountId,
           "Nie znaleziono konta aktora",
           "Konto aktora nie jest aktywne",
@@ -3459,6 +3469,7 @@ export function buildServer({
         await lockProductResourceRoles(tx, params.organizationId, product.id, query.resourceId);
         const assignments = await tx.roleAssignment.findMany({
           where: {
+            organizationId: params.organizationId,
             scopeType: "RESOURCE",
             scopeId: query.resourceId,
             role: { productId: product.id, organizationId: null, key: { not: null } },
