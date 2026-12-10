@@ -8622,7 +8622,8 @@
           "kivotasks.assignments",
           "avenmail.alerts",
           "hirahr.leave",
-          "fynrafinance.expenses"
+          "fynrafinance.expenses",
+          "fynrafinance.budgets"
         ]
       },
       "NotificationMailChannel": {

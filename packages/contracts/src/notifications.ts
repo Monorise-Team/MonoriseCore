@@ -87,6 +87,15 @@ export const NOTIFICATION_CATEGORIES = [
     name: "Wydatki FynraFinance",
     description: "Wydatki do akceptacji oraz decyzje w sprawie Twoich wydatków (akceptacja, odrzucenie z powodem).",
   },
+  {
+    key: "fynrafinance.budgets",
+    product: "fynrafinance",
+    channel: "notifications",
+    optional: true,
+    name: "Budżety FynraFinance",
+    description:
+      "Ostrzeżenia, gdy budżet Twojej jednostki albo budżet ustawiony przez Ciebie jest wykorzystany w 80% i 100%.",
+  },
 ] as const;
 
 export type NotificationCategoryDefinition = (typeof NOTIFICATION_CATEGORIES)[number];
@@ -100,6 +109,7 @@ export const NOTIFICATION_CATEGORY_KEYS = [
   "avenmail.alerts",
   "hirahr.leave",
   "fynrafinance.expenses",
+  "fynrafinance.budgets",
 ] as const satisfies readonly NotificationCategoryKey[];
 
 export const NotificationCategoryKey = z.enum(NOTIFICATION_CATEGORY_KEYS);
