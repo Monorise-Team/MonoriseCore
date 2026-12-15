@@ -1,4 +1,4 @@
-import { AppBackdrop, appearanceInitScript } from "@monorise-team/ui";
+import { AppBackdrop, appearanceInitScript, MonoriseFavicon, MonoriseMark } from "@monorise-team/ui";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
@@ -15,13 +15,19 @@ export const viewport: Viewport = { colorScheme: "dark light" };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pl" className="dark" data-theme="mono" suppressHydrationWarning>
+      <head>
+        <MonoriseFavicon />
+      </head>
       <body className="min-h-dvh">
         {/* Zapisany tryb i motyw przed pierwszym malowaniem, bez mignięcia */}
         <Script id="monorise-appearance" strategy="beforeInteractive">
           {appearanceInitScript}
         </Script>
         <AppBackdrop />
-        <main className="relative flex min-h-dvh items-center justify-center p-6">{children}</main>
+        <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
+          <MonoriseMark size={40} />
+          {children}
+        </main>
       </body>
     </html>
   );
