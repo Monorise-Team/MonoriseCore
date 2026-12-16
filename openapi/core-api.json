@@ -8619,6 +8619,7 @@
           "security",
           "account",
           "timotime.reminders",
+          "timotime.reports",
           "kivotasks.assignments",
           "avenmail.alerts",
           "hirahr.leave",
