@@ -1160,6 +1160,7 @@ describe("Moduł powiadomień — testy jednostkowe bez bazy (MonoriseCore#86)",
         { category: "security", enabled: true, optional: false },
         { category: "account", enabled: true, optional: false },
         { category: "timotime.reminders", enabled: true, optional: true },
+        { category: "timotime.reports", enabled: true, optional: true },
       ]);
 
       // 8. PUT /me/notification-preferences: 422 dla security, account i nieznanej; 200 + audyt dla timotime.reminders

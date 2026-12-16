@@ -1090,13 +1090,19 @@ describe("kontrakty", () => {
       "security",
       "account",
       "timotime.reminders",
+      "timotime.reports",
       "kivotasks.assignments",
       "avenmail.alerts",
       "hirahr.leave",
       "fynrafinance.expenses",
       "fynrafinance.budgets",
     ]);
-    expect(NOTIFICATION_CATEGORIES).toHaveLength(8);
+    expect(NOTIFICATION_CATEGORIES).toHaveLength(9);
+    expect(getNotificationCategory("timotime.reports")).toMatchObject({
+      product: "timotime",
+      channel: "notifications",
+      optional: true,
+    });
     expect(getNotificationCategory("fynrafinance.budgets")).toMatchObject({
       product: "fynrafinance",
       channel: "notifications",

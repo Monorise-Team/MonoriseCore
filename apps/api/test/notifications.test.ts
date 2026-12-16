@@ -679,6 +679,7 @@ describe("Moduł powiadomień Core (MonoriseCore#86, ADR-0048)", () => {
       { category: "security", enabled: true, optional: false },
       { category: "account", enabled: true, optional: false },
       { category: "timotime.reminders", enabled: true, optional: true },
+      { category: "timotime.reports", enabled: true, optional: true },
     ]);
 
     // Globex bez produktów widzi wyłącznie kategorie kanału logowania

@@ -55,6 +55,14 @@ export const NOTIFICATION_CATEGORIES = [
     description: "Przypomnienia o uzupełnianiu i zatwierdzaniu czasu pracy w TimoTime.",
   },
   {
+    key: "timotime.reports",
+    product: "timotime",
+    channel: "notifications",
+    optional: true,
+    name: "Raporty TimoTime",
+    description: "Link do raportu obecności i czasu na zadaniach, gdy włączysz jego wysyłkę w TimoTime.",
+  },
+  {
     key: "kivotasks.assignments",
     product: "kivotasks",
     channel: "notifications",
@@ -105,6 +113,7 @@ export const NOTIFICATION_CATEGORY_KEYS = [
   "security",
   "account",
   "timotime.reminders",
+  "timotime.reports",
   "kivotasks.assignments",
   "avenmail.alerts",
   "hirahr.leave",
