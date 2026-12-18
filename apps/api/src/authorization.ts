@@ -229,6 +229,25 @@ export function assertCanManageAppAccessForUnits(snapshot: PermissionSnapshot, u
   assertCan(snapshot, CORE_PERMISSIONS.keys["app_access.manage"], target);
 }
 
+/**
+ * Czy konto może zarządzać pracownikiem o wskazanych jednostkach (`core.employees.manage`): pracownik
+ * w jednostkach wymaga pokrycia przynajmniej jednej z nich (bezpośrednio, przez przodka albo w całej firmie),
+ * pracownik bez jednostek wymaga zakresu całej firmy. Owner zawsze może. Używa tego reset MFA i stan MFA
+ * na liście pracowników (ADR-0117).
+ */
+export function canManageEmployeeInUnits(snapshot: PermissionSnapshot, unitIds: readonly string[]): boolean {
+  if (snapshot.isOwner) return true;
+  const target: PermissionTarget = unitIds.length > 0 ? { unitIds } : {};
+  return can(snapshot, CORE_PERMISSIONS.keys["employees.manage"], target);
+}
+
+/** Jak `canManageEmployeeInUnits`, ale rzuca `PermissionError` (403), gdy konto nie może zarządzać pracownikiem. */
+export function assertCanManageEmployeeInUnits(snapshot: PermissionSnapshot, unitIds: readonly string[]): void {
+  if (snapshot.isOwner) return;
+  const target: PermissionTarget = unitIds.length > 0 ? { unitIds } : {};
+  assertCan(snapshot, CORE_PERMISSIONS.keys["employees.manage"], target);
+}
+
 /** Czy konto widzi wszystkie wpisy dostępu do aplikacji w firmie (Owner lub `core.app_access.manage` w dowolnym zakresie). */
 export function canViewAllAppAccess(snapshot: PermissionSnapshot): boolean {
   return snapshot.isOwner || can(snapshot, CORE_PERMISSIONS.keys["app_access.manage"]);

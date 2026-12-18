@@ -53,6 +53,7 @@ import {
   ProductKey,
   PutUnitMember,
   RESOURCE_ROLES_WRITE_SCOPE,
+  SetOrganizationMfaRequirement,
   TransferOrganizationOwner,
   UnitStatus,
   UpdateEmployee,
@@ -71,6 +72,7 @@ import {
   type DirectoryUnitMember,
   type AccountStatus,
   type Employee,
+  type EmployeeMfa,
   type Entitlement,
   type ErrorCode,
   type Health,
@@ -86,7 +88,16 @@ import {
   type Unit,
   type UnitMember,
 } from "@core/contracts";
-import { Prisma, revokeUserAuthTokens, uuidv7, withOrganization, type PrismaClient, type Tx } from "@core/db";
+import {
+  mfaRequiredAccountIds,
+  Prisma,
+  resetAccountMfa,
+  revokeUserAuthTokens,
+  uuidv7,
+  withOrganization,
+  type PrismaClient,
+  type Tx,
+} from "@core/db";
 import { PermissionError } from "@monorise-team/permissions";
 import Fastify, { type FastifyInstance, type FastifyRequest, type RouteOptions } from "fastify";
 import { z } from "zod";
@@ -102,6 +113,8 @@ import {
   assertCanAssignInScope,
   assertCanDelegateRole,
   assertCanManageAppAccessForUnits,
+  assertCanManageEmployeeInUnits,
+  canManageEmployeeInUnits,
   assertCorePermission,
   canViewAllAppAccess,
   canViewAllRoleAssignments,
@@ -126,6 +139,7 @@ import {
   lockOrganizationDomains,
   prepareVerifyOrganizationDomain,
   serializeWorkSchedule,
+  setOrganizationMfaRequirement,
   setPrimaryOrganizationDomain,
   updateOrganization,
   type DomainServiceOptions,
@@ -152,7 +166,8 @@ import {
   serializeInvitation,
   type InvitationActor,
 } from "./invitations.js";
-import type { MailOutboxWorker } from "./mail-outbox.js";
+import { formatMailError, type MailOutboxWorker } from "./mail-outbox.js";
+import { mfaResetMail, sendMail, type OutgoingMail } from "./mail.js";
 import {
   acceptsHtml,
   createNotification,
@@ -463,16 +478,19 @@ function isUniqueViolation(error: unknown): boolean {
   return /duplicate key value violates unique constraint/i.test(String(err?.message ?? ""));
 }
 
-function serializeEmployee(employee: {
-  id: string;
-  account?: { id: string; status: AccountStatus } | null;
-  firstName: string;
-  lastName: string;
-  workEmail: string | null;
-  jobTitle: string | null;
-  workSchedule?: unknown;
-  status: Employee["status"];
-}): Employee {
+function serializeEmployee(
+  employee: {
+    id: string;
+    account?: { id: string; status: AccountStatus } | null;
+    firstName: string;
+    lastName: string;
+    workEmail: string | null;
+    jobTitle: string | null;
+    workSchedule?: unknown;
+    status: Employee["status"];
+  },
+  mfa?: EmployeeMfa | null,
+): Employee {
   return {
     id: employee.id,
     accountId: employee.account?.id ?? null,
@@ -483,6 +501,7 @@ function serializeEmployee(employee: {
     jobTitle: employee.jobTitle,
     workSchedule: serializeWorkSchedule(employee.workSchedule),
     status: employee.status,
+    ...(mfa !== undefined ? { mfa } : {}),
   };
 }
 
@@ -1118,6 +1137,27 @@ export function buildServer({
     },
   });
 
+  app.route({
+    method: ROUTES.setOrganizationMfaRequirement.method,
+    url: toFastifyPath(ROUTES.setOrganizationMfaRequirement.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      requireOwner(who);
+      const body = parseInput(SetOrganizationMfaRequirement, request.body);
+      const updated = await withOrganization(db, who.organizationId, async (tx) => {
+        const organization = await tx.organization.findUniqueOrThrow({
+          where: { id: who.organizationId },
+          select: { ownerAccountId: true },
+        });
+        if (organization.ownerAccountId !== who.accountId) {
+          throw new ApiFailure(403, "PERMISSION_DENIED", "Tę operację może wykonać tylko Owner firmy");
+        }
+        return setOrganizationMfaRequirement(tx, request, who, body, domainOptions);
+      });
+      return send(request, updated);
+    },
+  });
+
   registerPostRoute(ROUTES.addOrganizationDomain, async ({ request, who, tx, now }) => {
     const body = parseInput(CreateOrganizationDomain, request.body);
     return addOrganizationDomain(tx, request, who, body, now, domainOptions);
@@ -1244,16 +1284,24 @@ export function buildServer({
     handler: async (request) => {
       const who = await caller(request);
       const page = parsePageQuery(request.query);
-      const rows = await withOrganization(db, who.organizationId, (tx) =>
-        tx.employee.findMany({
+      const { employees, nextCursor } = await withOrganization(db, who.organizationId, async (tx) => {
+        const rows = await tx.employee.findMany({
           ...(page.afterId ? { where: { id: { gt: page.afterId } } } : {}),
-          include: { account: { select: { id: true, status: true } } },
+          include: {
+            account: { select: { id: true, status: true } },
+            unitMemberships: { select: { unitId: true } },
+          },
           orderBy: { id: "asc" },
           take: page.limit + 1,
-        }),
-      );
-      const { items, nextCursor } = paginateRows(rows, page.limit);
-      return sendList(request, items.map(serializeEmployee), nextCursor);
+        });
+        const { items, nextCursor } = paginateRows(rows, page.limit);
+        const mfa = await employeeMfaStates(tx, who, items);
+        return {
+          employees: items.map((employee) => serializeEmployee(employee, mfa.get(employee.id) ?? null)),
+          nextCursor,
+        };
+      });
+      return sendList(request, employees, nextCursor);
     },
   });
 
@@ -1574,6 +1622,124 @@ export function buildServer({
 
     return serializeEmployee({ ...employee, account: updatedAccount });
   });
+
+  /**
+   * Stan MFA pracowników strony listy (ADR-0117): tylko tych z kontem, którymi wywołujący może zarządzać
+   * (Owner albo `core.employees.manage` w ich zakresie). Dwa zapytania na stronę, bez zapytań na wiersz.
+   */
+  async function employeeMfaStates(
+    tx: Tx,
+    who: Caller,
+    employees: readonly { id: string; account: { id: string } | null; unitMemberships: { unitId: string }[] }[],
+  ): Promise<Map<string, EmployeeMfa>> {
+    const states = new Map<string, EmployeeMfa>();
+    if (!employees.some((employee) => employee.account !== null)) return states;
+    const snapshot = await loadPermissionSnapshot(tx, who);
+    const manageable = employees.filter(
+      (employee) =>
+        employee.account !== null &&
+        canManageEmployeeInUnits(
+          snapshot,
+          employee.unitMemberships.map((membership) => membership.unitId),
+        ),
+    );
+    const accountIds = manageable.map((employee) => employee.account!.id);
+    if (accountIds.length === 0) return states;
+    const [users, required] = await Promise.all([
+      tx.authUser.findMany({ where: { id: { in: accountIds } }, select: { id: true, twoFactorEnabled: true } }),
+      mfaRequiredAccountIds(tx, who.organizationId, accountIds, getNow()),
+    ]);
+    const enabled = new Map(users.map((user) => [user.id, user.twoFactorEnabled]));
+    for (const employee of manageable) {
+      const accountId = employee.account!.id;
+      states.set(employee.id, { enabled: enabled.get(accountId) === true, required: required.has(accountId) });
+    }
+    return states;
+  }
+
+  /** Wiadomości do wysłania po zatwierdzeniu transakcji resetu MFA (nie wysyłamy, gdy transakcja się wycofa). */
+  const mfaResetMails = new WeakMap<FastifyRequest, OutgoingMail>();
+
+  registerPostRoute(
+    ROUTES.resetEmployeeMfa,
+    async ({ request, who, tx, now }) => {
+      const params = parseInput(EmployeeIdParams, request.params);
+      const employee = await tx.employee.findUnique({
+        where: { id: params.employeeId },
+        include: {
+          account: { select: { id: true, status: true } },
+          unitMemberships: { select: { unitId: true } },
+        },
+      });
+      if (!employee) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono pracownika");
+
+      const snapshot = await loadPermissionSnapshot(tx, who);
+      assertCanManageEmployeeInUnits(
+        snapshot,
+        employee.unitMemberships.map((membership) => membership.unitId),
+      );
+
+      if (employee.status === "ANONYMIZED") {
+        throw new ApiFailure(409, "CONFLICT", "Nie można zresetować MFA zanonimizowanego pracownika");
+      }
+      if (employee.account === null) {
+        throw new ApiFailure(409, "CONFLICT", "Pracownik nie ma konta do logowania");
+      }
+
+      await lockAccount(tx, employee.account.id);
+      const [account, organization, user] = await Promise.all([
+        tx.account.findUniqueOrThrow({ where: { id: employee.account.id }, select: { id: true, status: true } }),
+        tx.organization.findUniqueOrThrow({
+          where: { id: who.organizationId },
+          select: { name: true, ownerAccountId: true },
+        }),
+        tx.authUser.findUniqueOrThrow({ where: { id: employee.account.id }, select: { email: true } }),
+      ]);
+      if (account.id === organization.ownerAccountId) {
+        throw new ApiFailure(
+          409,
+          "CONFLICT",
+          "Nie można zresetować MFA Ownera firmy. Zrobi to zespół Monorise po sprawdzeniu tożsamości.",
+        );
+      }
+      if (account.id === who.accountId) {
+        throw new ApiFailure(409, "CONFLICT", "Nie można zresetować własnego MFA. Zmień metody na stronie konta.");
+      }
+      if (account.status === "INVITED") {
+        throw new ApiFailure(409, "CONFLICT", "Konto z oczekującym zaproszeniem nie ma jeszcze MFA");
+      }
+
+      const reset = await resetAccountMfa(tx, account.id);
+      await writeAudit(tx, request, who, {
+        action: "account.mfa.reset",
+        resourceType: "account",
+        resourceId: account.id,
+        metadata: {
+          employeeId: employee.id,
+          removedTotp: reset.removedTotp,
+          removedPasskeys: reset.removedPasskeys,
+          forgottenTrustedDevices: reset.forgottenTrustedDevices,
+          revokedSessions: reset.sessions,
+          revokedOAuthRefreshes: reset.refreshTokens,
+          revokedOAuthAccesses: reset.accessTokens,
+        },
+      });
+      mfaResetMails.set(request, mfaResetMail(user.email, organization.name));
+
+      const required = (await mfaRequiredAccountIds(tx, who.organizationId, [account.id], now)).has(account.id);
+      return serializeEmployee({ ...employee, account }, { enabled: false, required });
+    },
+    {
+      onCommit: ({ request }) => {
+        const mail = mfaResetMails.get(request);
+        if (!mail) return;
+        mfaResetMails.delete(request);
+        void sendMail(mail).catch((error: unknown) => {
+          request.log.error(`[api:mail:mfa-reset] Nie udało się wysłać wiadomości: ${formatMailError(error)}`);
+        });
+      },
+    },
+  );
 
   function invitationActorFromRequest(request: FastifyRequest, who: Caller): InvitationActor {
     const header = request.headers["user-agent"];

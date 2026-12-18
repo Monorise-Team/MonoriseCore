@@ -1,6 +1,13 @@
 import "server-only";
 import type { OAuthProviderExtension } from "@better-auth/oauth-provider";
-import { accountClaims, accountMfaRequirement, uuidv7, withOrganization, type MfaRequirementReason } from "@core/db";
+import {
+  accountClaims,
+  accountMfaRequirement,
+  TRUSTED_DEVICE_IDENTIFIER_PREFIX,
+  uuidv7,
+  withOrganization,
+  type MfaRequirementReason,
+} from "@core/db";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { generateRandomString, symmetricEncrypt, type SecretConfig } from "better-auth/crypto";
@@ -16,9 +23,6 @@ export const MFA_MAX_FAILED_ATTEMPTS = 5;
 export const MFA_LOCKOUT_SECONDS = 5 * 60;
 /** Najdłuższa nazwa klucza dostępu, np. „MacBook Anny”. */
 export const PASSKEY_NAME_MAX_LENGTH = 60;
-/** Identyfikatory zaufanych urządzeń w tabeli weryfikacji (wtyczka twoFactor). */
-const TRUST_DEVICE_PREFIX = "trust-device-";
-
 /** Logowanie hasłem: konto z MFA dostaje sesję od razu tylko z zaufanego urządzenia (wtyczka twoFactor). */
 const PASSWORD_SIGN_IN_PATHS: ReadonlySet<string> = new Set(["/sign-in/email"]);
 
@@ -105,7 +109,7 @@ export async function ensureTwoFactorEnabled(userId: string, secretConfig: strin
 /** Usuwa zaufane urządzenia konta (zmiana hasła, wyłączenie MFA, reset MFA). */
 export async function forgetTrustedDevices(userId: string): Promise<number> {
   const { count } = await db.authVerification.deleteMany({
-    where: { value: userId, identifier: { startsWith: TRUST_DEVICE_PREFIX } },
+    where: { value: userId, identifier: { startsWith: TRUSTED_DEVICE_IDENTIFIER_PREFIX } },
   });
   return count;
 }

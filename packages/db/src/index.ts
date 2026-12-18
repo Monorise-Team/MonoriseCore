@@ -204,21 +204,85 @@ export async function accountMfaRequirement(
     if (organization.ownerAccountId === accountId) return "OWNER";
     if (organization.mfaRequiredForAll) return "ORGANIZATION";
     const assignment = await tx.roleAssignment.findFirst({
-      where: {
-        accountId,
-        AND: [
-          { OR: [{ validFrom: null }, { validFrom: { lte: now } }] },
-          { OR: [{ validUntil: null }, { validUntil: { gt: now } }] },
-        ],
-        role: {
-          archivedAt: null,
-          permissions: { some: { permission: { requiresMfa: true, deprecatedAt: null } } },
-        },
-      },
+      where: { accountId, ...mfaRoleAssignmentWhere(now) },
       select: { id: true },
     });
     return assignment ? "PERMISSION" : null;
   });
+}
+
+/** Aktywne przypisanie roli, która ma uprawnienie wymagające MFA (ADR-0117). */
+function mfaRoleAssignmentWhere(now: Date): Prisma.RoleAssignmentWhereInput {
+  return {
+    AND: [
+      { OR: [{ validFrom: null }, { validFrom: { lte: now } }] },
+      { OR: [{ validUntil: null }, { validUntil: { gt: now } }] },
+    ],
+    role: {
+      archivedAt: null,
+      permissions: { some: { permission: { requiresMfa: true, deprecatedAt: null } } },
+    },
+  };
+}
+
+/**
+ * Które z podanych kont firmy muszą mieć MFA (ta sama reguła co `accountMfaRequirement`), jednym zapytaniem
+ * dla strony listy. Wywołuj w transakcji `withOrganization` tej firmy.
+ */
+export async function mfaRequiredAccountIds(
+  tx: Tx,
+  organizationId: string,
+  accountIds: readonly string[],
+  now: Date = new Date(),
+): Promise<Set<string>> {
+  if (accountIds.length === 0) return new Set();
+  const organization = await tx.organization.findUnique({
+    where: { id: organizationId },
+    select: { ownerAccountId: true, mfaRequiredForAll: true },
+  });
+  if (!organization) return new Set();
+  if (organization.mfaRequiredForAll) return new Set(accountIds);
+  const assignments = await tx.roleAssignment.findMany({
+    where: { accountId: { in: [...accountIds] }, ...mfaRoleAssignmentWhere(now) },
+    select: { accountId: true },
+    distinct: ["accountId"],
+  });
+  const required = new Set(assignments.map((assignment) => assignment.accountId));
+  if (organization.ownerAccountId && accountIds.includes(organization.ownerAccountId)) {
+    required.add(organization.ownerAccountId);
+  }
+  return required;
+}
+
+/**
+ * Reset MFA konta przez administratora (ADR-0117): usuwa aplikację z kodami i kody zapasowe, klucze dostępu
+ * i zaufane urządzenia, wyłącza drugi krok logowania oraz kończy sesje i cofa tokeny OAuth konta. Przy
+ * następnym logowaniu osoba ustawia MFA od nowa, jeśli jest wymagane.
+ */
+export async function resetAccountMfa(tx: Tx, userId: string): Promise<ResetAccountMfaResult> {
+  const totp = await tx.authTwoFactor.deleteMany({ where: { userId, verified: true } });
+  await tx.authTwoFactor.deleteMany({ where: { userId } });
+  const passkeys = await tx.authPasskey.deleteMany({ where: { userId } });
+  const trustedDevices = await tx.authVerification.deleteMany({
+    where: { value: userId, identifier: { startsWith: TRUSTED_DEVICE_IDENTIFIER_PREFIX } },
+  });
+  await tx.authUser.update({ where: { id: userId }, data: { twoFactorEnabled: false } });
+  const revoked = await revokeUserAuthTokens(tx, userId);
+  return {
+    removedTotp: totp.count > 0,
+    removedPasskeys: passkeys.count,
+    forgottenTrustedDevices: trustedDevices.count,
+    ...revoked,
+  };
+}
+
+/** Przedrostek identyfikatora zaufanego urządzenia w `auth.verifications` (wtyczka twoFactor Better Auth). */
+export const TRUSTED_DEVICE_IDENTIFIER_PREFIX = "trust-device-";
+
+export interface ResetAccountMfaResult extends RevokedUserAuthTokens {
+  removedTotp: boolean;
+  removedPasskeys: number;
+  forgottenTrustedDevices: number;
 }
 
 /** Do której firmy należy zweryfikowana (`VERIFIED`) domena (samorejestracja, CLI, domeny; ADR-0019). */
