@@ -66,6 +66,16 @@ Ekran logowania (`/sign-in`) pozwala zalogować się adresem e-mail i hasłem, z
 - **Jednolita odpowiedź bez wyroczni czasowej**: formularz `/forgot-password` zawsze pokazuje ten sam komunikat niezależnie od tego, czy konto istnieje. Wiadomości logowania (potwierdzenie adresu e-mail przy rejestracji oraz reset hasła) są wysyłane od razu w tle z 3 szybkimi próbami (`0 s`, `2 s`, `5 s`, limit 30 s na próbę i krótsze limity gniazda SMTP), poza kolejką `mail_outbox` (ta służy wyłącznie do zaproszeń). Endpoint żądania resetu chroni wbudowany limit częstotliwości Better Auth.
 - **Jednorazowy link i unieważnienie sesji**: link na `/reset-password?token=…` jest ważny 30 minut i działa raz. Po ustawieniu nowego hasła (12–128 znaków) kończone są wszystkie sesje Better Auth oraz tokeny dostępu i odświeżania OAuth (`revokeUserAuthTokens`), a do dziennika firmy trafia wpis `account.password_reset` (bez haseł i tokenów).
 
+## Kilka kont w jednej przeglądarce (ADR-0116)
+
+Anna pracuje w dwóch firmach i ma konta `anna@acme.com` i `anna@beta.com`. Loguje się na oba w jednej przeglądarce („Dodaj konto” na stronie konta albo na ekranie wyboru); każde ma własną sesję i własne ciasteczko `HttpOnly` (wtyczka wielu sesji Better Auth).
+
+- **Najwyżej 5 kont** w jednej przeglądarce. Szóste logowanie dostaje odmowę `TOO_MANY_ACCOUNTS`; ponowne logowanie konta, które już jest w przeglądarce, przechodzi.
+- **„Kontynuuj jako…” (`/select-account`)**: logowanie z produktu trafia tu, gdy w przeglądarce jest więcej niż jedno konto, gdy aplikacja wymusi wybór (`prompt=select_account`) albo gdy wskaże w `login_hint` inne konto niż aktywne. Z jednym kontem Core od razu wraca do produktu, jak wcześniej.
+- **`login_hint`**: wskazane konto z tej przeglądarki wybiera się samo; adres, którego nie ma w przeglądarce, trafia do formularza logowania. Podpowiedź nigdy nie loguje bez hasła.
+- **Lista kont** pokazuje tylko konta, które mogą się logować (aktywne konto w firmie, która nie jest wstrzymana ani usunięta). Tokeny sesji nie trafiają do przeglądarki: wybór i wylogowanie to akcje serwera, które szukają sesji po jej identyfikatorze (`src/server/account-actions.ts`, `src/server/browser-accounts.ts`).
+- **Strona konta** (`/account`): przełączanie na inne konto, „Wyloguj z tego konta” i „Wyloguj ze wszystkich kont” (np. na wspólnym komputerze).
+
 ## Logowanie produktów przez Core
 
 Produkty logują użytkowników przez Core w OAuth 2.1 (kod autoryzacji z PKCE). Przykład: Anna otwiera AvenMail, trafia na ekran logowania Core, a po zalogowaniu wraca do AvenMail z kodem, który serwer AvenMail wymienia na token dla swojego API.
