@@ -534,6 +534,7 @@ function buildTestApp(db: PrismaClient) {
         org_id: ORG_ACME,
         employee_id: empId!,
         amr: ["pwd"],
+        mfa: false,
         authz_rev: 0,
         iat: 1,
         exp: 9_999_999_999,

@@ -35,6 +35,8 @@ interface MockState {
     requestId: string | null;
   }[];
   transactionCalls: number;
+  /** Konta, których zaufane urządzenia MFA usunięto (ADR-0117). */
+  forgottenDevices: string[];
 }
 
 const state: MockState = {
@@ -49,6 +51,7 @@ const state: MockState = {
   revokedResult: { accessTokens: 2, refreshTokens: 1, sessions: 0 },
   audits: [],
   transactionCalls: 0,
+  forgottenDevices: [],
 };
 
 vi.mock("@core/db", async (importOriginal) => {
@@ -76,6 +79,12 @@ vi.mock("@core/db", async (importOriginal) => {
 
 vi.mock("@/server/db", () => ({
   db: {
+    authVerification: {
+      deleteMany: vi.fn(async ({ where }: { where: { value: string } }) => {
+        state.forgottenDevices.push(where.value);
+        return { count: 1 };
+      }),
+    },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
       state.transactionCalls += 1;
       return fn({});
@@ -98,6 +107,7 @@ beforeEach(() => {
   state.revokedResult = { accessTokens: 2, refreshTokens: 1, sessions: 0 };
   state.audits = [];
   state.transactionCalls = 0;
+  state.forgottenDevices = [];
 });
 
 afterEach(() => {
@@ -283,6 +293,7 @@ describe("pomocniki resetu hasła (apps/auth/src/server/password-reset.ts)", () 
     });
 
     expect(state.revokedCalls).toEqual([USER_ID]);
+    expect(state.forgottenDevices).toEqual([USER_ID]);
     expect(state.audits).toEqual([
       expect.objectContaining({
         organizationId: ORG_ID,

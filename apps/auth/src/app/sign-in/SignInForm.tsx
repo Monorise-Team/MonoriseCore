@@ -1,10 +1,18 @@
 "use client";
 
-import { Button, Card, TextField } from "@monorise-team/ui";
+import { Button, Card, Checkbox, TextField } from "@monorise-team/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+
+type SecondFactor = { methods: string[]; mode: "totp" | "backup" };
+
+/** Kod błędu z odpowiedzi Better Auth (kody wtyczek twoFactor i passkey). */
+function failureCode(failure: object | null | undefined): string | undefined {
+  const code = failure && "code" in failure ? (failure as { code?: unknown }).code : undefined;
+  return typeof code === "string" ? code : undefined;
+}
 
 export function SignInForm({
   activated = false,
@@ -26,7 +34,32 @@ export function SignInForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [secondFactor, setSecondFactor] = useState<SecondFactor | null>(null);
+  const [code, setCode] = useState("");
+  const [trustDevice, setTrustDevice] = useState(false);
   const signUpHref = clientId ? `/sign-up?${new URLSearchParams({ client_id: clientId }).toString()}` : "/sign-up";
+
+  /** Logowanie z produktu (OAuth): powrót do produktu z kodem; zwykłe logowanie: konto firmy. */
+  function finish(data: unknown) {
+    const url = (data as { url?: unknown } | null)?.url;
+    if (typeof url === "string" && url) window.location.href = url;
+    else router.push("/account");
+  }
+
+  // Podpowiedź klucza dostępu w polu e-mail (przeglądarki z „conditional mediation”), bez hasła i kodu
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (typeof window === "undefined" || !window.PublicKeyCredential?.isConditionalMediationAvailable) return;
+      if (!(await window.PublicKeyCredential.isConditionalMediationAvailable())) return;
+      const { data, error: failure } = await authClient.signIn.passkey({ autoFill: true });
+      if (!cancelled && !failure && data) finish(data);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tylko przy pierwszym wyświetleniu
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -35,10 +68,15 @@ export function SignInForm({
     const { data, error: failure } = await authClient.signIn.email({ email, password });
     setBusy(false);
     if (!failure) {
-      // Logowanie z produktu (OAuth): powrót do produktu z kodem; zwykłe logowanie: konto firmy
-      const url = (data as { url?: string } | null)?.url;
-      if (url) window.location.href = url;
-      else router.push("/account");
+      // Konto z MFA (ADR-0117): drugi krok w tym samym miejscu, żeby powrót do produktu działał dalej
+      const pending = data as { twoFactorRedirect?: unknown; twoFactorMethods?: unknown } | null;
+      if (pending?.twoFactorRedirect === true) {
+        const methods = Array.isArray(pending.twoFactorMethods) ? pending.twoFactorMethods.map(String) : [];
+        setSecondFactor({ methods, mode: methods.includes("totp") ? "totp" : "backup" });
+        setCode("");
+        return;
+      }
+      finish(data);
       return;
     }
     // Komunikaty bez zdradzania, czy konto istnieje (ADR-0019)
@@ -48,6 +86,128 @@ export function SignInForm({
         : failure.code === "TOO_MANY_ACCOUNTS"
           ? "W tej przeglądarce jest już 5 zalogowanych kont. Wyloguj jedno na stronie konta, żeby dodać kolejne."
           : "Nieprawidłowy adres e-mail albo hasło.",
+    );
+  }
+
+  function backToPassword(message: string) {
+    setSecondFactor(null);
+    setPassword("");
+    setCode("");
+    setError(message);
+  }
+
+  async function submitCode(event: FormEvent) {
+    event.preventDefault();
+    if (!secondFactor) return;
+    const value = code.replace(/\s+/g, "");
+    setBusy(true);
+    setError(null);
+    const { data, error: failure } =
+      secondFactor.mode === "totp"
+        ? await authClient.twoFactor.verifyTotp({ code: value, trustDevice })
+        : await authClient.twoFactor.verifyBackupCode({ code: value, trustDevice });
+    setBusy(false);
+    if (!failure) {
+      finish(data);
+      return;
+    }
+    switch (failureCode(failure)) {
+      case "INVALID_TWO_FACTOR_COOKIE":
+      case "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE":
+        backToPassword("Logowanie wygasło albo było za dużo prób. Zaloguj się ponownie.");
+        return;
+      case "ACCOUNT_TEMPORARILY_LOCKED":
+        backToPassword("Za dużo błędnych kodów. Spróbuj ponownie za 5 minut.");
+        return;
+      default:
+        setCode("");
+        setError(
+          secondFactor.mode === "totp"
+            ? "Nieprawidłowy kod. Wpisz nowy kod z aplikacji."
+            : "Nieprawidłowy kod zapasowy.",
+        );
+    }
+  }
+
+  async function signInWithPasskey() {
+    setBusy(true);
+    setError(null);
+    const { data, error: failure } = await authClient.signIn.passkey();
+    setBusy(false);
+    if (!failure) {
+      finish(data);
+      return;
+    }
+    const code = failureCode(failure);
+    setError(
+      code === "AUTH_CANCELLED" || code === "ERROR_CEREMONY_ABORTED"
+        ? "Logowanie kluczem dostępu przerwane."
+        : "Nie udało się zalogować kluczem dostępu. Spróbuj ponownie albo zaloguj się hasłem.",
+    );
+  }
+
+  if (secondFactor) {
+    const hasTotp = secondFactor.methods.includes("totp");
+    return (
+      <Card surface="float" className="mr-enter flex w-full max-w-sm flex-col gap-5 p-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display text-xl font-semibold">Potwierdź, że to Ty</h1>
+          <p className="text-sm text-text-tertiary">
+            {secondFactor.mode === "totp"
+              ? "Wpisz 6-cyfrowy kod z aplikacji z kodami albo użyj klucza dostępu."
+              : hasTotp
+                ? "Wpisz jeden z kodów zapasowych. Każdy działa jeden raz."
+                : "Potwierdź kluczem dostępu albo wpisz jeden z kodów zapasowych."}
+          </p>
+        </div>
+        <form className="flex flex-col gap-3" onSubmit={submitCode}>
+          <TextField
+            label={secondFactor.mode === "totp" ? "Kod z aplikacji" : "Kod zapasowy"}
+            inputMode={secondFactor.mode === "totp" ? "numeric" : "text"}
+            autoComplete="one-time-code"
+            maxLength={secondFactor.mode === "totp" ? 7 : 24}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            required
+            autoFocus
+          />
+          <Checkbox
+            checked={trustDevice}
+            onCheckedChange={(checked) => setTrustDevice(checked === true)}
+            label="Nie pytaj o kod na tym urządzeniu przez 30 dni"
+          />
+          {error ? (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+          <Button type="submit" variant="primary" size="lg" disabled={busy}>
+            {busy ? "Sprawdzanie…" : "Potwierdź"}
+          </Button>
+        </form>
+        <div className="flex flex-col gap-2">
+          <Button variant="secondary" disabled={busy} onClick={signInWithPasskey}>
+            Potwierdź kluczem dostępu
+          </Button>
+          {hasTotp ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                setSecondFactor({ ...secondFactor, mode: secondFactor.mode === "totp" ? "backup" : "totp" });
+                setCode("");
+                setError(null);
+              }}
+            >
+              {secondFactor.mode === "totp" ? "Użyj kodu zapasowego" : "Użyj kodu z aplikacji"}
+            </Button>
+          ) : null}
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => backToPassword("")}>
+            Wróć do logowania
+          </Button>
+        </div>
+      </Card>
     );
   }
 
@@ -75,7 +235,7 @@ export function SignInForm({
         <TextField
           label="Adres e-mail"
           type="email"
-          autoComplete="email"
+          autoComplete="username webauthn"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -98,6 +258,9 @@ export function SignInForm({
           {busy ? "Logowanie…" : "Zaloguj się"}
         </Button>
       </form>
+      <Button variant="secondary" disabled={busy} onClick={signInWithPasskey}>
+        Zaloguj kluczem dostępu
+      </Button>
       <p className="text-sm text-text-tertiary">
         Nowa firma?{" "}
         <Link className="text-accent underline-offset-2 hover:underline" href={signUpHref}>

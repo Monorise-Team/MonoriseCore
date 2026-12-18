@@ -19,20 +19,24 @@ datasource db {
 
 /// Konto logowania. Identyfikator jest taki sam jak Account.id (sub w tokenie).
 model AuthUser {
-  id            String                  @id @db.Uuid
-  name          String
-  email         String                  @unique @db.Citext
-  emailVerified Boolean                 @default(false)
-  image         String?
-  createdAt     DateTime                @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime                @updatedAt @db.Timestamptz(3)
-  sessions      AuthSession[]
-  credentials   AuthCredential[]
-  account       Account?
-  oauthClients  AuthOAuthClient[]
-  oauthRefresh  AuthOAuthRefreshToken[]
-  oauthAccess   AuthOAuthAccessToken[]
-  oauthConsents AuthOAuthConsent[]
+  id               String                  @id @db.Uuid
+  name             String
+  email            String                  @unique @db.Citext
+  emailVerified    Boolean                 @default(false)
+  image            String?
+  /// Czy logowanie hasłem wymaga drugiego składnika (aplikacja z kodami albo klucz dostępu, ADR-0117).
+  twoFactorEnabled Boolean                 @default(false)
+  createdAt        DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                @updatedAt @db.Timestamptz(3)
+  sessions         AuthSession[]
+  credentials      AuthCredential[]
+  twoFactor        AuthTwoFactor?
+  passkeys         AuthPasskey[]
+  account          Account?
+  oauthClients     AuthOAuthClient[]
+  oauthRefresh     AuthOAuthRefreshToken[]
+  oauthAccess      AuthOAuthAccessToken[]
+  oauthConsents    AuthOAuthConsent[]
 
   @@map("users")
   @@schema("auth")
@@ -46,6 +50,10 @@ model AuthSession {
   updatedAt    DateTime                @updatedAt @db.Timestamptz(3)
   ipAddress    String?
   userAgent    String?
+  /// Czy ta sesja przeszła drugi składnik: kod, kod zapasowy, klucz dostępu albo zaufane urządzenie (ADR-0117).
+  mfa          Boolean                 @default(false)
+  /// Metody logowania tej sesji według RFC 8176, oddzielone spacją, np. "pwd otp" albo "pop".
+  amr          String                  @default("pwd")
   userId       String                  @db.Uuid
   user         AuthUser                @relation(fields: [userId], references: [id], onDelete: Cascade)
   oauthRefresh AuthOAuthRefreshToken[]
@@ -88,6 +96,43 @@ model AuthVerification {
 
   @@index([identifier])
   @@map("verifications")
+  @@schema("auth")
+}
+
+/// Aplikacja z kodami (TOTP) i kody zapasowe konta (wtyczka twoFactor, ADR-0117). Sekret i kody są
+/// zaszyfrowane. verified = false: kody zapasowe działają, a aplikacja z kodami nie jest jeszcze potwierdzona
+/// (konto z samymi kluczami dostępu albo konfiguracja w toku).
+model AuthTwoFactor {
+  id                      String    @id @db.Uuid
+  secret                  String
+  backupCodes             String
+  userId                  String    @unique @db.Uuid
+  user                    AuthUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime? @db.Timestamptz(3)
+
+  @@map("two_factors")
+  @@schema("auth")
+}
+
+/// Klucz dostępu (passkey, WebAuthn) konta: tylko klucz publiczny, najwyżej 10 na konto (ADR-0117).
+model AuthPasskey {
+  id           String    @id @db.Uuid
+  name         String?
+  publicKey    String
+  userId       String    @db.Uuid
+  user         AuthUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String    @unique
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  aaguid       String?
+  createdAt    DateTime? @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("passkeys")
   @@schema("auth")
 }
 

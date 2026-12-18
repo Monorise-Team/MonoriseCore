@@ -401,6 +401,8 @@ export const ModelName = {
   AuthSession: 'AuthSession',
   AuthCredential: 'AuthCredential',
   AuthVerification: 'AuthVerification',
+  AuthTwoFactor: 'AuthTwoFactor',
+  AuthPasskey: 'AuthPasskey',
   AuthJwks: 'AuthJwks',
   AuthOAuthClient: 'AuthOAuthClient',
   AuthOAuthResource: 'AuthOAuthResource',
@@ -445,7 +447,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -742,6 +744,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AuthVerificationCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AuthVerificationCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuthTwoFactor: {
+      payload: Prisma.$AuthTwoFactorPayload<ExtArgs>
+      fields: Prisma.AuthTwoFactorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthTwoFactorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthTwoFactorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthTwoFactorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthTwoFactorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>
+        }
+        findMany: {
+          args: Prisma.AuthTwoFactorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>[]
+        }
+        create: {
+          args: Prisma.AuthTwoFactorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>
+        }
+        createMany: {
+          args: Prisma.AuthTwoFactorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthTwoFactorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthTwoFactorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>
+        }
+        update: {
+          args: Prisma.AuthTwoFactorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthTwoFactorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthTwoFactorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthTwoFactorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthTwoFactorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTwoFactorPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthTwoFactorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthTwoFactor>
+        }
+        groupBy: {
+          args: Prisma.AuthTwoFactorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthTwoFactorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthTwoFactorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthTwoFactorCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuthPasskey: {
+      payload: Prisma.$AuthPasskeyPayload<ExtArgs>
+      fields: Prisma.AuthPasskeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthPasskeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthPasskeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthPasskeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthPasskeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>
+        }
+        findMany: {
+          args: Prisma.AuthPasskeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>[]
+        }
+        create: {
+          args: Prisma.AuthPasskeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>
+        }
+        createMany: {
+          args: Prisma.AuthPasskeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthPasskeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthPasskeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>
+        }
+        update: {
+          args: Prisma.AuthPasskeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthPasskeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthPasskeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthPasskeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthPasskeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasskeyPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthPasskeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthPasskey>
+        }
+        groupBy: {
+          args: Prisma.AuthPasskeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthPasskeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthPasskeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthPasskeyCountAggregateOutputType> | number
         }
       }
     }
@@ -2936,6 +3086,7 @@ export const AuthUserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
+  twoFactorEnabled: 'twoFactorEnabled',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2951,6 +3102,8 @@ export const AuthSessionScalarFieldEnum = {
   updatedAt: 'updatedAt',
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
+  mfa: 'mfa',
+  amr: 'amr',
   userId: 'userId'
 } as const
 
@@ -2986,6 +3139,36 @@ export const AuthVerificationScalarFieldEnum = {
 } as const
 
 export type AuthVerificationScalarFieldEnum = (typeof AuthVerificationScalarFieldEnum)[keyof typeof AuthVerificationScalarFieldEnum]
+
+
+export const AuthTwoFactorScalarFieldEnum = {
+  id: 'id',
+  secret: 'secret',
+  backupCodes: 'backupCodes',
+  userId: 'userId',
+  verified: 'verified',
+  failedVerificationCount: 'failedVerificationCount',
+  lockedUntil: 'lockedUntil'
+} as const
+
+export type AuthTwoFactorScalarFieldEnum = (typeof AuthTwoFactorScalarFieldEnum)[keyof typeof AuthTwoFactorScalarFieldEnum]
+
+
+export const AuthPasskeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  publicKey: 'publicKey',
+  userId: 'userId',
+  credentialID: 'credentialID',
+  counter: 'counter',
+  deviceType: 'deviceType',
+  backedUp: 'backedUp',
+  transports: 'transports',
+  aaguid: 'aaguid',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthPasskeyScalarFieldEnum = (typeof AuthPasskeyScalarFieldEnum)[keyof typeof AuthPasskeyScalarFieldEnum]
 
 
 export const AuthJwksScalarFieldEnum = {
@@ -4070,6 +4253,8 @@ export type GlobalOmitConfig = {
   authSession?: Prisma.AuthSessionOmit
   authCredential?: Prisma.AuthCredentialOmit
   authVerification?: Prisma.AuthVerificationOmit
+  authTwoFactor?: Prisma.AuthTwoFactorOmit
+  authPasskey?: Prisma.AuthPasskeyOmit
   authJwks?: Prisma.AuthJwksOmit
   authOAuthClient?: Prisma.AuthOAuthClientOmit
   authOAuthResource?: Prisma.AuthOAuthResourceOmit

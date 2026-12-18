@@ -32,6 +32,8 @@ export type AuthSessionMinAggregateOutputType = {
   updatedAt: Date | null
   ipAddress: string | null
   userAgent: string | null
+  mfa: boolean | null
+  amr: string | null
   userId: string | null
 }
 
@@ -43,6 +45,8 @@ export type AuthSessionMaxAggregateOutputType = {
   updatedAt: Date | null
   ipAddress: string | null
   userAgent: string | null
+  mfa: boolean | null
+  amr: string | null
   userId: string | null
 }
 
@@ -54,6 +58,8 @@ export type AuthSessionCountAggregateOutputType = {
   updatedAt: number
   ipAddress: number
   userAgent: number
+  mfa: number
+  amr: number
   userId: number
   _all: number
 }
@@ -67,6 +73,8 @@ export type AuthSessionMinAggregateInputType = {
   updatedAt?: true
   ipAddress?: true
   userAgent?: true
+  mfa?: true
+  amr?: true
   userId?: true
 }
 
@@ -78,6 +86,8 @@ export type AuthSessionMaxAggregateInputType = {
   updatedAt?: true
   ipAddress?: true
   userAgent?: true
+  mfa?: true
+  amr?: true
   userId?: true
 }
 
@@ -89,6 +99,8 @@ export type AuthSessionCountAggregateInputType = {
   updatedAt?: true
   ipAddress?: true
   userAgent?: true
+  mfa?: true
+  amr?: true
   userId?: true
   _all?: true
 }
@@ -173,6 +185,8 @@ export type AuthSessionGroupByOutputType = {
   updatedAt: Date
   ipAddress: string | null
   userAgent: string | null
+  mfa: boolean
+  amr: string
   userId: string
   _count: AuthSessionCountAggregateOutputType | null
   _min: AuthSessionMinAggregateOutputType | null
@@ -205,6 +219,8 @@ export type AuthSessionWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
   ipAddress?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  mfa?: Prisma.BoolFilter<"AuthSession"> | boolean
+  amr?: Prisma.StringFilter<"AuthSession"> | string
   userId?: Prisma.UuidFilter<"AuthSession"> | string
   user?: Prisma.XOR<Prisma.AuthUserScalarRelationFilter, Prisma.AuthUserWhereInput>
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
@@ -219,6 +235,8 @@ export type AuthSessionOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfa?: Prisma.SortOrder
+  amr?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   user?: Prisma.AuthUserOrderByWithRelationInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenOrderByRelationAggregateInput
@@ -236,6 +254,8 @@ export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
   ipAddress?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  mfa?: Prisma.BoolFilter<"AuthSession"> | boolean
+  amr?: Prisma.StringFilter<"AuthSession"> | string
   userId?: Prisma.UuidFilter<"AuthSession"> | string
   user?: Prisma.XOR<Prisma.AuthUserScalarRelationFilter, Prisma.AuthUserWhereInput>
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
@@ -250,6 +270,8 @@ export type AuthSessionOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfa?: Prisma.SortOrder
+  amr?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   _count?: Prisma.AuthSessionCountOrderByAggregateInput
   _max?: Prisma.AuthSessionMaxOrderByAggregateInput
@@ -267,6 +289,8 @@ export type AuthSessionScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
   ipAddress?: Prisma.StringNullableWithAggregatesFilter<"AuthSession"> | string | null
   userAgent?: Prisma.StringNullableWithAggregatesFilter<"AuthSession"> | string | null
+  mfa?: Prisma.BoolWithAggregatesFilter<"AuthSession"> | boolean
+  amr?: Prisma.StringWithAggregatesFilter<"AuthSession"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"AuthSession"> | string
 }
 
@@ -278,6 +302,8 @@ export type AuthSessionCreateInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   user: Prisma.AuthUserCreateNestedOneWithoutSessionsInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutSessionInput
@@ -291,6 +317,8 @@ export type AuthSessionUncheckedCreateInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   userId: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutSessionInput
@@ -304,6 +332,8 @@ export type AuthSessionUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   user?: Prisma.AuthUserUpdateOneRequiredWithoutSessionsNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutSessionNestedInput
@@ -317,6 +347,8 @@ export type AuthSessionUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutSessionNestedInput
@@ -330,6 +362,8 @@ export type AuthSessionCreateManyInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   userId: string
 }
 
@@ -341,6 +375,8 @@ export type AuthSessionUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type AuthSessionUncheckedUpdateManyInput = {
@@ -351,6 +387,8 @@ export type AuthSessionUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -372,6 +410,8 @@ export type AuthSessionCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mfa?: Prisma.SortOrder
+  amr?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -383,6 +423,8 @@ export type AuthSessionMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mfa?: Prisma.SortOrder
+  amr?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -394,6 +436,8 @@ export type AuthSessionMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mfa?: Prisma.SortOrder
+  amr?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -484,6 +528,8 @@ export type AuthSessionCreateWithoutUserInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutSessionInput
 }
@@ -496,6 +542,8 @@ export type AuthSessionUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutSessionInput
 }
@@ -537,6 +585,8 @@ export type AuthSessionScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
   ipAddress?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  mfa?: Prisma.BoolFilter<"AuthSession"> | boolean
+  amr?: Prisma.StringFilter<"AuthSession"> | string
   userId?: Prisma.UuidFilter<"AuthSession"> | string
 }
 
@@ -548,6 +598,8 @@ export type AuthSessionCreateWithoutOauthRefreshInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   user: Prisma.AuthUserCreateNestedOneWithoutSessionsInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutSessionInput
 }
@@ -560,6 +612,8 @@ export type AuthSessionUncheckedCreateWithoutOauthRefreshInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   userId: string
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutSessionInput
 }
@@ -588,6 +642,8 @@ export type AuthSessionUpdateWithoutOauthRefreshInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   user?: Prisma.AuthUserUpdateOneRequiredWithoutSessionsNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutSessionNestedInput
 }
@@ -600,6 +656,8 @@ export type AuthSessionUncheckedUpdateWithoutOauthRefreshInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutSessionNestedInput
 }
@@ -612,6 +670,8 @@ export type AuthSessionCreateWithoutOauthAccessInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   user: Prisma.AuthUserCreateNestedOneWithoutSessionsInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutSessionInput
 }
@@ -624,6 +684,8 @@ export type AuthSessionUncheckedCreateWithoutOauthAccessInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
   userId: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutSessionInput
 }
@@ -652,6 +714,8 @@ export type AuthSessionUpdateWithoutOauthAccessInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   user?: Prisma.AuthUserUpdateOneRequiredWithoutSessionsNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutSessionNestedInput
 }
@@ -664,6 +728,8 @@ export type AuthSessionUncheckedUpdateWithoutOauthAccessInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutSessionNestedInput
 }
@@ -676,6 +742,8 @@ export type AuthSessionCreateManyUserInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfa?: boolean
+  amr?: string
 }
 
 export type AuthSessionUpdateWithoutUserInput = {
@@ -686,6 +754,8 @@ export type AuthSessionUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutSessionNestedInput
 }
@@ -698,6 +768,8 @@ export type AuthSessionUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutSessionNestedInput
 }
@@ -710,6 +782,8 @@ export type AuthSessionUncheckedUpdateManyWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -760,6 +834,8 @@ export type AuthSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedAt?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfa?: boolean
+  amr?: boolean
   userId?: boolean
   user?: boolean | Prisma.AuthUserDefaultArgs<ExtArgs>
   oauthRefresh?: boolean | Prisma.AuthSession$oauthRefreshArgs<ExtArgs>
@@ -775,6 +851,8 @@ export type AuthSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfa?: boolean
+  amr?: boolean
   userId?: boolean
   user?: boolean | Prisma.AuthUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
@@ -787,6 +865,8 @@ export type AuthSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfa?: boolean
+  amr?: boolean
   userId?: boolean
   user?: boolean | Prisma.AuthUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
@@ -799,10 +879,12 @@ export type AuthSessionSelectScalar = {
   updatedAt?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfa?: boolean
+  amr?: boolean
   userId?: boolean
 }
 
-export type AuthSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "expiresAt" | "token" | "createdAt" | "updatedAt" | "ipAddress" | "userAgent" | "userId", ExtArgs["result"]["authSession"]>
+export type AuthSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "expiresAt" | "token" | "createdAt" | "updatedAt" | "ipAddress" | "userAgent" | "mfa" | "amr" | "userId", ExtArgs["result"]["authSession"]>
 export type AuthSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.AuthUserDefaultArgs<ExtArgs>
   oauthRefresh?: boolean | Prisma.AuthSession$oauthRefreshArgs<ExtArgs>
@@ -831,6 +913,14 @@ export type $AuthSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     updatedAt: Date
     ipAddress: string | null
     userAgent: string | null
+    /**
+     * Czy ta sesja przeszła drugi składnik: kod, kod zapasowy, klucz dostępu albo zaufane urządzenie (ADR-0117).
+     */
+    mfa: boolean
+    /**
+     * Metody logowania tej sesji według RFC 8176, oddzielone spacją, np. "pwd otp" albo "pop".
+     */
+    amr: string
     userId: string
   }, ExtArgs["result"]["authSession"]>
   composites: {}
@@ -1265,6 +1355,8 @@ export interface AuthSessionFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"AuthSession", 'DateTime'>
   readonly ipAddress: Prisma.FieldRef<"AuthSession", 'String'>
   readonly userAgent: Prisma.FieldRef<"AuthSession", 'String'>
+  readonly mfa: Prisma.FieldRef<"AuthSession", 'Boolean'>
+  readonly amr: Prisma.FieldRef<"AuthSession", 'String'>
   readonly userId: Prisma.FieldRef<"AuthSession", 'String'>
 }
     

@@ -76,6 +76,20 @@ Anna pracuje w dwóch firmach i ma konta `anna@acme.com` i `anna@beta.com`. Logu
 - **Lista kont** pokazuje tylko konta, które mogą się logować (aktywne konto w firmie, która nie jest wstrzymana ani usunięta). Tokeny sesji nie trafiają do przeglądarki: wybór i wylogowanie to akcje serwera, które szukają sesji po jej identyfikatorze (`src/server/account-actions.ts`, `src/server/browser-accounts.ts`).
 - **Strona konta** (`/account`): przełączanie na inne konto, „Wyloguj z tego konta” i „Wyloguj ze wszystkich kont” (np. na wspólnym komputerze).
 
+## Drugi składnik logowania (MFA, ADR-0117)
+
+Anna chroni konto drugim składnikiem w sekcji „Bezpieczeństwo” na stronie konta (`/account`). Po haśle logowanie prosi o kod z aplikacji, kod zapasowy albo klucz dostępu; sam klucz dostępu (odcisk palca, twarz, PIN urządzenia) loguje bez hasła i też liczy się jako MFA.
+
+- **Aplikacja z kodami** (TOTP: 6 cyfr co 30 s, kod QR i klucz do ręcznego wpisania): działa po potwierdzeniu pierwszym kodem. Włączenie, usunięcie i nowe kody zapasowe wymagają hasła.
+- **Klucze dostępu** (WebAuthn, wtyczka `@better-auth/passkey`): najwyżej 10 na konto (`TOO_MANY_PASSKEYS`), każdy z nazwą, zawsze z potwierdzeniem osoby na urządzeniu (`userVerification: required`), tylko dla adresu logowania. Pierwszy klucz włącza drugi krok logowania hasłem.
+- **Kody zapasowe**: 10 jednorazowych kodów, zaszyfrowanych w bazie i pokazanych tylko raz; nowy zestaw unieważnia poprzedni.
+- **Zaufane urządzenie**: „Nie pytaj o kod na tym urządzeniu przez 30 dni” (podpisane ciasteczko `HttpOnly`); zmiana hasła usuwa zaufane urządzenia.
+- **Limit prób**: po 5 błędnych kodach konto ma 5 minut przerwy. Komunikaty nie zdradzają, czy konto istnieje.
+- **Sesja i tokeny**: sesja ma pola `mfa` i `amr` (`pwd`, `otp`, `pop`) ustawiane tylko przy jej tworzeniu (`src/server/mfa.ts`); token Core niesie `mfa` i `amr`. Usunięcie ostatniej metody wyłącza MFA.
+- **Dziennik i e-mail**: każda zmiana trafia do dziennika firmy (`account.mfa.totp_enabled`, `totp_removed`, `passkey_added`, `passkey_removed`, `backup_codes_regenerated`, `disabled`, bez sekretów) i wysyła e-mail do osoby.
+
+Wymuszanie MFA dla Ownera i uprawnień zapisu, reset MFA w Portalu i pole `mfa` w tokenach produktów to kolejne kroki ADR-0117.
+
 ## Logowanie produktów przez Core
 
 Produkty logują użytkowników przez Core w OAuth 2.1 (kod autoryzacji z PKCE). Przykład: Anna otwiera AvenMail, trafia na ekran logowania Core, a po zalogowaniu wraca do AvenMail z kodem, który serwer AvenMail wymienia na token dla swojego API.
