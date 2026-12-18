@@ -14,6 +14,7 @@ import {
   type Organization,
   type OrganizationDomain,
   type OrganizationStatus,
+  type SetOrganizationMfaRequirement,
   type UpdateOrganization,
   type VerifyOrganizationDomain,
 } from "@core/contracts";
@@ -80,6 +81,7 @@ export interface SerializableOrganizationRow {
   status: OrganizationStatus;
   timeZone: string;
   defaultWorkSchedule?: unknown;
+  mfaRequiredForAll: boolean;
   createdAt: Date;
   domains: readonly SerializableOrganizationDomainRow[];
 }
@@ -205,6 +207,7 @@ export function serializeOrganization(
     status: org.status,
     timeZone: org.timeZone,
     defaultWorkSchedule: serializeWorkSchedule(org.defaultWorkSchedule),
+    mfaRequiredForAll: org.mfaRequiredForAll,
     createdAt: org.createdAt.toISOString(),
     domains: org.domains.map((domain) =>
       serializeOrganizationDomain(domain, {
@@ -244,6 +247,41 @@ export async function getOrganizationForCaller(
     includeVerificationTxt,
     domainVerificationSecret: options.domainVerificationSecret,
   });
+}
+
+/**
+ * Przełącznik „Wymagaj MFA od wszystkich” (ADR-0117). Zmienia go tylko Owner (sprawdza wywołujący). Zapisuje
+ * wpis `organization.mfa_requirement.changed` tylko przy realnej zmianie. Wymóg działa od razu: najbliższe
+ * odświeżenie tokenu produktu osoby bez MFA w sesji dostaje `invalid_grant` / `mfa_required`.
+ */
+export async function setOrganizationMfaRequirement(
+  tx: Tx,
+  request: FastifyRequest,
+  who: AuthzSubject & AuditActorAccount,
+  input: SetOrganizationMfaRequirement,
+  options: DomainServiceOptions,
+): Promise<Organization> {
+  const organization = await tx.organization.findUniqueOrThrow({
+    where: { id: who.organizationId },
+    include: { domains: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
+  });
+  const serializeOptions = { includeVerificationTxt: true, domainVerificationSecret: options.domainVerificationSecret };
+  if (organization.mfaRequiredForAll === input.requiredForAll) {
+    return serializeOrganization(organization, serializeOptions);
+  }
+
+  const updated = await tx.organization.update({
+    where: { id: organization.id },
+    data: { mfaRequiredForAll: input.requiredForAll },
+    include: { domains: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
+  });
+  await writeAudit(tx, request, who, {
+    action: "organization.mfa_requirement.changed",
+    resourceType: "organization",
+    resourceId: updated.id,
+    metadata: { requiredForAll: updated.mfaRequiredForAll },
+  });
+  return serializeOrganization(updated, serializeOptions);
 }
 
 /** Zmienia edytowalne dane firmy (`name`, `timeZone`, `defaultWorkSchedule`). Zapisuje audyt `organization.updated` tylko przy realnej zmianie. */

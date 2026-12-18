@@ -342,6 +342,8 @@ export const Organization = z.object({
   status: OrganizationStatus,
   timeZone: TimeZone,
   defaultWorkSchedule: WorkSchedule.nullable(),
+  /** Firma wymaga drugiego składnika logowania od wszystkich (ADR-0117); zmienia go tylko Owner. */
+  mfaRequiredForAll: z.boolean(),
   domains: z.array(OrganizationDomain),
   createdAt: z.string(),
 });
@@ -383,11 +385,28 @@ export const TransferOrganizationOwner = z.object({
 });
 export type TransferOrganizationOwner = z.infer<typeof TransferOrganizationOwner>;
 
+/** Przełącznik „Wymagaj MFA od wszystkich” (ADR-0117). */
+export const SetOrganizationMfaRequirement = z
+  .object({
+    requiredForAll: z.boolean().describe("`true`: każda osoba w firmie musi mieć drugi składnik logowania."),
+  })
+  .strict();
+export type SetOrganizationMfaRequirement = z.infer<typeof SetOrganizationMfaRequirement>;
+
 export const EmployeeStatus = z.enum(["ACTIVE", "FORMER", "ANONYMIZED"]);
 export type EmployeeStatus = z.infer<typeof EmployeeStatus>;
 
 export const AccountStatus = z.enum(["INVITED", "ACTIVE", "DEACTIVATED"]);
 export type AccountStatus = z.infer<typeof AccountStatus>;
+
+/** Stan drugiego składnika logowania konta pracownika (ADR-0117). */
+export const EmployeeMfa = z.object({
+  /** Konto ma aplikację z kodami albo klucz dostępu. */
+  enabled: z.boolean(),
+  /** Konto musi mieć MFA: Owner, wymóg firmy albo rola z uprawnieniem wymagającym MFA. */
+  required: z.boolean(),
+});
+export type EmployeeMfa = z.infer<typeof EmployeeMfa>;
 
 export const Employee = z.object({
   id: z.uuid(),
@@ -400,6 +419,12 @@ export const Employee = z.object({
   jobTitle: z.string().nullable(),
   workSchedule: WorkSchedule.nullable(),
   status: EmployeeStatus,
+  /**
+   * Stan MFA (ADR-0117): na liście pracowników i po resecie MFA, tylko dla osób, które mogą zarządzać tym
+   * pracownikiem (Owner albo `core.employees.manage` w jego zakresie). `null`, gdy pracownik nie ma konta
+   * albo wywołujący nie może nim zarządzać.
+   */
+  mfa: EmployeeMfa.nullable().optional(),
 });
 export type Employee = z.infer<typeof Employee>;
 

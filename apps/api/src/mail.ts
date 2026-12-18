@@ -236,6 +236,31 @@ export function linkMail(to: string, subject: string, intro: string, action: str
   };
 }
 
+/**
+ * Wiadomość o zmianie zabezpieczeń konta (kategoria `security`, bez możliwości wypisania, ADR-0048 i ADR-0117),
+ * ten sam układ co w aplikacji logowania.
+ */
+export function securityMail(to: string, subject: string, intro: string): OutgoingMail {
+  const warning = "Jeśli nie wiesz, dlaczego tak się stało, od razu skontaktuj się z administratorem firmy.";
+  return {
+    to,
+    subject,
+    text: `${intro}\n\n${warning}\n\nMonorise`,
+    html: `<p>${escapeHtml(intro)}</p><p>${escapeHtml(warning)}</p><p>Monorise</p>`,
+  };
+}
+
+/** Wiadomość do osoby, której administrator zresetował MFA (ADR-0117). */
+export function mfaResetMail(to: string, organizationName: string): OutgoingMail {
+  return securityMail(
+    to,
+    "Zresetowano drugi składnik logowania na koncie Monorise",
+    `Administrator firmy ${sanitizeHeaderLine(organizationName)} zresetował drugi składnik logowania na Twoim ` +
+      "koncie Monorise: usunął aplikację z kodami, kody zapasowe i klucze dostępu oraz wylogował Cię ze " +
+      "wszystkich urządzeń. Przy następnym logowaniu ustawisz drugi składnik od nowa.",
+  );
+}
+
 export interface InvitationMailParams {
   to: string;
   organizationName: string;

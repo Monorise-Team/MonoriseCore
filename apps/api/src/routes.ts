@@ -76,6 +76,7 @@ import {
   ResourceRoleId,
   Role,
   RoleAssignment,
+  SetOrganizationMfaRequirement,
   TransferOrganizationOwner,
   Unit,
   UnitMember,
@@ -668,6 +669,34 @@ export const ROUTES = {
       500: ["INTERNAL_ERROR"],
     },
   },
+  setOrganizationMfaRequirement: {
+    method: "PUT",
+    path: `${API_PREFIX}/organization/mfa-requirement`,
+    operationId: "setOrganizationMfaRequirement",
+    tag: "Organization",
+    summary: "Włącz albo wyłącz wymóg MFA od wszystkich w firmie",
+    description:
+      "Przełącznik „Wymagaj MFA od wszystkich” (ADR-0117, pole `mfaRequiredForAll` firmy). Operacja wyłącznie " +
+      "dla Ownera firmy. Po włączeniu każda osoba bez drugiego składnika w sesji przy najbliższym odświeżeniu " +
+      "tokenu produktu dostaje `invalid_grant` z `mfa_required` i przy logowaniu musi ustawić MFA. Zmiana trafia " +
+      "do dziennika firmy (`organization.mfa_requirement.changed`); ustawienie bieżącej wartości niczego nie zmienia.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    requestBodySchemaName: "SetOrganizationMfaRequirement",
+    requestBodySchema: SetOrganizationMfaRequirement,
+    requestBodyDescription: "Czy firma wymaga MFA od wszystkich.",
+    dataSchemaName: "Organization",
+    dataSchema: Organization,
+    responseSchemaName: "OrganizationResponse",
+    responseDescription: "Dane firmy z bieżącym wymogiem MFA.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
   getOrganizationCalendar: {
     method: "GET",
     path: `${API_PREFIX}/organization/calendar`,
@@ -751,7 +780,11 @@ export const ROUTES = {
     operationId: "listEmployees",
     tag: "People",
     summary: "Lista pracowników firmy",
-    description: "Zwraca stronicowaną listę pracowników firmy wynikającej z tokenu dostępu (kolejność utworzenia).",
+    description:
+      "Zwraca stronicowaną listę pracowników firmy wynikającej z tokenu dostępu (kolejność utworzenia). Pole `mfa` " +
+      "(czy konto ma drugi składnik i czy musi go mieć, ADR-0117) jest wypełnione tylko dla pracowników, którymi " +
+      "wywołujący może zarządzać (Owner albo `core.employees.manage` w zakresie pracownika); dla pozostałych " +
+      "i dla pracowników bez konta ma wartość `null`.",
     auth: "bearer",
     successStatus: 200,
     envelope: true,
@@ -883,6 +916,38 @@ export const ROUTES = {
     dataSchema: Employee,
     responseSchemaName: "EmployeeResponse",
     responseDescription: "Pracownik z przywróconym kontem logowania.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  resetEmployeeMfa: {
+    method: "POST",
+    path: `${API_PREFIX}/employees/{employeeId}/mfa/reset`,
+    operationId: "resetEmployeeMfa",
+    tag: "People",
+    summary: "Zresetuj MFA pracownika",
+    description:
+      "Reset drugiego składnika logowania, np. gdy osoba zgubiła telefon i kody zapasowe (ADR-0117). Usuwa " +
+      "aplikację z kodami, kody zapasowe, klucze dostępu i zaufane urządzenia konta, wyłącza drugi krok " +
+      "logowania, usuwa wszystkie sesje logowania oraz tokeny dostępu i odświeżania OAuth, zapisuje wpis " +
+      "`account.mfa.reset` w dzienniku firmy i wysyła osobie wiadomość z kategorii `security`. Przy następnym " +
+      "logowaniu osoba ustawia MFA od nowa, jeśli jest wymagane. Wymaga roli Ownera albo uprawnienia " +
+      "`core.employees.manage` w zakresie tego pracownika (jego jednostki albo cała firma). Odrzuca " +
+      "(`409 CONFLICT`) własne konto wywołującego, konto Ownera (jego MFA resetuje zespół Monorise, ADR-0119), " +
+      "pracownika bez konta, konto `INVITED` oraz pracownika `ANONYMIZED`.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    parameters: [EMPLOYEE_ID_PARAM],
+    dataSchemaName: "Employee",
+    dataSchema: Employee,
+    responseSchemaName: "EmployeeResponse",
+    responseDescription: "Pracownik z wyłączonym MFA (`mfa.enabled = false`).",
     errors: {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
       403: ["PERMISSION_DENIED"],

@@ -128,6 +128,7 @@ import {
   Role,
   RoleAssignment,
   RoleTemplateKey,
+  SetOrganizationMfaRequirement,
   SignUpRequest,
   TimeZone,
   TransferOrganizationOwner,
@@ -789,10 +790,15 @@ describe("kontrakty", () => {
       status: "ACTIVE",
       timeZone: "Europe/Warsaw",
       defaultWorkSchedule: { "1": 480, "2": 480, "3": 480, "4": 480, "5": 480 },
+      mfaRequiredForAll: true,
       domains: [parsedDomain],
       createdAt: "2026-11-26T10:00:00.000Z",
     });
     expect(parsedOrg.domains).toHaveLength(1);
+    expect(parsedOrg.mfaRequiredForAll).toBe(true);
+    expect(SetOrganizationMfaRequirement.safeParse({ requiredForAll: true }).success).toBe(true);
+    expect(SetOrganizationMfaRequirement.safeParse({ requiredForAll: "tak" }).success).toBe(false);
+    expect(SetOrganizationMfaRequirement.safeParse({ requiredForAll: true, extra: 1 }).success).toBe(false);
     expect(parsedOrg.timeZone).toBe("Europe/Warsaw");
     expect(parsedOrg.defaultWorkSchedule).toEqual({ "1": 480, "2": 480, "3": 480, "4": 480, "5": 480 });
   });
