@@ -3,7 +3,13 @@
 import { headers } from "next/headers";
 import { auth } from "./auth";
 import { db } from "./db";
-import { disableTwoFactorIfNoMethods, normalizePasskeyName, recordMfaChange, type MfaRequestInfo } from "./mfa";
+import {
+  blocksLastMethodRemoval,
+  disableTwoFactorIfNoMethods,
+  normalizePasskeyName,
+  recordMfaChange,
+  type MfaRequestInfo,
+} from "./mfa";
 import { totpQrDataUrl, totpSecretFromUri, verifyAccountPassword } from "./mfa-account";
 
 /** Wynik akcji w sekcji „Bezpieczeństwo” na stronie konta (ADR-0117). */
@@ -25,6 +31,8 @@ const SIGNED_OUT = "Sesja wygasła. Zaloguj się ponownie.";
 const WRONG_PASSWORD = "Nieprawidłowe hasło.";
 const SOMETHING_FAILED = "Nie udało się. Odśwież stronę i spróbuj ponownie.";
 const WRONG_CODE = "Nieprawidłowy kod. Sprawdź, czy czas w telefonie ustawia się automatycznie, i wpisz nowy kod.";
+const LAST_METHOD_REQUIRED =
+  "Twoje konto musi mieć drugi składnik logowania. Najpierw dodaj inną metodę, potem usuń tę.";
 
 async function currentAccount(): Promise<{ userId: string; requestHeaders: Headers; request: MfaRequestInfo } | null> {
   const requestHeaders = await headers();
@@ -95,11 +103,13 @@ export async function confirmTotpSetup(code: string): Promise<SecurityActionResu
   return { ok: true };
 }
 
-/** Usuwa aplikację z kodami. Bez kluczy dostępu wyłącza to MFA. */
+/** Usuwa aplikację z kodami. Bez kluczy dostępu wyłącza to MFA, chyba że konto musi je mieć (ADR-0117). */
 export async function removeTotp(password: string): Promise<SecurityActionResult> {
   const account = await currentAccount();
   if (!account) return { ok: false, error: SIGNED_OUT };
   if (!(await verifyAccountPassword(account.userId, password))) return { ok: false, error: WRONG_PASSWORD };
+  const passkeys = await db.authPasskey.count({ where: { userId: account.userId } });
+  if (await blocksLastMethodRemoval(account.userId, passkeys)) return { ok: false, error: LAST_METHOD_REQUIRED };
   const updated = await db.authTwoFactor.updateMany({
     where: { userId: account.userId, verified: true },
     data: { verified: false },
@@ -138,7 +148,7 @@ export async function renamePasskey(passkeyId: string, name: string): Promise<Se
   return updated.count === 1 ? { ok: true } : { ok: false, error: SOMETHING_FAILED };
 }
 
-/** Usuwa klucz dostępu. Ostatni klucz bez aplikacji z kodami wyłącza MFA. */
+/** Usuwa klucz dostępu. Ostatni klucz bez aplikacji z kodami wyłącza MFA, chyba że konto musi je mieć. */
 export async function removePasskey(passkeyId: string, password: string): Promise<SecurityActionResult> {
   const account = await currentAccount();
   if (!account) return { ok: false, error: SIGNED_OUT };
@@ -148,6 +158,12 @@ export async function removePasskey(passkeyId: string, password: string): Promis
     select: { id: true, name: true },
   });
   if (!passkey) return { ok: false, error: SOMETHING_FAILED };
+  const [passkeys, twoFactor] = await Promise.all([
+    db.authPasskey.count({ where: { userId: account.userId } }),
+    db.authTwoFactor.findUnique({ where: { userId: account.userId }, select: { verified: true } }),
+  ]);
+  const remaining = passkeys - 1 + (twoFactor?.verified === true ? 1 : 0);
+  if (await blocksLastMethodRemoval(account.userId, remaining)) return { ok: false, error: LAST_METHOD_REQUIRED };
   await db.authPasskey.delete({ where: { id: passkey.id } });
   const mfaDisabled = await disableTwoFactorIfNoMethods(account.userId);
   await recordMfaChange(account.userId, { kind: "passkey_removed", name: passkey.name }, account.request);

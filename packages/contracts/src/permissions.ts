@@ -24,6 +24,18 @@ export const CORE_PERMISSIONS = definePermissions("core", {
 export type CorePermissionKey = PermissionKeyOf<typeof CORE_PERMISSIONS>;
 
 /**
+ * Uprawnienia Core, które niczego nie zmieniają. Tylko one nie wymagają MFA: każde inne uprawnienie `core.*`
+ * w dowolnym zakresie wymaga drugiego składnika logowania (ADR-0117).
+ */
+export const CORE_READ_ONLY_PERMISSIONS: readonly CorePermissionKey[] = [CORE_PERMISSIONS.keys["audit.read"]];
+
+/** Manifest uprawnień `core.*` rejestrowany przy starcie Core API, z oznaczeniem MFA (ADR-0117). */
+export const CORE_PERMISSION_MANIFEST = CORE_PERMISSIONS.manifest.map((entry) => ({
+  ...entry,
+  mfa: !CORE_READ_ONLY_PERMISSIONS.includes(entry.key as CorePermissionKey),
+}));
+
+/**
  * Gotowe role (szablony) platformy Core rejestrowane przy starcie Core API zaraz po uprawnieniach `core.*`.
  */
 export const CORE_ROLE_TEMPLATES = [

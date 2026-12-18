@@ -9225,6 +9225,10 @@
           "description": {
             "type": "string",
             "minLength": 1
+          },
+          "mfa": {
+            "description": "Osoba z tym uprawnieniem (w dowolnym zakresie) musi mieć MFA (ADR-0117). Domyślnie `false`.",
+            "type": "boolean"
           }
         },
         "required": [

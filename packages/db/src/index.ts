@@ -178,6 +178,49 @@ export async function accountClaims(db: PrismaClient | Tx, accountId: string): P
     : null;
 }
 
+/** Dlaczego konto musi mieć drugi składnik logowania (ADR-0117). */
+export type MfaRequirementReason = "OWNER" | "ORGANIZATION" | "PERMISSION";
+
+/**
+ * Czy konto musi mieć MFA (ADR-0117) i dlaczego: Owner firmy, firma wymaga MFA od wszystkich
+ * (`mfaRequiredForAll`) albo konto ma teraz aktywną rolę z uprawnieniem `requiresMfa` (każde `core.*` poza
+ * `core.audit.read` i uprawnienia produktów oznaczone `mfa: true`), w dowolnym zakresie. Zarchiwizowane
+ * role, wycofane uprawnienia oraz przypisania wygasłe i przyszłe się nie liczą (jak w migawce uprawnień).
+ * Zwraca `null`, gdy MFA nie jest wymagane albo konto nie należy do żadnej firmy.
+ */
+export async function accountMfaRequirement(
+  db: PrismaClient,
+  accountId: string,
+  now: Date = new Date(),
+): Promise<MfaRequirementReason | null> {
+  const claims = await accountClaims(db, accountId);
+  if (!claims) return null;
+  return withOrganization(db, claims.organizationId, async (tx) => {
+    const organization = await tx.organization.findUnique({
+      where: { id: claims.organizationId },
+      select: { ownerAccountId: true, mfaRequiredForAll: true },
+    });
+    if (!organization) return null;
+    if (organization.ownerAccountId === accountId) return "OWNER";
+    if (organization.mfaRequiredForAll) return "ORGANIZATION";
+    const assignment = await tx.roleAssignment.findFirst({
+      where: {
+        accountId,
+        AND: [
+          { OR: [{ validFrom: null }, { validFrom: { lte: now } }] },
+          { OR: [{ validUntil: null }, { validUntil: { gt: now } }] },
+        ],
+        role: {
+          archivedAt: null,
+          permissions: { some: { permission: { requiresMfa: true, deprecatedAt: null } } },
+        },
+      },
+      select: { id: true },
+    });
+    return assignment ? "PERMISSION" : null;
+  });
+}
+
 /** Do której firmy należy zweryfikowana (`VERIFIED`) domena (samorejestracja, CLI, domeny; ADR-0019). */
 export async function domainOwner(
   db: PrismaClient | Tx,
