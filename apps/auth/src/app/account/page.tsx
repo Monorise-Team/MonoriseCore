@@ -2,12 +2,14 @@ import { accountClaims, withOrganization } from "@core/db";
 import { Badge, Card } from "@monorise-team/ui";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { MAX_BROWSER_ACCOUNTS } from "@/server/account-chooser";
 import { auth } from "@/server/auth";
+import { describeBrowserAccounts, listBrowserAccounts } from "@/server/browser-accounts";
 import { config } from "@/server/config";
 import { db } from "@/server/db";
 import { canAccountManageOrganization, resolveAccountPendingDomainView } from "@/server/domains";
 import { findReturnClient, resolveAccountReturnButton, RETURN_CLIENT_COOKIE } from "@/server/return-to-product";
-import { AccountActions, DomainActions, ReturnToProductAction } from "./AccountActions";
+import { BrowserAccounts, DomainActions, ReturnToProductAction } from "./AccountActions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Konto firmy — Monorise" };
@@ -21,7 +23,8 @@ const STATUS = {
 } as const;
 
 export default async function AccountPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) redirect("/sign-in");
   const claims = await accountClaims(db, session.user.id);
   if (!claims) redirect("/sign-in");
@@ -61,6 +64,8 @@ export default async function AccountPage() {
     organization.status === "ACTIVE" && !pending && session.user.emailVerified
       ? await findReturnClient(returnClientId)
       : null;
+  // Konta zalogowane w tej przeglądarce (ADR-0116); aktywne jest to, którego dotyczy ta strona
+  const browserAccounts = await describeBrowserAccounts(await listBrowserAccounts(requestHeaders), session.session.id);
   const returnButton = resolveAccountReturnButton({
     organizationStatus: organization.status,
     hasPendingPrimaryDomain: Boolean(pending),
@@ -111,7 +116,7 @@ export default async function AccountPage() {
         </div>
       )}
 
-      <AccountActions />
+      <BrowserAccounts accounts={browserAccounts} canAddAccount={browserAccounts.length < MAX_BROWSER_ACCOUNTS} />
     </Card>
   );
 }

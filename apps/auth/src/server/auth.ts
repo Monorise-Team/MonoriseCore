@@ -1,11 +1,18 @@
 import "server-only";
-import { oauthProvider } from "@better-auth/oauth-provider";
+import { getOAuthProviderState, oauthProvider } from "@better-auth/oauth-provider";
 import { accountClaims, uuidv7, withOrganization } from "@core/db";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import { jwt } from "better-auth/plugins";
+import { jwt, multiSession } from "better-auth/plugins";
+import {
+  BLOCKED_ORGANIZATIONS,
+  loginHintFromOAuthQuery,
+  MAX_BROWSER_ACCOUNTS,
+  needsAccountSelection,
+  normalizeLoginHint,
+} from "./account-chooser";
 import { config } from "./config";
 import { db } from "./db";
 import { linkMail, passwordResetMail, sendMailInBackground } from "./mail";
@@ -16,8 +23,12 @@ import {
   PASSWORD_RESET_TOKEN_EXPIRES_IN_SECONDS,
 } from "./password-reset";
 
-/** Firmy w tych stanach nie logują się (wstrzymanie, usunięcie). */
-const BLOCKED_ORGANIZATIONS = new Set(["SUSPENDED", "DELETED"]);
+/** Konta zalogowane w przeglądarce z żądania (import w chwili użycia, bo moduł korzysta z `auth`). */
+async function browserAccounts(headers: Headers | undefined) {
+  if (!headers) return [];
+  const { listBrowserAccounts } = await import("./browser-accounts");
+  return listBrowserAccounts(headers);
+}
 
 /**
  * Logowanie Monorise (ADR-0017): Better Auth z bazą monorise_core. Tabele biblioteki są w schemacie
@@ -79,6 +90,21 @@ export const auth = betterAuth({
       );
     },
   },
+  hooks: {
+    // Najwyżej 5 kont w jednej przeglądarce (ADR-0116): szóste konto dopiero po wylogowaniu jednego z nich.
+    // Ponowne logowanie konta, które już jest w przeglądarce, zawsze przechodzi.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+      const email = normalizeLoginHint((ctx.body as { email?: unknown } | undefined)?.email);
+      const accounts = await browserAccounts(ctx.headers);
+      if (accounts.length < MAX_BROWSER_ACCOUNTS) return;
+      if (email && accounts.some((account) => account.email === email)) return;
+      throw new APIError("BAD_REQUEST", {
+        code: "TOO_MANY_ACCOUNTS",
+        message: `W tej przeglądarce jest już ${MAX_BROWSER_ACCOUNTS} zalogowanych kont. Wyloguj jedno, żeby dodać kolejne.`,
+      });
+    }),
+  },
   databaseHooks: {
     session: {
       create: {
@@ -125,6 +151,19 @@ export const auth = betterAuth({
     oauthProvider({
       loginPage: "/sign-in",
       consentPage: "/consent",
+      // „Kontynuuj jako…” (ADR-0116): przy prompt=select_account zawsze, a bez niego, gdy w przeglądarce jest
+      // kilka kont albo aplikacja wskazała w login_hint inne konto niż aktywne.
+      selectAccount: {
+        page: "/select-account",
+        shouldRedirect: async ({ headers, user }): Promise<boolean> => {
+          const state = await getOAuthProviderState();
+          return needsAccountSelection({
+            activeEmail: user.email,
+            loginHint: loginHintFromOAuthQuery(state?.query),
+            countBrowserAccounts: async () => (await browserAccounts(headers)).length,
+          });
+        },
+      },
       // Zakresy maszynowe (core:permissions.*) działają wyłącznie w przepływie client_credentials (nie ma ich w client.scopes ani w metadanych).
       scopes: [...PRODUCT_SCOPES, ...PRODUCT_MACHINE_SCOPES],
       advertisedMetadata: { scopes_supported: PRODUCT_SCOPES },
@@ -167,7 +206,9 @@ export const auth = betterAuth({
         oauthClientAssertion: { modelName: "authOAuthClientAssertion" },
       },
     }),
-    // Ciasteczka sesji z akcji serwera Next.js
+    // Kilka kont w jednej przeglądarce (ADR-0116); limit pilnuje też hooks.before przy logowaniu
+    multiSession({ maximumSessions: MAX_BROWSER_ACCOUNTS }),
+    // Ciasteczka sesji z akcji serwera Next.js (musi być ostatnia)
     nextCookies(),
   ],
 });
