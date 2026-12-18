@@ -1,4 +1,4 @@
-import { AppBackdrop, appearanceInitScript, MonoriseFavicon, MonoriseMark } from "@monorise-team/ui";
+import { AdaptiveMonoriseMark, AppBackdrop, appearanceInitScript, MonoriseFavicon } from "@monorise-team/ui";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </Script>
         <AppBackdrop />
         <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
-          <MonoriseMark size={40} />
+          <AdaptiveMonoriseMark size={40} />
           {children}
         </main>
       </body>
