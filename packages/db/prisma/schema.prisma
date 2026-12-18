@@ -639,6 +639,9 @@ model Permission {
   productId       String?          @db.Uuid
   product         Product?         @relation(fields: [productId], references: [id], onDelete: Restrict)
   description     String
+  /// Osoba z tym uprawnieniem musi mieć MFA (ADR-0117): każde `core.*` poza `core.audit.read` i uprawnienia
+  /// produktów oznaczone w manifeście `mfa: true`.
+  requiresMfa     Boolean          @default(false)
   deprecatedAt    DateTime?        @db.Timestamptz(3)
   createdAt       DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)

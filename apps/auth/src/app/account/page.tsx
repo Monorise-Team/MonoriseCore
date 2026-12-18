@@ -8,6 +8,7 @@ import { describeBrowserAccounts, listBrowserAccounts } from "@/server/browser-a
 import { config } from "@/server/config";
 import { db } from "@/server/db";
 import { canAccountManageOrganization, resolveAccountPendingDomainView } from "@/server/domains";
+import { mfaRequirement } from "@/server/mfa";
 import { getMfaStatus } from "@/server/mfa-account";
 import { findReturnClient, resolveAccountReturnButton, RETURN_CLIENT_COOKIE } from "@/server/return-to-product";
 import { BrowserAccounts, DomainActions, ReturnToProductAction } from "./AccountActions";
@@ -30,6 +31,9 @@ export default async function AccountPage() {
   if (!session) redirect("/sign-in");
   const claims = await accountClaims(db, session.user.id);
   if (!claims) redirect("/sign-in");
+  // Konto, które musi mieć MFA, a ta sesja go nie przeszła: najpierw „Zabezpiecz konto” (ADR-0117)
+  const mfaRequired = (await mfaRequirement(session.user.id)) !== null;
+  if (mfaRequired && (session.session as { mfa?: unknown }).mfa !== true) redirect("/secure-account");
   const { organization, employee, canManageDomains } = await withOrganization(db, claims.organizationId, async (tx) => {
     const [organization, employee] = await Promise.all([
       tx.organization.findUniqueOrThrow({
@@ -119,7 +123,7 @@ export default async function AccountPage() {
         </div>
       )}
 
-      <SecuritySection status={mfaStatus} />
+      <SecuritySection status={mfaStatus} required={mfaRequired} />
 
       <BrowserAccounts accounts={browserAccounts} canAddAccount={browserAccounts.length < MAX_BROWSER_ACCOUNTS} />
     </Card>

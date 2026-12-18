@@ -7,6 +7,7 @@ import { clearSentMails, sentMails } from "@/server/mail";
 import { ensureFirstPartyClients } from "@/server/oauth-clients";
 import { isPasswordResetTokenValid, PASSWORD_RESET_TOKEN_EXPIRES_IN_SECONDS } from "@/server/password-reset";
 import { signUpOrganization } from "@/server/signup";
+import { withoutMfaRequirement } from "./helpers";
 
 const BASE = "http://localhost:3100";
 const RESOURCE = `http://timo-${crypto.randomUUID().slice(0, 8)}.localhost:3300`;
@@ -43,6 +44,7 @@ async function createVerifiedAccount(label: string) {
     password: INITIAL_PASSWORD,
   });
   createdOrgs.push({ organizationId, email });
+  await withoutMfaRequirement(organizationId);
   const verifyMail = [...sentMails()].reverse().find((m) => m.to === email && /Potwierdź adres e-mail/.test(m.subject));
   expect(verifyMail).toBeDefined();
   const verifyUrl = new URL(/https?:\/\/\S+/.exec(verifyMail!.text)![0]);

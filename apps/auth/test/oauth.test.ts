@@ -17,6 +17,7 @@ import { ensureFirstPartyClients, PRODUCT_MACHINE_SCOPES, PRODUCT_SCOPES } from 
 import { db } from "@/server/db";
 import { sentMails } from "@/server/mail";
 import { signUpOrganization } from "@/server/signup";
+import { withoutMfaRequirement } from "./helpers";
 
 const BASE = "http://localhost:3100";
 const RESOURCE = `http://aven-${crypto.randomUUID().slice(0, 8)}.localhost:3000`;
@@ -125,6 +126,7 @@ beforeAll(async () => {
     email,
     password: PASSWORD,
   }));
+  await withoutMfaRequirement(organizationId);
   const mail = [...sentMails()].reverse().find((m) => m.to === email)!;
   const token = new URL(/https?:\/\/\S+/.exec(mail.text)![0]).searchParams.get("token")!;
   await auth.api.verifyEmail({ query: { token } });

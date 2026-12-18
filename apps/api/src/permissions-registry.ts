@@ -1,5 +1,5 @@
 import {
-  CORE_PERMISSIONS,
+  CORE_PERMISSION_MANIFEST,
   RegisterPermissionsRequest,
   type ApiErrorBody,
   type RegisterPermissionsResult,
@@ -82,6 +82,8 @@ export async function registerPermissions({
     for (const entry of parsed.data) {
       incomingKeys.add(entry.key);
       const current = existingByKey.get(entry.key);
+      // Uprawnienie, które wymaga MFA (ADR-0117); bez pola `mfa` w manifeście: nie wymaga
+      const requiresMfa = entry.mfa === true;
       if (!current) {
         await tx.permission.create({
           data: {
@@ -89,6 +91,7 @@ export async function registerPermissions({
             key: entry.key,
             productId,
             description: entry.description,
+            requiresMfa,
             deprecatedAt: null,
           },
         });
@@ -96,13 +99,13 @@ export async function registerPermissions({
       } else if (current.deprecatedAt !== null) {
         await tx.permission.update({
           where: { id: current.id },
-          data: { description: entry.description, deprecatedAt: null },
+          data: { description: entry.description, requiresMfa, deprecatedAt: null },
         });
         restored.push(entry.key);
-      } else if (current.description !== entry.description) {
+      } else if (current.description !== entry.description || current.requiresMfa !== requiresMfa) {
         await tx.permission.update({
           where: { id: current.id },
-          data: { description: entry.description },
+          data: { description: entry.description, requiresMfa },
         });
         updated.push(entry.key);
       } else {
@@ -154,12 +157,12 @@ export async function registerPermissions({
   });
 }
 
-/** Rejestruje własne uprawnienia platformy Core (`core.*`) przy starcie Core API. */
+/** Rejestruje własne uprawnienia platformy Core (`core.*`, z oznaczeniem MFA) przy starcie Core API. */
 export function registerCorePermissions(db: PrismaClient): Promise<RegisterPermissionsResult> {
   return registerPermissions({
     db,
     product: null,
-    manifest: CORE_PERMISSIONS.manifest,
+    manifest: CORE_PERMISSION_MANIFEST,
     actor: { type: "SYSTEM" },
   });
 }

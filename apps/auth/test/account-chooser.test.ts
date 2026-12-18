@@ -8,6 +8,7 @@ import { db } from "@/server/db";
 import { sentMails } from "@/server/mail";
 import { ensureFirstPartyClients } from "@/server/oauth-clients";
 import { signUpOrganization } from "@/server/signup";
+import { withoutMfaRequirement } from "./helpers";
 
 /**
  * Kilka kont w jednej przeglądarce i „Kontynuuj jako…” (ADR-0116), na prawdziwej bazie. Anna pracuje
@@ -137,6 +138,7 @@ beforeAll(async () => {
       email,
       password: PASSWORD,
     });
+    await withoutMfaRequirement(organizationId);
     const mail = [...sentMails()].reverse().find((m) => m.to === email)!;
     const token = new URL(/https?:\/\/\S+/.exec(mail.text)![0]).searchParams.get("token")!;
     await auth.api.verifyEmail({ query: { token } });

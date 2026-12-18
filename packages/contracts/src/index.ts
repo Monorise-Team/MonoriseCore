@@ -17,7 +17,9 @@ import { z } from "zod";
 export {
   canManageOrganizationAssignments,
   canManageOrganizationSnapshot,
+  CORE_PERMISSION_MANIFEST,
   CORE_PERMISSIONS,
+  CORE_READ_ONLY_PERMISSIONS,
   CORE_ROLE_TEMPLATES,
   type CorePermissionKey,
   type RawRoleAssignmentRecord,
@@ -544,13 +546,30 @@ export type PutUnitMember = z.infer<typeof PutUnitMember>;
 export const ProductKey = productNameSchema;
 export type ProductKey = z.infer<typeof ProductKey>;
 
-export const PermissionManifestEntry = permissionManifestEntrySchema;
+export const PermissionManifestEntry = permissionManifestEntrySchema.extend({
+  mfa: z
+    .boolean()
+    .optional()
+    .describe("Osoba z tym uprawnieniem (w dowolnym zakresie) musi mieć MFA (ADR-0117). Domyślnie `false`."),
+});
 export type PermissionManifestEntry = z.infer<typeof PermissionManifestEntry>;
 
-export const RegisterPermissionsRequest = permissionManifestSchema.max(
-  MAX_PERMISSION_MANIFEST_ENTRIES,
-  `Manifest uprawnień może zawierać co najwyżej ${MAX_PERMISSION_MANIFEST_ENTRIES} pozycji`,
-);
+export const RegisterPermissionsRequest = z
+  .array(PermissionManifestEntry)
+  .min(1, "Permission manifest must contain at least one entry")
+  .max(
+    MAX_PERMISSION_MANIFEST_ENTRIES,
+    `Manifest uprawnień może zawierać co najwyżej ${MAX_PERMISSION_MANIFEST_ENTRIES} pozycji`,
+  )
+  .superRefine((entries, ctx) => {
+    if (entries.length === 0) return;
+    // Te same reguły co manifest z `@monorise-team/permissions`: unikalne klucze i jeden prefiks produktu
+    const base = permissionManifestSchema.safeParse(entries.map(({ key, description }) => ({ key, description })));
+    if (base.success) return;
+    for (const issue of base.error.issues) {
+      ctx.addIssue({ code: "custom", path: issue.path, message: issue.message });
+    }
+  });
 export type RegisterPermissionsRequest = z.infer<typeof RegisterPermissionsRequest>;
 
 export const RegisterPermissionsResult = z.object({

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { amrList, mfaChangeMail, normalizePasskeyName, sessionFactors, withAmr } from "@/server/mfa";
+import {
+  amrList,
+  MFA_TOKEN_REFERENCE,
+  mfaChangeMail,
+  mfaTokenReference,
+  normalizePasskeyName,
+  sessionFactors,
+  withAmr,
+} from "@/server/mfa";
 import { totpSecretFromUri } from "@/server/mfa-account";
 
 const USER = "0193a5b2-7c3d-7e4f-8a1b-2c3d4e5f7a11";
@@ -18,11 +26,24 @@ describe("sessionFactors", () => {
     expect(sessionFactors(undefined, USER, null)).toEqual({ mfa: false, amr: "pwd" });
   });
 
+  it("hasło na konto z MFA daje mfa, bo taka sesja zostaje tylko na zaufanym urządzeniu", () => {
+    expect(sessionFactors("/sign-in/email", USER, null, true)).toEqual({ mfa: true, amr: "pwd" });
+    expect(sessionFactors("/verify-email", USER, null, true)).toEqual({ mfa: false, amr: "pwd" });
+  });
+
   it("sesja w miejsce bieżącej zachowuje mfa tylko dla tego samego konta", () => {
     const current = { userId: USER, mfa: true, amr: "pwd pop" };
     expect(sessionFactors("/change-password", USER, current)).toEqual({ mfa: true, amr: "pwd pop" });
     expect(sessionFactors("/change-password", OTHER, current)).toEqual({ mfa: false, amr: "pwd" });
     expect(sessionFactors("/change-password", USER, { userId: USER, mfa: false })).toEqual({ mfa: false, amr: "pwd" });
+  });
+});
+
+describe("mfaTokenReference", () => {
+  it("znacznik MFA tylko dla sesji po drugim składniku", () => {
+    expect(mfaTokenReference({ mfa: true })).toBe(MFA_TOKEN_REFERENCE);
+    expect(mfaTokenReference({ mfa: false })).toBeUndefined();
+    expect(mfaTokenReference({})).toBeUndefined();
   });
 });
 

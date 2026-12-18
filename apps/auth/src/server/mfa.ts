@@ -1,5 +1,6 @@
 import "server-only";
-import { accountClaims, uuidv7, withOrganization } from "@core/db";
+import type { OAuthProviderExtension } from "@better-auth/oauth-provider";
+import { accountClaims, accountMfaRequirement, uuidv7, withOrganization, type MfaRequirementReason } from "@core/db";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { generateRandomString, symmetricEncrypt, type SecretConfig } from "better-auth/crypto";
@@ -18,6 +19,9 @@ export const PASSKEY_NAME_MAX_LENGTH = 60;
 /** Identyfikatory zaufanych urządzeń w tabeli weryfikacji (wtyczka twoFactor). */
 const TRUST_DEVICE_PREFIX = "trust-device-";
 
+/** Logowanie hasłem: konto z MFA dostaje sesję od razu tylko z zaufanego urządzenia (wtyczka twoFactor). */
+const PASSWORD_SIGN_IN_PATHS: ReadonlySet<string> = new Set(["/sign-in/email"]);
+
 /** Trasy, po których sesja przeszła drugi składnik, z metodami logowania według RFC 8176. */
 const SECOND_FACTOR_PATHS: Readonly<Record<string, string>> = {
   "/two-factor/verify-totp": "pwd otp",
@@ -34,14 +38,20 @@ export interface SessionFactors {
  * Drugi składnik nowej sesji. Sesja z kodu, kodu zapasowego albo klucza dostępu ma `mfa`. Sesja tworzona
  * w miejsce bieżącej (np. po zmianie hasła albo potwierdzeniu aplikacji z kodami) zachowuje jej stan, jeśli
  * należy do tego samego konta. Pozostałe sesje (samo hasło, potwierdzenie adresu) nie mają `mfa`.
+ *
+ * Wyjątek: logowanie hasłem na konto z MFA. Wtyczka twoFactor zostawia taką sesję tylko na zaufanym
+ * urządzeniu (inaczej ją usuwa i prosi o kod), więc oznaczamy ją od razu. Dzięki temu logowanie z produktu
+ * na zaufanym urządzeniu nie trafia na ekran „Zabezpiecz konto”.
  */
 export function sessionFactors(
   path: string | undefined,
   userId: string,
   current: { userId?: unknown; mfa?: unknown; amr?: unknown } | null | undefined,
+  twoFactorEnabled = false,
 ): SessionFactors {
   const amr = path ? SECOND_FACTOR_PATHS[path] : undefined;
   if (amr) return { mfa: true, amr };
+  if (path && PASSWORD_SIGN_IN_PATHS.has(path) && twoFactorEnabled) return { mfa: true, amr: "pwd" };
   if (current && current.userId === userId && current.mfa === true) {
     return { mfa: true, amr: typeof current.amr === "string" && current.amr ? current.amr : "pwd otp" };
   }
@@ -116,6 +126,70 @@ export async function disableTwoFactorIfNoMethods(userId: string): Promise<boole
   ]);
   await forgetTrustedDevices(userId);
   return true;
+}
+
+// ── Kto musi mieć MFA (ADR-0117) ─────────────────────────────────────────────────────────────────
+
+/** Odmowa wymiany kodu i odświeżenia tokenu produktu, gdy MFA jest wymagane, a sesja go nie przeszła. */
+export const MFA_REQUIRED = "mfa_required";
+
+/** Czy konto musi mieć MFA i dlaczego (`null`: nie musi). */
+export function mfaRequirement(userId: string): Promise<MfaRequirementReason | null> {
+  return accountMfaRequirement(db, userId);
+}
+
+/**
+ * Znacznik rodziny tokenów produktu wydanej z sesji po MFA. Serwer OAuth zapisuje `referenceId` w kodzie
+ * i przenosi go na każdy kolejny token odświeżania, więc zostaje także wtedy, gdy sesja Core już wygasła
+ * (tokeny z `offline_access` żyją 30 dni, sesja krócej). Monorise nie używa `referenceId` do niczego innego
+ * (jedno konto należy do jednej firmy), a nasi klienci OAuth nie pytają o zgodę (`skipConsent`).
+ */
+export const MFA_TOKEN_REFERENCE = "mfa";
+
+/** `referenceId` nowej rodziny tokenów: znacznik MFA, gdy sesja przeszła drugi składnik. */
+export function mfaTokenReference(session: { mfa?: unknown }): string | undefined {
+  return session.mfa === true ? MFA_TOKEN_REFERENCE : undefined;
+}
+
+/** Czy sesja przeszła drugi składnik. Sesji, której już nie ma, nie uznajemy. */
+export async function sessionHasMfa(sessionId: string | undefined): Promise<boolean> {
+  if (!sessionId) return false;
+  const session = await db.authSession.findUnique({ where: { id: sessionId }, select: { mfa: true } });
+  return session?.mfa === true;
+}
+
+/**
+ * Czy po usunięciu metody konto zostanie bez MFA, choć musi je mieć. Wtedy ostatniej metody nie da się
+ * usunąć: najpierw trzeba dodać inną. `remaining` to liczba metod po usunięciu (aplikacja z kodami i klucze).
+ */
+export async function blocksLastMethodRemoval(userId: string, remaining: number): Promise<boolean> {
+  if (remaining > 0) return false;
+  return (await mfaRequirement(userId)) !== null;
+}
+
+/**
+ * Pole `mfa` w tokenach produktów (ADR-0117) i odmowa `invalid_grant` / `mfa_required` przy wymianie kodu
+ * i odświeżeniu tokenu, gdy konto musi mieć MFA, a sesja, z której pochodzi token, go nie przeszła (np. Owner
+ * zalogowany przed włączeniem MFA albo osoba, której właśnie nadano rolę administratora). MFA rodziny tokenów
+ * pamięta znacznik `MFA_TOKEN_REFERENCE`, a bez niego decyduje bieżąca sesja. Produkt kończy
+ * wtedy sesję i loguje ponownie, a Core pokazuje ekran „Zabezpiecz konto”. Pole `amr` jest zastrzeżone
+ * w tokenach produktów, więc go tu nie ma.
+ */
+export function mfaTokenClaims(): OAuthProviderExtension {
+  return {
+    claims: {
+      accessToken: async ({ user, sessionId, grantType, referenceId }) => {
+        // client_credentials (M2M): bez osoby, bez pola
+        if (!user) return {};
+        const mfa = referenceId === MFA_TOKEN_REFERENCE || (await sessionHasMfa(sessionId));
+        const issuing = grantType === "authorization_code" || grantType === "refresh_token";
+        if (issuing && !mfa && (await mfaRequirement(user.id)) !== null) {
+          throw new APIError("BAD_REQUEST", { error: "invalid_grant", error_description: MFA_REQUIRED });
+        }
+        return { mfa };
+      },
+    },
+  };
 }
 
 // ── Dziennik firmy i e-mail do osoby ──────────────────────────────────────────────────────────────
@@ -218,7 +292,6 @@ function requestInfo(headers: Headers | undefined): MfaRequestInfo {
  * Zasady MFA Monorise wokół wtyczek twoFactor i passkey (ADR-0117). Musi stać po nich na liście wtyczek,
  * bo jej haki „after” czytają wynik ich haków.
  * - limit 10 kluczy dostępu na konto,
- * - logowanie hasłem z zaufanego urządzenia: wtyczka twoFactor zostawia wtedy sesję, a ta oznacza ją jako `mfa`,
  * - nowy klucz dostępu: włącza drugi krok logowania hasłem, oznacza bieżącą sesję jako `mfa`, zapisuje zmianę
  *   w dzienniku i wysyła e-mail.
  */
@@ -244,15 +317,6 @@ export function monoriseMfa(): BetterAuthPlugin {
         },
       ],
       after: [
-        {
-          matcher: (ctx) => ctx.path === "/sign-in/email",
-          handler: createAuthMiddleware(async (ctx) => {
-            // Wtyczka twoFactor usuwa sesję, gdy potrzebny jest kod; została tylko przy zaufanym urządzeniu
-            const created = ctx.context.newSession;
-            if (!created || (created.user as { twoFactorEnabled?: unknown }).twoFactorEnabled !== true) return;
-            await db.authSession.update({ where: { id: created.session.id }, data: { mfa: true } });
-          }),
-        },
         {
           matcher: (ctx) => ctx.path === "/passkey/verify-registration",
           handler: createAuthMiddleware(async (ctx) => {

@@ -21,6 +21,9 @@ import {
   amrList,
   MFA_LOCKOUT_SECONDS,
   MFA_MAX_FAILED_ATTEMPTS,
+  mfaRequirement,
+  mfaTokenClaims,
+  mfaTokenReference,
   monoriseMfa,
   sessionFactors,
   TRUST_DEVICE_MAX_AGE_SECONDS,
@@ -64,6 +67,10 @@ export const auth = betterAuth({
     cookiePrefix: "monorise",
     database: { generateId: () => uuidv7() },
   },
+  // Metody MFA zmienia się tylko w sekcji „Bezpieczeństwo” na stronie konta (ADR-0117): po haśle, z wpisem
+  // w dzienniku i e-mailem, bez usunięcia ostatniej metody, gdy MFA jest wymagane. Trasy wtyczek, które
+  // robią to z pominięciem tych zasad, są wyłączone.
+  disabledPaths: ["/two-factor/disable", "/passkey/delete-passkey", "/passkey/update-passkey"],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -130,7 +137,11 @@ export const auth = betterAuth({
           if (!claims || claims.accountStatus !== "ACTIVE") return false;
           if (BLOCKED_ORGANIZATIONS.has(claims.organizationStatus)) return false;
           // Czy sesja przeszła drugi składnik: kod, kod zapasowy albo klucz dostępu (ADR-0117)
-          const factors = sessionFactors(ctx?.path, session.userId, ctx?.context.session?.session);
+          const twoFactorEnabled =
+            ctx?.path === "/sign-in/email" &&
+            (await db.authUser.findUnique({ where: { id: session.userId }, select: { twoFactorEnabled: true } }))
+              ?.twoFactorEnabled === true;
+          const factors = sessionFactors(ctx?.path, session.userId, ctx?.context.session?.session, twoFactorEnabled);
           return { data: { ...session, ...factors } };
         },
         after: async (session) => {
@@ -183,6 +194,17 @@ export const auth = betterAuth({
           });
         },
       },
+      // „Zabezpiecz konto” (ADR-0117): konto, które musi mieć MFA, a ta sesja go nie przeszła, nie wraca do
+      // produktu, dopóki nie doda drugiego składnika. Powrót przez /oauth2/continue sprawdza to ponownie.
+      postLogin: {
+        page: "/secure-account",
+        // Znacznik MFA rodziny tokenów: zostaje po wygaśnięciu sesji Core (tokeny z offline_access)
+        consentReferenceId: ({ session }) => mfaTokenReference(session as { mfa?: unknown }),
+        shouldRedirect: async ({ user, session }): Promise<boolean> =>
+          (session as { mfa?: unknown }).mfa !== true && (await mfaRequirement(user.id)) !== null,
+      },
+      // Pole mfa w tokenach produktów i odmowa mfa_required przy wymianie kodu i odświeżeniu tokenu
+      extensions: [mfaTokenClaims()],
       // Zakresy maszynowe (core:permissions.*) działają wyłącznie w przepływie client_credentials (nie ma ich w client.scopes ani w metadanych).
       scopes: [...PRODUCT_SCOPES, ...PRODUCT_MACHINE_SCOPES],
       advertisedMetadata: { scopes_supported: PRODUCT_SCOPES },

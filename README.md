@@ -85,10 +85,25 @@ Anna chroni konto drugim składnikiem w sekcji „Bezpieczeństwo” na stronie 
 - **Kody zapasowe**: 10 jednorazowych kodów, zaszyfrowanych w bazie i pokazanych tylko raz; nowy zestaw unieważnia poprzedni.
 - **Zaufane urządzenie**: „Nie pytaj o kod na tym urządzeniu przez 30 dni” (podpisane ciasteczko `HttpOnly`); zmiana hasła usuwa zaufane urządzenia.
 - **Limit prób**: po 5 błędnych kodach konto ma 5 minut przerwy. Komunikaty nie zdradzają, czy konto istnieje.
-- **Sesja i tokeny**: sesja ma pola `mfa` i `amr` (`pwd`, `otp`, `pop`) ustawiane tylko przy jej tworzeniu (`src/server/mfa.ts`); token Core niesie `mfa` i `amr`. Usunięcie ostatniej metody wyłącza MFA.
+- **Sesja i tokeny**: sesja ma pola `mfa` i `amr` (`pwd`, `otp`, `pop`) ustawiane tylko przy jej tworzeniu (`src/server/mfa.ts`); token Core niesie `mfa` i `amr`, a token produktu tylko `mfa`. Usunięcie ostatniej metody wyłącza MFA (gdy MFA nie jest wymagane).
 - **Dziennik i e-mail**: każda zmiana trafia do dziennika firmy (`account.mfa.totp_enabled`, `totp_removed`, `passkey_added`, `passkey_removed`, `backup_codes_regenerated`, `disabled`, bez sekretów) i wysyła e-mail do osoby.
 
-Wymuszanie MFA dla Ownera i uprawnień zapisu, reset MFA w Portalu i pole `mfa` w tokenach produktów to kolejne kroki ADR-0117.
+### Kto musi mieć MFA
+
+Drugi składnik jest obowiązkowy dla (`accountMfaRequirement` w `@core/db`, kolejność powodów):
+
+1. **Ownera** firmy (`OWNER`);
+2. **wszystkich w firmie**, gdy firma włączy `Organization.mfaRequiredForAll` (`ORGANIZATION`);
+3. **osoby z aktywną rolą** (w dowolnym zakresie, bez zarchiwizowanych, wygasłych i przyszłych przypisań), która ma uprawnienie z `requiresMfa` (`PERMISSION`). Core oznacza tak wszystkie `core.*` poza `core.audit.read`; produkt oznacza swoje uprawnienia polem `mfa: true` w manifeście (`PUT /core/v1/products/{productKey}/permissions`), np. dane wrażliwe w HiraHR.
+
+Jak to działa:
+
+- **Ekran „Zabezpiecz konto”** (`/secure-account`): po zalogowaniu Anna, Owner firmy Acme, bez drugiego składnika trafia tu zamiast do produktu (`postLogin` dostawcy OAuth) albo na stronę konta. Dodaje aplikację z kodami albo klucz dostępu, zapisuje kody zapasowe i „Kontynuuj” wraca do produktu. Ekranu nie da się pominąć: Core sprawdza wymóg jeszcze raz przy „Kontynuuj”, przy wydaniu kodu i przy wymianie na token. Gdy konto ma już MFA, ale sesja powstała bez niego (np. sprzed włączenia), ekran prosi o ponowne zalogowanie.
+- **Odświeżanie tokenów**: gdy osoba bez MFA w sesji musi mieć MFA (np. firma właśnie włączyła wymóg), `POST /api/auth/oauth2/token` dla `authorization_code` i `refresh_token` zwraca `400 invalid_grant` z `error_description: mfa_required`; produkt wylogowuje i odsyła do logowania.
+- **Rodzina tokenów z MFA**: kod wydany sesji z MFA dostaje wewnętrzny znacznik (`referenceId = "mfa"`), który przechodzi na każdy odświeżony token, więc token z `offline_access` zachowuje `mfa: true` także po wygaśnięciu sesji logowania. Produkty go nie widzą.
+- **Ostatnia metoda**: osoba, która musi mieć MFA, nie usunie ostatniej metody (najpierw dodaje inną). Ścieżki wtyczek zmieniające MFA bez hasła i dziennika (`/two-factor/disable`, `/passkey/delete-passkey`, `/passkey/update-passkey`) są wyłączone (`disabledPaths`); zmiany idą tylko przez akcje serwera strony konta.
+
+Przełącznik dla całej firmy, reset MFA osoby w Portalu i stan MFA na liście pracowników to kolejny krok ADR-0117 (Core API i Portal).
 
 ## Logowanie produktów przez Core
 
@@ -243,7 +258,7 @@ Endpointy etapu 2b (`/core/v1`):
 Produkty deklarują swoje uprawnienia w kodzie za pomocą `definePermissions` z `@monorise-team/permissions` (ADR-0036), a Core utrzymuje ich rejestr w tabelach `products` i `permissions` (bez RLS, bez prawa `DELETE` dla `core_app`; wyzwalacz i ograniczenia `CHECK` pilnują zgodności prefiksu klucza z produktem):
 
 - **Uprawnienia platformy (`core.*`)**: zdefiniowane w `@core/contracts` (`CORE_PERMISSIONS`) i rejestrowane automatycznie przy starcie Core API (`productId = null`, aktor `SYSTEM`).
-- **Rejestracja manifestu produktu**: podczas wdrożenia serwer produktu pobiera z `POST /api/auth/oauth2/token` token maszynowy (`grant_type=client_credentials`, `scope=core:permissions.register`, `resource=<CORE_API_URL>`, bez `org_id`) i wysyła tablicę manifestu (1–500 wpisów) na `PUT /core/v1/products/{productKey}/permissions`. Core sprawdza, czy `client_id` tokenu zgadza się z `products.registrationClientId`, idempotentnie dodaje nowe klucze, aktualizuje opisy, wycofuje brakujące klucze przez `deprecatedAt` (nigdy ich nie usuwa) i przywraca ponownie obecne, zwracając podsumowanie `{ added, updated, deprecated, restored, unchanged }`. Tokeny maszynowe i tokeny użytkowników są ściśle rozdzielone.
+- **Rejestracja manifestu produktu**: podczas wdrożenia serwer produktu pobiera z `POST /api/auth/oauth2/token` token maszynowy (`grant_type=client_credentials`, `scope=core:permissions.register`, `resource=<CORE_API_URL>`, bez `org_id`) i wysyła tablicę manifestu (1–500 wpisów) na `PUT /core/v1/products/{productKey}/permissions`. Core sprawdza, czy `client_id` tokenu zgadza się z `products.registrationClientId`, idempotentnie dodaje nowe klucze, aktualizuje opisy i oznaczenie `mfa` (ADR-0117), wycofuje brakujące klucze przez `deprecatedAt` (nigdy ich nie usuwa) i przywraca ponownie obecne, zwracając podsumowanie `{ added, updated, deprecated, restored, unchanged }`. Tokeny maszynowe i tokeny użytkowników są ściśle rozdzielone.
 - **Przeglądanie uprawnień**: `GET /core/v1/permissions` (dowolne aktywne konto firmy) z filtrami `?product=<klucz|core>`, `?includeDeprecated=true|false` (domyślnie `false`) oraz stronicowaniem kursorowym.
 
 **Centralny dziennik zdarzeń (`audit_log`, ADR-0039)** działa w trybie tylko dopisywania:

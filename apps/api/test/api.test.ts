@@ -11,7 +11,7 @@ import { can, permissionSnapshotSchema, scopeOf } from "@monorise-team/permissio
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { endEntitlement, grantEntitlement } from "../src/entitlements.js";
-import { registerCorePermissions } from "../src/permissions-registry.js";
+import { ManifestValidationError, registerCorePermissions, registerPermissions } from "../src/permissions-registry.js";
 import { registerCoreRoleTemplates } from "../src/role-templates-registry.js";
 import { buildServer } from "../src/server.js";
 import { createMachineTokenVerifier, createTokenVerifier } from "../src/tokens.js";
@@ -807,6 +807,64 @@ describe("Core API", () => {
       await ownerDb.permission.deleteMany({ where: { productId: { in: [productId, otherProductId] } } });
       await ownerDb.product.deleteMany({ where: { id: { in: [productId, otherProductId] } } });
     }
+  });
+
+  it("zapisuje z manifestu, które uprawnienia wymagają MFA, a uprawnienia Core poza core.audit.read wymagają go zawsze (ADR-0117)", async () => {
+    await registerCorePermissions(db);
+    const core = await db.permission.findMany({ where: { key: { in: CORE_PERMISSIONS.manifest.map((e) => e.key) } } });
+    expect(core).toHaveLength(CORE_PERMISSIONS.manifest.length);
+    for (const permission of core) {
+      expect(permission.requiresMfa, permission.key).toBe(permission.key !== "core.audit.read");
+    }
+
+    const productKey = `mfa${uuidv7().replaceAll("-", "").slice(-6)}`;
+    const product = { id: uuidv7(), key: productKey };
+    await db.product.create({ data: { ...product, name: "Kadry testowe" } });
+    const actor = { type: "SYSTEM" } as const;
+    const first = await registerPermissions({
+      db,
+      product,
+      actor,
+      manifest: [
+        { key: `${productKey}.sensitive.read`, description: "Dane wrażliwe", mfa: true },
+        { key: `${productKey}.employees.read`, description: "Lista pracowników" },
+      ],
+    });
+    expect(first.added).toHaveLength(2);
+    const flags = async () =>
+      Object.fromEntries(
+        (await db.permission.findMany({ where: { productId: product.id } })).map((p) => [p.key, p.requiresMfa]),
+      );
+    expect(await flags()).toEqual({ [`${productKey}.sensitive.read`]: true, [`${productKey}.employees.read`]: false });
+
+    // Zmiana samego oznaczenia MFA to aktualizacja uprawnienia
+    const second = await registerPermissions({
+      db,
+      product,
+      actor,
+      manifest: [
+        { key: `${productKey}.sensitive.read`, description: "Dane wrażliwe" },
+        { key: `${productKey}.employees.read`, description: "Lista pracowników", mfa: true },
+      ],
+    });
+    expect(second).toMatchObject({
+      updated: [`${productKey}.employees.read`, `${productKey}.sensitive.read`],
+      unchanged: 0,
+    });
+    expect(await flags()).toEqual({ [`${productKey}.sensitive.read`]: false, [`${productKey}.employees.read`]: true });
+
+    // Reguły manifestu z @monorise-team/permissions nadal obowiązują: powtórzony klucz
+    await expect(
+      registerPermissions({
+        db,
+        product,
+        actor,
+        manifest: [
+          { key: `${productKey}.sensitive.read`, description: "Raz", mfa: true },
+          { key: `${productKey}.sensitive.read`, description: "Dwa" },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(ManifestValidationError);
   });
 
   it("rejestruje gotową rolę platformy core.company_admin przy starcie i działa idempotentnie", async () => {

@@ -96,8 +96,11 @@ function BackupCodesDialog({ codes, onClose }: { codes: string[] | null; onClose
   );
 }
 
-/** Sekcja „Bezpieczeństwo” na stronie konta: aplikacja z kodami, klucze dostępu i kody zapasowe (ADR-0117). */
-export function SecuritySection({ status }: { status: MfaStatus }) {
+/**
+ * Sekcja „Bezpieczeństwo” na stronie konta: aplikacja z kodami, klucze dostępu i kody zapasowe (ADR-0117).
+ * `required`: konto musi mieć MFA (Owner, rola zmieniająca dane, wymóg firmy), więc ostatniej metody nie usunie.
+ */
+export function SecuritySection({ status, required = false }: { status: MfaStatus; required?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -205,9 +208,17 @@ export function SecuritySection({ status }: { status: MfaStatus }) {
             Drugi składnik chroni konto, gdy ktoś pozna Twoje hasło: kod z aplikacji albo klucz dostępu (odcisk palca,
             twarz, PIN urządzenia).
           </p>
+          {required && status.enabled ? (
+            <p className="text-sm text-text-tertiary">
+              Twoje konto musi mieć drugi składnik, więc ostatniej metody nie usuniesz. Najpierw dodaj inną.
+            </p>
+          ) : null}
         </div>
-        <Badge tone={status.enabled ? "success" : "neutral"} className="shrink-0 whitespace-nowrap">
-          {status.enabled ? "MFA włączone" : "MFA wyłączone"}
+        <Badge
+          tone={status.enabled ? "success" : required ? "warning" : "neutral"}
+          className="shrink-0 whitespace-nowrap"
+        >
+          {status.enabled ? "MFA włączone" : required ? "MFA wymagane" : "MFA wyłączone"}
         </Badge>
       </div>
 
