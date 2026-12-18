@@ -277,6 +277,8 @@ export const AccessTokenClaims = z.object({
   employee_id: z.uuid(),
   sid: z.string().optional(),
   amr: z.array(z.string()).default([]),
+  /** Sesja przeszła drugi składnik: kod z aplikacji, kod zapasowy albo klucz dostępu (ADR-0117). */
+  mfa: z.boolean().default(false),
   authz_rev: z.number().int().nonnegative(),
   iat: z.number(),
   exp: z.number(),

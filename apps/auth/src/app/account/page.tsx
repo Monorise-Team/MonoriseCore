@@ -8,8 +8,10 @@ import { describeBrowserAccounts, listBrowserAccounts } from "@/server/browser-a
 import { config } from "@/server/config";
 import { db } from "@/server/db";
 import { canAccountManageOrganization, resolveAccountPendingDomainView } from "@/server/domains";
+import { getMfaStatus } from "@/server/mfa-account";
 import { findReturnClient, resolveAccountReturnButton, RETURN_CLIENT_COOKIE } from "@/server/return-to-product";
 import { BrowserAccounts, DomainActions, ReturnToProductAction } from "./AccountActions";
+import { SecuritySection } from "./SecuritySection";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Konto firmy — Monorise" };
@@ -66,6 +68,7 @@ export default async function AccountPage() {
       : null;
   // Konta zalogowane w tej przeglądarce (ADR-0116); aktywne jest to, którego dotyczy ta strona
   const browserAccounts = await describeBrowserAccounts(await listBrowserAccounts(requestHeaders), session.session.id);
+  const mfaStatus = await getMfaStatus(session.user.id);
   const returnButton = resolveAccountReturnButton({
     organizationStatus: organization.status,
     hasPendingPrimaryDomain: Boolean(pending),
@@ -115,6 +118,8 @@ export default async function AccountPage() {
           {returnButton ? <ReturnToProductAction href={returnButton.href} label={returnButton.label} /> : null}
         </div>
       )}
+
+      <SecuritySection status={mfaStatus} />
 
       <BrowserAccounts accounts={browserAccounts} canAddAccount={browserAccounts.length < MAX_BROWSER_ACCOUNTS} />
     </Card>

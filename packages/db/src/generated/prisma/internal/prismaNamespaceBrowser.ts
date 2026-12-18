@@ -55,6 +55,8 @@ export const ModelName = {
   AuthSession: 'AuthSession',
   AuthCredential: 'AuthCredential',
   AuthVerification: 'AuthVerification',
+  AuthTwoFactor: 'AuthTwoFactor',
+  AuthPasskey: 'AuthPasskey',
   AuthJwks: 'AuthJwks',
   AuthOAuthClient: 'AuthOAuthClient',
   AuthOAuthResource: 'AuthOAuthResource',
@@ -108,6 +110,7 @@ export const AuthUserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
+  twoFactorEnabled: 'twoFactorEnabled',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -123,6 +126,8 @@ export const AuthSessionScalarFieldEnum = {
   updatedAt: 'updatedAt',
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
+  mfa: 'mfa',
+  amr: 'amr',
   userId: 'userId'
 } as const
 
@@ -158,6 +163,36 @@ export const AuthVerificationScalarFieldEnum = {
 } as const
 
 export type AuthVerificationScalarFieldEnum = (typeof AuthVerificationScalarFieldEnum)[keyof typeof AuthVerificationScalarFieldEnum]
+
+
+export const AuthTwoFactorScalarFieldEnum = {
+  id: 'id',
+  secret: 'secret',
+  backupCodes: 'backupCodes',
+  userId: 'userId',
+  verified: 'verified',
+  failedVerificationCount: 'failedVerificationCount',
+  lockedUntil: 'lockedUntil'
+} as const
+
+export type AuthTwoFactorScalarFieldEnum = (typeof AuthTwoFactorScalarFieldEnum)[keyof typeof AuthTwoFactorScalarFieldEnum]
+
+
+export const AuthPasskeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  publicKey: 'publicKey',
+  userId: 'userId',
+  credentialID: 'credentialID',
+  counter: 'counter',
+  deviceType: 'deviceType',
+  backedUp: 'backedUp',
+  transports: 'transports',
+  aaguid: 'aaguid',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthPasskeyScalarFieldEnum = (typeof AuthPasskeyScalarFieldEnum)[keyof typeof AuthPasskeyScalarFieldEnum]
 
 
 export const AuthJwksScalarFieldEnum = {

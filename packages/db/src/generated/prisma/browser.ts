@@ -38,6 +38,18 @@ export type AuthCredential = Prisma.AuthCredentialModel
  */
 export type AuthVerification = Prisma.AuthVerificationModel
 /**
+ * Model AuthTwoFactor
+ * Aplikacja z kodami (TOTP) i kody zapasowe konta (wtyczka twoFactor, ADR-0117). Sekret i kody są
+ * zaszyfrowane. verified = false: kody zapasowe działają, a aplikacja z kodami nie jest jeszcze potwierdzona
+ * (konto z samymi kluczami dostępu albo konfiguracja w toku).
+ */
+export type AuthTwoFactor = Prisma.AuthTwoFactorModel
+/**
+ * Model AuthPasskey
+ * Klucz dostępu (passkey, WebAuthn) konta: tylko klucz publiczny, najwyżej 10 na konto (ADR-0117).
+ */
+export type AuthPasskey = Prisma.AuthPasskeyModel
+/**
  * Model AuthJwks
  * Klucze podpisujące tokeny JWT, publikowane jako JWKS (ADR-0023).
  */

@@ -30,6 +30,7 @@ export type AuthUserMinAggregateOutputType = {
   email: string | null
   emailVerified: boolean | null
   image: string | null
+  twoFactorEnabled: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +41,7 @@ export type AuthUserMaxAggregateOutputType = {
   email: string | null
   emailVerified: boolean | null
   image: string | null
+  twoFactorEnabled: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +52,7 @@ export type AuthUserCountAggregateOutputType = {
   email: number
   emailVerified: number
   image: number
+  twoFactorEnabled: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,6 +65,7 @@ export type AuthUserMinAggregateInputType = {
   email?: true
   emailVerified?: true
   image?: true
+  twoFactorEnabled?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +76,7 @@ export type AuthUserMaxAggregateInputType = {
   email?: true
   emailVerified?: true
   image?: true
+  twoFactorEnabled?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +87,7 @@ export type AuthUserCountAggregateInputType = {
   email?: true
   emailVerified?: true
   image?: true
+  twoFactorEnabled?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -165,6 +171,7 @@ export type AuthUserGroupByOutputType = {
   email: string
   emailVerified: boolean
   image: string | null
+  twoFactorEnabled: boolean
   createdAt: Date
   updatedAt: Date
   _count: AuthUserCountAggregateOutputType | null
@@ -196,10 +203,13 @@ export type AuthUserWhereInput = {
   email?: Prisma.StringFilter<"AuthUser"> | string
   emailVerified?: Prisma.BoolFilter<"AuthUser"> | boolean
   image?: Prisma.StringNullableFilter<"AuthUser"> | string | null
+  twoFactorEnabled?: Prisma.BoolFilter<"AuthUser"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AuthUser"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AuthUser"> | Date | string
   sessions?: Prisma.AuthSessionListRelationFilter
   credentials?: Prisma.AuthCredentialListRelationFilter
+  twoFactor?: Prisma.XOR<Prisma.AuthTwoFactorNullableScalarRelationFilter, Prisma.AuthTwoFactorWhereInput> | null
+  passkeys?: Prisma.AuthPasskeyListRelationFilter
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   oauthClients?: Prisma.AuthOAuthClientListRelationFilter
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
@@ -213,10 +223,13 @@ export type AuthUserOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   sessions?: Prisma.AuthSessionOrderByRelationAggregateInput
   credentials?: Prisma.AuthCredentialOrderByRelationAggregateInput
+  twoFactor?: Prisma.AuthTwoFactorOrderByWithRelationInput
+  passkeys?: Prisma.AuthPasskeyOrderByRelationAggregateInput
   account?: Prisma.AccountOrderByWithRelationInput
   oauthClients?: Prisma.AuthOAuthClientOrderByRelationAggregateInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenOrderByRelationAggregateInput
@@ -233,10 +246,13 @@ export type AuthUserWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"AuthUser"> | string
   emailVerified?: Prisma.BoolFilter<"AuthUser"> | boolean
   image?: Prisma.StringNullableFilter<"AuthUser"> | string | null
+  twoFactorEnabled?: Prisma.BoolFilter<"AuthUser"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AuthUser"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AuthUser"> | Date | string
   sessions?: Prisma.AuthSessionListRelationFilter
   credentials?: Prisma.AuthCredentialListRelationFilter
+  twoFactor?: Prisma.XOR<Prisma.AuthTwoFactorNullableScalarRelationFilter, Prisma.AuthTwoFactorWhereInput> | null
+  passkeys?: Prisma.AuthPasskeyListRelationFilter
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   oauthClients?: Prisma.AuthOAuthClientListRelationFilter
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
@@ -250,6 +266,7 @@ export type AuthUserOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AuthUserCountOrderByAggregateInput
@@ -266,6 +283,7 @@ export type AuthUserScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"AuthUser"> | string
   emailVerified?: Prisma.BoolWithAggregatesFilter<"AuthUser"> | boolean
   image?: Prisma.StringNullableWithAggregatesFilter<"AuthUser"> | string | null
+  twoFactorEnabled?: Prisma.BoolWithAggregatesFilter<"AuthUser"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AuthUser"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AuthUser"> | Date | string
 }
@@ -276,10 +294,13 @@ export type AuthUserCreateInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
@@ -293,10 +314,13 @@ export type AuthUserUncheckedCreateInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -310,10 +334,13 @@ export type AuthUserUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
@@ -327,10 +354,13 @@ export type AuthUserUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -344,6 +374,7 @@ export type AuthUserCreateManyInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -354,6 +385,7 @@ export type AuthUserUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -364,6 +396,7 @@ export type AuthUserUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -374,6 +407,7 @@ export type AuthUserCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -384,6 +418,7 @@ export type AuthUserMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -394,6 +429,7 @@ export type AuthUserMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -450,6 +486,34 @@ export type AuthUserUpdateOneRequiredWithoutCredentialsNestedInput = {
   upsert?: Prisma.AuthUserUpsertWithoutCredentialsInput
   connect?: Prisma.AuthUserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUserUpdateToOneWithWhereWithoutCredentialsInput, Prisma.AuthUserUpdateWithoutCredentialsInput>, Prisma.AuthUserUncheckedUpdateWithoutCredentialsInput>
+}
+
+export type AuthUserCreateNestedOneWithoutTwoFactorInput = {
+  create?: Prisma.XOR<Prisma.AuthUserCreateWithoutTwoFactorInput, Prisma.AuthUserUncheckedCreateWithoutTwoFactorInput>
+  connectOrCreate?: Prisma.AuthUserCreateOrConnectWithoutTwoFactorInput
+  connect?: Prisma.AuthUserWhereUniqueInput
+}
+
+export type AuthUserUpdateOneRequiredWithoutTwoFactorNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthUserCreateWithoutTwoFactorInput, Prisma.AuthUserUncheckedCreateWithoutTwoFactorInput>
+  connectOrCreate?: Prisma.AuthUserCreateOrConnectWithoutTwoFactorInput
+  upsert?: Prisma.AuthUserUpsertWithoutTwoFactorInput
+  connect?: Prisma.AuthUserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUserUpdateToOneWithWhereWithoutTwoFactorInput, Prisma.AuthUserUpdateWithoutTwoFactorInput>, Prisma.AuthUserUncheckedUpdateWithoutTwoFactorInput>
+}
+
+export type AuthUserCreateNestedOneWithoutPasskeysInput = {
+  create?: Prisma.XOR<Prisma.AuthUserCreateWithoutPasskeysInput, Prisma.AuthUserUncheckedCreateWithoutPasskeysInput>
+  connectOrCreate?: Prisma.AuthUserCreateOrConnectWithoutPasskeysInput
+  connect?: Prisma.AuthUserWhereUniqueInput
+}
+
+export type AuthUserUpdateOneRequiredWithoutPasskeysNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthUserCreateWithoutPasskeysInput, Prisma.AuthUserUncheckedCreateWithoutPasskeysInput>
+  connectOrCreate?: Prisma.AuthUserCreateOrConnectWithoutPasskeysInput
+  upsert?: Prisma.AuthUserUpsertWithoutPasskeysInput
+  connect?: Prisma.AuthUserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUserUpdateToOneWithWhereWithoutPasskeysInput, Prisma.AuthUserUpdateWithoutPasskeysInput>, Prisma.AuthUserUncheckedUpdateWithoutPasskeysInput>
 }
 
 export type AuthUserCreateNestedOneWithoutOauthClientsInput = {
@@ -534,9 +598,12 @@ export type AuthUserCreateWithoutSessionsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
@@ -550,9 +617,12 @@ export type AuthUserUncheckedCreateWithoutSessionsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -582,9 +652,12 @@ export type AuthUserUpdateWithoutSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
@@ -598,9 +671,12 @@ export type AuthUserUncheckedUpdateWithoutSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -614,9 +690,12 @@ export type AuthUserCreateWithoutCredentialsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
@@ -630,9 +709,12 @@ export type AuthUserUncheckedCreateWithoutCredentialsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -662,9 +744,12 @@ export type AuthUserUpdateWithoutCredentialsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
@@ -678,9 +763,196 @@ export type AuthUserUncheckedUpdateWithoutCredentialsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
+  account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
+  oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
+  oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type AuthUserCreateWithoutTwoFactorInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  twoFactorEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
+  account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
+  oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
+  oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+}
+
+export type AuthUserUncheckedCreateWithoutTwoFactorInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  twoFactorEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
+  account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
+  oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
+  oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type AuthUserCreateOrConnectWithoutTwoFactorInput = {
+  where: Prisma.AuthUserWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthUserCreateWithoutTwoFactorInput, Prisma.AuthUserUncheckedCreateWithoutTwoFactorInput>
+}
+
+export type AuthUserUpsertWithoutTwoFactorInput = {
+  update: Prisma.XOR<Prisma.AuthUserUpdateWithoutTwoFactorInput, Prisma.AuthUserUncheckedUpdateWithoutTwoFactorInput>
+  create: Prisma.XOR<Prisma.AuthUserCreateWithoutTwoFactorInput, Prisma.AuthUserUncheckedCreateWithoutTwoFactorInput>
+  where?: Prisma.AuthUserWhereInput
+}
+
+export type AuthUserUpdateToOneWithWhereWithoutTwoFactorInput = {
+  where?: Prisma.AuthUserWhereInput
+  data: Prisma.XOR<Prisma.AuthUserUpdateWithoutTwoFactorInput, Prisma.AuthUserUncheckedUpdateWithoutTwoFactorInput>
+}
+
+export type AuthUserUpdateWithoutTwoFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
+  account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
+  oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
+  oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+}
+
+export type AuthUserUncheckedUpdateWithoutTwoFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
+  account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
+  oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
+  oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type AuthUserCreateWithoutPasskeysInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  twoFactorEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
+  oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
+  oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+}
+
+export type AuthUserUncheckedCreateWithoutPasskeysInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  twoFactorEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
+  oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
+  oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type AuthUserCreateOrConnectWithoutPasskeysInput = {
+  where: Prisma.AuthUserWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthUserCreateWithoutPasskeysInput, Prisma.AuthUserUncheckedCreateWithoutPasskeysInput>
+}
+
+export type AuthUserUpsertWithoutPasskeysInput = {
+  update: Prisma.XOR<Prisma.AuthUserUpdateWithoutPasskeysInput, Prisma.AuthUserUncheckedUpdateWithoutPasskeysInput>
+  create: Prisma.XOR<Prisma.AuthUserCreateWithoutPasskeysInput, Prisma.AuthUserUncheckedCreateWithoutPasskeysInput>
+  where?: Prisma.AuthUserWhereInput
+}
+
+export type AuthUserUpdateToOneWithWhereWithoutPasskeysInput = {
+  where?: Prisma.AuthUserWhereInput
+  data: Prisma.XOR<Prisma.AuthUserUpdateWithoutPasskeysInput, Prisma.AuthUserUncheckedUpdateWithoutPasskeysInput>
+}
+
+export type AuthUserUpdateWithoutPasskeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
+  oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
+  oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+}
+
+export type AuthUserUncheckedUpdateWithoutPasskeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -694,10 +966,13 @@ export type AuthUserCreateWithoutOauthClientsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
@@ -710,10 +985,13 @@ export type AuthUserUncheckedCreateWithoutOauthClientsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
@@ -742,10 +1020,13 @@ export type AuthUserUpdateWithoutOauthClientsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
@@ -758,10 +1039,13 @@ export type AuthUserUncheckedUpdateWithoutOauthClientsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -774,10 +1058,13 @@ export type AuthUserCreateWithoutOauthRefreshInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
@@ -790,10 +1077,13 @@ export type AuthUserUncheckedCreateWithoutOauthRefreshInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
@@ -822,10 +1112,13 @@ export type AuthUserUpdateWithoutOauthRefreshInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
@@ -838,10 +1131,13 @@ export type AuthUserUncheckedUpdateWithoutOauthRefreshInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -854,10 +1150,13 @@ export type AuthUserCreateWithoutOauthAccessInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
@@ -870,10 +1169,13 @@ export type AuthUserUncheckedCreateWithoutOauthAccessInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -902,10 +1204,13 @@ export type AuthUserUpdateWithoutOauthAccessInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
@@ -918,10 +1223,13 @@ export type AuthUserUncheckedUpdateWithoutOauthAccessInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -934,10 +1242,13 @@ export type AuthUserCreateWithoutOauthConsentsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
@@ -950,10 +1261,13 @@ export type AuthUserUncheckedCreateWithoutOauthConsentsInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -982,10 +1296,13 @@ export type AuthUserUpdateWithoutOauthConsentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
@@ -998,10 +1315,13 @@ export type AuthUserUncheckedUpdateWithoutOauthConsentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1014,10 +1334,13 @@ export type AuthUserCreateWithoutAccountInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
@@ -1030,10 +1353,13 @@ export type AuthUserUncheckedCreateWithoutAccountInput = {
   email: string
   emailVerified?: boolean
   image?: string | null
+  twoFactorEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
@@ -1062,10 +1388,13 @@ export type AuthUserUpdateWithoutAccountInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
@@ -1078,10 +1407,13 @@ export type AuthUserUncheckedUpdateWithoutAccountInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1096,6 +1428,7 @@ export type AuthUserUncheckedUpdateWithoutAccountInput = {
 export type AuthUserCountOutputType = {
   sessions: number
   credentials: number
+  passkeys: number
   oauthClients: number
   oauthRefresh: number
   oauthAccess: number
@@ -1105,6 +1438,7 @@ export type AuthUserCountOutputType = {
 export type AuthUserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | AuthUserCountOutputTypeCountSessionsArgs
   credentials?: boolean | AuthUserCountOutputTypeCountCredentialsArgs
+  passkeys?: boolean | AuthUserCountOutputTypeCountPasskeysArgs
   oauthClients?: boolean | AuthUserCountOutputTypeCountOauthClientsArgs
   oauthRefresh?: boolean | AuthUserCountOutputTypeCountOauthRefreshArgs
   oauthAccess?: boolean | AuthUserCountOutputTypeCountOauthAccessArgs
@@ -1133,6 +1467,13 @@ export type AuthUserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Typ
  */
 export type AuthUserCountOutputTypeCountCredentialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AuthCredentialWhereInput
+}
+
+/**
+ * AuthUserCountOutputType without action
+ */
+export type AuthUserCountOutputTypeCountPasskeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuthPasskeyWhereInput
 }
 
 /**
@@ -1170,10 +1511,13 @@ export type AuthUserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   email?: boolean
   emailVerified?: boolean
   image?: boolean
+  twoFactorEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   sessions?: boolean | Prisma.AuthUser$sessionsArgs<ExtArgs>
   credentials?: boolean | Prisma.AuthUser$credentialsArgs<ExtArgs>
+  twoFactor?: boolean | Prisma.AuthUser$twoFactorArgs<ExtArgs>
+  passkeys?: boolean | Prisma.AuthUser$passkeysArgs<ExtArgs>
   account?: boolean | Prisma.AuthUser$accountArgs<ExtArgs>
   oauthClients?: boolean | Prisma.AuthUser$oauthClientsArgs<ExtArgs>
   oauthRefresh?: boolean | Prisma.AuthUser$oauthRefreshArgs<ExtArgs>
@@ -1188,6 +1532,7 @@ export type AuthUserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   email?: boolean
   emailVerified?: boolean
   image?: boolean
+  twoFactorEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["authUser"]>
@@ -1198,6 +1543,7 @@ export type AuthUserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   email?: boolean
   emailVerified?: boolean
   image?: boolean
+  twoFactorEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["authUser"]>
@@ -1208,14 +1554,17 @@ export type AuthUserSelectScalar = {
   email?: boolean
   emailVerified?: boolean
   image?: boolean
+  twoFactorEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AuthUserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "createdAt" | "updatedAt", ExtArgs["result"]["authUser"]>
+export type AuthUserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "twoFactorEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["authUser"]>
 export type AuthUserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | Prisma.AuthUser$sessionsArgs<ExtArgs>
   credentials?: boolean | Prisma.AuthUser$credentialsArgs<ExtArgs>
+  twoFactor?: boolean | Prisma.AuthUser$twoFactorArgs<ExtArgs>
+  passkeys?: boolean | Prisma.AuthUser$passkeysArgs<ExtArgs>
   account?: boolean | Prisma.AuthUser$accountArgs<ExtArgs>
   oauthClients?: boolean | Prisma.AuthUser$oauthClientsArgs<ExtArgs>
   oauthRefresh?: boolean | Prisma.AuthUser$oauthRefreshArgs<ExtArgs>
@@ -1231,6 +1580,8 @@ export type $AuthUserPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     sessions: Prisma.$AuthSessionPayload<ExtArgs>[]
     credentials: Prisma.$AuthCredentialPayload<ExtArgs>[]
+    twoFactor: Prisma.$AuthTwoFactorPayload<ExtArgs> | null
+    passkeys: Prisma.$AuthPasskeyPayload<ExtArgs>[]
     account: Prisma.$AccountPayload<ExtArgs> | null
     oauthClients: Prisma.$AuthOAuthClientPayload<ExtArgs>[]
     oauthRefresh: Prisma.$AuthOAuthRefreshTokenPayload<ExtArgs>[]
@@ -1243,6 +1594,10 @@ export type $AuthUserPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     email: string
     emailVerified: boolean
     image: string | null
+    /**
+     * Czy logowanie hasłem wymaga drugiego składnika (aplikacja z kodami albo klucz dostępu, ADR-0117).
+     */
+    twoFactorEnabled: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["authUser"]>
@@ -1641,6 +1996,8 @@ export interface Prisma__AuthUserClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   sessions<T extends Prisma.AuthUser$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   credentials<T extends Prisma.AuthUser$credentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$credentialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  twoFactor<T extends Prisma.AuthUser$twoFactorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$twoFactorArgs<ExtArgs>>): Prisma.Prisma__AuthTwoFactorClient<runtime.Types.Result.GetResult<Prisma.$AuthTwoFactorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  passkeys<T extends Prisma.AuthUser$passkeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$passkeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthPasskeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   account<T extends Prisma.AuthUser$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$accountArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   oauthClients<T extends Prisma.AuthUser$oauthClientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$oauthClientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthOAuthClientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   oauthRefresh<T extends Prisma.AuthUser$oauthRefreshArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$oauthRefreshArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthOAuthRefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1680,6 +2037,7 @@ export interface AuthUserFieldRefs {
   readonly email: Prisma.FieldRef<"AuthUser", 'String'>
   readonly emailVerified: Prisma.FieldRef<"AuthUser", 'Boolean'>
   readonly image: Prisma.FieldRef<"AuthUser", 'String'>
+  readonly twoFactorEnabled: Prisma.FieldRef<"AuthUser", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"AuthUser", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AuthUser", 'DateTime'>
 }
@@ -2120,6 +2478,49 @@ export type AuthUser$credentialsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.AuthCredentialScalarFieldEnum | Prisma.AuthCredentialScalarFieldEnum[]
+}
+
+/**
+ * AuthUser.twoFactor
+ */
+export type AuthUser$twoFactorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthTwoFactor
+   */
+  select?: Prisma.AuthTwoFactorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthTwoFactor
+   */
+  omit?: Prisma.AuthTwoFactorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthTwoFactorInclude<ExtArgs> | null
+  where?: Prisma.AuthTwoFactorWhereInput
+}
+
+/**
+ * AuthUser.passkeys
+ */
+export type AuthUser$passkeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthPasskey
+   */
+  select?: Prisma.AuthPasskeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthPasskey
+   */
+  omit?: Prisma.AuthPasskeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthPasskeyInclude<ExtArgs> | null
+  where?: Prisma.AuthPasskeyWhereInput
+  orderBy?: Prisma.AuthPasskeyOrderByWithRelationInput | Prisma.AuthPasskeyOrderByWithRelationInput[]
+  cursor?: Prisma.AuthPasskeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuthPasskeyScalarFieldEnum | Prisma.AuthPasskeyScalarFieldEnum[]
 }
 
 /**

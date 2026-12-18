@@ -658,14 +658,6 @@ export type EnumOrganizationCreatedViaFieldUpdateOperationsInput = {
   set?: $Enums.OrganizationCreatedVia
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type OrganizationCreateNestedOneWithoutDomainsInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDomainsInput, Prisma.OrganizationUncheckedCreateWithoutDomainsInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDomainsInput

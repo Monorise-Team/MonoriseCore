@@ -461,6 +461,7 @@ describe("Idempotency-Key — testy jednostkowe bez bazy", () => {
         org_id: ORG_ID,
         employee_id: EMP_ID,
         amr: ["pwd"],
+        mfa: false,
         authz_rev: 0,
         iat: 1,
         exp: 9_999_999_999,

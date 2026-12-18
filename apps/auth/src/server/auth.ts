@@ -1,11 +1,12 @@
 import "server-only";
 import { getOAuthProviderState, oauthProvider } from "@better-auth/oauth-provider";
+import { passkey } from "@better-auth/passkey";
 import { accountClaims, uuidv7, withOrganization } from "@core/db";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import { jwt, multiSession } from "better-auth/plugins";
+import { jwt, multiSession, twoFactor } from "better-auth/plugins";
 import {
   BLOCKED_ORGANIZATIONS,
   loginHintFromOAuthQuery,
@@ -16,6 +17,14 @@ import {
 import { config } from "./config";
 import { db } from "./db";
 import { linkMail, passwordResetMail, sendMailInBackground } from "./mail";
+import {
+  amrList,
+  MFA_LOCKOUT_SECONDS,
+  MFA_MAX_FAILED_ATTEMPTS,
+  monoriseMfa,
+  sessionFactors,
+  TRUST_DEVICE_MAX_AGE_SECONDS,
+} from "./mfa";
 import { hashClientSecret, PRODUCT_MACHINE_SCOPES, PRODUCT_SCOPES } from "./oauth-clients";
 import {
   canRequestPasswordReset,
@@ -41,7 +50,14 @@ export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
   telemetry: { enabled: false },
   user: { modelName: "authUser" },
-  session: { modelName: "authSession" },
+  session: {
+    modelName: "authSession",
+    // Drugi składnik tej sesji (ADR-0117): ustawia go hak tworzenia sesji, nigdy żądanie
+    additionalFields: {
+      mfa: { type: "boolean", required: false, defaultValue: false, input: false },
+      amr: { type: "string", required: false, defaultValue: "pwd", input: false },
+    },
+  },
   account: { modelName: "authCredential" },
   verification: { modelName: "authVerification" },
   advanced: {
@@ -109,11 +125,13 @@ export const auth = betterAuth({
     session: {
       create: {
         // Konto zaproszone (INVITED), dezaktywowane albo firma wstrzymana: bez nowej sesji (spec §11)
-        before: async (session) => {
+        before: async (session, ctx) => {
           const claims = await accountClaims(db, session.userId);
           if (!claims || claims.accountStatus !== "ACTIVE") return false;
           if (BLOCKED_ORGANIZATIONS.has(claims.organizationStatus)) return false;
-          return { data: session };
+          // Czy sesja przeszła drugi składnik: kod, kod zapasowy albo klucz dostępu (ADR-0117)
+          const factors = sessionFactors(ctx?.path, session.userId, ctx?.context.session?.session);
+          return { data: { ...session, ...factors } };
         },
         after: async (session) => {
           const claims = await accountClaims(db, session.userId);
@@ -141,7 +159,8 @@ export const auth = betterAuth({
             employee_id: claims.employeeId,
             authz_rev: claims.authzRevision,
             sid: session.id,
-            amr: ["pwd"],
+            amr: amrList((session as { amr?: unknown }).amr),
+            mfa: (session as { mfa?: unknown }).mfa === true,
           };
         },
       },
@@ -206,6 +225,26 @@ export const auth = betterAuth({
         oauthClientAssertion: { modelName: "authOAuthClientAssertion" },
       },
     }),
+    // MFA (ADR-0117): aplikacja z kodami, kody zapasowe i zaufane urządzenie. Po haśle wtyczka usuwa sesję
+    // i prosi o drugi składnik, gdy konto ma MFA (także konto z samymi kluczami dostępu).
+    twoFactor({
+      issuer: "Monorise",
+      totpOptions: { digits: 6, period: 30 },
+      backupCodeOptions: { amount: 10, length: 10, storeBackupCodes: "encrypted" },
+      trustDeviceMaxAge: TRUST_DEVICE_MAX_AGE_SECONDS,
+      accountLockout: { maxFailedAttempts: MFA_MAX_FAILED_ATTEMPTS, durationSeconds: MFA_LOCKOUT_SECONDS },
+      schema: { twoFactor: { modelName: "authTwoFactor" } },
+    }),
+    // Klucze dostępu (WebAuthn): zawsze z potwierdzeniem osoby na urządzeniu, tylko dla adresu logowania
+    passkey({
+      rpID: new URL(config.authUrl).hostname,
+      rpName: "Monorise",
+      origin: new URL(config.authUrl).origin,
+      authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
+      schema: { passkey: { modelName: "authPasskey" } },
+    }),
+    // Zasady MFA Monorise: musi stać po twoFactor i passkey
+    monoriseMfa(),
     // Kilka kont w jednej przeglądarce (ADR-0116); limit pilnuje też hooks.before przy logowaniu
     multiSession({ maximumSessions: MAX_BROWSER_ACCOUNTS }),
     // Ciasteczka sesji z akcji serwera Next.js (musi być ostatnia)

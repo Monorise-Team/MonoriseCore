@@ -577,6 +577,7 @@ function buildTestApp(db: PrismaClient, getNow: () => Date) {
         org_id: orgId!,
         employee_id: empId!,
         amr: ["pwd"],
+        mfa: false,
         authz_rev: 0,
         iat: 1,
         exp: 9_999_999_999,

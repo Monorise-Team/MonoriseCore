@@ -2,6 +2,7 @@ import "server-only";
 import { isIP } from "node:net";
 import { accountClaims, revokeUserAuthTokens, uuidv7, withOrganization } from "@core/db";
 import { db } from "./db";
+import { forgetTrustedDevices } from "./mfa";
 
 /** Ważność linku do zmiany hasła: 30 minut (02-identity/flows.md). */
 export const PASSWORD_RESET_TOKEN_EXPIRES_IN_SECONDS = 30 * 60;
@@ -61,12 +62,14 @@ export interface HandlePasswordResetOptions {
  * Wywoływane z haka `onPasswordReset` Better Auth po zmianie hasła i usunięciu sesji:
  * - usuwa wszystkie tokeny dostępu i odświeżania OAuth użytkownika (`revokeUserAuthTokens`),
  *   żeby produkty (np. TimoTime, AvenMail) natychmiast straciły dostęp,
+ * - usuwa zaufane urządzenia MFA, więc po zmianie hasła trzeba znowu podać kod (ADR-0117),
  * - zapisuje wpis audytu `account.password_reset` w firmie konta (aktor = to konto);
  *   konta bez organizacji pomijają wpis audytu.
  */
 export async function handlePasswordReset(userId: string, options: HandlePasswordResetOptions = {}): Promise<void> {
   const now = options.now ?? new Date();
   const claims = await accountClaims(db, userId);
+  await forgetTrustedDevices(userId);
 
   if (!claims) {
     await db.$transaction((tx) => revokeUserAuthTokens(tx, userId));
