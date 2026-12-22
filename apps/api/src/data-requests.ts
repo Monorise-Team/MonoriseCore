@@ -318,7 +318,7 @@ export async function anonymizeEmployee(
     tx,
     organizationEmployeeAnonymized,
     { organizationId, resourceType: "employee", resourceId: employeeId, resourceVersion: saved.version },
-    { requestId },
+    { requestId, accountId: employee.account?.id ?? null },
   );
   await hooks.audit({ requestId, products: products.map(({ key }) => key) });
 
