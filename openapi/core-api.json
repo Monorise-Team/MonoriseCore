@@ -188,7 +188,7 @@
         ],
         "operationId": "grantAppAccess",
         "summary": "Włącz aplikację pracownikowi",
-        "description": "Włącza aktywnemu kontu dostęp do produktu, do którego firma ma aktywny `Entitlement` (ADR-0035). Wymaga roli Ownera albo uprawnienia `core.app_access.manage` obejmującego jednostki pracownika (dla pracownika bez jednostek — w zakresie całej firmy).",
+        "description": "Włącza kontu dostęp do produktu, do którego firma ma aktywny `Entitlement` (ADR-0035); także kontu `INVITED`, które użyje aplikacji po aktywacji (ADR-0118), ale nie wyłączonemu. Wymaga roli Ownera albo uprawnienia `core.app_access.manage` obejmującego jednostki pracownika (dla pracownika bez jednostek — w zakresie całej firmy).",
         "security": [
           {
             "bearerAuth": []
@@ -1521,7 +1521,7 @@
         ],
         "operationId": "createInvitation",
         "summary": "Zaproś pracownika e-mailem",
-        "description": "Tworzy konto `INVITED` (dla nowego pracownika albo wskazanego `employeeId` bez konta), zaproszenie ważne 7 dni oraz zadanie wysyłki wiadomości e-mail w transakcyjnej kolejce `mail_outbox` (`delivery.status = PENDING`, ADR-0021). Wiadomość jest wysyłana po zatwierdzeniu transakcji przez worker z automatycznymi ponowieniami, więc błąd SMTP nie wycofuje zaproszenia; jednorazowy token powstaje dopiero w chwili wysyłki. Adres musi należeć do zweryfikowanej domeny firmy. Wymaga uprawnienia `core.employees.manage` w zakresie całej firmy albo roli Ownera.",
+        "description": "Tworzy konto `INVITED` (dla nowego pracownika albo wskazanego `employeeId` bez konta), zaproszenie ważne 7 dni oraz zadanie wysyłki wiadomości e-mail w transakcyjnej kolejce `mail_outbox` (`delivery.status = PENDING`, ADR-0021). Wiadomość jest wysyłana po zatwierdzeniu transakcji przez worker z automatycznymi ponowieniami, więc błąd SMTP nie wycofuje zaproszenia; jednorazowy token powstaje dopiero w chwili wysyłki. Adres musi należeć do zweryfikowanej domeny firmy. Wymaga uprawnienia `core.employees.manage` w zakresie całej firmy albo roli Ownera. Opcjonalnie w tej samej transakcji (ADR-0118): członkostwo w jednostkach (`unitIds`, wymaga `core.structure.manage` dla jednostki), wymiar pracy (`workSchedule`), dostęp do aplikacji (`apps`, wymaga `core.app_access.manage`) i role (`roleAssignments`, wymaga `core.roles.assign` i reguły delegowania). Błąd w którejś sekcji wycofuje całe zaproszenie, a `details[].field` wskazuje sekcję (np. `403` z polem `apps`).",
         "security": [
           {
             "bearerAuth": []
@@ -1543,7 +1543,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "Adres e-mail oraz imię i nazwisko albo identyfikator istniejącego pracownika bez konta.",
+          "description": "Adres e-mail oraz imię i nazwisko albo identyfikator istniejącego pracownika bez konta; opcjonalnie dział, wymiar pracy, aplikacje i role.",
           "content": {
             "application/json": {
               "schema": {
@@ -1882,7 +1882,7 @@
         ],
         "operationId": "getMe",
         "summary": "Pobierz dane zalogowanego konta, pracownika i firmy",
-        "description": "Zwraca konto (wraz z informacją `isOwner`), przypisanego pracownika (z `workSchedule` oraz wyliczonym `effectiveWorkSchedule`) oraz skrócone dane firmy (`timeZone`, `defaultWorkSchedule`).",
+        "description": "Zwraca konto (wraz z informacją `isOwner`), przypisanego pracownika (z `workSchedule` oraz wyliczonym `effectiveWorkSchedule`), skrócone dane firmy (`timeZone`, `defaultWorkSchedule`) oraz `apps` do przełącznika aplikacji (ADR-0118): klucze produktów z aktywnym dostępem (Owner: wszystkie produkty firmy) i `portal`, gdy osoba może otworzyć Portal (Owner albo choć jedno uprawnienie `core.*`).",
         "security": [
           {
             "bearerAuth": []
@@ -7430,6 +7430,70 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "unitIds": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "workSchedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "apps": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductKey"
+            }
+          },
+          "roleAssignments": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "roleId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "scopeType": {
+                  "type": "string",
+                  "enum": [
+                    "ORGANIZATION",
+                    "UNIT"
+                  ]
+                },
+                "scopeId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "roleId",
+                "scopeType"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -8842,12 +8906,32 @@
               "defaultWorkSchedule"
             ],
             "additionalProperties": false
+          },
+          "apps": {
+            "type": "object",
+            "properties": {
+              "products": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "portal": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "products",
+              "portal"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "account",
           "employee",
-          "organization"
+          "organization",
+          "apps"
         ],
         "additionalProperties": false
       },

@@ -495,6 +495,7 @@ describe("kontrakty", () => {
           timeZone: "Europe/Warsaw",
           defaultWorkSchedule: null,
         },
+        apps: { products: ["kivotasks", "timotime"], portal: true },
       }).account.isOwner,
     ).toBe(true);
   });
@@ -956,6 +957,39 @@ describe("kontrakty", () => {
     expect(CreateInvitation.safeParse({ email: "jan@acme.com", firstName: "Jan" }).success).toBe(false);
     expect(CreateInvitation.safeParse({ email: "jan@acme.com", lastName: "Kowalski" }).success).toBe(false);
     expect(CreateInvitation.safeParse({ email: "nie-email", employeeId: UUID_1 }).success).toBe(false);
+
+    // Zaproszenie z ustawieniami (ADR-0118): dział, wymiar pracy, aplikacje i role
+    expect(
+      CreateInvitation.parse({
+        email: "jan@acme.com",
+        employeeId: UUID_1,
+        unitIds: [UUID_2],
+        workSchedule: { "1": 360, "2": 360, "3": 360, "4": 360, "5": 360 },
+        apps: ["timotime", "kivotasks"],
+        roleAssignments: [
+          { roleId: UUID_3, scopeType: "UNIT", scopeId: UUID_2 },
+          { roleId: UUID_1, scopeType: "ORGANIZATION" },
+        ],
+      }).roleAssignments,
+    ).toHaveLength(2);
+    const base = { email: "jan@acme.com", employeeId: UUID_1 };
+    expect(CreateInvitation.safeParse({ ...base, apps: ["Nie Produkt"] }).success).toBe(false);
+    expect(CreateInvitation.safeParse({ ...base, unitIds: ["nie-uuid"] }).success).toBe(false);
+    expect(
+      CreateInvitation.safeParse({ ...base, roleAssignments: [{ roleId: UUID_3, scopeType: "UNIT" }] }).success,
+    ).toBe(false);
+    expect(
+      CreateInvitation.safeParse({
+        ...base,
+        roleAssignments: [{ roleId: UUID_3, scopeType: "ORGANIZATION", scopeId: UUID_2 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      CreateInvitation.safeParse({
+        ...base,
+        roleAssignments: [{ roleId: UUID_3, scopeType: "RESOURCE", scopeId: "x" }],
+      }).success,
+    ).toBe(false);
 
     expect(
       Invitation.parse({

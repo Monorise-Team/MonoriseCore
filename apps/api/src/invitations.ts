@@ -13,10 +13,12 @@ import {
   type InvitationDelivery,
   type InvitationStatus,
   type MailDeliveryStatus,
+  type WorkSchedule,
+  workScheduleEquals,
 } from "@core/contracts";
 import { domainOwner, hashToken, uuidv7, withOrganization, type Prisma, type PrismaClient, type Tx } from "@core/db";
 import { z } from "zod";
-import { lockOrganizationDomains } from "./domains.js";
+import { lockOrganizationDomains, serializeWorkSchedule } from "./domains.js";
 import { insertPendingMailJob } from "./mail-queue.js";
 import { emitCoreEvent } from "./outbox.js";
 
@@ -62,6 +64,8 @@ export interface CreateInvitationInput {
   firstName?: string | undefined;
   lastName?: string | undefined;
   employeeId?: string | undefined;
+  /** Wymiar pracy inny niż domyślny w firmie (ADR-0118); brak albo `null` nic nie zmienia. */
+  workSchedule?: WorkSchedule | null | undefined;
   invitedBy: string | null;
   actor: InvitationActor;
   now?: Date | undefined;
@@ -298,6 +302,8 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
   let firstName: string;
   let lastName: string;
   let backfillWorkEmail = false;
+  let updateWorkSchedule = false;
+  const workSchedule = input.workSchedule ?? null;
 
   if (input.employeeId !== undefined) {
     const employee = await tx.employee.findUnique({
@@ -307,6 +313,7 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
         firstName: true,
         lastName: true,
         workEmail: true,
+        workSchedule: true,
         status: true,
         account: { select: { id: true } },
       },
@@ -324,6 +331,8 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
     firstName = employee.firstName;
     lastName = employee.lastName;
     backfillWorkEmail = employee.workEmail === null;
+    updateWorkSchedule =
+      workSchedule !== null && !workScheduleEquals(serializeWorkSchedule(employee.workSchedule), workSchedule);
   } else {
     const trimmedFirst = input.firstName?.trim() ?? "";
     const trimmedLast = input.lastName?.trim() ?? "";
@@ -373,6 +382,7 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
           firstName,
           lastName,
           workEmail: normalized,
+          ...(workSchedule !== null ? { workSchedule } : {}),
         },
         select: { id: true, status: true, version: true },
       });
@@ -387,10 +397,17 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
         },
         { status: employee.status, changed: [] },
       );
-    } else if (backfillWorkEmail) {
+    } else if (backfillWorkEmail || updateWorkSchedule) {
+      const changed: ("workEmail" | "workSchedule")[] = [];
+      if (backfillWorkEmail) changed.push("workEmail");
+      if (updateWorkSchedule) changed.push("workSchedule");
       const employee = await tx.employee.update({
         where: { id: employeeId },
-        data: { workEmail: normalized, version: { increment: 1 } },
+        data: {
+          ...(backfillWorkEmail ? { workEmail: normalized } : {}),
+          ...(updateWorkSchedule && workSchedule !== null ? { workSchedule } : {}),
+          version: { increment: 1 },
+        },
         select: { id: true, status: true, version: true },
       });
       await emitCoreEvent(
@@ -402,7 +419,7 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
           resourceId: employee.id,
           resourceVersion: employee.version,
         },
-        { status: employee.status, changed: ["workEmail"] },
+        { status: employee.status, changed },
       );
     }
 

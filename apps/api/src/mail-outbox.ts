@@ -407,6 +407,7 @@ type PreparedDelivery =
       organizationName: string;
       inviterName: string | null;
       inviteUrl: string;
+      appNames: string[];
     }
   | {
       action: "send_notification";
@@ -481,6 +482,7 @@ export async function deliverMailJob(
             email: true,
             status: true,
             expiresAt: true,
+            accountId: true,
             invitedByAccountId: true,
             account: { select: { status: true } },
             organization: { select: { name: true } },
@@ -509,12 +511,18 @@ export async function deliverMailJob(
           data: { tokenHash },
         });
         const inviterName = await resolveInviterName(tx, invitation.invitedByAccountId);
+        // Aplikacje włączone przy zaproszeniu (ADR-0118), czytane przy wysyłce: ponowna wysyłka pokazuje bieżący stan.
+        const appAccesses = await tx.appAccess.findMany({
+          where: { accountId: invitation.accountId, status: "ACTIVE" },
+          select: { product: { select: { name: true } } },
+        });
         return {
           action: "send_invitation",
           to: invitation.email,
           organizationName: invitation.organization.name,
           inviterName,
           inviteUrl: buildInviteUrl(token, options.authUrl),
+          appNames: appAccesses.map((access) => access.product.name).sort((a, b) => a.localeCompare(b, "pl")),
         };
       }
 
@@ -654,6 +662,7 @@ export async function deliverMailJob(
           organizationName: prepared.organizationName,
           inviterName: prepared.inviterName,
           inviteUrl: prepared.inviteUrl,
+          appNames: prepared.appNames,
         }),
       );
     } else {

@@ -281,6 +281,8 @@ function createInMemoryEmployeeDb() {
         entitlement: {
           findFirst: async ({ where }: { where: { productId: string } }) =>
             entitlements.get(`${currentOrgId}:${where.productId}`) ? { id: "ent-1" } : null,
+          // Aplikacje w GET /core/v1/me (ADR-0118); ten test nie sprawdza przełącznika aplikacji
+          findMany: async () => [],
         },
         organizationDomain: {
           findFirst: async ({ where }: { where: { organizationId?: string; domain: string; status: string } }) => {

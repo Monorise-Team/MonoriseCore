@@ -354,6 +354,10 @@ function createInMemoryDeactivationDb() {
             return org;
           },
         },
+        // Aplikacje w GET /core/v1/me (ADR-0118); ten test nie sprawdza przełącznika aplikacji
+        entitlement: {
+          findMany: async () => [],
+        },
         organizationUnit: {
           findMany: async () => [{ id: UNIT_KRAKOW, parentId: null }],
         },
