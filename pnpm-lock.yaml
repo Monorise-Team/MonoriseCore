@@ -12,8 +12,8 @@ importers:
         specifier: ^21.2.4
         version: 21.2.4(conventional-commits-parser@7.1.4)(typescript@6.0.3)
       '@monorise-team/config':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
       '@redocly/cli':
         specifier: 2.76.0
         version: 2.76.0
@@ -51,14 +51,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/db
       '@monorise-team/events':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60
       '@monorise-team/permissions':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60
       '@monorise-team/sdk':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60
       fastify:
         specifier: ^5.12.0
         version: 5.12.8
@@ -73,8 +73,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@monorise-team/config':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
       '@types/node':
         specifier: ^24.10.0
         version: 24.19.2
@@ -109,14 +109,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/db
       '@monorise-team/config':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
       '@monorise-team/events':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60
       '@monorise-team/ui':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       better-auth:
         specifier: ^1.7.0
         version: 1.7.27(@prisma/client@7.10.1(prisma@7.10.1(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.24.4(@types/node@24.19.2))(next@16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(prisma@7.10.1(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
@@ -182,18 +182,18 @@ importers:
   packages/contracts:
     dependencies:
       '@monorise-team/events':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60
       '@monorise-team/permissions':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60
       zod:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
       '@monorise-team/config':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
       eslint:
         specifier: ^10.15.0
         version: 10.15.0(jiti@2.7.0)
@@ -217,8 +217,8 @@ importers:
         version: 8.23.1
     devDependencies:
       '@monorise-team/config':
-        specifier: 0.0.1-dev.59
-        version: 0.0.1-dev.59(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
+        specifier: 0.0.1-dev.60
+        version: 0.0.1-dev.60(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
       '@types/node':
         specifier: ^24.10.0
         version: 24.19.2
@@ -1046,26 +1046,26 @@ packages:
   '@levischuck/tiny-cbor@0.2.13':
     resolution: {integrity: sha512-cGi6gJbe8/gC11KLNeBSUlq6jyuPTO4xQWka+8xn3m3JROdW062nu/x156z/7N4TnhMMBKSNOOpNw7++prLr5Q==}
 
-  '@monorise-team/config@0.0.1-dev.59':
-    resolution: {integrity: sha512-Jl9rPRxAmNWAjW+6+0qrCmRV/bB/6LSve9SMS6PgXHUWqQpddKIEMpj3qeqOCf8qY7KEtcZun3O2WMgvTg0jmg==, tarball: https://npm.pkg.github.com/download/@monorise-team/config/0.0.1-dev.59/90ac0af869e0fb275a9e3666d7b6c8d751eaa08a}
+  '@monorise-team/config@0.0.1-dev.60':
+    resolution: {integrity: sha512-WWQImoaXf6BgzrF1m8Um0fdrwACaHRofIgkeUf0Hfk2hFM1Oy3EM2u3MQjSKxhLfvHVeLezDAmq1R/4pHh5nLA==, tarball: https://npm.pkg.github.com/download/@monorise-team/config/0.0.1-dev.60/08522db9bc61adc451c0287dacbb25ecd9b0ec64}
     peerDependencies:
       eslint: ^10.0.0
       typescript: ^6.0.0
 
-  '@monorise-team/events@0.0.1-dev.59':
-    resolution: {integrity: sha512-98F8qzEN0HcEV370Zo5uT3SSRt+Tfw6fMgSYKNef+zfP4Zlu9swrynCoefLaX1DdupDDn6bN5an3UxPmsmo+Ag==, tarball: https://npm.pkg.github.com/download/@monorise-team/events/0.0.1-dev.59/5c907aa8bccefeaed4fd26c655a766adf074cfee}
+  '@monorise-team/events@0.0.1-dev.60':
+    resolution: {integrity: sha512-W0xuagfeqaAarM/0j0bxifvAFaF62vDZ18lPJB+FKWFyP2rhlS6D7JoaJmbWENGTktyAajfbRrHu98lJlWUDjQ==, tarball: https://npm.pkg.github.com/download/@monorise-team/events/0.0.1-dev.60/9d0a2a5b6f3fa7d33c9acb636b396a42fa5e7aef}
 
-  '@monorise-team/permissions@0.0.1-dev.59':
-    resolution: {integrity: sha512-LWwIqBTB14q7Wqdi9m3EUYezJ1bARHw1RAyiQjGJwyiST33Q9sgaIzY9dHnOhicsmQp96+ZQi0XO3I0VJuJ7tg==, tarball: https://npm.pkg.github.com/download/@monorise-team/permissions/0.0.1-dev.59/22f1a0e5858481e6452fb9fedc8c754576f7c00d}
+  '@monorise-team/permissions@0.0.1-dev.60':
+    resolution: {integrity: sha512-hinS3qOVM7TatGmy4v8coqCKc/bZ/e5zgftb55lY6fxPCs7LlQY5OIZtTEP4NYJkvjs6XL2ncGmyqRDFZm2iiQ==, tarball: https://npm.pkg.github.com/download/@monorise-team/permissions/0.0.1-dev.60/79421efab73606c2769c0034204fe6d7f62d4867}
 
-  '@monorise-team/sdk@0.0.1-dev.59':
-    resolution: {integrity: sha512-CMh2NUKeUS3NXYqL6svCI+w18AaT9PBIledrXxMrAo2QprPMDb5ayeswyV6igXi/D2xeG3xtslwFQwve7JHa2Q==, tarball: https://npm.pkg.github.com/download/@monorise-team/sdk/0.0.1-dev.59/94faa21530bd3e6e45c1d418a180b3e8957ed224}
+  '@monorise-team/sdk@0.0.1-dev.60':
+    resolution: {integrity: sha512-fiGNCqsLmTGJJwjvFsB/KKM/GTCdJiS50IZTRM/cUFJD+h/bjcM4T//tFmrLG4V7fCaAaCw5YbbbPanpPf1mHA==, tarball: https://npm.pkg.github.com/download/@monorise-team/sdk/0.0.1-dev.60/cb22e00be8dca7717b2ea70e90543cdfca7600a3}
 
-  '@monorise-team/tokens@0.0.1-dev.59':
-    resolution: {integrity: sha512-vq/fnmiVQk/w2M9lJs/1fwebioC4NLX/EScd0nH7qjSVn6QpeBc14wbiD/orSbuoC0RUDcqauEFRq++jfxpjrw==, tarball: https://npm.pkg.github.com/download/@monorise-team/tokens/0.0.1-dev.59/492683e71213fa3a0f1c70c383bfc400400a7dc6}
+  '@monorise-team/tokens@0.0.1-dev.60':
+    resolution: {integrity: sha512-k1GVBZRyHlrNat3jxinQjFlzJ7sEpRlbM35SSzefSqIJKD3FQl2VCdYeiw3Gvessd+srQ1EOiVEgaGTZOMfBBQ==, tarball: https://npm.pkg.github.com/download/@monorise-team/tokens/0.0.1-dev.60/38ca9e8cf07c80c06ebdf087c04acf5fbd21c42d}
 
-  '@monorise-team/ui@0.0.1-dev.59':
-    resolution: {integrity: sha512-VqCaAWGFyTJe7EdZrAV9ULbakhh0RXpwC2oA8gH5U1yV9oNaOrgQSZCUVrwXToLnrMCzyj/m5n2Xxa9yhj+Gcw==, tarball: https://npm.pkg.github.com/download/@monorise-team/ui/0.0.1-dev.59/2ed00c3ef033fb7585831a6ba68827d07399c250}
+  '@monorise-team/ui@0.0.1-dev.60':
+    resolution: {integrity: sha512-f2rIFhwi0dTYfKD/edRS41YWi3GORPzZFA/n9CtPBpVnydd3Jagf4vahtMwC9qK4BFESozVQuRpVvYcr3wkk8w==, tarball: https://npm.pkg.github.com/download/@monorise-team/ui/0.0.1-dev.60/94bf9ca365ca37d82011f100daca71827b144741}
     peerDependencies:
       react: ^19.2.0
       react-dom: ^19.2.0
@@ -4823,7 +4823,7 @@ snapshots:
 
   '@levischuck/tiny-cbor@0.2.13': {}
 
-  '@monorise-team/config@0.0.1-dev.59(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)':
+  '@monorise-team/config@0.0.1-dev.60(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@eslint/js': 10.0.1(eslint@10.15.0(jiti@2.7.0))
@@ -4836,23 +4836,23 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@monorise-team/events@0.0.1-dev.59':
+  '@monorise-team/events@0.0.1-dev.60':
     dependencies:
       zod: 4.6.7
 
-  '@monorise-team/permissions@0.0.1-dev.59':
+  '@monorise-team/permissions@0.0.1-dev.60':
     dependencies:
       zod: 4.6.7
 
-  '@monorise-team/sdk@0.0.1-dev.59':
+  '@monorise-team/sdk@0.0.1-dev.60':
     dependencies:
       yazl: 3.3.1
 
-  '@monorise-team/tokens@0.0.1-dev.59': {}
+  '@monorise-team/tokens@0.0.1-dev.60': {}
 
-  '@monorise-team/ui@0.0.1-dev.59(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
+  '@monorise-team/ui@0.0.1-dev.60(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
-      '@monorise-team/tokens': 0.0.1-dev.59
+      '@monorise-team/tokens': 0.0.1-dev.60
       clsx: 2.1.1
       lucide-react: 1.77.0(@types/react@19.3.0)(react@19.3.1)
       radix-ui: 1.8.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

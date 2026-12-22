@@ -1,4 +1,5 @@
 import { createDb, isDevTrustDomainsEnabled, resolveDomainVerificationSecret } from "@core/db";
+import { createCoreDataExports } from "./core-data-export-loop.js";
 import { parseDataExportsIntervalMs, startDataExportsWorker } from "./data-exports.js";
 import { startOutboxPublisher } from "./event-feed.js";
 import { createS3ExportStorage, resolveExportS3Config } from "./export-storage.js";
@@ -48,7 +49,23 @@ const idempotencyCleanupIntervalMs = parseIdempotencyCleanupIntervalMs(
 );
 const exportStorage = createS3ExportStorage(resolveExportS3Config(process.env));
 
+const storageLimitBytes = parseStorageLimitBytes(process.env.CORE_STORAGE_LIMIT_BYTES);
+
 let mailOutboxWorker: MailOutboxWorker | undefined;
+
+const coreDataExports = createCoreDataExports({
+  db,
+  storage: exportStorage,
+  storageLimitBytes,
+  intervalMs: dataExportsIntervalMs,
+  wakeMailWorker: () => mailOutboxWorker?.wake(),
+  onError: (error, job) => {
+    app.log.error(
+      { err: error, exportId: job?.exportId, organizationId: job?.organizationId },
+      "przygotowanie części Core w eksporcie danych firmy nie powiodło się",
+    );
+  },
+});
 
 const app = buildServer({
   db,
@@ -57,9 +74,10 @@ const app = buildServer({
   domainVerificationSecret,
   notificationsUnsubscribeSecret,
   devTrustDomains: isDevTrustDomainsEnabled(process.env),
-  storageLimitBytes: parseStorageLimitBytes(process.env.CORE_STORAGE_LIMIT_BYTES),
+  storageLimitBytes,
   exportStorage,
   mailOutboxWorker: { wake: () => mailOutboxWorker?.wake() },
+  coreDataExports,
   logger: true,
 });
 
@@ -111,7 +129,7 @@ if (idempotencyCleanupIntervalMs > 0) {
   });
 }
 
-// Terminy i wygasanie eksportów danych firmy (MonoriseCore#212, ADR-0120); 0 wyłącza
+// Terminy, wygasanie i część Core w eksportach danych firmy (MonoriseCore#212 i #214, ADR-0120); 0 wyłącza
 if (dataExportsIntervalMs > 0) {
   const stopDataExportsWorker = startDataExportsWorker({
     db,
@@ -128,7 +146,9 @@ if (dataExportsIntervalMs > 0) {
       app.log.error({ err: error, ...target }, "obsługa terminów eksportu danych firmy nie powiodła się");
     },
   });
+  const stopCoreDataExports = coreDataExports.start();
   app.addHook("onClose", async () => {
+    stopCoreDataExports();
     await stopDataExportsWorker();
   });
 }
