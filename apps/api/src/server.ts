@@ -65,6 +65,10 @@ import {
   USAGE_REPORT_SCOPE,
   VerifyOrganizationDomain,
   workScheduleEquals,
+  AnonymizeEmployee,
+  CompleteDataRequest,
+  DATA_REQUESTS_WRITE_SCOPE,
+  ListDataRequestsFilter,
   type ApiErrorBody,
   type ApiListResponse,
   type ApiResponse,
@@ -133,6 +137,13 @@ import {
   getDirectoryCalendar,
   getOrganizationCalendar,
 } from "./calendar.js";
+import {
+  anonymizeEmployee,
+  completeDataRequestPart,
+  DataRequestError,
+  listDataRequests,
+  lockEmployee,
+} from "./data-requests.js";
 import {
   addOrganizationDomain,
   commitVerifyOrganizationDomain,
@@ -763,11 +774,15 @@ async function upsertUnitMembership(
   if (unit.status === "ARCHIVED") {
     throw new ApiFailure(409, "CONFLICT", "Nie można zmieniać członków zarchiwizowanej jednostki");
   }
+  await lockEmployee(tx, input.employeeId);
   const employee = await tx.employee.findUnique({
     where: { id: input.employeeId },
-    select: { id: true },
+    select: { status: true },
   });
   if (!employee) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono pracownika");
+  if (employee.status === "ANONYMIZED") {
+    throw new ApiFailure(409, "CONFLICT", "Nie można dodać do jednostki osoby, której dane usunięto");
+  }
   const previous = await tx.unitMembership.findUnique({
     where: { unitId_employeeId: { unitId: input.unitId, employeeId: input.employeeId } },
     select: { role: true },
@@ -1179,15 +1194,17 @@ export function buildServer({
                   ? new ApiFailure(error.status, error.code, error.message, error.details)
                   : error instanceof UsageError
                     ? new ApiFailure(error.status, error.code, error.message)
-                    : error instanceof PermissionError
-                      ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
-                      : statusCode === 404
-                        ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
-                        : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
-                          ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
-                          : statusCode === 400
-                            ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
-                            : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
+                    : error instanceof DataRequestError
+                      ? new ApiFailure(error.status, error.code, error.message, error.details)
+                      : error instanceof PermissionError
+                        ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
+                        : statusCode === 404
+                          ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
+                          : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
+                            ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
+                            : statusCode === 400
+                              ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
+                              : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
     if (failure.status >= 500) request.log.error({ err: error }, "błąd Core API");
     const body: ApiResponse<null> = {
       data: null,
@@ -1704,6 +1721,7 @@ export function buildServer({
       audit: (employeeId: string, fields: EmployeeChangedField[]) => Promise<void>;
     },
   ) {
+    await lockEmployee(tx, employeeId);
     const employee = await tx.employee.findUnique({
       where: { id: employeeId },
       include: { account: { select: { id: true, status: true, normalizedEmail: true } } },
@@ -1826,6 +1844,7 @@ export function buildServer({
     employeeId: string,
     action: "deactivate" | "reactivate",
   ) {
+    await lockEmployee(tx, employeeId);
     const employee = await tx.employee.findUnique({
       where: { id: employeeId },
       include: { account: { select: { id: true, status: true } } },
@@ -1966,6 +1985,93 @@ export function buildServer({
     });
 
     return serializeEmployee({ ...employee, account: updatedAccount });
+  });
+
+  registerPostRoute(ROUTES.anonymizeEmployee, async ({ request, who, tx, now }) => {
+    const params = parseInput(EmployeeIdParams, request.params);
+    const body = parseInput(AnonymizeEmployee, request.body);
+    return anonymizeEmployee(
+      tx,
+      {
+        organizationId: who.organizationId,
+        employeeId: params.employeeId,
+        confirmName: body.confirmName,
+        now,
+      },
+      {
+        authorize: async () => {
+          const snapshot = await loadPermissionSnapshot(tx, who);
+          assertCorePermission(snapshot, CORE_PERMISSIONS.keys["employees.manage"], {});
+        },
+        lockAccount: (accountId) => lockAccount(tx, accountId),
+        audit: ({ requestId, products }) =>
+          writeAudit(tx, request, who, {
+            action: "employee.anonymized",
+            resourceType: "employee",
+            resourceId: params.employeeId,
+            metadata: { requestId, products },
+          }),
+      },
+    );
+  });
+
+  app.route({
+    method: ROUTES.listDataRequests.method,
+    url: toFastifyPath(ROUTES.listDataRequests.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const page = parsePageQuery(request.query, ListDataRequestsFilter);
+      const { items, nextCursor } = await withOrganization(db, who.organizationId, async (tx) => {
+        const snapshot = await loadPermissionSnapshot(tx, who);
+        assertCorePermission(snapshot, CORE_PERMISSIONS.keys["employees.manage"], {});
+        const rows = await listDataRequests(tx, {
+          employeeId: page.employeeId,
+          afterId: page.afterId,
+          take: page.limit + 1,
+        });
+        return paginateRows(rows, page.limit);
+      });
+      return sendList(request, items, nextCursor);
+    },
+  });
+
+  app.route({
+    method: ROUTES.completeProductDataRequest.method,
+    url: toFastifyPath(ROUTES.completeProductDataRequest.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, DATA_REQUESTS_WRITE_SCOPE);
+      const params = parseInput(OrganizationProductParams.extend({ requestId: z.uuid() }), request.params);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może potwierdzać zleceń wskazanego produktu",
+      );
+      const body = parseInput(CompleteDataRequest, request.body);
+      const completed = await withOrganization(db, params.organizationId, (tx) =>
+        completeDataRequestPart(
+          tx,
+          { requestId: params.requestId, productId: product.id, body, now: getNow() },
+          {
+            audit: async ({ employeeId, body: { retention } }) => {
+              await writeProductAudit(tx, {
+                organizationId: params.organizationId,
+                productId: product.id,
+                actorAccountId: null,
+                action: "data_request.product_completed",
+                resourceType: "data_request",
+                resourceId: params.requestId,
+                metadata: {
+                  employeeId,
+                  ...(retention ? { retentionReason: retention.reason, retainedUntil: retention.until } : {}),
+                },
+                requestId: request.id,
+              });
+            },
+          },
+        ),
+      );
+      return send(request, completed);
+    },
   });
 
   /**

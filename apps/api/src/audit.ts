@@ -47,6 +47,8 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "organization.day_off.deleted": "Usunięto dzień wolny firmy",
   "employee.created": "Dodano pracownika",
   "employee.updated": "Zaktualizowano dane pracownika",
+  "employee.anonymized": "Usunięto dane osoby",
+  "data_request.product_completed": "Aplikacja usunęła dane osoby",
   "account.deactivated": "Wyłączono konto pracownika",
   "account.reactivated": "Przywrócono konto pracownika",
   "account.mfa.totp_enabled": "Dodano aplikację z kodami",

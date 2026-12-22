@@ -430,6 +430,8 @@ export const ModelName = {
   UsageRecord: 'UsageRecord',
   OrganizationLimit: 'OrganizationLimit',
   LimitAlert: 'LimitAlert',
+  DataRequest: 'DataRequest',
+  DataRequestPart: 'DataRequestPart',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -450,7 +452,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2896,6 +2898,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DataRequest: {
+      payload: Prisma.$DataRequestPayload<ExtArgs>
+      fields: Prisma.DataRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DataRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DataRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.DataRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DataRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>
+        }
+        findMany: {
+          args: Prisma.DataRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>[]
+        }
+        create: {
+          args: Prisma.DataRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>
+        }
+        createMany: {
+          args: Prisma.DataRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DataRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.DataRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>
+        }
+        update: {
+          args: Prisma.DataRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.DataRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DataRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DataRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.DataRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.DataRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDataRequest>
+        }
+        groupBy: {
+          args: Prisma.DataRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DataRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    DataRequestPart: {
+      payload: Prisma.$DataRequestPartPayload<ExtArgs>
+      fields: Prisma.DataRequestPartFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DataRequestPartFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DataRequestPartFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>
+        }
+        findFirst: {
+          args: Prisma.DataRequestPartFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DataRequestPartFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>
+        }
+        findMany: {
+          args: Prisma.DataRequestPartFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>[]
+        }
+        create: {
+          args: Prisma.DataRequestPartCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>
+        }
+        createMany: {
+          args: Prisma.DataRequestPartCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DataRequestPartCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>[]
+        }
+        delete: {
+          args: Prisma.DataRequestPartDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>
+        }
+        update: {
+          args: Prisma.DataRequestPartUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>
+        }
+        deleteMany: {
+          args: Prisma.DataRequestPartDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DataRequestPartUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DataRequestPartUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>[]
+        }
+        upsert: {
+          args: Prisma.DataRequestPartUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataRequestPartPayload>
+        }
+        aggregate: {
+          args: Prisma.DataRequestPartAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDataRequestPart>
+        }
+        groupBy: {
+          args: Prisma.DataRequestPartGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataRequestPartGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DataRequestPartCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataRequestPartCountAggregateOutputType> | number
+        }
+      }
+    }
     OutboxEvent: {
       payload: Prisma.$OutboxEventPayload<ExtArgs>
       fields: Prisma.OutboxEventFieldRefs
@@ -3608,6 +3758,7 @@ export const EmployeeScalarFieldEnum = {
   workSchedule: 'workSchedule',
   status: 'status',
   anonymizedAt: 'anonymizedAt',
+  anonymizedNumber: 'anonymizedNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   version: 'version'
@@ -3833,6 +3984,33 @@ export const LimitAlertScalarFieldEnum = {
 } as const
 
 export type LimitAlertScalarFieldEnum = (typeof LimitAlertScalarFieldEnum)[keyof typeof LimitAlertScalarFieldEnum]
+
+
+export const DataRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  status: 'status',
+  employeeId: 'employeeId',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
+
+
+export const DataRequestPartScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  requestId: 'requestId',
+  productId: 'productId',
+  status: 'status',
+  completedAt: 'completedAt',
+  retentionReason: 'retentionReason',
+  retainedUntil: 'retainedUntil'
+} as const
+
+export type DataRequestPartScalarFieldEnum = (typeof DataRequestPartScalarFieldEnum)[keyof typeof DataRequestPartScalarFieldEnum]
 
 
 export const OutboxEventScalarFieldEnum = {
@@ -4278,6 +4456,48 @@ export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'DataRequestKind'
+ */
+export type EnumDataRequestKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataRequestKind'>
+    
+
+
+/**
+ * Reference to a field of type 'DataRequestKind[]'
+ */
+export type ListEnumDataRequestKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataRequestKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DataRequestStatus'
+ */
+export type EnumDataRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DataRequestStatus[]'
+ */
+export type ListEnumDataRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataRequestStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DataRetentionReason'
+ */
+export type EnumDataRetentionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataRetentionReason'>
+    
+
+
+/**
+ * Reference to a field of type 'DataRetentionReason[]'
+ */
+export type ListEnumDataRetentionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataRetentionReason[]'>
+    
+
+
+/**
  * Reference to a field of type 'MailKind'
  */
 export type EnumMailKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailKind'>
@@ -4544,6 +4764,8 @@ export type GlobalOmitConfig = {
   usageRecord?: Prisma.UsageRecordOmit
   organizationLimit?: Prisma.OrganizationLimitOmit
   limitAlert?: Prisma.LimitAlertOmit
+  dataRequest?: Prisma.DataRequestOmit
+  dataRequestPart?: Prisma.DataRequestPartOmit
   outboxEvent?: Prisma.OutboxEventOmit
   idempotencyKey?: Prisma.IdempotencyKeyOmit
   mailOutbox?: Prisma.MailOutboxOmit

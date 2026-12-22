@@ -18,6 +18,7 @@ import {
 } from "@core/contracts";
 import { domainOwner, hashToken, uuidv7, withOrganization, type Prisma, type PrismaClient, type Tx } from "@core/db";
 import { z } from "zod";
+import { lockEmployee } from "./data-requests.js";
 import { lockOrganizationDomains, serializeWorkSchedule } from "./domains.js";
 import { insertPendingMailJob } from "./mail-queue.js";
 import { emitCoreEvent } from "./outbox.js";
@@ -306,6 +307,7 @@ export async function createInvitation(tx: Tx, input: CreateInvitationInput): Pr
   const workSchedule = input.workSchedule ?? null;
 
   if (input.employeeId !== undefined) {
+    await lockEmployee(tx, input.employeeId);
     const employee = await tx.employee.findUnique({
       where: { id: input.employeeId },
       select: {

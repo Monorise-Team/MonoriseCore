@@ -107,6 +107,22 @@ export {
 } from "./events.js";
 
 export {
+  AnonymizeEmployee,
+  CompleteDataRequest,
+  DATA_REQUEST_KINDS,
+  DATA_REQUESTS_WRITE_SCOPE,
+  DATA_RETENTION_REASONS,
+  DataRequest,
+  DataRequestKind,
+  DataRequestProduct,
+  DataRequestStatus,
+  DataRetention,
+  DataRetentionReason,
+  HR_PRODUCT_KEY,
+  ListDataRequestsFilter,
+} from "./data-requests.js";
+
+export {
   OrganizationUsage,
   ProductUsage,
   ReportUsage,

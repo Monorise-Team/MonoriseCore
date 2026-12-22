@@ -27,10 +27,12 @@ export type AggregateEmployee = {
 }
 
 export type EmployeeAvgAggregateOutputType = {
+  anonymizedNumber: number | null
   version: number | null
 }
 
 export type EmployeeSumAggregateOutputType = {
+  anonymizedNumber: number | null
   version: number | null
 }
 
@@ -43,6 +45,7 @@ export type EmployeeMinAggregateOutputType = {
   jobTitle: string | null
   status: $Enums.EmployeeStatus | null
   anonymizedAt: Date | null
+  anonymizedNumber: number | null
   createdAt: Date | null
   updatedAt: Date | null
   version: number | null
@@ -57,6 +60,7 @@ export type EmployeeMaxAggregateOutputType = {
   jobTitle: string | null
   status: $Enums.EmployeeStatus | null
   anonymizedAt: Date | null
+  anonymizedNumber: number | null
   createdAt: Date | null
   updatedAt: Date | null
   version: number | null
@@ -72,6 +76,7 @@ export type EmployeeCountAggregateOutputType = {
   workSchedule: number
   status: number
   anonymizedAt: number
+  anonymizedNumber: number
   createdAt: number
   updatedAt: number
   version: number
@@ -80,10 +85,12 @@ export type EmployeeCountAggregateOutputType = {
 
 
 export type EmployeeAvgAggregateInputType = {
+  anonymizedNumber?: true
   version?: true
 }
 
 export type EmployeeSumAggregateInputType = {
+  anonymizedNumber?: true
   version?: true
 }
 
@@ -96,6 +103,7 @@ export type EmployeeMinAggregateInputType = {
   jobTitle?: true
   status?: true
   anonymizedAt?: true
+  anonymizedNumber?: true
   createdAt?: true
   updatedAt?: true
   version?: true
@@ -110,6 +118,7 @@ export type EmployeeMaxAggregateInputType = {
   jobTitle?: true
   status?: true
   anonymizedAt?: true
+  anonymizedNumber?: true
   createdAt?: true
   updatedAt?: true
   version?: true
@@ -125,6 +134,7 @@ export type EmployeeCountAggregateInputType = {
   workSchedule?: true
   status?: true
   anonymizedAt?: true
+  anonymizedNumber?: true
   createdAt?: true
   updatedAt?: true
   version?: true
@@ -227,6 +237,7 @@ export type EmployeeGroupByOutputType = {
   workSchedule: runtime.JsonValue | null
   status: $Enums.EmployeeStatus
   anonymizedAt: Date | null
+  anonymizedNumber: number | null
   createdAt: Date
   updatedAt: Date
   version: number
@@ -265,12 +276,14 @@ export type EmployeeWhereInput = {
   workSchedule?: Prisma.JsonNullableFilter<"Employee">
   status?: Prisma.EnumEmployeeStatusFilter<"Employee"> | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  anonymizedNumber?: Prisma.IntNullableFilter<"Employee"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   version?: Prisma.IntFilter<"Employee"> | number
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   unitMemberships?: Prisma.UnitMembershipListRelationFilter
+  dataRequests?: Prisma.DataRequestListRelationFilter
 }
 
 export type EmployeeOrderByWithRelationInput = {
@@ -283,17 +296,20 @@ export type EmployeeOrderByWithRelationInput = {
   workSchedule?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   anonymizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  anonymizedNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   account?: Prisma.AccountOrderByWithRelationInput
   unitMemberships?: Prisma.UnitMembershipOrderByRelationAggregateInput
+  dataRequests?: Prisma.DataRequestOrderByRelationAggregateInput
 }
 
 export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   organizationId_id?: Prisma.EmployeeOrganizationIdIdCompoundUniqueInput
+  organizationId_anonymizedNumber?: Prisma.EmployeeOrganizationIdAnonymizedNumberCompoundUniqueInput
   AND?: Prisma.EmployeeWhereInput | Prisma.EmployeeWhereInput[]
   OR?: Prisma.EmployeeWhereInput[]
   NOT?: Prisma.EmployeeWhereInput | Prisma.EmployeeWhereInput[]
@@ -305,13 +321,15 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   workSchedule?: Prisma.JsonNullableFilter<"Employee">
   status?: Prisma.EnumEmployeeStatusFilter<"Employee"> | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  anonymizedNumber?: Prisma.IntNullableFilter<"Employee"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   version?: Prisma.IntFilter<"Employee"> | number
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   unitMemberships?: Prisma.UnitMembershipListRelationFilter
-}, "id" | "organizationId_id">
+  dataRequests?: Prisma.DataRequestListRelationFilter
+}, "id" | "organizationId_id" | "organizationId_anonymizedNumber">
 
 export type EmployeeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -323,6 +341,7 @@ export type EmployeeOrderByWithAggregationInput = {
   workSchedule?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   anonymizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  anonymizedNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
@@ -346,6 +365,7 @@ export type EmployeeScalarWhereWithAggregatesInput = {
   workSchedule?: Prisma.JsonNullableWithAggregatesFilter<"Employee">
   status?: Prisma.EnumEmployeeStatusWithAggregatesFilter<"Employee"> | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
+  anonymizedNumber?: Prisma.IntNullableWithAggregatesFilter<"Employee"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
   version?: Prisma.IntWithAggregatesFilter<"Employee"> | number
@@ -360,12 +380,14 @@ export type EmployeeCreateInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
   account?: Prisma.AccountCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateInput = {
@@ -378,11 +400,13 @@ export type EmployeeUncheckedCreateInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUpdateInput = {
@@ -394,12 +418,14 @@ export type EmployeeUpdateInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
   account?: Prisma.AccountUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateInput = {
@@ -412,11 +438,13 @@ export type EmployeeUncheckedUpdateInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUncheckedUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateManyInput = {
@@ -429,6 +457,7 @@ export type EmployeeCreateManyInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -443,6 +472,7 @@ export type EmployeeUpdateManyMutationInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -458,6 +488,7 @@ export type EmployeeUncheckedUpdateManyInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -478,6 +509,11 @@ export type EmployeeOrganizationIdIdCompoundUniqueInput = {
   id: string
 }
 
+export type EmployeeOrganizationIdAnonymizedNumberCompoundUniqueInput = {
+  organizationId: string
+  anonymizedNumber: number
+}
+
 export type EmployeeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
@@ -488,12 +524,14 @@ export type EmployeeCountOrderByAggregateInput = {
   workSchedule?: Prisma.SortOrder
   status?: Prisma.SortOrder
   anonymizedAt?: Prisma.SortOrder
+  anonymizedNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
 
 export type EmployeeAvgOrderByAggregateInput = {
+  anonymizedNumber?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
 
@@ -506,6 +544,7 @@ export type EmployeeMaxOrderByAggregateInput = {
   jobTitle?: Prisma.SortOrder
   status?: Prisma.SortOrder
   anonymizedAt?: Prisma.SortOrder
+  anonymizedNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
@@ -520,18 +559,25 @@ export type EmployeeMinOrderByAggregateInput = {
   jobTitle?: Prisma.SortOrder
   status?: Prisma.SortOrder
   anonymizedAt?: Prisma.SortOrder
+  anonymizedNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
 
 export type EmployeeSumOrderByAggregateInput = {
+  anonymizedNumber?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
 
 export type EmployeeScalarRelationFilter = {
   is?: Prisma.EmployeeWhereInput
   isNot?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeNullableScalarRelationFilter = {
+  is?: Prisma.EmployeeWhereInput | null
+  isNot?: Prisma.EmployeeWhereInput | null
 }
 
 export type EmployeeCreateNestedManyWithoutOrganizationInput = {
@@ -608,6 +654,22 @@ export type EmployeeUpdateOneRequiredWithoutUnitMembershipsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutUnitMembershipsInput, Prisma.EmployeeUpdateWithoutUnitMembershipsInput>, Prisma.EmployeeUncheckedUpdateWithoutUnitMembershipsInput>
 }
 
+export type EmployeeCreateNestedOneWithoutDataRequestsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutDataRequestsInput, Prisma.EmployeeUncheckedCreateWithoutDataRequestsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutDataRequestsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneWithoutDataRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutDataRequestsInput, Prisma.EmployeeUncheckedCreateWithoutDataRequestsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutDataRequestsInput
+  upsert?: Prisma.EmployeeUpsertWithoutDataRequestsInput
+  disconnect?: Prisma.EmployeeWhereInput | boolean
+  delete?: Prisma.EmployeeWhereInput | boolean
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutDataRequestsInput, Prisma.EmployeeUpdateWithoutDataRequestsInput>, Prisma.EmployeeUncheckedUpdateWithoutDataRequestsInput>
+}
+
 export type EmployeeCreateWithoutOrganizationInput = {
   id: string
   firstName: string
@@ -617,11 +679,13 @@ export type EmployeeCreateWithoutOrganizationInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   account?: Prisma.AccountCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutOrganizationInput = {
@@ -633,11 +697,13 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutEmployeeInput
   unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutOrganizationInput = {
@@ -679,6 +745,7 @@ export type EmployeeScalarWhereInput = {
   workSchedule?: Prisma.JsonNullableFilter<"Employee">
   status?: Prisma.EnumEmployeeStatusFilter<"Employee"> | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  anonymizedNumber?: Prisma.IntNullableFilter<"Employee"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   version?: Prisma.IntFilter<"Employee"> | number
@@ -693,11 +760,13 @@ export type EmployeeCreateWithoutAccountInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
   unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAccountInput = {
@@ -710,10 +779,12 @@ export type EmployeeUncheckedCreateWithoutAccountInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAccountInput = {
@@ -741,11 +812,13 @@ export type EmployeeUpdateWithoutAccountInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
   unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAccountInput = {
@@ -758,10 +831,12 @@ export type EmployeeUncheckedUpdateWithoutAccountInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutUnitMembershipsInput = {
@@ -773,11 +848,13 @@ export type EmployeeCreateWithoutUnitMembershipsInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
   account?: Prisma.AccountCreateNestedOneWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutUnitMembershipsInput = {
@@ -790,10 +867,12 @@ export type EmployeeUncheckedCreateWithoutUnitMembershipsInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutEmployeeInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutUnitMembershipsInput = {
@@ -821,11 +900,13 @@ export type EmployeeUpdateWithoutUnitMembershipsInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
   account?: Prisma.AccountUpdateOneWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutUnitMembershipsInput = {
@@ -838,10 +919,100 @@ export type EmployeeUncheckedUpdateWithoutUnitMembershipsInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUncheckedUpdateOneWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutDataRequestsInput = {
+  id: string
+  firstName: string
+  lastName: string
+  workEmail?: string | null
+  jobTitle?: string | null
+  workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.EmployeeStatus
+  anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  account?: Prisma.AccountCreateNestedOneWithoutEmployeeInput
+  unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutDataRequestsInput = {
+  id: string
+  organizationId: string
+  firstName: string
+  lastName: string
+  workEmail?: string | null
+  jobTitle?: string | null
+  workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.EmployeeStatus
+  anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  account?: Prisma.AccountUncheckedCreateNestedOneWithoutEmployeeInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutDataRequestsInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutDataRequestsInput, Prisma.EmployeeUncheckedCreateWithoutDataRequestsInput>
+}
+
+export type EmployeeUpsertWithoutDataRequestsInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutDataRequestsInput, Prisma.EmployeeUncheckedUpdateWithoutDataRequestsInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutDataRequestsInput, Prisma.EmployeeUncheckedCreateWithoutDataRequestsInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutDataRequestsInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutDataRequestsInput, Prisma.EmployeeUncheckedUpdateWithoutDataRequestsInput>
+}
+
+export type EmployeeUpdateWithoutDataRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
+  anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  account?: Prisma.AccountUpdateOneWithoutEmployeeNestedInput
+  unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutDataRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
+  anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  account?: Prisma.AccountUncheckedUpdateOneWithoutEmployeeNestedInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateManyOrganizationInput = {
@@ -853,6 +1024,7 @@ export type EmployeeCreateManyOrganizationInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.EmployeeStatus
   anonymizedAt?: Date | string | null
+  anonymizedNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -867,11 +1039,13 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
@@ -883,11 +1057,13 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUncheckedUpdateOneWithoutEmployeeNestedInput
   unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutEmployeeNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
@@ -899,6 +1075,7 @@ export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
   workSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumEmployeeStatusFieldUpdateOperationsInput | $Enums.EmployeeStatus
   anonymizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anonymizedNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -911,10 +1088,12 @@ export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type EmployeeCountOutputType = {
   unitMemberships: number
+  dataRequests: number
 }
 
 export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   unitMemberships?: boolean | EmployeeCountOutputTypeCountUnitMembershipsArgs
+  dataRequests?: boolean | EmployeeCountOutputTypeCountDataRequestsArgs
 }
 
 /**
@@ -934,6 +1113,13 @@ export type EmployeeCountOutputTypeCountUnitMembershipsArgs<ExtArgs extends runt
   where?: Prisma.UnitMembershipWhereInput
 }
 
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountDataRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DataRequestWhereInput
+}
+
 
 export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -945,12 +1131,14 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   workSchedule?: boolean
   status?: boolean
   anonymizedAt?: boolean
+  anonymizedNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   account?: boolean | Prisma.Employee$accountArgs<ExtArgs>
   unitMemberships?: boolean | Prisma.Employee$unitMembershipsArgs<ExtArgs>
+  dataRequests?: boolean | Prisma.Employee$dataRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employee"]>
 
@@ -964,6 +1152,7 @@ export type EmployeeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   workSchedule?: boolean
   status?: boolean
   anonymizedAt?: boolean
+  anonymizedNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
@@ -980,6 +1169,7 @@ export type EmployeeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   workSchedule?: boolean
   status?: boolean
   anonymizedAt?: boolean
+  anonymizedNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
@@ -996,16 +1186,18 @@ export type EmployeeSelectScalar = {
   workSchedule?: boolean
   status?: boolean
   anonymizedAt?: boolean
+  anonymizedNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
 }
 
-export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "firstName" | "lastName" | "workEmail" | "jobTitle" | "workSchedule" | "status" | "anonymizedAt" | "createdAt" | "updatedAt" | "version", ExtArgs["result"]["employee"]>
+export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "firstName" | "lastName" | "workEmail" | "jobTitle" | "workSchedule" | "status" | "anonymizedAt" | "anonymizedNumber" | "createdAt" | "updatedAt" | "version", ExtArgs["result"]["employee"]>
 export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   account?: boolean | Prisma.Employee$accountArgs<ExtArgs>
   unitMemberships?: boolean | Prisma.Employee$unitMembershipsArgs<ExtArgs>
+  dataRequests?: boolean | Prisma.Employee$dataRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1021,6 +1213,7 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     organization: Prisma.$OrganizationPayload<ExtArgs>
     account: Prisma.$AccountPayload<ExtArgs> | null
     unitMemberships: Prisma.$UnitMembershipPayload<ExtArgs>[]
+    dataRequests: Prisma.$DataRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1032,6 +1225,10 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     workSchedule: runtime.JsonValue | null
     status: $Enums.EmployeeStatus
     anonymizedAt: Date | null
+    /**
+     * Numer z nazwy „Usunięta osoba #1” (ADR-0120), rosnący w obrębie firmy
+     */
+    anonymizedNumber: number | null
     createdAt: Date
     updatedAt: Date
     /**
@@ -1435,6 +1632,7 @@ export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends runtime
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   account<T extends Prisma.Employee$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$accountArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   unitMemberships<T extends Prisma.Employee$unitMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$unitMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UnitMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dataRequests<T extends Prisma.Employee$dataRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$dataRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1473,6 +1671,7 @@ export interface EmployeeFieldRefs {
   readonly workSchedule: Prisma.FieldRef<"Employee", 'Json'>
   readonly status: Prisma.FieldRef<"Employee", 'EmployeeStatus'>
   readonly anonymizedAt: Prisma.FieldRef<"Employee", 'DateTime'>
+  readonly anonymizedNumber: Prisma.FieldRef<"Employee", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly version: Prisma.FieldRef<"Employee", 'Int'>
@@ -1917,6 +2116,30 @@ export type Employee$unitMembershipsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.UnitMembershipScalarFieldEnum | Prisma.UnitMembershipScalarFieldEnum[]
+}
+
+/**
+ * Employee.dataRequests
+ */
+export type Employee$dataRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DataRequest
+   */
+  select?: Prisma.DataRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DataRequest
+   */
+  omit?: Prisma.DataRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DataRequestInclude<ExtArgs> | null
+  where?: Prisma.DataRequestWhereInput
+  orderBy?: Prisma.DataRequestOrderByWithRelationInput | Prisma.DataRequestOrderByWithRelationInput[]
+  cursor?: Prisma.DataRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DataRequestScalarFieldEnum | Prisma.DataRequestScalarFieldEnum[]
 }
 
 /**

@@ -84,6 +84,8 @@ export const ModelName = {
   UsageRecord: 'UsageRecord',
   OrganizationLimit: 'OrganizationLimit',
   LimitAlert: 'LimitAlert',
+  DataRequest: 'DataRequest',
+  DataRequestPart: 'DataRequestPart',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -410,6 +412,7 @@ export const EmployeeScalarFieldEnum = {
   workSchedule: 'workSchedule',
   status: 'status',
   anonymizedAt: 'anonymizedAt',
+  anonymizedNumber: 'anonymizedNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   version: 'version'
@@ -635,6 +638,33 @@ export const LimitAlertScalarFieldEnum = {
 } as const
 
 export type LimitAlertScalarFieldEnum = (typeof LimitAlertScalarFieldEnum)[keyof typeof LimitAlertScalarFieldEnum]
+
+
+export const DataRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  status: 'status',
+  employeeId: 'employeeId',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
+
+
+export const DataRequestPartScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  requestId: 'requestId',
+  productId: 'productId',
+  status: 'status',
+  completedAt: 'completedAt',
+  retentionReason: 'retentionReason',
+  retainedUntil: 'retainedUntil'
+} as const
+
+export type DataRequestPartScalarFieldEnum = (typeof DataRequestPartScalarFieldEnum)[keyof typeof DataRequestPartScalarFieldEnum]
 
 
 export const OutboxEventScalarFieldEnum = {

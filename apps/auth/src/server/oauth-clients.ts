@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import {
   AUDIT_WRITE_SCOPE,
+  DATA_REQUESTS_WRITE_SCOPE,
   DIRECTORY_READ_SCOPE,
   EMPLOYEES_SYNC_SCOPE,
   EVENTS_PUBLISH_SCOPE,
@@ -23,6 +24,8 @@ export const BASE_PRODUCT_MACHINE_SCOPES = [
   PERMISSIONS_READ_SCOPE,
   DIRECTORY_READ_SCOPE,
   EVENTS_READ_SCOPE,
+  // Każdy produkt usuwa u siebie dane osoby i to potwierdza (ADR-0120)
+  DATA_REQUESTS_WRITE_SCOPE,
 ];
 /** Wszystkie zakresy maszynowe (client_credentials) obsługiwane przez Core API dla poufnych serwerów produktów. */
 export const PRODUCT_MACHINE_SCOPES = [
