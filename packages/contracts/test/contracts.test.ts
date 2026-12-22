@@ -18,6 +18,10 @@ import {
   canManageOrganizationAssignments,
   canManageOrganizationSnapshot,
   CORE_EVENT_CATALOG,
+  CreateDataExportFile,
+  DATA_EXPORT_MAX_FILE_BYTES,
+  DataExport,
+  organizationDataExportRequested,
   CORE_PERMISSIONS,
   CORE_ROLE_TEMPLATES,
   CopyRole,
@@ -1482,7 +1486,7 @@ describe("kontrakty", () => {
     expect(EVENTS_READ_SCOPE).toBe("core:events.read");
     expect(EVENTS_PUBLISH_SCOPE).toBe("core:events.publish");
     expect(AUDIT_WRITE_SCOPE).toBe("core:audit.write");
-    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(17);
+    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(18);
 
     const occurredAt = new Date("2026-12-01T10:00:00.000Z");
     const samples = [
@@ -1630,6 +1634,15 @@ describe("kontrakty", () => {
         occurredAt,
         data: { productKey: "timotime", authzRevision: 5 },
       }),
+      organizationDataExportRequested.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "data_export",
+        resourceId: UUID_3,
+        resourceVersion: 1,
+        occurredAt,
+        data: { exportId: UUID_3 },
+      }),
     ];
 
     for (const sample of samples) {
@@ -1654,6 +1667,29 @@ describe("kontrakty", () => {
     expect(organizationCalendarUpdated.dataSchema.safeParse({ year: 2026, extra: true }).success).toBe(false);
     expect(organizationCalendarUpdated.dataSchema.safeParse({ year: 2026.5 }).success).toBe(false);
     expect(organizationEmployeeAnonymized.dataSchema.safeParse({ reason: "gdpr" }).success).toBe(false);
+    expect(organizationDataExportRequested.dataSchema.safeParse({ exportId: UUID_1, extra: true }).success).toBe(false);
+  });
+
+  it("waliduje schematy eksportu danych firmy (ADR-0120)", () => {
+    expect(CreateDataExportFile.parse({ attempt: 1, sizeBytes: 1 })).toEqual({ attempt: 1, sizeBytes: 1 });
+    expect(CreateDataExportFile.parse({ attempt: 2, sizeBytes: DATA_EXPORT_MAX_FILE_BYTES }).sizeBytes).toBe(
+      DATA_EXPORT_MAX_FILE_BYTES,
+    );
+    expect(CreateDataExportFile.safeParse({ attempt: 0, sizeBytes: 10 }).success).toBe(false);
+    expect(CreateDataExportFile.safeParse({ attempt: 1, sizeBytes: 0 }).success).toBe(false);
+    expect(CreateDataExportFile.safeParse({ attempt: 1, sizeBytes: DATA_EXPORT_MAX_FILE_BYTES + 1 }).success).toBe(
+      false,
+    );
+    expect(
+      DataExport.parse({
+        id: UUID_1,
+        status: "PREPARING",
+        createdAt: "2026-12-23T10:00:00.000Z",
+        readyAt: null,
+        expiresAt: null,
+        parts: [{ product: null, name: "Firma i pracownicy", completedAt: null, files: [] }],
+      }).parts[0]?.product,
+    ).toBeNull();
   });
 
   it("waliduje schematy publikacji zdarzeń produktów, źródła w kanale i wpisów audytu z produktów", () => {

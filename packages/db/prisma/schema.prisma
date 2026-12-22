@@ -380,6 +380,9 @@ model Organization {
   limitAlerts             LimitAlert[]
   dataRequests            DataRequest[]
   dataRequestParts        DataRequestPart[]
+  dataExports             DataExport[]
+  dataExportParts         DataExportPart[]
+  dataExportFiles         DataExportFile[]
 
   @@map("organizations")
   @@schema("public")
@@ -637,6 +640,7 @@ model Product {
   auditLogs            AuditLog[]
   usageRecords         UsageRecord[]
   dataRequestParts     DataRequestPart[]
+  dataExportParts      DataExportPart[]
 
   @@map("products")
   @@schema("public")
@@ -971,6 +975,77 @@ model DataRequestPart {
   @@index([organizationId, requestId])
   @@index([productId])
   @@map("data_request_parts")
+  @@schema("public")
+}
+
+// ── Eksport danych firmy (ADR-0120) ───────────────────────────────────────────────────────────────
+
+enum DataExportStatus {
+  PREPARING
+  PARTIAL
+  READY
+  EXPIRED
+
+  @@schema("public")
+}
+
+/// Zlecenie eksportu wszystkich danych firmy przez Ownera (ADR-0120).
+model DataExport {
+  id                   String           @id @db.Uuid
+  organizationId       String           @db.Uuid
+  organization         Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requestedByAccountId String           @db.Uuid
+  status               DataExportStatus @default(PREPARING)
+  createdAt            DateTime         @default(now()) @db.Timestamptz(3)
+  readyAt              DateTime?        @db.Timestamptz(3)
+  expiresAt            DateTime?        @db.Timestamptz(3)
+  parts                DataExportPart[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("data_exports")
+  @@schema("public")
+}
+
+/// Część eksportu danych firmy: `productId = null` oznacza część samego Core.
+/// Częściowy indeks unikalny dla `productId IS NULL` jest w migracji.
+model DataExportPart {
+  id             String           @id @db.Uuid
+  organizationId String           @db.Uuid
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  exportId       String           @db.Uuid
+  export         DataExport       @relation(fields: [organizationId, exportId], references: [organizationId, id], onDelete: Cascade)
+  productId      String?          @db.Uuid
+  product        Product?         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  attempt        Int              @default(0)
+  leaseUntil     DateTime?        @db.Timestamptz(3)
+  completedAt    DateTime?        @db.Timestamptz(3)
+  files          DataExportFile[]
+
+  @@unique([organizationId, id])
+  @@unique([exportId, productId])
+  @@index([organizationId, exportId])
+  @@index([productId])
+  @@map("data_export_parts")
+  @@schema("public")
+}
+
+/// Plik archiwum ZIP przypisany do próby przygotowania części eksportu.
+model DataExportFile {
+  id             String         @id @db.Uuid
+  organizationId String         @db.Uuid
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  partId         String         @db.Uuid
+  part           DataExportPart @relation(fields: [organizationId, partId], references: [organizationId, id], onDelete: Cascade)
+  attempt        Int
+  number         Int
+  storageKey     String         @unique
+  sizeBytes      BigInt
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@unique([partId, attempt, number])
+  @@index([organizationId, partId])
+  @@map("data_export_files")
   @@schema("public")
 }
 

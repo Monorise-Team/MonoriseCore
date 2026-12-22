@@ -88,8 +88,15 @@ import {
   UpdateRole,
   UpdateUnit,
   AnonymizeEmployee,
+  ClaimDataExportResult,
+  CompleteDataExportPart,
   CompleteDataRequest,
+  CompletedDataExportPart,
+  CreateDataExportFile,
   DATA_REQUESTS_WRITE_SCOPE,
+  DataExport,
+  DataExportDownload,
+  DataExportFileUpload,
   DataRequest,
   OrganizationUsage,
   ReportUsage,
@@ -241,6 +248,7 @@ export const ProductEventList = z.array(ProductEvent);
 export const AuditLogEntryList = z.array(AuditLogEntry);
 export const NotificationPreferenceList = z.array(NotificationPreference);
 export const DataRequestList = z.array(DataRequest);
+export const DataExportList = z.array(DataExport);
 export const OrganizationUsageList = z.array(OrganizationUsage);
 
 const UuidParam = z.uuid();
@@ -319,6 +327,22 @@ const DATA_REQUEST_ID_PARAM: ParameterDefinition = {
   in: "path",
   required: true,
   description: "Identyfikator zlecenia danych (UUID v7) z `organization.employee.anonymized`.",
+  schema: UuidParam,
+};
+
+const DATA_EXPORT_ID_PARAM: ParameterDefinition = {
+  name: "exportId",
+  in: "path",
+  required: true,
+  description: "Identyfikator eksportu danych firmy (UUID v7).",
+  schema: UuidParam,
+};
+
+const DATA_EXPORT_FILE_ID_PARAM: ParameterDefinition = {
+  name: "fileId",
+  in: "path",
+  required: true,
+  description: "Identyfikator pliku archiwum eksportu (UUID v7).",
   schema: UuidParam,
 };
 
@@ -1099,6 +1123,174 @@ export const ROUTES = {
       401: ["UNAUTHENTICATED"],
       403: ["PERMISSION_DENIED"],
       404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createDataExport: {
+    method: "POST",
+    path: `${API_PREFIX}/data-exports`,
+    operationId: "createDataExport",
+    tag: "Organization",
+    summary: "Zleć eksport danych firmy",
+    description:
+      "Zleca eksport wszystkich danych firmy (ADR-0120). Dostępne wyłącznie dla Ownera firmy (`403` dla pozostałych, " +
+      "także z `core.organization.manage`). Firma może zlecić kolejny eksport po 24 godzinach (`409 CONFLICT` z datą " +
+      "w strefie `Europe/Warsaw`). Zakłada część samego Core oraz po jednej części dla każdego produktu firmy " +
+      "(dostęp aktywny albo zakończony w ostatnich 90 dniach) i publikuje `organization.data_export.requested`.",
+    auth: "bearer",
+    successStatus: 201,
+    envelope: true,
+    dataSchemaName: "DataExport",
+    dataSchema: DataExport,
+    responseSchemaName: "DataExportResponse",
+    responseDescription: "Utworzony eksport danych firmy ze stanem części.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      409: ["CONFLICT"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  listDataExports: {
+    method: "GET",
+    path: `${API_PREFIX}/data-exports`,
+    operationId: "listDataExports",
+    tag: "Organization",
+    summary: "Lista eksportów danych firmy",
+    description:
+      "Zwraca stronicowaną listę eksportów danych firmy od najnowszych (ADR-0120). Dostępne wyłącznie dla Ownera firmy. " +
+      "Lista plików zawiera tylko pliki bieżącej próby ukończonych części.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    paginated: true,
+    parameters: [...PAGE_PARAMETERS],
+    dataSchemaName: "DataExportList",
+    dataSchema: DataExportList,
+    responseSchemaName: "DataExportListResponse",
+    responseDescription: "Strona eksportów danych firmy.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createDataExportDownload: {
+    method: "POST",
+    path: `${API_PREFIX}/data-exports/{exportId}/files/{fileId}/download`,
+    operationId: "createDataExportDownload",
+    tag: "Organization",
+    summary: "Wystaw adres pobrania pliku eksportu",
+    description:
+      "Zwraca krótkotrwały adres pobrania (5 minut, załącznik) dla pliku z bieżącej próby ukończonej części eksportu " +
+      "w statusie `PARTIAL` albo `READY` przed `expiresAt` (ADR-0120). Dostępne wyłącznie dla Ownera firmy. " +
+      "Operacja nie używa `Idempotency-Key`, żeby wygasający link nie trafił do pamięci powtórzeń.",
+    auth: "bearer",
+    idempotencyKey: false,
+    successStatus: 200,
+    envelope: true,
+    parameters: [DATA_EXPORT_ID_PARAM, DATA_EXPORT_FILE_ID_PARAM],
+    dataSchemaName: "DataExportDownload",
+    dataSchema: DataExportDownload,
+    responseSchemaName: "DataExportDownloadResponse",
+    responseDescription: "Krótkotrwały adres pobrania pliku ZIP.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  claimProductDataExport: {
+    method: "POST",
+    path: `${API_PREFIX}/products/{productKey}/data-exports/claim`,
+    operationId: "claimProductDataExport",
+    tag: "Organization",
+    summary: "Pobierz część eksportu firmy do przygotowania",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (zakres `core:data_requests.write`, ADR-0120). " +
+      "Atomowo rezerwuje na 30 minut najstarszą otwartą część eksportu dla produktu `productKey` " +
+      "i zwiększa numer próby (`attempt`). Gdy nie ma pracy, zwraca `data: null`. " +
+      "Operacja nie używa `Idempotency-Key`, ponieważ za każdym razem rezerwuje kolejną wolną część.",
+    auth: { scheme: "productOAuth", scopes: [DATA_REQUESTS_WRITE_SCOPE] },
+    idempotencyKey: false,
+    successStatus: 200,
+    envelope: true,
+    parameters: [PRODUCT_KEY_PARAM],
+    dataSchemaName: "ClaimDataExportResult",
+    dataSchema: ClaimDataExportResult,
+    responseSchemaName: "ClaimDataExportResponse",
+    responseDescription: "Zarezerwowana część eksportu albo `null`.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createProductDataExportFile: {
+    method: "POST",
+    path: `${API_PREFIX}/organizations/{organizationId}/data-exports/{exportId}/products/{productKey}/files`,
+    operationId: "createProductDataExportFile",
+    tag: "Organization",
+    summary: "Zarejestruj plik archiwum eksportu z produktu",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (zakres `core:data_requests.write`, ADR-0120). " +
+      "Numeruje plik w ramach bieżącej próby (maks. 200 plików), przedłuża dzierżawę o 30 minut i zwraca " +
+      "jednorazowy adres wysyłki ważny 1 godzinę wraz z dokładnymi nagłówkami (`uploadHeaders`). " +
+      "Operacja nie używa `Idempotency-Key`, żeby nie zwracać wygasłego adresu wysyłki.",
+    auth: { scheme: "productOAuth", scopes: [DATA_REQUESTS_WRITE_SCOPE] },
+    idempotencyKey: false,
+    successStatus: 201,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, DATA_EXPORT_ID_PARAM, PRODUCT_KEY_PARAM],
+    requestBodySchemaName: "CreateDataExportFile",
+    requestBodySchema: CreateDataExportFile,
+    requestBodyDescription: "Numer próby i dokładny rozmiar pliku ZIP w bajtach (1 do 5 GiB).",
+    dataSchemaName: "DataExportFileUpload",
+    dataSchema: DataExportFileUpload,
+    responseSchemaName: "DataExportFileUploadResponse",
+    responseDescription: "Identyfikator pliku oraz jednorazowy adres i nagłówki do wysyłki.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  completeProductDataExport: {
+    method: "PUT",
+    path: `${API_PREFIX}/organizations/{organizationId}/data-exports/{exportId}/products/{productKey}`,
+    operationId: "completeProductDataExport",
+    tag: "Organization",
+    summary: "Potwierdź gotowość części eksportu z produktu",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (zakres `core:data_requests.write`, ADR-0120). " +
+      "Sprawdza w magazynie obecność i dokładny rozmiar wszystkich plików bieżącej próby (`409`, gdy brakuje pliku " +
+      "albo rozmiar się różni). Powtórzenie potwierdzenia tej samej próby zwraca ten sam wynik. Gdy to ostatnia część, " +
+      "eksport przechodzi w `READY` i Owner otrzymuje e-mail.",
+    auth: { scheme: "productOAuth", scopes: [DATA_REQUESTS_WRITE_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, DATA_EXPORT_ID_PARAM, PRODUCT_KEY_PARAM],
+    requestBodySchemaName: "CompleteDataExportPart",
+    requestBodySchema: CompleteDataExportPart,
+    requestBodyDescription: "Numer bieżącej próby przygotowania części.",
+    dataSchemaName: "CompletedDataExportPart",
+    dataSchema: CompletedDataExportPart,
+    responseSchemaName: "CompletedDataExportPartResponse",
+    responseDescription: "Data ukończenia części eksportu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },

@@ -83,6 +83,9 @@ export type EmployeeUpdatedEventData = z.infer<typeof EmployeeUpdatedEventData>;
 export const EmployeeAnonymizedEventData = z.object({ requestId: z.uuid(), accountId: z.uuid().nullable() }).strict();
 export type EmployeeAnonymizedEventData = z.infer<typeof EmployeeAnonymizedEventData>;
 
+export const DataExportRequestedEventData = z.object({ exportId: z.uuid() }).strict();
+export type DataExportRequestedEventData = z.infer<typeof DataExportRequestedEventData>;
+
 export const AccountEventData = z
   .object({
     employeeId: z.uuid(),
@@ -161,6 +164,12 @@ export const organizationEmployeeAnonymized = defineEvent({
   data: EmployeeAnonymizedEventData,
 });
 
+export const organizationDataExportRequested = defineEvent({
+  type: "organization.data_export.requested",
+  version: 1,
+  data: DataExportRequestedEventData,
+});
+
 export const organizationAccountInvited = defineEvent({
   type: "organization.account.invited",
   version: 1,
@@ -211,6 +220,7 @@ export const CORE_EVENT_CATALOG = defineEventCatalog([
   organizationEmployeeCreated,
   organizationEmployeeUpdated,
   organizationEmployeeAnonymized,
+  organizationDataExportRequested,
   organizationAccountInvited,
   organizationAccountActivated,
   organizationAccountDeactivated,

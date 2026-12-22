@@ -432,6 +432,9 @@ export const ModelName = {
   LimitAlert: 'LimitAlert',
   DataRequest: 'DataRequest',
   DataRequestPart: 'DataRequestPart',
+  DataExport: 'DataExport',
+  DataExportPart: 'DataExportPart',
+  DataExportFile: 'DataExportFile',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -452,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "dataExport" | "dataExportPart" | "dataExportFile" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3046,6 +3049,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DataExport: {
+      payload: Prisma.$DataExportPayload<ExtArgs>
+      fields: Prisma.DataExportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DataExportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DataExportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>
+        }
+        findFirst: {
+          args: Prisma.DataExportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DataExportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>
+        }
+        findMany: {
+          args: Prisma.DataExportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>[]
+        }
+        create: {
+          args: Prisma.DataExportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>
+        }
+        createMany: {
+          args: Prisma.DataExportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DataExportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>[]
+        }
+        delete: {
+          args: Prisma.DataExportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>
+        }
+        update: {
+          args: Prisma.DataExportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>
+        }
+        deleteMany: {
+          args: Prisma.DataExportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DataExportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DataExportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>[]
+        }
+        upsert: {
+          args: Prisma.DataExportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPayload>
+        }
+        aggregate: {
+          args: Prisma.DataExportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDataExport>
+        }
+        groupBy: {
+          args: Prisma.DataExportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataExportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DataExportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataExportCountAggregateOutputType> | number
+        }
+      }
+    }
+    DataExportPart: {
+      payload: Prisma.$DataExportPartPayload<ExtArgs>
+      fields: Prisma.DataExportPartFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DataExportPartFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DataExportPartFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>
+        }
+        findFirst: {
+          args: Prisma.DataExportPartFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DataExportPartFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>
+        }
+        findMany: {
+          args: Prisma.DataExportPartFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>[]
+        }
+        create: {
+          args: Prisma.DataExportPartCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>
+        }
+        createMany: {
+          args: Prisma.DataExportPartCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DataExportPartCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>[]
+        }
+        delete: {
+          args: Prisma.DataExportPartDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>
+        }
+        update: {
+          args: Prisma.DataExportPartUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>
+        }
+        deleteMany: {
+          args: Prisma.DataExportPartDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DataExportPartUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DataExportPartUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>[]
+        }
+        upsert: {
+          args: Prisma.DataExportPartUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportPartPayload>
+        }
+        aggregate: {
+          args: Prisma.DataExportPartAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDataExportPart>
+        }
+        groupBy: {
+          args: Prisma.DataExportPartGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataExportPartGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DataExportPartCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataExportPartCountAggregateOutputType> | number
+        }
+      }
+    }
+    DataExportFile: {
+      payload: Prisma.$DataExportFilePayload<ExtArgs>
+      fields: Prisma.DataExportFileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DataExportFileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DataExportFileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>
+        }
+        findFirst: {
+          args: Prisma.DataExportFileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DataExportFileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>
+        }
+        findMany: {
+          args: Prisma.DataExportFileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>[]
+        }
+        create: {
+          args: Prisma.DataExportFileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>
+        }
+        createMany: {
+          args: Prisma.DataExportFileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DataExportFileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>[]
+        }
+        delete: {
+          args: Prisma.DataExportFileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>
+        }
+        update: {
+          args: Prisma.DataExportFileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>
+        }
+        deleteMany: {
+          args: Prisma.DataExportFileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DataExportFileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DataExportFileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>[]
+        }
+        upsert: {
+          args: Prisma.DataExportFileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataExportFilePayload>
+        }
+        aggregate: {
+          args: Prisma.DataExportFileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDataExportFile>
+        }
+        groupBy: {
+          args: Prisma.DataExportFileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataExportFileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DataExportFileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataExportFileCountAggregateOutputType> | number
+        }
+      }
+    }
     OutboxEvent: {
       payload: Prisma.$OutboxEventPayload<ExtArgs>
       fields: Prisma.OutboxEventFieldRefs
@@ -4013,6 +4238,46 @@ export const DataRequestPartScalarFieldEnum = {
 export type DataRequestPartScalarFieldEnum = (typeof DataRequestPartScalarFieldEnum)[keyof typeof DataRequestPartScalarFieldEnum]
 
 
+export const DataExportScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  requestedByAccountId: 'requestedByAccountId',
+  status: 'status',
+  createdAt: 'createdAt',
+  readyAt: 'readyAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type DataExportScalarFieldEnum = (typeof DataExportScalarFieldEnum)[keyof typeof DataExportScalarFieldEnum]
+
+
+export const DataExportPartScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  exportId: 'exportId',
+  productId: 'productId',
+  attempt: 'attempt',
+  leaseUntil: 'leaseUntil',
+  completedAt: 'completedAt'
+} as const
+
+export type DataExportPartScalarFieldEnum = (typeof DataExportPartScalarFieldEnum)[keyof typeof DataExportPartScalarFieldEnum]
+
+
+export const DataExportFileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  partId: 'partId',
+  attempt: 'attempt',
+  number: 'number',
+  storageKey: 'storageKey',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt'
+} as const
+
+export type DataExportFileScalarFieldEnum = (typeof DataExportFileScalarFieldEnum)[keyof typeof DataExportFileScalarFieldEnum]
+
+
 export const OutboxEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -4498,6 +4763,20 @@ export type ListEnumDataRetentionReasonFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'DataExportStatus'
+ */
+export type EnumDataExportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataExportStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DataExportStatus[]'
+ */
+export type ListEnumDataExportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataExportStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'MailKind'
  */
 export type EnumMailKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailKind'>
@@ -4766,6 +5045,9 @@ export type GlobalOmitConfig = {
   limitAlert?: Prisma.LimitAlertOmit
   dataRequest?: Prisma.DataRequestOmit
   dataRequestPart?: Prisma.DataRequestPartOmit
+  dataExport?: Prisma.DataExportOmit
+  dataExportPart?: Prisma.DataExportPartOmit
+  dataExportFile?: Prisma.DataExportFileOmit
   outboxEvent?: Prisma.OutboxEventOmit
   idempotencyKey?: Prisma.IdempotencyKeyOmit
   mailOutbox?: Prisma.MailOutboxOmit

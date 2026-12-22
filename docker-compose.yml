@@ -21,6 +21,20 @@ services:
     ports:
       - "1125:1025"
       - "8125:8025"
+  file-storage:
+    container_name: monorise-core-file-storage
+    # Lokalny magazyn S3 (MinIO) na archiwa eksportu firmy: pnpm storage:up (konsola: http://127.0.0.1:9043)
+    image: cgr.dev/chainguard/minio:latest@sha256:b288eaa709ba2f799a39e9a8ceda71a08fabf90109b12c90badba9afff29485c
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: monorise_core_storage
+      MINIO_ROOT_PASSWORD: monorise_core_storage_local
+    ports:
+      - "127.0.0.1:9042:9000"
+      - "127.0.0.1:9043:9001"
+    volumes:
+      - monorise-core-file-storage:/data
 
 volumes:
   core-postgres:
+  monorise-core-file-storage:

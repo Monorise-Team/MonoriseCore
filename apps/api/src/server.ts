@@ -66,7 +66,9 @@ import {
   VerifyOrganizationDomain,
   workScheduleEquals,
   AnonymizeEmployee,
+  CompleteDataExportPart,
   CompleteDataRequest,
+  CreateDataExportFile,
   DATA_REQUESTS_WRITE_SCOPE,
   ListDataRequestsFilter,
   type ApiErrorBody,
@@ -138,12 +140,22 @@ import {
   getOrganizationCalendar,
 } from "./calendar.js";
 import {
+  addDataExportPartFile,
+  claimDataExport,
+  completeDataExportPart,
+  createDataExport,
+  createDataExportDownload,
+  DataExportError,
+  listDataExports,
+} from "./data-exports.js";
+import {
   anonymizeEmployee,
   completeDataRequestPart,
   DataRequestError,
   listDataRequests,
   lockEmployee,
 } from "./data-requests.js";
+import type { ExportStorage } from "./export-storage.js";
 import {
   addOrganizationDomain,
   commitVerifyOrganizationDomain,
@@ -238,6 +250,8 @@ export interface ServerOptions {
   devTrustDomains?: boolean | undefined;
   /** Domyślny limit miejsca na pliki firmy w bajtach (`CORE_STORAGE_LIMIT_BYTES`, ADR-0121). */
   storageLimitBytes?: number | undefined;
+  /** Magazyn plików eksportu danych firmy (S3 albo lokalne MinIO, ADR-0120). */
+  exportStorage?: ExportStorage | undefined;
   /** Nadpisanie funkcji odpytywania DNS TXT (np. w testach). */
   resolveTxt?: ResolveTxtFn | undefined;
   /** Opcjonalny worker kolejki poczty budzony po zatwierdzeniu tworzenia lub ponowienia zaproszenia. */
@@ -1108,6 +1122,7 @@ export function buildServer({
   notificationsUnsubscribeSecret,
   devTrustDomains = false,
   storageLimitBytes = DEFAULT_STORAGE_LIMIT_BYTES,
+  exportStorage,
   resolveTxt,
   mailOutboxWorker,
   now: customNow,
@@ -1196,15 +1211,17 @@ export function buildServer({
                     ? new ApiFailure(error.status, error.code, error.message)
                     : error instanceof DataRequestError
                       ? new ApiFailure(error.status, error.code, error.message, error.details)
-                      : error instanceof PermissionError
-                        ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
-                        : statusCode === 404
-                          ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
-                          : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
-                            ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
-                            : statusCode === 400
-                              ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
-                              : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
+                      : error instanceof DataExportError
+                        ? new ApiFailure(error.status, error.code, error.message, error.details)
+                        : error instanceof PermissionError
+                          ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
+                          : statusCode === 404
+                            ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
+                            : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
+                              ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
+                              : statusCode === 400
+                                ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
+                                : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
     if (failure.status >= 500) request.log.error({ err: error }, "błąd Core API");
     const body: ApiResponse<null> = {
       data: null,
@@ -1263,6 +1280,13 @@ export function buildServer({
     if (!who.isOwner) {
       throw new ApiFailure(403, "PERMISSION_DENIED", "Tę operację może wykonać tylko Owner firmy");
     }
+  }
+
+  function requireExportStorage(): ExportStorage {
+    if (!exportStorage) {
+      throw new ApiFailure(503, "INTERNAL_ERROR", "Magazyn plików eksportu jest niedostępny");
+    }
+    return exportStorage;
   }
 
   /** Klient maszynowy (OAuth 2.1 `client_credentials`): bez firmy i konta, z wymaganym zakresem. */
@@ -2071,6 +2095,164 @@ export function buildServer({
         ),
       );
       return send(request, completed);
+    },
+  });
+
+  registerPostRoute(ROUTES.createDataExport, async ({ request, who, tx, now }) => {
+    requireOwner(who);
+    return createDataExport(
+      tx,
+      { organizationId: who.organizationId, requestedByAccountId: who.accountId, now: customNow ? now : undefined },
+      {
+        audit: ({ exportId, products }) =>
+          writeAudit(tx, request, who, {
+            action: "organization.data_export.requested",
+            resourceType: "data_export",
+            resourceId: exportId,
+            metadata: { products },
+          }),
+      },
+    );
+  });
+
+  app.route({
+    method: ROUTES.listDataExports.method,
+    url: toFastifyPath(ROUTES.listDataExports.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      requireOwner(who);
+      const page = parsePageQuery(request.query);
+      const { items, nextCursor } = await withOrganization(db, who.organizationId, async (tx) => {
+        const rows = await listDataExports(tx, { afterId: page.afterId, take: page.limit + 1 });
+        return paginateRows(rows, page.limit);
+      });
+      return sendList(request, items, nextCursor);
+    },
+  });
+
+  // Bez registerPostRoute: krótkotrwały adres pobrania nie może trafić do idempotency_keys.
+  app.route({
+    method: ROUTES.createDataExportDownload.method,
+    url: toFastifyPath(ROUTES.createDataExportDownload.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      requireOwner(who);
+      const params = parseInput(z.object({ exportId: z.uuid(), fileId: z.uuid() }), request.params);
+      const download = await createDataExportDownload(
+        db,
+        requireExportStorage(),
+        {
+          organizationId: who.organizationId,
+          exportId: params.exportId,
+          fileId: params.fileId,
+          now: customNow ? getNow() : undefined,
+        },
+        {
+          audit: (tx, { fileId, fileName, product }) =>
+            writeAudit(tx, request, who, {
+              action: "organization.data_export.downloaded",
+              resourceType: "data_export",
+              resourceId: params.exportId,
+              metadata: { fileId, fileName, product },
+            }),
+        },
+      );
+      return send(request, download);
+    },
+  });
+
+  // Bez registerPostRoute: operacja rezerwuje kolejną otwartą część ponad granicą firm.
+  app.route({
+    method: ROUTES.claimProductDataExport.method,
+    url: toFastifyPath(ROUTES.claimProductDataExport.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, DATA_REQUESTS_WRITE_SCOPE);
+      const params = parseInput(ProductKeyParams, request.params);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może pobierać eksportów wskazanego produktu",
+      );
+      const claimed = await claimDataExport(db, product.id);
+      return send(
+        request,
+        claimed
+          ? {
+              organizationId: claimed.organizationId,
+              organizationName: claimed.organizationName,
+              exportId: claimed.exportId,
+              attempt: claimed.attempt,
+              leaseUntil: claimed.leaseUntil,
+            }
+          : null,
+      );
+    },
+  });
+
+  // Bez registerPostRoute: zwraca wygasający adres wysyłki i numeruje nowy plik w bieżącej próbie.
+  app.route({
+    method: ROUTES.createProductDataExportFile.method,
+    url: toFastifyPath(ROUTES.createProductDataExportFile.path),
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, DATA_REQUESTS_WRITE_SCOPE);
+      const params = parseInput(OrganizationProductParams.extend({ exportId: z.uuid() }), request.params);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może dodawać plików do eksportu wskazanego produktu",
+      );
+      const body = parseInput(CreateDataExportFile, request.body);
+      const upload = await addDataExportPartFile(db, requireExportStorage(), {
+        organizationId: params.organizationId,
+        exportId: params.exportId,
+        productId: product.id,
+        attempt: body.attempt,
+        sizeBytes: body.sizeBytes,
+        now: customNow ? getNow() : undefined,
+      });
+      return reply.status(201).send(send(request, upload));
+    },
+  });
+
+  app.route({
+    method: ROUTES.completeProductDataExport.method,
+    url: toFastifyPath(ROUTES.completeProductDataExport.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, DATA_REQUESTS_WRITE_SCOPE);
+      const params = parseInput(OrganizationProductParams.extend({ exportId: z.uuid() }), request.params);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może potwierdzać eksportu wskazanego produktu",
+      );
+      const body = parseInput(CompleteDataExportPart, request.body);
+      const completed = await completeDataExportPart(
+        db,
+        requireExportStorage(),
+        {
+          organizationId: params.organizationId,
+          exportId: params.exportId,
+          productId: product.id,
+          attempt: body.attempt,
+          now: customNow ? getNow() : undefined,
+        },
+        {
+          audit: async (tx, { fileCount }) => {
+            await writeProductAudit(tx, {
+              organizationId: params.organizationId,
+              productId: product.id,
+              actorAccountId: null,
+              action: "organization.data_export.product_completed",
+              resourceType: "data_export",
+              resourceId: params.exportId,
+              metadata: { fileCount },
+              requestId: request.id,
+            });
+          },
+        },
+      );
+      if (completed.mailQueued) mailOutboxWorker?.wake();
+      return send(request, { completedAt: completed.completedAt });
     },
   });
 

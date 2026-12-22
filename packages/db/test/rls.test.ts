@@ -2878,4 +2878,99 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
       await ownerDb.product.delete({ where: { id: productId } });
     }
   });
+
+  it("eksporty danych firmy, ich części i pliki widzi i zapisuje tylko ta firma (ADR-0120)", async () => {
+    const productId = uuidv7();
+    await ownerDb.product.create({
+      data: { id: productId, key: `export${productId.slice(-6)}`, name: "Eksport testowy" },
+    });
+    const acmeExportId = uuidv7();
+    const acmeCorePartId = uuidv7();
+    const acmeProductPartId = uuidv7();
+    const acmeFileId = uuidv7();
+    const globexExportId = uuidv7();
+    const globexPartId = uuidv7();
+    try {
+      await withOrganization(db, acme.id, async (tx) => {
+        await tx.dataExport.create({
+          data: { id: acmeExportId, organizationId: acme.id, requestedByAccountId: acme.accountId },
+        });
+        await tx.dataExportPart.createMany({
+          data: [
+            { id: acmeCorePartId, organizationId: acme.id, exportId: acmeExportId, productId: null },
+            { id: acmeProductPartId, organizationId: acme.id, exportId: acmeExportId, productId },
+          ],
+        });
+        await tx.dataExportFile.create({
+          data: {
+            id: acmeFileId,
+            organizationId: acme.id,
+            partId: acmeProductPartId,
+            attempt: 1,
+            number: 1,
+            storageKey: `exports/${acme.id}/${acmeExportId}/${acmeFileId}.zip`,
+            sizeBytes: 128n,
+          },
+        });
+      });
+
+      const seenByGlobex = await withOrganization(db, globex.id, async (tx) => [
+        await tx.dataExport.count(),
+        await tx.dataExportPart.count(),
+        await tx.dataExportFile.count(),
+      ]);
+      expect(seenByGlobex).toEqual([0, 0, 0]);
+
+      const outside = await Promise.all([
+        db.dataExport.count({ where: { organizationId: acme.id } }),
+        db.dataExportPart.count({ where: { organizationId: acme.id } }),
+        db.dataExportFile.count({ where: { organizationId: acme.id } }),
+      ]);
+      expect(outside).toEqual([0, 0, 0]);
+
+      const writeAsAcme = (run: Parameters<typeof withOrganization>[2]) => withOrganization(db, acme.id, run);
+      await expect(
+        writeAsAcme((tx) =>
+          tx.dataExport.create({
+            data: { id: globexExportId, organizationId: globex.id, requestedByAccountId: globex.accountId },
+          }),
+        ),
+      ).rejects.toThrow(/row-level security/);
+      await expect(
+        writeAsAcme((tx) =>
+          tx.dataExportPart.create({
+            data: { id: globexPartId, organizationId: globex.id, exportId: acmeExportId, productId: null },
+          }),
+        ),
+      ).rejects.toThrow(/row-level security/);
+      await expect(
+        writeAsAcme((tx) =>
+          tx.dataExportFile.create({
+            data: {
+              id: uuidv7(),
+              organizationId: globex.id,
+              partId: acmeProductPartId,
+              attempt: 1,
+              number: 2,
+              storageKey: `exports/${globex.id}/${acmeExportId}/cross.zip`,
+              sizeBytes: 64n,
+            },
+          }),
+        ),
+      ).rejects.toThrow(/row-level security/);
+
+      await expect(writeAsAcme((tx) => tx.dataExport.deleteMany({}))).rejects.toThrow(/permission denied/);
+      await expect(writeAsAcme((tx) => tx.dataExportPart.deleteMany({}))).rejects.toThrow(/permission denied/);
+      await expect(writeAsAcme((tx) => tx.dataExportFile.deleteMany({ where: { id: acmeFileId } }))).resolves.toEqual({
+        count: 1,
+      });
+    } finally {
+      await withOrganization(ownerDb, acme.id, async (tx) => {
+        await tx.dataExportFile.deleteMany({ where: { organizationId: acme.id } });
+        await tx.dataExportPart.deleteMany({ where: { organizationId: acme.id } });
+        await tx.dataExport.deleteMany({ where: { organizationId: acme.id } });
+      });
+      await ownerDb.product.delete({ where: { id: productId } });
+    }
+  });
 });

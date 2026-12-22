@@ -10,7 +10,7 @@ import type { z } from "zod";
 /** Zasób w zdarzeniu Core (ADR-0105): typ, identyfikator i wersja rosnąca przy każdym zdarzeniu tego zasobu. */
 export interface CoreEventTarget {
   organizationId: string;
-  resourceType: "organization" | "unit" | "employee" | "account";
+  resourceType: "organization" | "unit" | "employee" | "account" | "data_export";
   resourceId: string;
   resourceVersion: number;
 }

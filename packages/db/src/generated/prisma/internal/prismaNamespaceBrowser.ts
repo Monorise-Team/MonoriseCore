@@ -86,6 +86,9 @@ export const ModelName = {
   LimitAlert: 'LimitAlert',
   DataRequest: 'DataRequest',
   DataRequestPart: 'DataRequestPart',
+  DataExport: 'DataExport',
+  DataExportPart: 'DataExportPart',
+  DataExportFile: 'DataExportFile',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -665,6 +668,46 @@ export const DataRequestPartScalarFieldEnum = {
 } as const
 
 export type DataRequestPartScalarFieldEnum = (typeof DataRequestPartScalarFieldEnum)[keyof typeof DataRequestPartScalarFieldEnum]
+
+
+export const DataExportScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  requestedByAccountId: 'requestedByAccountId',
+  status: 'status',
+  createdAt: 'createdAt',
+  readyAt: 'readyAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type DataExportScalarFieldEnum = (typeof DataExportScalarFieldEnum)[keyof typeof DataExportScalarFieldEnum]
+
+
+export const DataExportPartScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  exportId: 'exportId',
+  productId: 'productId',
+  attempt: 'attempt',
+  leaseUntil: 'leaseUntil',
+  completedAt: 'completedAt'
+} as const
+
+export type DataExportPartScalarFieldEnum = (typeof DataExportPartScalarFieldEnum)[keyof typeof DataExportPartScalarFieldEnum]
+
+
+export const DataExportFileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  partId: 'partId',
+  attempt: 'attempt',
+  number: 'number',
+  storageKey: 'storageKey',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt'
+} as const
+
+export type DataExportFileScalarFieldEnum = (typeof DataExportFileScalarFieldEnum)[keyof typeof DataExportFileScalarFieldEnum]
 
 
 export const OutboxEventScalarFieldEnum = {

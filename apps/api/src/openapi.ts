@@ -17,8 +17,12 @@ import {
   CalendarDay,
   CalendarDayKind,
   CalendarYear,
+  ClaimedDataExport,
+  CompleteDataExportPart,
+  CompletedDataExportPart,
   CopyRole,
   CreateAppAccess,
+  CreateDataExportFile,
   CreateEmployee,
   CreateInvitation,
   CreateNotification,
@@ -29,8 +33,19 @@ import {
   CreateRoleAssignment,
   CreateRoleFromScratch,
   CreateUnit,
+  DataExport,
+  DataExportDownload,
+  DataExportFile,
+  DataExportFileUpload,
+  DataExportPart,
+  DataExportStatus,
+  AUDIT_WRITE_SCOPE,
+  DATA_REQUESTS_WRITE_SCOPE,
   DIRECTORY_READ_SCOPE,
+  EMPLOYEES_SYNC_SCOPE,
+  EVENTS_PUBLISH_SCOPE,
   EVENTS_READ_SCOPE,
+  USAGE_REPORT_SCOPE,
   DirectoryCalendar,
   DirectoryEmployee,
   DirectoryOrganization,
@@ -334,6 +349,16 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
   register("NotificationPreference", NotificationPreference);
   register("UpdateNotificationPreference", UpdateNotificationPreference);
   register("UnsubscribeNotificationResult", UnsubscribeNotificationResult);
+  register("DataExportStatus", DataExportStatus);
+  register("DataExportFile", DataExportFile);
+  register("DataExportPart", DataExportPart);
+  register("DataExport", DataExport);
+  register("DataExportDownload", DataExportDownload);
+  register("ClaimedDataExport", ClaimedDataExport);
+  register("CreateDataExportFile", CreateDataExportFile);
+  register("DataExportFileUpload", DataExportFileUpload);
+  register("CompleteDataExportPart", CompleteDataExportPart);
+  register("CompletedDataExportPart", CompletedDataExportPart);
 
   for (const route of routes) {
     if (route.requestBodySchemaName && route.requestBodySchema) {
@@ -609,6 +634,12 @@ export function buildOpenApiDocument(): OpenApiSpec {
                   "Zlecanie wysyłki powiadomień e-mail produktu przez moduł powiadomień Core.",
                 [RESOURCE_ROLES_WRITE_SCOPE]:
                   "Nadawanie i odbieranie gotowych ról produktu w zakresie RESOURCE w imieniu użytkownika (ADR-0109).",
+                [EVENTS_PUBLISH_SCOPE]: "Publikowanie zdarzeń produktu w kanale zdarzeń Core (ADR-0105).",
+                [AUDIT_WRITE_SCOPE]: "Dopisywanie wpisów produktu do dziennika firmy (ADR-0100).",
+                [EMPLOYEES_SYNC_SCOPE]: "Zapis zmian kadrowych z HiraHR w Core (ADR-0106).",
+                [USAGE_REPORT_SCOPE]: "Zgłaszanie zajętego miejsca na pliki firmy (ADR-0121).",
+                [DATA_REQUESTS_WRITE_SCOPE]:
+                  "Potwierdzanie usunięcia danych osoby i przekazywanie części eksportu danych firmy (ADR-0120).",
               },
             },
           },

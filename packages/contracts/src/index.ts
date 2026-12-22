@@ -77,6 +77,7 @@ export {
   AccountEventData,
   AppAccessEventData,
   CORE_EVENT_CATALOG,
+  DataExportRequestedEventData,
   EmployeeAnonymizedEventData,
   EmployeeCreatedEventData,
   EmployeeUpdatedEventData,
@@ -94,6 +95,7 @@ export {
   organizationAppAccessGranted,
   organizationAppAccessRevoked,
   organizationCalendarUpdated,
+  organizationDataExportRequested,
   organizationEmployeeAnonymized,
   organizationEmployeeCreated,
   organizationEmployeeUpdated,
@@ -121,6 +123,24 @@ export {
   HR_PRODUCT_KEY,
   ListDataRequestsFilter,
 } from "./data-requests.js";
+
+export {
+  ClaimDataExportResult,
+  ClaimedDataExport,
+  CompleteDataExportPart,
+  CompletedDataExportPart,
+  CreateDataExportFile,
+  DATA_EXPORT_CORE_PART_NAME,
+  DATA_EXPORT_MAX_FILE_BYTES,
+  DATA_EXPORT_MAX_FILES_PER_ATTEMPT,
+  DATA_EXPORT_STATUSES,
+  DataExport,
+  DataExportDownload,
+  DataExportFile,
+  DataExportFileUpload,
+  DataExportPart,
+  DataExportStatus,
+} from "./data-exports.js";
 
 export {
   OrganizationUsage,

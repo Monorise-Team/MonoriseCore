@@ -33,6 +33,13 @@ const files = {
     "CORE_SMTP_URL=smtp://localhost:1125",
     "CORE_MAIL_FROM=Monorise <no-reply@monorise.studio>",
     "# Osobny kanał powiadomień (CORE_NOTIFICATIONS_SMTP_URL, CORE_NOTIFICATIONS_FROM, CORE_NOTIFICATIONS_UNSUBSCRIBE_SECRET) lokalnie korzysta z ustawień powyżej.",
+    "# Lokalny magazyn plików MinIO na eksporty firmy (pnpm storage:up)",
+    "CORE_S3_ENDPOINT=http://127.0.0.1:9042",
+    "CORE_S3_REGION=eu-central-1",
+    "CORE_S3_BUCKET=monorise-core-exports",
+    "CORE_S3_FORCE_PATH_STYLE=true",
+    "CORE_S3_ACCESS_KEY_ID=monorise_core_storage",
+    "CORE_S3_SECRET_ACCESS_KEY=monorise_core_storage_local",
     "CORE_DEV_TRUST_DOMAINS=1",
   ],
 };
