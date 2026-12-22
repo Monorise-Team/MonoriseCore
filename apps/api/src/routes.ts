@@ -87,6 +87,10 @@ import {
   UpdateOrganization,
   UpdateRole,
   UpdateUnit,
+  AnonymizeEmployee,
+  CompleteDataRequest,
+  DATA_REQUESTS_WRITE_SCOPE,
+  DataRequest,
   OrganizationUsage,
   ReportUsage,
   USAGE_REPORT_SCOPE,
@@ -236,6 +240,7 @@ export const DirectoryEmployeeList = z.array(DirectoryEmployee);
 export const ProductEventList = z.array(ProductEvent);
 export const AuditLogEntryList = z.array(AuditLogEntry);
 export const NotificationPreferenceList = z.array(NotificationPreference);
+export const DataRequestList = z.array(DataRequest);
 export const OrganizationUsageList = z.array(OrganizationUsage);
 
 const UuidParam = z.uuid();
@@ -306,6 +311,14 @@ const EMPLOYEE_ID_PARAM: ParameterDefinition = {
   in: "path",
   required: true,
   description: "Identyfikator pracownika (UUID v7).",
+  schema: UuidParam,
+};
+
+const DATA_REQUEST_ID_PARAM: ParameterDefinition = {
+  name: "requestId",
+  in: "path",
+  required: true,
+  description: "Identyfikator zlecenia danych (UUID v7) z `organization.employee.anonymized`.",
   schema: UuidParam,
 };
 
@@ -984,6 +997,108 @@ export const ROUTES = {
       403: ["PERMISSION_DENIED"],
       404: ["NOT_FOUND"],
       409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  anonymizeEmployee: {
+    method: "POST",
+    path: `${API_PREFIX}/employees/{employeeId}/anonymize`,
+    operationId: "anonymizeEmployee",
+    tag: "People",
+    summary: "Usuń dane osoby",
+    description:
+      "Nieodwracalnie usuwa dane osoby, która już nie pracuje (ADR-0120). Core zastępuje imię i nazwisko wpisem " +
+      "„Usunięta osoba #1” (numer rośnie w firmie), czyści e-mail, stanowisko, wymiar pracy, zaproszenia i treść " +
+      "powiadomień, usuwa hasło, MFA, sesje, role, dostęp do aplikacji i przynależność do jednostek, ustawia status " +
+      "`ANONYMIZED` i wysyła `organization.employee.anonymized` z `requestId`. Identyfikatory pracownika i konta " +
+      "zostają, żeby historia dalej się zgadzała. Każdy produkt, z którego firma korzysta albo korzystała w ostatnich " +
+      "90 dniach, robi u siebie to samo i potwierdza zlecenie. Wymaga roli Ownera albo `core.employees.manage` " +
+      "w zakresie całej firmy oraz wpisania imienia i nazwiska (`422`, gdy się nie zgadza). Odrzuca (`409 CONFLICT`) " +
+      "Ownera, osobę z aktywnym kontem, osobę już usuniętą i osobę, która nadal pracuje według HiraHR (gdy firma z niego korzysta).",
+    auth: "bearer",
+    successStatus: 201,
+    envelope: true,
+    parameters: [EMPLOYEE_ID_PARAM],
+    requestBodySchemaName: "AnonymizeEmployee",
+    requestBodySchema: AnonymizeEmployee,
+    requestBodyDescription: "Imię i nazwisko osoby jako potwierdzenie.",
+    dataSchemaName: "DataRequest",
+    dataSchema: DataRequest,
+    responseSchemaName: "DataRequestResponse",
+    responseDescription: "Zlecenie usunięcia danych ze stanem każdego produktu.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  listDataRequests: {
+    method: "GET",
+    path: `${API_PREFIX}/data-requests`,
+    operationId: "listDataRequests",
+    tag: "People",
+    summary: "Zlecenia usunięcia danych",
+    description:
+      "Zwraca stronicowaną listę zleceń usunięcia danych osób od najnowszych, ze stanem każdego produktu (ADR-0120). " +
+      "`retention` mówi, które dane produkt zostawił z mocy prawa i do kiedy. Wymaga roli Ownera albo " +
+      "`core.employees.manage` w zakresie całej firmy.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    paginated: true,
+    parameters: [
+      ...PAGE_PARAMETERS,
+      {
+        name: "employeeId",
+        in: "query",
+        required: false,
+        description: "Tylko zlecenia dotyczące tego pracownika.",
+        schema: UuidParam,
+      },
+    ],
+    dataSchemaName: "DataRequestList",
+    dataSchema: DataRequestList,
+    responseSchemaName: "DataRequestListResponse",
+    responseDescription: "Strona zleceń usunięcia danych.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  completeProductDataRequest: {
+    method: "PUT",
+    path: `${API_PREFIX}/organizations/{organizationId}/data-requests/{requestId}/products/{productKey}`,
+    operationId: "completeProductDataRequest",
+    tag: "People",
+    summary: "Potwierdzenie zlecenia danych z produktu",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:data_requests.write`, ADR-0120). Produkt potwierdza, że usunął u siebie dane osoby ze zdarzenia " +
+      "`organization.employee.anonymized`. `retention` podaje powód i ostatni dzień przechowywania danych, które firma " +
+      "musi trzymać z mocy prawa, albo `null`. Potwierdzenie można powtórzyć; po usunięciu zatrzymanych danych produkt " +
+      "wysyła je jeszcze raz z `null`. Klient musi należeć do produktu `productKey` (`403`), a produkt musi mieć " +
+      "część w tym zleceniu (`404`).",
+    auth: { scheme: "productOAuth", scopes: [DATA_REQUESTS_WRITE_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, DATA_REQUEST_ID_PARAM, PRODUCT_KEY_PARAM],
+    requestBodySchemaName: "CompleteDataRequest",
+    requestBodySchema: CompleteDataRequest,
+    requestBodyDescription: "Dane zatrzymane z mocy prawa albo `null`.",
+    dataSchemaName: "DataRequest",
+    dataSchema: DataRequest,
+    responseSchemaName: "DataRequestResponse",
+    responseDescription: "Zlecenie po potwierdzeniu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },

@@ -154,6 +154,30 @@ export const AppAccessStatus = {
 export type AppAccessStatus = (typeof AppAccessStatus)[keyof typeof AppAccessStatus]
 
 
+export const DataRequestKind = {
+  PERSON_ANONYMIZATION: 'PERSON_ANONYMIZATION'
+} as const
+
+export type DataRequestKind = (typeof DataRequestKind)[keyof typeof DataRequestKind]
+
+
+export const DataRequestStatus = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type DataRequestStatus = (typeof DataRequestStatus)[keyof typeof DataRequestStatus]
+
+
+export const DataRetentionReason = {
+  EMPLOYEE_FILES: 'EMPLOYEE_FILES',
+  WORKING_TIME_RECORDS: 'WORKING_TIME_RECORDS',
+  ACCOUNTING_DOCUMENTS: 'ACCOUNTING_DOCUMENTS'
+} as const
+
+export type DataRetentionReason = (typeof DataRetentionReason)[keyof typeof DataRetentionReason]
+
+
 export const MailKind = {
   INVITATION: 'INVITATION',
   NOTIFICATION: 'NOTIFICATION'

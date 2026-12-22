@@ -1574,7 +1574,7 @@ describe("kontrakty", () => {
         resourceId: UUID_3,
         resourceVersion: 3,
         occurredAt,
-        data: {},
+        data: { requestId: "019430a0-0000-7000-8000-000000000001" },
       }),
       organizationAccountInvited.create({
         source: "core",

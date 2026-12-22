@@ -77,7 +77,7 @@ Serwer platformy Monorise: jedno logowanie (`auth.monorise.studio`), firmy, prac
 
 - `apps/auth`: Next.js + Better Auth: logowanie, drugi składnik (aplikacja z kodami, klucze dostępu, kody zapasowe, ADR-0117) z obowiązkowym ekranem „Zabezpiecz konto” dla Ownera, osób z uprawnieniami `requiresMfa` i firm z wymogiem dla wszystkich, kilka kont w jednej przeglądarce z ekranem „Kontynuuj jako…” (ADR-0116), reset hasła (`/forgot-password`, `/reset-password`), zakładanie firmy, aktywacja zaproszeń (`/invite`) z powrotem do aplikacji, „Twoje aplikacje” na `/account` (ADR-0118), domeny, JWT/JWKS, OAuth 2.1 (PKCE, M2M).
 - `apps/api`: Core API w Fastify (`/core/v1`, ADR-0044): RLS, `Idempotency-Key`; firmy (z wymogiem MFA od wszystkich), domeny, kalendarz dni wolnych (ADR-0107), pracownicy (ze stanem i resetem MFA, ADR-0117), zaproszenia (z działem, wymiarem pracy, aplikacjami i rolami w jednej transakcji, ADR-0118), jednostki, role, `app-access`, migawka, powiadomienia i preferencje (ADR-0048), wspólny limit miejsca na pliki firmy (`usage.ts`, ADR-0121).
-- `packages/db`: Prisma (struktura, zaproszenia, role, `OrganizationDayOff`, `Entitlement`, `AppAccess`, `OutboxEvent`, `MailOutbox`, `Notification`, `NotificationPreference`, `UsageRecord`, `OrganizationLimit`, `LimitAlert`, `AuditLog`, `IdempotencyKey`), RLS, `withOrganization`.
+- `packages/db`: Prisma (struktura, zaproszenia, role, `OrganizationDayOff`, `Entitlement`, `AppAccess`, `OutboxEvent`, `MailOutbox`, `Notification`, `NotificationPreference`, `UsageRecord`, `OrganizationLimit`, `LimitAlert`, `DataRequest`, `DataRequestPart`, `AuditLog`, `IdempotencyKey`), RLS, `withOrganization`.
 - `packages/contracts`: schematy Zod i typy API, pola tokenów, `CORE_PERMISSIONS`, `NOTIFICATION_CATEGORIES`, `polishPublicHolidays`, darmowe domeny pocztowe.
 
 ## Zasady kodu
@@ -91,7 +91,8 @@ Serwer platformy Monorise: jedno logowanie (`auth.monorise.studio`), firmy, prac
 7. **Komunikaty logowania** nie zdradzają, czy konto istnieje. Darmowe skrzynki (Gmail, WP, Onet…) nie zakładają firm (ADR-0019).
 8. **API** w formacie `{ data, meta, error }` ze stałymi kodami błędów z `@core/contracts` (wyjątki: `GET /core/v1/openapi.json` zwraca czysty dokument OpenAPI, a `GET` i `POST /core/v1/notifications/unsubscribe/{token}` dla `Accept: text/html` zwracają stronę HTML z restrykcyjnymi nagłówkami bezpieczeństwa). Listy przyjmują `?limit=` (1–100, domyślnie 50) i `?cursor=` oraz zwracają `meta.nextCursor`. Operacje `POST` z tokenem użytkownika rejestrujemy przez wspólny `registerPostRoute`, a uwierzytelnione maszynowe `POST` (`POST /core/v1/organizations/{organizationId}/notifications`) przez `executeWithIdempotency` z `clientPrincipal` (nagłówek `Idempotency-Key`, odpowiedź powtórzona z `Idempotency-Replayed: true`, ważność 24 h, okresowe sprzątanie przez `idempotency_keys_cleanup_expired` / `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`). Publiczne `POST /core/v1/notifications/unsubscribe/{token}` (RFC 8058, `application/x-www-form-urlencoded` i `multipart/form-data`) nie używa `Idempotency-Key`.
 9. **Katalog ścieżek i OpenAPI**: każdy nowy endpoint Core API dopisujesz do `apps/api/src/routes.ts` ze schematami Zod i uruchamiasz `pnpm openapi` (CI sprawdza `openapi/core-api.json`).
-10. **Jedna wersja**: po zmianie zależności `@monorise-team/*` używaj `pnpm shared:update`; `pnpm check:versions` musi przechodzić.
+10. **Dane osoby** (ADR-0120): zmiana danych pracownika bierze `lockEmployee` przed odczytem, a nowe miejsce z danymi osoby dopisujesz do `anonymizeEmployee` (test przeszukuje wszystkie tabele).
+11. **Jedna wersja**: po zmianie zależności `@monorise-team/*` używaj `pnpm shared:update`; `pnpm check:versions` musi przechodzić.
 
 ## Polecenia
 

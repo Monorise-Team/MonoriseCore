@@ -196,6 +196,17 @@ export type OrganizationLimit = Prisma.OrganizationLimitModel
  */
 export type LimitAlert = Prisma.LimitAlertModel
 /**
+ * Model DataRequest
+ * Zlecenie firmy wykonywane przez Core i produkty, dziś tylko usunięcie danych osoby.
+ * COMPLETED, gdy potwierdziły wszystkie produkty.
+ */
+export type DataRequest = Prisma.DataRequestModel
+/**
+ * Model DataRequestPart
+ * Część zlecenia jednego produktu. Dane zatrzymane z mocy prawa mają powód i datę końca przechowywania.
+ */
+export type DataRequestPart = Prisma.DataRequestPartModel
+/**
  * Model OutboxEvent
  * Zdarzenia domenowe zapisywane w tej samej transakcji co zmiana stanu (wzorzec outbox).
  * Osobny proces wysyłkowy (relay) odczytuje wiersze z publishedAt = NULL.

@@ -76,7 +76,8 @@ export const EmployeeUpdatedEventData = z
   .strict();
 export type EmployeeUpdatedEventData = z.infer<typeof EmployeeUpdatedEventData>;
 
-export const EmployeeAnonymizedEventData = z.object({}).strict();
+/** `requestId` to zlecenie, które produkt potwierdza po usunięciu danych osoby u siebie (ADR-0120). */
+export const EmployeeAnonymizedEventData = z.object({ requestId: z.uuid() }).strict();
 export type EmployeeAnonymizedEventData = z.infer<typeof EmployeeAnonymizedEventData>;
 
 export const AccountEventData = z
