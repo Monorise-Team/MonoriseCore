@@ -425,10 +425,14 @@ export async function addDataExportPartFile(
         createdAt: now,
       },
     });
-    await tx.dataExportPart.update({
-      where: { id: part.id },
+    // `data_export_claim` nie bierze blokady eksportu, więc nowa próba mogła zacząć się po odczycie części.
+    const extended = await tx.dataExportPart.updateMany({
+      where: { id: part.id, attempt: input.attempt, completedAt: null },
       data: { leaseUntil },
     });
+    if (extended.count === 0) {
+      throw new DataExportError(409, "CONFLICT", "Nieaktualna próba przygotowania części eksportu");
+    }
 
     return { id: fileId, storageKey };
   });
@@ -636,10 +640,14 @@ export async function completeDataExportPart(
       throw new DataExportError(409, "CONFLICT", "Lista plików próby zmieniła się podczas potwierdzania; ponów próbę");
     }
 
-    await tx.dataExportPart.update({
-      where: { id: part.id },
+    // `data_export_claim` nie bierze blokady eksportu: bez warunku gotowa mogłaby się stać nowa próba bez plików.
+    const finished = await tx.dataExportPart.updateMany({
+      where: { id: part.id, attempt: input.attempt, completedAt: null },
       data: { completedAt: now, leaseUntil: null },
     });
+    if (finished.count === 0) {
+      throw new DataExportError(409, "CONFLICT", "Nieaktualna próba przygotowania części eksportu");
+    }
 
     const allParts = await tx.dataExportPart.findMany({
       where: { exportId: input.exportId },

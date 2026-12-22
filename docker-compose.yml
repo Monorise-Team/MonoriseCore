@@ -24,8 +24,8 @@ services:
   file-storage:
     container_name: monorise-core-file-storage
     # Lokalny magazyn S3 (MinIO) na archiwa eksportu firmy: pnpm storage:up (konsola: http://127.0.0.1:9043)
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
-    command: server /data --console-address ":9001"
+    image: cgr.dev/chainguard/minio:latest@sha256:b288eaa709ba2f799a39e9a8ceda71a08fabf90109b12c90badba9afff29485c
+    command: ["server", "/data", "--console-address", ":9001"]
     environment:
       MINIO_ROOT_USER: monorise_core_storage
       MINIO_ROOT_PASSWORD: monorise_core_storage_local

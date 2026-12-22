@@ -495,6 +495,33 @@ describe("eksport danych firmy (ADR-0120)", () => {
     expect(staleDownload.statusCode).toBe(404);
   });
 
+  it("nie kończy części, gdy nowa próba zaczyna się w trakcie potwierdzania", async () => {
+    await cleanCompanyExports(anna.organizationId);
+    const created = (await asUser(anna, "POST", "/data-exports")).json().data as DataExport;
+    await claimDataExport(db, tasksProductId);
+    const path = `/organizations/${anna.organizationId}/data-exports/${created.id}/products/${tasks.key}`;
+    const file = (await asProduct(tasks.client, "POST", `${path}/files`, { attempt: 1, sizeBytes: 50 })).json()
+      .data as DataExportFileUpload;
+    storage.setObject(`exports/${anna.organizationId}/${created.id}/${file.id}.zip`, 50);
+
+    // Druga próba trzyma wiersz części, więc potwierdzenie pierwszej odczyta jeszcze starą próbę i poczeka na zapis.
+    let completion: ReturnType<typeof asProduct> | undefined;
+    await withOrganization(ownerDb, anna.organizationId, async (tx) => {
+      await tx.dataExportPart.updateMany({
+        where: { exportId: created.id, productId: tasksProductId },
+        data: { attempt: 2 },
+      });
+      completion = asProduct(tasks.client, "PUT", path, { attempt: 1 });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+
+    expect((await completion!).statusCode).toBe(409);
+    const part = await withOrganization(db, anna.organizationId, (tx) =>
+      tx.dataExportPart.findFirstOrThrow({ where: { exportId: created.id, productId: tasksProductId } }),
+    );
+    expect(part).toMatchObject({ attempt: 2, completedAt: null });
+  });
+
   it("po 24 h oznacza PARTIAL raz z jednym alertem, a spóźniona część kończy eksport jako READY", async () => {
     await cleanCompanyExports(anna.organizationId);
     const created = (await asUser(anna, "POST", "/data-exports")).json().data as DataExport;
