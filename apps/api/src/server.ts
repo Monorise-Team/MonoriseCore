@@ -108,6 +108,7 @@ import {
   type Tx,
 } from "@core/db";
 import { PermissionError, type PermissionSnapshot } from "@monorise-team/permissions";
+import type { DataExports } from "@monorise-team/sdk/exports";
 import Fastify, { type FastifyInstance, type FastifyRequest, type RouteOptions } from "fastify";
 import { z } from "zod";
 import {
@@ -256,6 +257,8 @@ export interface ServerOptions {
   resolveTxt?: ResolveTxtFn | undefined;
   /** Opcjonalny worker kolejki poczty budzony po zatwierdzeniu tworzenia lub ponowienia zaproszenia. */
   mailOutboxWorker?: Pick<MailOutboxWorker, "wake"> | undefined;
+  /** Opcjonalna pętla części Core w eksporcie danych firmy, budzona po zleceniu eksportu. */
+  coreDataExports?: Pick<DataExports, "wake"> | undefined;
   /** Nadpisanie bieżącego czasu (do deterministycznych testów wygasania zaproszeń). */
   now?: (() => Date) | undefined;
   /** Opcjonalny hook wywoływany przy rejestracji każdej ścieżki Fastify (używany w testach OpenAPI). */
@@ -1125,6 +1128,7 @@ export function buildServer({
   exportStorage,
   resolveTxt,
   mailOutboxWorker,
+  coreDataExports,
   now: customNow,
   onRoute,
 }: ServerOptions): FastifyInstance {
@@ -2098,22 +2102,26 @@ export function buildServer({
     },
   });
 
-  registerPostRoute(ROUTES.createDataExport, async ({ request, who, tx, now }) => {
-    requireOwner(who);
-    return createDataExport(
-      tx,
-      { organizationId: who.organizationId, requestedByAccountId: who.accountId, now: customNow ? now : undefined },
-      {
-        audit: ({ exportId, products }) =>
-          writeAudit(tx, request, who, {
-            action: "organization.data_export.requested",
-            resourceType: "data_export",
-            resourceId: exportId,
-            metadata: { products },
-          }),
-      },
-    );
-  });
+  registerPostRoute(
+    ROUTES.createDataExport,
+    async ({ request, who, tx, now }) => {
+      requireOwner(who);
+      return createDataExport(
+        tx,
+        { organizationId: who.organizationId, requestedByAccountId: who.accountId, now: customNow ? now : undefined },
+        {
+          audit: ({ exportId, products }) =>
+            writeAudit(tx, request, who, {
+              action: "organization.data_export.requested",
+              resourceType: "data_export",
+              resourceId: exportId,
+              metadata: { products },
+            }),
+        },
+      );
+    },
+    { onCommit: () => coreDataExports?.wake() },
+  );
 
   app.route({
     method: ROUTES.listDataExports.method,

@@ -48,6 +48,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "organization.data_export.requested": "Zlecono eksport danych firmy",
   "organization.data_export.downloaded": "Pobrano plik eksportu danych firmy",
   "organization.data_export.product_completed": "Aplikacja przygotowała część eksportu danych firmy",
+  "organization.data_export.core_completed": "Przygotowano część eksportu z danymi firmy i pracowników",
   "employee.created": "Dodano pracownika",
   "employee.updated": "Zaktualizowano dane pracownika",
   "employee.anonymized": "Usunięto dane osoby",
