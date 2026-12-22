@@ -225,12 +225,17 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app?.close();
+  const accountIds: string[] = [];
   for (const owner of [anna, olga]) {
     if (!owner) continue;
     await cleanCompanyExports(owner.organizationId);
-    await ownerDb.organization.deleteMany({ where: { id: owner.organizationId } });
+    await withOrganization(ownerDb, owner.organizationId, async (tx) => {
+      accountIds.push(...(await tx.account.findMany({ select: { id: true } })).map(({ id }) => id));
+      await tx.roleAssignment.deleteMany({});
+      await tx.organization.delete({ where: { id: owner.organizationId } });
+    });
   }
-  await ownerDb.authUser.deleteMany({ where: { email: { endsWith: "@export.test" } } });
+  await db.authUser.deleteMany({ where: { id: { in: accountIds } } });
   await ownerDb.product.deleteMany({ where: { id: { in: [tasksProductId, timeProductId] } } });
   if (createdPortalClient) {
     await ownerDb.authOAuthClient.deleteMany({ where: { clientId: PORTAL_CLIENT_ID } });
