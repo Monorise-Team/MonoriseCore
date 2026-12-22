@@ -1011,7 +1011,7 @@ export const ROUTES = {
       "Nieodwracalnie usuwa dane osoby, która już nie pracuje (ADR-0120). Core zastępuje imię i nazwisko wpisem " +
       "„Usunięta osoba #1” (numer rośnie w firmie), czyści e-mail, stanowisko, wymiar pracy, zaproszenia i treść " +
       "powiadomień, usuwa hasło, MFA, sesje, role, dostęp do aplikacji i przynależność do jednostek, ustawia status " +
-      "`ANONYMIZED` i wysyła `organization.employee.anonymized` z `requestId`. Identyfikatory pracownika i konta " +
+      "`ANONYMIZED` i wysyła `organization.employee.anonymized` z `requestId` i `accountId`. Identyfikatory pracownika i konta " +
       "zostają, żeby historia dalej się zgadzała. Każdy produkt, z którego firma korzysta albo korzystała w ostatnich " +
       "90 dniach, robi u siebie to samo i potwierdza zlecenie. Wymaga roli Ownera albo `core.employees.manage` " +
       "w zakresie całej firmy oraz wpisania imienia i nazwiska (`422`, gdy się nie zgadza). Odrzuca (`409 CONFLICT`) " +

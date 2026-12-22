@@ -76,8 +76,11 @@ export const EmployeeUpdatedEventData = z
   .strict();
 export type EmployeeUpdatedEventData = z.infer<typeof EmployeeUpdatedEventData>;
 
-/** `requestId` to zlecenie, które produkt potwierdza po usunięciu danych osoby u siebie (ADR-0120). */
-export const EmployeeAnonymizedEventData = z.object({ requestId: z.uuid() }).strict();
+/**
+ * `requestId` to zlecenie, które produkt potwierdza po usunięciu danych osoby u siebie (ADR-0120). `accountId` to jej
+ * dawne konto (`null`, gdy go nie miała): po końcu dostępu produkt nie zapyta już o nie katalogu.
+ */
+export const EmployeeAnonymizedEventData = z.object({ requestId: z.uuid(), accountId: z.uuid().nullable() }).strict();
 export type EmployeeAnonymizedEventData = z.infer<typeof EmployeeAnonymizedEventData>;
 
 export const AccountEventData = z

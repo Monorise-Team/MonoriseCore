@@ -389,7 +389,7 @@ describe("usunięcie danych osoby (ADR-0120)", () => {
         "organization.unit.member.removed",
         "organization.employee.anonymized",
       ]);
-      expect(events.at(-1)!.payload).toEqual({ requestId: request.id });
+      expect(events.at(-1)!.payload).toEqual({ requestId: request.id, accountId: jan.accountId });
       const audit = await tx.auditLog.findMany({ where: { resourceId: jan.employeeId } });
       expect(audit).toMatchObject([
         {

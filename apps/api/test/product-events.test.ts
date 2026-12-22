@@ -534,7 +534,7 @@ describe("Katalog zdarzeń Core (ADR-0105)", () => {
         tx,
         organizationEmployeeAnonymized,
         { organizationId: initech.id, resourceType: "employee", resourceId: initech.employeeId, resourceVersion: 3 },
-        { requestId: uuidv7() },
+        { requestId: uuidv7(), accountId: null },
       );
     });
 
