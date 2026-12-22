@@ -77,14 +77,14 @@ Serwer platformy Monorise: jedno logowanie (`auth.monorise.studio`), firmy, prac
 
 - `apps/auth`: Next.js + Better Auth: logowanie, drugi składnik (aplikacja z kodami, klucze dostępu, kody zapasowe, ADR-0117) z obowiązkowym ekranem „Zabezpiecz konto” dla Ownera, osób z uprawnieniami `requiresMfa` i firm z wymogiem dla wszystkich, kilka kont w jednej przeglądarce z ekranem „Kontynuuj jako…” (ADR-0116), reset hasła (`/forgot-password`, `/reset-password`), zakładanie firmy, aktywacja zaproszeń (`/invite`) z powrotem do aplikacji, „Twoje aplikacje” na `/account` (ADR-0118), domeny, JWT/JWKS, OAuth 2.1 (PKCE, M2M).
 - `apps/api`: Core API w Fastify (`/core/v1`, ADR-0044): RLS, `Idempotency-Key`; firmy (z wymogiem MFA od wszystkich), domeny, kalendarz dni wolnych (ADR-0107), pracownicy (ze stanem i resetem MFA, ADR-0117), zaproszenia (z działem, wymiarem pracy, aplikacjami i rolami w jednej transakcji, ADR-0118), jednostki, role, `app-access`, migawka, powiadomienia i preferencje (ADR-0048), wspólny limit miejsca na pliki firmy (`usage.ts`, ADR-0121).
-- `packages/db`: Prisma (struktura, zaproszenia, role, `OrganizationDayOff`, `Entitlement`, `AppAccess`, `OutboxEvent`, `MailOutbox`, `Notification`, `NotificationPreference`, `UsageRecord`, `OrganizationLimit`, `LimitAlert`, `DataRequest`, `DataRequestPart`, `AuditLog`, `IdempotencyKey`), RLS, `withOrganization`.
+- `packages/db`: Prisma (struktura, zaproszenia, role, `OrganizationDayOff`, `Entitlement`, `AppAccess`, `OutboxEvent`, `MailOutbox`, `Notification`, `NotificationPreference`, `UsageRecord`, `OrganizationLimit`, `LimitAlert`, `DataRequest`, `DataRequestPart`, `DataExport`, `DataExportPart`, `DataExportFile`, `AuditLog`, `IdempotencyKey`), RLS, `withOrganization`.
 - `packages/contracts`: schematy Zod i typy API, pola tokenów, `CORE_PERMISSIONS`, `NOTIFICATION_CATEGORIES`, `polishPublicHolidays`, darmowe domeny pocztowe.
 
 ## Zasady kodu
 
 1. **Firma zawsze z zaufanego źródła** (token, sesja), nigdy z treści żądania, adresu ani formularza (ADR-0037).
 2. **Dane firm tylko przez `withOrganization`** z `@core/db`: ustawia firmę w transakcji, a RLS odcina inne firmy. Aplikacje łączą się rolą `core_app` (bez właściciela tabel i `BYPASSRLS`).
-3. **Wyszukiwanie i sprzątanie ponad granicą firm** tylko przez wąskie funkcje bazy w roli `core_lookup` (`account_claims`, `domain_owner`, `organization_domains_release_competing_claims`, `invitation_by_token_hash`, `outbox_publish_pending`, `product_event_feed`, `idempotency_keys_cleanup_expired`, `mail_outbox_claim`, `mail_outbox_cleanup`; działanie opisuje README). Nowa funkcja to zmiana bezpieczeństwa — opisz ją w PR.
+3. **Wyszukiwanie i sprzątanie ponad granicą firm** tylko przez wąskie funkcje bazy w roli `core_lookup` (`account_claims`, `domain_owner`, `organization_domains_release_competing_claims`, `invitation_by_token_hash`, `outbox_publish_pending`, `product_event_feed`, `idempotency_keys_cleanup_expired`, `mail_outbox_claim`, `mail_outbox_cleanup`, `data_export_claim`, `data_exports_attention`; działanie opisuje README). Nowa funkcja to zmiana bezpieczeństwa — opisz ją w PR.
 4. **Każda tabela z danymi firmy** ma w migracji `ENABLE` + `FORCE` RLS i testy izolacji. `audit_log` jest niezmienny (tylko `SELECT`/`INSERT` dla `core_app`, wyzwalacz blokujący `UPDATE` także dla `core_owner`).
 5. **Tokeny** (ADR-0023): JWT EdDSA (5 min). Użytkownik: `org_id`, `employee_id`, `sid`, `amr`, `mfa`, `authz_rev` (bez uprawnień). `mfa` i `amr` ustawia tylko hak tworzenia sesji w `apps/auth/src/server/mfa.ts`; tokeny produktów mają tylko `mfa`, a wydanie i odświeżenie tokenu bez MFA, gdy jest wymagane, kończy się `invalid_grant` / `mfa_required`. Maszynowy (`client_credentials`, zakresy `core:permissions.register`, `core:permissions.read`, `core:directory.read`, `core:events.read`, `core:notifications.send`, `core:usage.report`) bez `org_id`: manifesty, migawki, katalog, zdarzenia i powiadomienia produktów.
 6. **Klienci OAuth tylko z kodu**: `ensureFirstPartyClients` (`pnpm oauth:seed`) rejestruje klientów (z PKCE) i produkty (`avenmail`, `timotime`, `kivotasks`). Rejestracja HTTP wyłączona; zmiany klientów/adresów powrotu opisz w PR.
@@ -97,7 +97,7 @@ Serwer platformy Monorise: jedno logowanie (`auth.monorise.studio`), firmy, prac
 ## Polecenia
 
 ```bash
-pnpm install && pnpm setup:env && pnpm db:up && pnpm db:migrate
+pnpm install && pnpm setup:env && pnpm db:up && pnpm storage:up && pnpm db:migrate
 pnpm dev                 # logowanie: localhost:3100, Core API: localhost:3200, poczta (Mailpit): localhost:8125
 pnpm oauth:seed          # lokalni klienci OAuth AvenMail i TimoTime (sekrety w apps/auth/.data/)
 pnpm entitlement:grant   # przyznaje firmie dostęp do produktu (-- --organization <id|domena> --product <klucz>)

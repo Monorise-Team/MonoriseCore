@@ -11,6 +11,7 @@ export GITHUB_PACKAGES_TOKEN=$(gh auth token)   # po gh auth refresh -s read:pac
 pnpm install
 pnpm setup:env      # pliki .env.local z losowym sekretem i adresami lokalnej bazy
 pnpm db:up          # PostgreSQL i Mailpit w Dockerze (kontenery monorise-core-*)
+pnpm storage:up     # lokalny magazyn S3 MinIO na eksporty firmy i utworzenie zasobnika
 pnpm db:migrate
 pnpm dev
 ```
@@ -58,6 +59,13 @@ Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie 
 | `CORE_OUTBOX_PUBLISH_INTERVAL_MS`       | nie                 | Odstęp wysyłki zdarzeń outbox w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                                                        |
 | `CORE_MAIL_OUTBOX_INTERVAL_MS`          | nie                 | Odstęp pracy workera transakcyjnej kolejki poczty (`mail_outbox`) w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                    |
 | `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`  | nie                 | Odstęp sprzątania wygasłych kluczy `Idempotency-Key` w ms (domyślnie 1 godzina, `0` wyłącza).                                                                                                                                              |
+| `CORE_DATA_EXPORTS_INTERVAL_MS`         | nie                 | Odstęp pracy workera terminów i wygasania eksportów firmy w ms (domyślnie `30000`, `0` wyłącza).                                                                                                                                           |
+| `CORE_S3_ENDPOINT`                      | nie                 | Adres S3 dla archiwów eksportu firmy (lokalnie `http://127.0.0.1:9042`; na produkcji wyłącznie `https://`).                                                                                                                                |
+| `CORE_S3_REGION`                        | nie                 | Region S3 dla eksportów firmy (domyślnie `eu-central-1`).                                                                                                                                                                                  |
+| `CORE_S3_BUCKET`                        | na prod. tak        | Zasobnik (bucket) na archiwa eksportu firmy (lokalnie `monorise-core-exports`).                                                                                                                                                            |
+| `CORE_S3_FORCE_PATH_STYLE`              | nie                 | Adresowanie ścieżkowe S3 (`true` domyślnie poza produkcją dla MinIO, `false` na produkcji).                                                                                                                                                |
+| `CORE_S3_ACCESS_KEY_ID`                 | nie                 | Klucz dostępu S3 (ustaw oba z sekretem albo oba zostaw puste dla domyślnego łańcucha poświadczeń).                                                                                                                                         |
+| `CORE_S3_SECRET_ACCESS_KEY`             | nie                 | Sekret dostępu S3 (ustaw oba z kluczem albo oba zostaw puste dla domyślnego łańcucha poświadczeń).                                                                                                                                         |
 | `CORE_STORAGE_LIMIT_BYTES`              | nie                 | Domyślny limit miejsca na pliki jednej firmy w bajtach, wspólny dla wszystkich produktów (domyślnie `10737418240`, czyli 10 GB, ADR-0121).                                                                                                 |
 
 ## Logowanie i zmiana hasła (`apps/auth`)
@@ -218,6 +226,22 @@ Firma może usunąć dane osoby, która już nie pracuje, we wszystkich aplikacj
 - **Stan** (`GET /core/v1/data-requests`, `?employeeId=`): zlecenia firmy z podziałem na produkty.
 - **Blokada**: każda zmiana danych pracownika bierze `lockEmployee` przed odczytem, inaczej równoległa zmiana mogłaby zapisać usunięte nazwisko z powrotem.
 - **Tabele z RLS (`ENABLE` + `FORCE`):** `data_requests` i `data_request_parts`, bez `DELETE` dla `core_app`.
+
+## Eksport danych firmy (ADR-0120)
+
+Owner firmy może zlecić eksport wszystkich danych firmy (najwyżej raz na 24 godziny). Core zakłada część dla siebie oraz po jednej części dla każdego produktu firmy (dostęp aktywny albo zakończony w ostatnich 90 dniach), emituje `organization.data_export.requested`, wystawia jednorazowe adresy wysyłki i krótkotrwałe linki pobrania oraz usuwa pliki po 7 dniach.
+
+- **Endpointy Ownera** (tylko Owner, dla pozostałych `403 PERMISSION_DENIED`):
+  - `POST /core/v1/data-exports`: tworzy zlecenie eksportu (`Idempotency-Key`, pusta treść, `409` przed upływem 24 godzin z datą w strefie `Europe/Warsaw`),
+  - `GET /core/v1/data-exports`: stronicowana lista eksportów firmy od najnowszych (tylko pliki bieżącej próby ukończonych części),
+  - `POST /core/v1/data-exports/{exportId}/files/{fileId}/download`: krótkotrwały link pobrania (5 minut, załącznik, bez `Idempotency-Key`), z wpisem `organization.data_export.downloaded`.
+- **Endpointy maszynowe produktów** (`client_credentials`, zakres `core:data_requests.write`):
+  - `POST /core/v1/products/{productKey}/data-exports/claim`: rezerwuje na 30 minut najstarszą otwartą część produktu (zwiększa `attempt`),
+  - `POST /core/v1/organizations/{organizationId}/data-exports/{exportId}/products/{productKey}/files`: numeruje plik (1..200 na próbę, do 5 GiB), przedłuża dzierżawę o 30 minut i zwraca jednorazowy adres wysyłki ważny 1 godzinę z `uploadHeaders` (podpis obejmuje `content-length` i `content-type: application/zip`),
+  - `PUT /core/v1/organizations/{organizationId}/data-exports/{exportId}/products/{productKey}`: weryfikuje w magazynie obecność i dokładny rozmiar wszystkich plików próby (poza transakcją) i oznacza część jako gotową (`organization.data_export.product_completed`).
+- **Terminy i e-maile** (`CORE_DATA_EXPORTS_INTERVAL_MS`, domyślnie `30000`, `0` wyłącza): po ukończeniu ostatniej części status zmienia się na `READY` (7 dni na pobranie); po 24 godzinach bez wszystkich części status zmienia się na `PARTIAL` (7 dni na pobranie i wpis `error` w logach z brakującymi produktami). Powiadomienia e-mail (kategoria `account`, bez linku wypisania) trafiają do Ownera z linkiem do `/settings/data-export` w Portalu. Po `expiresAt` worker usuwa obiekty wszystkich prób z magazynu, a dopiero potem wiersze `data_export_files` i ustawia `EXPIRED`.
+- **Tabele z RLS (`ENABLE` + `FORCE`):** `data_exports`, `data_export_parts` (bez `DELETE` dla `core_app`) oraz `data_export_files`. Funkcje `core_lookup`: `data_export_claim` i `data_exports_attention`.
+- **Magazyn lokalny i produkcja:** lokalnie `pnpm storage:up` uruchamia MinIO (`127.0.0.1:9042`, konsola `127.0.0.1:9043`) i tworzy zasobnik `monorise-core-exports`. Na produkcji wymagany jest prywatny zasobnik S3 z szyfrowaniem spoczynkowym, dostęp wyłącznie po HTTPS oraz reguła cyklu życia (lifecycle rule) usuwająca prefiks `exports/` po 14 dniach jako zabezpieczenie awaryjne.
 
 ## Limit miejsca na pliki firmy (ADR-0121)
 
