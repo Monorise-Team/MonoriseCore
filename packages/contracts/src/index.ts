@@ -85,6 +85,7 @@ export {
   OrganizationUpdatedData,
   OrganizationUpdatedField,
   UnitEventData,
+  UnitMemberAddedEventData,
   UnitMemberEventData,
   organizationAccountActivated,
   organizationAccountDeactivated,

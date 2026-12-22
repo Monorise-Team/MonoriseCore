@@ -416,8 +416,8 @@ describe("Katalog zdarzeń Core (ADR-0105)", () => {
     const unitEvents = eventsFor(items, unit.id).map((item) => [item.type, item.resourceVersion, item.data]);
     expect(unitEvents).toEqual([
       ["organization.unit.created", 1, { name: "Zespół wsparcia", type: "TEAM", parentId: null, status: "ACTIVE" }],
-      ["organization.unit.member.added", 2, { employeeId: acme.employeeId, role: "MEMBER" }],
-      ["organization.unit.member.added", 3, { employeeId: acme.employeeId, role: "LEADER" }],
+      ["organization.unit.member.added", 2, { employeeId: acme.employeeId, role: "MEMBER", previousRole: null }],
+      ["organization.unit.member.added", 3, { employeeId: acme.employeeId, role: "LEADER", previousRole: "MEMBER" }],
       ["organization.unit.member.removed", 4, { employeeId: acme.employeeId, role: "LEADER" }],
       ["organization.unit.updated", 5, { name: "Zespół obsługi", type: "TEAM", parentId: null, status: "ACTIVE" }],
       ["organization.unit.archived", 6, { name: "Zespół obsługi", type: "TEAM", parentId: null, status: "ARCHIVED" }],

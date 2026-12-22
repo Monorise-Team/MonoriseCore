@@ -51,6 +51,15 @@ export const UnitMemberEventData = z
   .strict();
 export type UnitMemberEventData = z.infer<typeof UnitMemberEventData>;
 
+/**
+ * Dane `organization.unit.member.added`. Zdarzenie przychodzi przy nowej osobie w dziale (`previousRole: null`)
+ * i przy zmianie jej roli (poprzednia rola), a produkty muszą je odróżnić (ADR-0123).
+ */
+export const UnitMemberAddedEventData = UnitMemberEventData.extend({
+  previousRole: EventUnitMembershipRole.nullable(),
+}).strict();
+export type UnitMemberAddedEventData = z.infer<typeof UnitMemberAddedEventData>;
+
 export const EmployeeCreatedEventData = z
   .object({
     status: EventEmployeeStatus,
@@ -121,7 +130,7 @@ export const organizationUnitArchived = defineEvent({
 export const organizationUnitMemberAdded = defineEvent({
   type: "organization.unit.member.added",
   version: 1,
-  data: UnitMemberEventData,
+  data: UnitMemberAddedEventData,
 });
 
 export const organizationUnitMemberRemoved = defineEvent({

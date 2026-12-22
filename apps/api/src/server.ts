@@ -773,7 +773,8 @@ async function upsertUnitMembership(
     update: { role: input.role },
     include: { employee: { include: { account: { select: { id: true, status: true } } } } },
   });
-  // Nowe członkostwo albo zmiana roli: `added` z bieżącą rolą; członkostwo podbija wersję jednostki
+  // Nowe członkostwo albo zmiana roli: `added` z bieżącą i poprzednią rolą (`null` = nowa osoba w dziale,
+  // ADR-0123); członkostwo podbija wersję jednostki
   if (previous?.role !== saved.role) {
     const bumped = await tx.organizationUnit.update({
       where: { id: input.unitId },
@@ -789,7 +790,7 @@ async function upsertUnitMembership(
         resourceId: input.unitId,
         resourceVersion: bumped.version,
       },
-      { employeeId: input.employeeId, role: saved.role },
+      { employeeId: input.employeeId, role: saved.role, previousRole: previous?.role ?? null },
     );
   }
   await writeAudit(tx, request, who, {

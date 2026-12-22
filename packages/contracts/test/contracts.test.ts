@@ -1532,7 +1532,7 @@ describe("kontrakty", () => {
         resourceId: UUID_2,
         resourceVersion: 4,
         occurredAt,
-        data: { employeeId: UUID_3, role: "LEADER" },
+        data: { employeeId: UUID_3, role: "LEADER", previousRole: "MEMBER" },
       }),
       organizationUnitMemberRemoved.create({
         source: "core",
