@@ -409,6 +409,42 @@ export async function cleanupMailOutbox(db: PrismaClient | Tx, limit = 1000): Pr
   return rows[0]?.deleted ?? 0;
 }
 
+export interface ClaimedDataExportPart {
+  organizationId: string;
+  exportId: string;
+  partId: string;
+  attempt: number;
+  leaseUntil: Date;
+  createdAt: Date;
+}
+
+/**
+ * Atomowo rezerwuje najstarszą otwartą część eksportu wskazanego produktu (`null` = część samego Core)
+ * przez `public.data_export_claim` (`SECURITY DEFINER`, `core_lookup`, zawsze według zegara bazy `now()`).
+ */
+export async function claimDataExportPart(
+  db: PrismaClient | Tx,
+  options: { productId: string | null; leaseMs: number },
+): Promise<ClaimedDataExportPart | null> {
+  const rows = await db.$queryRaw<ClaimedDataExportPart[]>`
+    SELECT * FROM "public"."data_export_claim"(${options.productId}::uuid, ${options.leaseMs}::integer)`;
+  return rows[0] ?? null;
+}
+
+export interface AttentionDataExport {
+  organizationId: string;
+  exportId: string;
+}
+
+/**
+ * Zwraca eksporty wymagające obsługi przez worker (`PREPARING` starsze niż 24 h albo `PARTIAL`/`READY`
+ * po `expiresAt`) przez `public.data_exports_attention` (`SECURITY DEFINER`, `core_lookup`).
+ */
+export async function listAttentionDataExports(db: PrismaClient | Tx, limit = 100): Promise<AttentionDataExport[]> {
+  return db.$queryRaw<AttentionDataExport[]>`
+    SELECT * FROM "public"."data_exports_attention"(${limit}::integer)`;
+}
+
 export interface RevokedUserAuthTokens {
   accessTokens: number;
   refreshTokens: number;

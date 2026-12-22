@@ -299,6 +299,9 @@ export type OrganizationWhereInput = {
   limitAlerts?: Prisma.LimitAlertListRelationFilter
   dataRequests?: Prisma.DataRequestListRelationFilter
   dataRequestParts?: Prisma.DataRequestPartListRelationFilter
+  dataExports?: Prisma.DataExportListRelationFilter
+  dataExportParts?: Prisma.DataExportPartListRelationFilter
+  dataExportFiles?: Prisma.DataExportFileListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -338,6 +341,9 @@ export type OrganizationOrderByWithRelationInput = {
   limitAlerts?: Prisma.LimitAlertOrderByRelationAggregateInput
   dataRequests?: Prisma.DataRequestOrderByRelationAggregateInput
   dataRequestParts?: Prisma.DataRequestPartOrderByRelationAggregateInput
+  dataExports?: Prisma.DataExportOrderByRelationAggregateInput
+  dataExportParts?: Prisma.DataExportPartOrderByRelationAggregateInput
+  dataExportFiles?: Prisma.DataExportFileOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -380,6 +386,9 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   limitAlerts?: Prisma.LimitAlertListRelationFilter
   dataRequests?: Prisma.DataRequestListRelationFilter
   dataRequestParts?: Prisma.DataRequestPartListRelationFilter
+  dataExports?: Prisma.DataExportListRelationFilter
+  dataExportParts?: Prisma.DataExportPartListRelationFilter
+  dataExportFiles?: Prisma.DataExportFileListRelationFilter
 }, "id" | "ownerAccountId">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -458,6 +467,9 @@ export type OrganizationCreateInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -496,6 +508,9 @@ export type OrganizationUncheckedCreateInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -534,6 +549,9 @@ export type OrganizationUpdateInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -572,6 +590,9 @@ export type OrganizationUncheckedUpdateInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -967,6 +988,48 @@ export type OrganizationUpdateOneRequiredWithoutDataRequestPartsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDataRequestPartsInput, Prisma.OrganizationUpdateWithoutDataRequestPartsInput>, Prisma.OrganizationUncheckedUpdateWithoutDataRequestPartsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutDataExportsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDataExportsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutDataExportsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDataExportsInput
+  upsert?: Prisma.OrganizationUpsertWithoutDataExportsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDataExportsInput, Prisma.OrganizationUpdateWithoutDataExportsInput>, Prisma.OrganizationUncheckedUpdateWithoutDataExportsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutDataExportPartsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportPartsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportPartsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDataExportPartsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutDataExportPartsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportPartsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportPartsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDataExportPartsInput
+  upsert?: Prisma.OrganizationUpsertWithoutDataExportPartsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDataExportPartsInput, Prisma.OrganizationUpdateWithoutDataExportPartsInput>, Prisma.OrganizationUncheckedUpdateWithoutDataExportPartsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutDataExportFilesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportFilesInput, Prisma.OrganizationUncheckedCreateWithoutDataExportFilesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDataExportFilesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutDataExportFilesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportFilesInput, Prisma.OrganizationUncheckedCreateWithoutDataExportFilesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDataExportFilesInput
+  upsert?: Prisma.OrganizationUpsertWithoutDataExportFilesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDataExportFilesInput, Prisma.OrganizationUpdateWithoutDataExportFilesInput>, Prisma.OrganizationUncheckedUpdateWithoutDataExportFilesInput>
+}
+
 export type OrganizationCreateNestedOneWithoutOutboxEventsInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutOutboxEventsInput, Prisma.OrganizationUncheckedCreateWithoutOutboxEventsInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutOutboxEventsInput
@@ -1074,6 +1137,9 @@ export type OrganizationCreateWithoutDomainsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDomainsInput = {
@@ -1111,6 +1177,9 @@ export type OrganizationUncheckedCreateWithoutDomainsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDomainsInput = {
@@ -1164,6 +1233,9 @@ export type OrganizationUpdateWithoutDomainsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDomainsInput = {
@@ -1201,6 +1273,9 @@ export type OrganizationUncheckedUpdateWithoutDomainsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDaysOffInput = {
@@ -1238,6 +1313,9 @@ export type OrganizationCreateWithoutDaysOffInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDaysOffInput = {
@@ -1275,6 +1353,9 @@ export type OrganizationUncheckedCreateWithoutDaysOffInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDaysOffInput = {
@@ -1328,6 +1409,9 @@ export type OrganizationUpdateWithoutDaysOffInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDaysOffInput = {
@@ -1365,6 +1449,9 @@ export type OrganizationUncheckedUpdateWithoutDaysOffInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeesInput = {
@@ -1402,6 +1489,9 @@ export type OrganizationCreateWithoutEmployeesInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeesInput = {
@@ -1439,6 +1529,9 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeesInput = {
@@ -1492,6 +1585,9 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
@@ -1529,6 +1625,9 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAccountsInput = {
@@ -1566,6 +1665,9 @@ export type OrganizationCreateWithoutAccountsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAccountsInput = {
@@ -1603,6 +1705,9 @@ export type OrganizationUncheckedCreateWithoutAccountsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAccountsInput = {
@@ -1645,6 +1750,9 @@ export type OrganizationCreateWithoutOwnerAccountInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOwnerAccountInput = {
@@ -1682,6 +1790,9 @@ export type OrganizationUncheckedCreateWithoutOwnerAccountInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOwnerAccountInput = {
@@ -1735,6 +1846,9 @@ export type OrganizationUpdateWithoutAccountsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAccountsInput = {
@@ -1772,6 +1886,9 @@ export type OrganizationUncheckedUpdateWithoutAccountsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUpsertWithoutOwnerAccountInput = {
@@ -1820,6 +1937,9 @@ export type OrganizationUpdateWithoutOwnerAccountInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOwnerAccountInput = {
@@ -1857,6 +1977,9 @@ export type OrganizationUncheckedUpdateWithoutOwnerAccountInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -1894,6 +2017,9 @@ export type OrganizationCreateWithoutInvitationsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -1931,6 +2057,9 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -1984,6 +2113,9 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -2021,6 +2153,9 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUnitsInput = {
@@ -2058,6 +2193,9 @@ export type OrganizationCreateWithoutUnitsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUnitsInput = {
@@ -2095,6 +2233,9 @@ export type OrganizationUncheckedCreateWithoutUnitsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUnitsInput = {
@@ -2148,6 +2289,9 @@ export type OrganizationUpdateWithoutUnitsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUnitsInput = {
@@ -2185,6 +2329,9 @@ export type OrganizationUncheckedUpdateWithoutUnitsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUnitMembershipsInput = {
@@ -2222,6 +2369,9 @@ export type OrganizationCreateWithoutUnitMembershipsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUnitMembershipsInput = {
@@ -2259,6 +2409,9 @@ export type OrganizationUncheckedCreateWithoutUnitMembershipsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUnitMembershipsInput = {
@@ -2312,6 +2465,9 @@ export type OrganizationUpdateWithoutUnitMembershipsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUnitMembershipsInput = {
@@ -2349,6 +2505,9 @@ export type OrganizationUncheckedUpdateWithoutUnitMembershipsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRolesInput = {
@@ -2386,6 +2545,9 @@ export type OrganizationCreateWithoutRolesInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRolesInput = {
@@ -2423,6 +2585,9 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRolesInput = {
@@ -2476,6 +2641,9 @@ export type OrganizationUpdateWithoutRolesInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRolesInput = {
@@ -2513,6 +2681,9 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRoleAssignmentsInput = {
@@ -2550,6 +2721,9 @@ export type OrganizationCreateWithoutRoleAssignmentsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRoleAssignmentsInput = {
@@ -2587,6 +2761,9 @@ export type OrganizationUncheckedCreateWithoutRoleAssignmentsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRoleAssignmentsInput = {
@@ -2640,6 +2817,9 @@ export type OrganizationUpdateWithoutRoleAssignmentsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRoleAssignmentsInput = {
@@ -2677,6 +2857,9 @@ export type OrganizationUncheckedUpdateWithoutRoleAssignmentsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -2714,6 +2897,9 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -2751,6 +2937,9 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -2804,6 +2993,9 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -2841,6 +3033,9 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEntitlementsInput = {
@@ -2878,6 +3073,9 @@ export type OrganizationCreateWithoutEntitlementsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
@@ -2915,6 +3113,9 @@ export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEntitlementsInput = {
@@ -2968,6 +3169,9 @@ export type OrganizationUpdateWithoutEntitlementsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
@@ -3005,6 +3209,9 @@ export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAppAccessesInput = {
@@ -3042,6 +3249,9 @@ export type OrganizationCreateWithoutAppAccessesInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAppAccessesInput = {
@@ -3079,6 +3289,9 @@ export type OrganizationUncheckedCreateWithoutAppAccessesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAppAccessesInput = {
@@ -3132,6 +3345,9 @@ export type OrganizationUpdateWithoutAppAccessesInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAppAccessesInput = {
@@ -3169,6 +3385,9 @@ export type OrganizationUncheckedUpdateWithoutAppAccessesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUsageRecordsInput = {
@@ -3206,6 +3425,9 @@ export type OrganizationCreateWithoutUsageRecordsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
@@ -3243,6 +3465,9 @@ export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsageRecordsInput = {
@@ -3296,6 +3521,9 @@ export type OrganizationUpdateWithoutUsageRecordsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
@@ -3333,6 +3561,9 @@ export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLimitsInput = {
@@ -3370,6 +3601,9 @@ export type OrganizationCreateWithoutLimitsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLimitsInput = {
@@ -3407,6 +3641,9 @@ export type OrganizationUncheckedCreateWithoutLimitsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLimitsInput = {
@@ -3460,6 +3697,9 @@ export type OrganizationUpdateWithoutLimitsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLimitsInput = {
@@ -3497,6 +3737,9 @@ export type OrganizationUncheckedUpdateWithoutLimitsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLimitAlertsInput = {
@@ -3534,6 +3777,9 @@ export type OrganizationCreateWithoutLimitAlertsInput = {
   limits?: Prisma.OrganizationLimitCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLimitAlertsInput = {
@@ -3571,6 +3817,9 @@ export type OrganizationUncheckedCreateWithoutLimitAlertsInput = {
   limits?: Prisma.OrganizationLimitUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLimitAlertsInput = {
@@ -3624,6 +3873,9 @@ export type OrganizationUpdateWithoutLimitAlertsInput = {
   limits?: Prisma.OrganizationLimitUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLimitAlertsInput = {
@@ -3661,6 +3913,9 @@ export type OrganizationUncheckedUpdateWithoutLimitAlertsInput = {
   limits?: Prisma.OrganizationLimitUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDataRequestsInput = {
@@ -3698,6 +3953,9 @@ export type OrganizationCreateWithoutDataRequestsInput = {
   limits?: Prisma.OrganizationLimitCreateNestedManyWithoutOrganizationInput
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDataRequestsInput = {
@@ -3735,6 +3993,9 @@ export type OrganizationUncheckedCreateWithoutDataRequestsInput = {
   limits?: Prisma.OrganizationLimitUncheckedCreateNestedManyWithoutOrganizationInput
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDataRequestsInput = {
@@ -3788,6 +4049,9 @@ export type OrganizationUpdateWithoutDataRequestsInput = {
   limits?: Prisma.OrganizationLimitUpdateManyWithoutOrganizationNestedInput
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDataRequestsInput = {
@@ -3825,6 +4089,9 @@ export type OrganizationUncheckedUpdateWithoutDataRequestsInput = {
   limits?: Prisma.OrganizationLimitUncheckedUpdateManyWithoutOrganizationNestedInput
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDataRequestPartsInput = {
@@ -3862,6 +4129,9 @@ export type OrganizationCreateWithoutDataRequestPartsInput = {
   limits?: Prisma.OrganizationLimitCreateNestedManyWithoutOrganizationInput
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDataRequestPartsInput = {
@@ -3899,6 +4169,9 @@ export type OrganizationUncheckedCreateWithoutDataRequestPartsInput = {
   limits?: Prisma.OrganizationLimitUncheckedCreateNestedManyWithoutOrganizationInput
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDataRequestPartsInput = {
@@ -3952,6 +4225,9 @@ export type OrganizationUpdateWithoutDataRequestPartsInput = {
   limits?: Prisma.OrganizationLimitUpdateManyWithoutOrganizationNestedInput
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDataRequestPartsInput = {
@@ -3989,6 +4265,537 @@ export type OrganizationUncheckedUpdateWithoutDataRequestPartsInput = {
   limits?: Prisma.OrganizationLimitUncheckedUpdateManyWithoutOrganizationNestedInput
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutDataExportsInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
+  domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutDataExportsInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  ownerAccountId?: string | null
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitUncheckedCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutDataExportsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportsInput>
+}
+
+export type OrganizationUpsertWithoutDataExportsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutDataExportsInput, Prisma.OrganizationUncheckedUpdateWithoutDataExportsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutDataExportsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutDataExportsInput, Prisma.OrganizationUncheckedUpdateWithoutDataExportsInput>
+}
+
+export type OrganizationUpdateWithoutDataExportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
+  domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutDataExportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  ownerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUncheckedUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutDataExportPartsInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
+  domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutDataExportPartsInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  ownerAccountId?: string | null
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitUncheckedCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutDataExportPartsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportPartsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportPartsInput>
+}
+
+export type OrganizationUpsertWithoutDataExportPartsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutDataExportPartsInput, Prisma.OrganizationUncheckedUpdateWithoutDataExportPartsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportPartsInput, Prisma.OrganizationUncheckedCreateWithoutDataExportPartsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutDataExportPartsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutDataExportPartsInput, Prisma.OrganizationUncheckedUpdateWithoutDataExportPartsInput>
+}
+
+export type OrganizationUpdateWithoutDataExportPartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
+  domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutDataExportPartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  ownerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUncheckedUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutDataExportFilesInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
+  domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutDataExportFilesInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  ownerAccountId?: string | null
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitUncheckedCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutDataExportFilesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportFilesInput, Prisma.OrganizationUncheckedCreateWithoutDataExportFilesInput>
+}
+
+export type OrganizationUpsertWithoutDataExportFilesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutDataExportFilesInput, Prisma.OrganizationUncheckedUpdateWithoutDataExportFilesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDataExportFilesInput, Prisma.OrganizationUncheckedCreateWithoutDataExportFilesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutDataExportFilesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutDataExportFilesInput, Prisma.OrganizationUncheckedUpdateWithoutDataExportFilesInput>
+}
+
+export type OrganizationUpdateWithoutDataExportFilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
+  domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutDataExportFilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  ownerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUncheckedUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOutboxEventsInput = {
@@ -4026,6 +4833,9 @@ export type OrganizationCreateWithoutOutboxEventsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOutboxEventsInput = {
@@ -4063,6 +4873,9 @@ export type OrganizationUncheckedCreateWithoutOutboxEventsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOutboxEventsInput = {
@@ -4116,6 +4929,9 @@ export type OrganizationUpdateWithoutOutboxEventsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOutboxEventsInput = {
@@ -4153,6 +4969,9 @@ export type OrganizationUncheckedUpdateWithoutOutboxEventsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutIdempotencyKeysInput = {
@@ -4190,6 +5009,9 @@ export type OrganizationCreateWithoutIdempotencyKeysInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutIdempotencyKeysInput = {
@@ -4227,6 +5049,9 @@ export type OrganizationUncheckedCreateWithoutIdempotencyKeysInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutIdempotencyKeysInput = {
@@ -4280,6 +5105,9 @@ export type OrganizationUpdateWithoutIdempotencyKeysInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutIdempotencyKeysInput = {
@@ -4317,6 +5145,9 @@ export type OrganizationUncheckedUpdateWithoutIdempotencyKeysInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMailOutboxInput = {
@@ -4354,6 +5185,9 @@ export type OrganizationCreateWithoutMailOutboxInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMailOutboxInput = {
@@ -4391,6 +5225,9 @@ export type OrganizationUncheckedCreateWithoutMailOutboxInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMailOutboxInput = {
@@ -4444,6 +5281,9 @@ export type OrganizationUpdateWithoutMailOutboxInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMailOutboxInput = {
@@ -4481,6 +5321,9 @@ export type OrganizationUncheckedUpdateWithoutMailOutboxInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationsInput = {
@@ -4518,6 +5361,9 @@ export type OrganizationCreateWithoutNotificationsInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -4555,6 +5401,9 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -4608,6 +5457,9 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -4645,6 +5497,9 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationPreferencesInput = {
@@ -4682,6 +5537,9 @@ export type OrganizationCreateWithoutNotificationPreferencesInput = {
   limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationPreferencesInput = {
@@ -4719,6 +5577,9 @@ export type OrganizationUncheckedCreateWithoutNotificationPreferencesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationPreferencesInput = {
@@ -4772,6 +5633,9 @@ export type OrganizationUpdateWithoutNotificationPreferencesInput = {
   limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationPreferencesInput = {
@@ -4809,6 +5673,9 @@ export type OrganizationUncheckedUpdateWithoutNotificationPreferencesInput = {
   limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -4839,6 +5706,9 @@ export type OrganizationCountOutputType = {
   limitAlerts: number
   dataRequests: number
   dataRequestParts: number
+  dataExports: number
+  dataExportParts: number
+  dataExportFiles: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4864,6 +5734,9 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   limitAlerts?: boolean | OrganizationCountOutputTypeCountLimitAlertsArgs
   dataRequests?: boolean | OrganizationCountOutputTypeCountDataRequestsArgs
   dataRequestParts?: boolean | OrganizationCountOutputTypeCountDataRequestPartsArgs
+  dataExports?: boolean | OrganizationCountOutputTypeCountDataExportsArgs
+  dataExportParts?: boolean | OrganizationCountOutputTypeCountDataExportPartsArgs
+  dataExportFiles?: boolean | OrganizationCountOutputTypeCountDataExportFilesArgs
 }
 
 /**
@@ -5030,6 +5903,27 @@ export type OrganizationCountOutputTypeCountDataRequestPartsArgs<ExtArgs extends
   where?: Prisma.DataRequestPartWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountDataExportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DataExportWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountDataExportPartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DataExportPartWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountDataExportFilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DataExportFileWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5068,6 +5962,9 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   limitAlerts?: boolean | Prisma.Organization$limitAlertsArgs<ExtArgs>
   dataRequests?: boolean | Prisma.Organization$dataRequestsArgs<ExtArgs>
   dataRequestParts?: boolean | Prisma.Organization$dataRequestPartsArgs<ExtArgs>
+  dataExports?: boolean | Prisma.Organization$dataExportsArgs<ExtArgs>
+  dataExportParts?: boolean | Prisma.Organization$dataExportPartsArgs<ExtArgs>
+  dataExportFiles?: boolean | Prisma.Organization$dataExportFilesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -5146,6 +6043,9 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   limitAlerts?: boolean | Prisma.Organization$limitAlertsArgs<ExtArgs>
   dataRequests?: boolean | Prisma.Organization$dataRequestsArgs<ExtArgs>
   dataRequestParts?: boolean | Prisma.Organization$dataRequestPartsArgs<ExtArgs>
+  dataExports?: boolean | Prisma.Organization$dataExportsArgs<ExtArgs>
+  dataExportParts?: boolean | Prisma.Organization$dataExportPartsArgs<ExtArgs>
+  dataExportFiles?: boolean | Prisma.Organization$dataExportFilesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5181,6 +6081,9 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     limitAlerts: Prisma.$LimitAlertPayload<ExtArgs>[]
     dataRequests: Prisma.$DataRequestPayload<ExtArgs>[]
     dataRequestParts: Prisma.$DataRequestPartPayload<ExtArgs>[]
+    dataExports: Prisma.$DataExportPayload<ExtArgs>[]
+    dataExportParts: Prisma.$DataExportPartPayload<ExtArgs>[]
+    dataExportFiles: Prisma.$DataExportFilePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5616,6 +6519,9 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   limitAlerts<T extends Prisma.Organization$limitAlertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$limitAlertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LimitAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dataRequests<T extends Prisma.Organization$dataRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$dataRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dataRequestParts<T extends Prisma.Organization$dataRequestPartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$dataRequestPartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataRequestPartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dataExports<T extends Prisma.Organization$dataExportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$dataExportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataExportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dataExportParts<T extends Prisma.Organization$dataExportPartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$dataExportPartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataExportPartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dataExportFiles<T extends Prisma.Organization$dataExportFilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$dataExportFilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataExportFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6603,6 +7509,78 @@ export type Organization$dataRequestPartsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.DataRequestPartScalarFieldEnum | Prisma.DataRequestPartScalarFieldEnum[]
+}
+
+/**
+ * Organization.dataExports
+ */
+export type Organization$dataExportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DataExport
+   */
+  select?: Prisma.DataExportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DataExport
+   */
+  omit?: Prisma.DataExportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DataExportInclude<ExtArgs> | null
+  where?: Prisma.DataExportWhereInput
+  orderBy?: Prisma.DataExportOrderByWithRelationInput | Prisma.DataExportOrderByWithRelationInput[]
+  cursor?: Prisma.DataExportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DataExportScalarFieldEnum | Prisma.DataExportScalarFieldEnum[]
+}
+
+/**
+ * Organization.dataExportParts
+ */
+export type Organization$dataExportPartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DataExportPart
+   */
+  select?: Prisma.DataExportPartSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DataExportPart
+   */
+  omit?: Prisma.DataExportPartOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DataExportPartInclude<ExtArgs> | null
+  where?: Prisma.DataExportPartWhereInput
+  orderBy?: Prisma.DataExportPartOrderByWithRelationInput | Prisma.DataExportPartOrderByWithRelationInput[]
+  cursor?: Prisma.DataExportPartWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DataExportPartScalarFieldEnum | Prisma.DataExportPartScalarFieldEnum[]
+}
+
+/**
+ * Organization.dataExportFiles
+ */
+export type Organization$dataExportFilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DataExportFile
+   */
+  select?: Prisma.DataExportFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DataExportFile
+   */
+  omit?: Prisma.DataExportFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DataExportFileInclude<ExtArgs> | null
+  where?: Prisma.DataExportFileWhereInput
+  orderBy?: Prisma.DataExportFileOrderByWithRelationInput | Prisma.DataExportFileOrderByWithRelationInput[]
+  cursor?: Prisma.DataExportFileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DataExportFileScalarFieldEnum | Prisma.DataExportFileScalarFieldEnum[]
 }
 
 /**

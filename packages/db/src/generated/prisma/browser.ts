@@ -207,6 +207,22 @@ export type DataRequest = Prisma.DataRequestModel
  */
 export type DataRequestPart = Prisma.DataRequestPartModel
 /**
+ * Model DataExport
+ * Zlecenie eksportu wszystkich danych firmy przez Ownera (ADR-0120).
+ */
+export type DataExport = Prisma.DataExportModel
+/**
+ * Model DataExportPart
+ * Część eksportu danych firmy: `productId = null` oznacza część samego Core.
+ * Częściowy indeks unikalny dla `productId IS NULL` jest w migracji.
+ */
+export type DataExportPart = Prisma.DataExportPartModel
+/**
+ * Model DataExportFile
+ * Plik archiwum ZIP przypisany do próby przygotowania części eksportu.
+ */
+export type DataExportFile = Prisma.DataExportFileModel
+/**
  * Model OutboxEvent
  * Zdarzenia domenowe zapisywane w tej samej transakcji co zmiana stanu (wzorzec outbox).
  * Osobny proces wysyłkowy (relay) odczytuje wiersze z publishedAt = NULL.

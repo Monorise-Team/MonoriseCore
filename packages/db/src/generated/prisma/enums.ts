@@ -178,6 +178,16 @@ export const DataRetentionReason = {
 export type DataRetentionReason = (typeof DataRetentionReason)[keyof typeof DataRetentionReason]
 
 
+export const DataExportStatus = {
+  PREPARING: 'PREPARING',
+  PARTIAL: 'PARTIAL',
+  READY: 'READY',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type DataExportStatus = (typeof DataExportStatus)[keyof typeof DataExportStatus]
+
+
 export const MailKind = {
   INVITATION: 'INVITATION',
   NOTIFICATION: 'NOTIFICATION'
