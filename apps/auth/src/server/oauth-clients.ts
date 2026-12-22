@@ -9,7 +9,9 @@ import {
   NOTIFICATIONS_SEND_SCOPE,
   PERMISSIONS_READ_SCOPE,
   PERMISSIONS_REGISTER_SCOPE,
+  PORTAL_CLIENT_ID,
   RESOURCE_ROLES_WRITE_SCOPE,
+  USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { uuidv7 } from "@core/db";
 import { db } from "./db";
@@ -32,10 +34,11 @@ export const PRODUCT_MACHINE_SCOPES = [
   EMPLOYEES_SYNC_SCOPE,
   // Tylko dla klienta KivoTasks, nadawane w rejestracji klienta (ADR-0109)
   RESOURCE_ROLES_WRITE_SCOPE,
+  // Tylko dla produktów z plikami, nadawane w rejestracji klienta (ADR-0121)
+  USAGE_REPORT_SCOPE,
 ];
 
-/** Klient OAuth Portalu. Portal nie jest produktem, więc nie ma wpisu w `products`. */
-export const PORTAL_CLIENT_ID = "monorise-portal";
+export { PORTAL_CLIENT_ID };
 
 /** Skrót sekretu klienta (ten sam w konfiguracji wtyczki OAuth i przy rejestracji aplikacji). */
 export function hashClientSecret(secret: string): string {

@@ -79,7 +79,8 @@ function validateProductKey(product: string): string {
   return parsed.data;
 }
 
-async function resolveOrganizationId(tx: Tx, organization: string): Promise<string> {
+/** Znajduje firmę po identyfikatorze albo domenie i ustawia ją w transakcji polecenia. */
+export async function resolveOrganizationId(tx: Tx, organization: string): Promise<string> {
   const trimmed = organization.trim();
   if (!trimmed) {
     throw new EntitlementCliError("Podaj identyfikator lub domenę firmy (--organization)", "VALIDATION_FAILED");

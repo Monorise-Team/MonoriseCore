@@ -14,6 +14,8 @@
     "test": "vitest run",
     "entitlement:grant": "tsx --env-file-if-exists=.env.local scripts/entitlement.ts grant",
     "entitlement:end": "tsx --env-file-if-exists=.env.local scripts/entitlement.ts end",
+    "limit:set": "tsx --env-file-if-exists=.env.local scripts/limit.ts set",
+    "limit:reset": "tsx --env-file-if-exists=.env.local scripts/limit.ts reset",
     "invitation:create": "tsx --env-file-if-exists=.env.local scripts/invitation.ts create"
   },
   "dependencies": {

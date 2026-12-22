@@ -29,6 +29,8 @@
     "oauth:seed": "pnpm --filter @core/auth oauth:seed",
     "entitlement:grant": "pnpm --filter @core/api entitlement:grant",
     "entitlement:end": "pnpm --filter @core/api entitlement:end",
+    "limit:set": "pnpm --filter @core/api limit:set",
+    "limit:reset": "pnpm --filter @core/api limit:reset",
     "invitation:create": "pnpm --filter @core/api invitation:create"
   },
   "devDependencies": {

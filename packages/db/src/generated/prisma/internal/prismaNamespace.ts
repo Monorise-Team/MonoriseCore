@@ -427,6 +427,9 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   Entitlement: 'Entitlement',
   AppAccess: 'AppAccess',
+  UsageRecord: 'UsageRecord',
+  OrganizationLimit: 'OrganizationLimit',
+  LimitAlert: 'LimitAlert',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -447,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2671,6 +2674,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UsageRecord: {
+      payload: Prisma.$UsageRecordPayload<ExtArgs>
+      fields: Prisma.UsageRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UsageRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UsageRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.UsageRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UsageRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>
+        }
+        findMany: {
+          args: Prisma.UsageRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>[]
+        }
+        create: {
+          args: Prisma.UsageRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>
+        }
+        createMany: {
+          args: Prisma.UsageRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UsageRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.UsageRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>
+        }
+        update: {
+          args: Prisma.UsageRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.UsageRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UsageRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UsageRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.UsageRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsageRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.UsageRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUsageRecord>
+        }
+        groupBy: {
+          args: Prisma.UsageRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UsageRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UsageRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UsageRecordCountAggregateOutputType> | number
+        }
+      }
+    }
+    OrganizationLimit: {
+      payload: Prisma.$OrganizationLimitPayload<ExtArgs>
+      fields: Prisma.OrganizationLimitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationLimitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationLimitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationLimitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationLimitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationLimitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationLimitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationLimitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationLimitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationLimitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>
+        }
+        update: {
+          args: Prisma.OrganizationLimitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationLimitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationLimitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationLimitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationLimitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationLimitPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationLimitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationLimit>
+        }
+        groupBy: {
+          args: Prisma.OrganizationLimitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationLimitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationLimitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationLimitCountAggregateOutputType> | number
+        }
+      }
+    }
+    LimitAlert: {
+      payload: Prisma.$LimitAlertPayload<ExtArgs>
+      fields: Prisma.LimitAlertFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LimitAlertFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LimitAlertFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>
+        }
+        findFirst: {
+          args: Prisma.LimitAlertFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LimitAlertFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>
+        }
+        findMany: {
+          args: Prisma.LimitAlertFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>[]
+        }
+        create: {
+          args: Prisma.LimitAlertCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>
+        }
+        createMany: {
+          args: Prisma.LimitAlertCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LimitAlertCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>[]
+        }
+        delete: {
+          args: Prisma.LimitAlertDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>
+        }
+        update: {
+          args: Prisma.LimitAlertUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>
+        }
+        deleteMany: {
+          args: Prisma.LimitAlertDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LimitAlertUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LimitAlertUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>[]
+        }
+        upsert: {
+          args: Prisma.LimitAlertUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LimitAlertPayload>
+        }
+        aggregate: {
+          args: Prisma.LimitAlertAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLimitAlert>
+        }
+        groupBy: {
+          args: Prisma.LimitAlertGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LimitAlertGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LimitAlertCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LimitAlertCountAggregateOutputType> | number
+        }
+      }
+    }
     OutboxEvent: {
       payload: Prisma.$OutboxEventPayload<ExtArgs>
       fields: Prisma.OutboxEventFieldRefs
@@ -3574,6 +3799,42 @@ export const AppAccessScalarFieldEnum = {
 export type AppAccessScalarFieldEnum = (typeof AppAccessScalarFieldEnum)[keyof typeof AppAccessScalarFieldEnum]
 
 
+export const UsageRecordScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  limitKey: 'limitKey',
+  used: 'used',
+  measuredAt: 'measuredAt'
+} as const
+
+export type UsageRecordScalarFieldEnum = (typeof UsageRecordScalarFieldEnum)[keyof typeof UsageRecordScalarFieldEnum]
+
+
+export const OrganizationLimitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  limitKey: 'limitKey',
+  value: 'value',
+  sourceType: 'sourceType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationLimitScalarFieldEnum = (typeof OrganizationLimitScalarFieldEnum)[keyof typeof OrganizationLimitScalarFieldEnum]
+
+
+export const LimitAlertScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  limitKey: 'limitKey',
+  threshold: 'threshold',
+  sentAt: 'sentAt'
+} as const
+
+export type LimitAlertScalarFieldEnum = (typeof LimitAlertScalarFieldEnum)[keyof typeof LimitAlertScalarFieldEnum]
+
+
 export const OutboxEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -4280,6 +4541,9 @@ export type GlobalOmitConfig = {
   auditLog?: Prisma.AuditLogOmit
   entitlement?: Prisma.EntitlementOmit
   appAccess?: Prisma.AppAccessOmit
+  usageRecord?: Prisma.UsageRecordOmit
+  organizationLimit?: Prisma.OrganizationLimitOmit
+  limitAlert?: Prisma.LimitAlertOmit
   outboxEvent?: Prisma.OutboxEventOmit
   idempotencyKey?: Prisma.IdempotencyKeyOmit
   mailOutbox?: Prisma.MailOutboxOmit

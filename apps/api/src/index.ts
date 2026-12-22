@@ -8,6 +8,7 @@ import { registerCorePermissions } from "./permissions-registry.js";
 import { registerCoreRoleTemplates } from "./role-templates-registry.js";
 import { buildServer } from "./server.js";
 import { createMachineTokenVerifier, createTokenVerifier, remoteKeys } from "./tokens.js";
+import { parseStorageLimitBytes } from "./usage.js";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -52,6 +53,7 @@ const app = buildServer({
   domainVerificationSecret,
   notificationsUnsubscribeSecret,
   devTrustDomains: isDevTrustDomainsEnabled(process.env),
+  storageLimitBytes: parseStorageLimitBytes(process.env.CORE_STORAGE_LIMIT_BYTES),
   mailOutboxWorker: { wake: () => mailOutboxWorker?.wake() },
   logger: true,
 });

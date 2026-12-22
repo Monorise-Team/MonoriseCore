@@ -58,6 +58,7 @@ Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie 
 | `CORE_OUTBOX_PUBLISH_INTERVAL_MS`       | nie                 | Odstęp wysyłki zdarzeń outbox w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                                                        |
 | `CORE_MAIL_OUTBOX_INTERVAL_MS`          | nie                 | Odstęp pracy workera transakcyjnej kolejki poczty (`mail_outbox`) w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                    |
 | `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`  | nie                 | Odstęp sprzątania wygasłych kluczy `Idempotency-Key` w ms (domyślnie 1 godzina, `0` wyłącza).                                                                                                                                              |
+| `CORE_STORAGE_LIMIT_BYTES`              | nie                 | Domyślny limit miejsca na pliki jednej firmy w bajtach, wspólny dla wszystkich produktów (domyślnie `10737418240`, czyli 10 GB, ADR-0121).                                                                                                 |
 
 ## Logowanie i zmiana hasła (`apps/auth`)
 
@@ -194,6 +195,7 @@ Wszystkie automatyczne wiadomości e-mail produktów Monorise przechodzą przez 
 
 - **Stały katalog kategorii (`@core/contracts`, `NOTIFICATION_CATEGORIES`)**:
   - `security`, `account` — kanał `login`, obowiązkowe (`optional = false`, nie można ich wyłączyć, produkty nie mogą ich zlecać),
+  - `billing` („Limity i rozliczenia”, ADR-0121) — wysyła ją sam Core (nadawca „Monorise”) do Ownera i osób z `core.organization.manage` w zakresie całej firmy; tylko te osoby widzą ją w ustawieniach. Owner nie może jej wyłączyć, a jego e-mail nie ma linku wypisania,
   - `timotime.reminders` (produkt `timotime`) oraz `kivotasks.assignments` (produkt `kivotasks`) — kanał `notifications`, opcjonalne (`optional = true`, domyślnie włączone; brak wiersza w `notification_preferences` oznacza `enabled = true`).
 - **Tabele z RLS (`ENABLE` + `FORCE`)**:
   - `notifications` — historia powiadomień (`QUEUED | SENT | SKIPPED | FAILED`, opcjonalny `skipReason`: `PREFERENCE_OFF | NO_ACCESS`, złożony klucz unikalny `(organizationId, id)` dla klucza obcego z `mail_outbox`, bez `DELETE` dla `core_app`),
@@ -205,6 +207,21 @@ Wszystkie automatyczne wiadomości e-mail produktów Monorise przechodzą przez 
   - `GET /core/v1/notifications/unsubscribe/{token}` — publiczna strona HTML potwierdzenia wypisania otwierana z linku w stopce wiadomości (bez zmiany stanu na `GET`, żeby skanery linków nie wyłączały powiadomień); pokazuje nazwę kategorii i firmy oraz przycisk „Wyłącz powiadomienia” w formularzu wysyłającym `POST` na ten sam adres z `List-Unsubscribe=One-Click`. Nieprawidłowy, zmanipulowany albo nieaktywny link zwraca neutralną stronę HTML ze statusem `404` („Ten link jest nieaktualny.”). Wszystkie odpowiedzi HTML ustawiają restrykcyjne nagłówki (`Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`).
   - `POST /core/v1/notifications/unsubscribe/{token}` — publiczne jednoklikowe wypisanie (RFC 8058; przyjmuje `application/x-www-form-urlencoded` i `multipart/form-data` do 16 KiB oraz puste żądania; nieobsługiwany `Content-Type` daje `422`). Token to `base64url(payload)` + HMAC-SHA256 z `CORE_NOTIFICATIONS_UNSUBSCRIBE_SECRET` porównywany w stałym czasie (`timingSafeEqual`); błędny, zmanipulowany albo należący do nieaktywnego konta token zwraca `404`. Wyłącza kategorię na kanale `EMAIL` (bezpiecznie przy równoczesnych kliknięciach), zapisuje wpis audytu `notification.preference_changed` tylko przy zmianie i odpowiada HTML dla przeglądarki (`Accept: text/html`) albo JSON dla klientów jednoklikowych. Tokeny wypisania są cenzurowane w logach HTTP i komunikatach `mail_outbox.lastError`.
 - **Dostarczanie przez worker `mail_outbox`**: w chwili wysyłki worker ponownie sprawdza status firmy (`SUSPENDED`/`DELETED` → `SKIPPED`/`NO_ACCESS`), dostęp i preferencję odbiorcy (wyłączona kategoria zamyka zadanie jako `CANCELLED` i oznacza powiadomienie `SKIPPED` / `PREFERENCE_OFF` bez wysyłki), dołącza nagłówki `List-Unsubscribe` i `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, ponawia z tym samym backoffem, dzierżawą i limitem 8 prób co zaproszenia, oznaczając powiadomienie jako `SENT` (z `sentAt`) po sukcesie albo `FAILED` po ostatniej nieudanej próbie.
+
+## Limit miejsca na pliki firmy (ADR-0121)
+
+Firma ma jeden limit miejsca na pliki (`storage.bytes`) wspólny dla wszystkich produktów. Przykład: KivoTasks zgłasza 4 GB, HiraHR 3 GB, FynraFinance 1,2 GB, więc Acme wykorzystuje 8,2 z 10 GB.
+
+- **Raport produktu** (`PUT /core/v1/products/{productKey}/usage/{organizationId}`, zakres `core:usage.report`, tylko KivoTasks, HiraHR i FynraFinance): produkt podaje całą swoją sumę bajtów, Core odpowiada stanem firmy (`used`, `limit`, `state`: `OK`, `WARNING` od 80%, `EXCEEDED` od 100%). Raport można powtórzyć. Core przyjmuje go też po zakończeniu dostępu do produktu, bo pliki nadal zajmują miejsce.
+- **Podgląd** (`GET /core/v1/organization/usage`): suma, limit i podział na produkty dla Ownera i osób z `core.organization.manage` w zakresie całej firmy.
+- **Ostrzeżenia:** e-mail (kategoria `billing`) przy 80% i 100%, każdy próg najwyżej raz na 30 dni. Przeskok od razu ponad 100% wysyła jeden e-mail. Poniżej 75% licznik się zeruje. Firmy `SUSPENDED` i `DELETED` nie dostają e-maili.
+- **Tabele z RLS (`ENABLE` + `FORCE`):** `usage_records` (ostatni raport produktu, bez `DELETE` dla `core_app`), `organization_limits` (limit ustawiony jednej firmie) i `limit_alerts` (kiedy wysłano ostrzeżenie). Raporty jednej firmy idą po kolei pod blokadą doradczą.
+- **Zmiana limitu jednej firmy** (zespół Monorise, wpis `organization.limit.set` albo `organization.limit.reset` w dzienniku firmy):
+
+```bash
+pnpm limit:set   -- --organization acme.com --storage 50GB
+pnpm limit:reset -- --organization acme.com
+```
 
 ## Dostęp do aplikacji, migawka uprawnień dla produktów i zdarzenia (etap 3 dziedziny Core)
 

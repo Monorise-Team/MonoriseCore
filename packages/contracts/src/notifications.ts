@@ -26,7 +26,8 @@ export type NotificationSkipReason = z.infer<typeof NotificationSkipReason>;
 /**
  * Stały katalog kategorii powiadomień platformy Monorise (ADR-0048).
  * Kategorie kanału `login` (`security`, `account`) są obowiązkowe (nie można ich wyłączyć)
- * i produkty nie mogą ich zlecać. Kategorie produktów korzystają z kanału `notifications`
+ * i produkty nie mogą ich zlecać. `billing` (ADR-0121) wysyła Core do Ownera i osób zarządzających firmą;
+ * wyłączyć może ją każda z tych osób poza Ownerem. Kategorie produktów korzystają z kanału `notifications`
  * i są domyślnie włączone (brak wiersza w `notification_preferences` oznacza `enabled = true`).
  */
 export const NOTIFICATION_CATEGORIES = [
@@ -45,6 +46,14 @@ export const NOTIFICATION_CATEGORIES = [
     optional: false,
     name: "Konto i firma",
     description: "Zaproszenia do firmy oraz ważne informacje o stanie konta.",
+  },
+  {
+    key: "billing",
+    product: null,
+    channel: "notifications",
+    optional: true,
+    name: "Limity i rozliczenia",
+    description: "Ostrzeżenia, gdy firmie kończy się miejsce na pliki.",
   },
   {
     key: "timotime.reminders",
@@ -145,6 +154,7 @@ export type NotificationCategoryKey = NotificationCategoryDefinition["key"];
 export const NOTIFICATION_CATEGORY_KEYS = [
   "security",
   "account",
+  "billing",
   "timotime.reminders",
   "timotime.reports",
   "kivotasks.assignments",

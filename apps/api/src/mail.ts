@@ -301,7 +301,8 @@ export interface NotificationMailParams {
   title: string;
   body: string;
   actionUrl: string | null;
-  unsubscribeUrl: string;
+  /** `null`, gdy odbiorca nie może wyłączyć tej kategorii (Owner i `billing`, ADR-0121). */
+  unsubscribeUrl: string | null;
 }
 
 /**
@@ -323,20 +324,28 @@ export function notificationMail({
   const safeProduct = sanitizeHeaderLine(productName);
   const safeTitle = sanitizeHeaderLine(title);
   const subject = `[${safeProduct}] ${safeTitle}`;
-  const footerReason = `Otrzymujesz tę wiadomość, ponieważ masz włączone powiadomienia „${categoryName}” dla ${productName} w firmie ${organizationName}.`;
+  const footerReason = unsubscribeUrl
+    ? `Otrzymujesz tę wiadomość, ponieważ masz włączone powiadomienia „${categoryName}” dla ${productName} w firmie ${organizationName}.`
+    : `Otrzymujesz tę wiadomość jako Owner firmy ${organizationName}. Tych powiadomień nie można wyłączyć, bo dotyczą działania firmy.`;
 
   const textParts = [`${productName} (${organizationName})`, "", title, "", body];
   if (actionUrl) {
     textParts.push("", `Otwórz w ${productName}: ${actionUrl}`);
   }
-  textParts.push("", "---", footerReason, `Wyłącz powiadomienia z tej kategorii: ${unsubscribeUrl}`, "", "Monorise");
+  textParts.push("", "---", footerReason);
+  if (unsubscribeUrl) {
+    textParts.push(`Wyłącz powiadomienia z tej kategorii: ${unsubscribeUrl}`);
+  }
+  textParts.push("", "Monorise");
 
   const escapedProduct = escapeHtml(productName);
   const escapedOrg = escapeHtml(organizationName);
   const escapedTitle = escapeHtml(title);
   const escapedBody = escapeHtml(body).replace(/\r?\n/g, "<br>");
   const escapedReason = escapeHtml(footerReason);
-  const escapedUnsubscribeUrl = escapeHtml(unsubscribeUrl);
+  const unsubscribeBlock = unsubscribeUrl
+    ? `<p style="margin:0;font-size:12px;color:#6b7280"><a href="${escapeHtml(unsubscribeUrl)}" style="color:#4b5563">Wyłącz powiadomienia z tej kategorii</a></p>`
+    : "";
 
   const actionBlock = actionUrl
     ? `<p style="margin:24px 0"><a href="${escapeHtml(actionUrl)}" style="display:inline-block;padding:10px 18px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:600">Otwórz w ${escapedProduct}</a></p>`
@@ -350,7 +359,7 @@ export function notificationMail({
     actionBlock,
     `<hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0 16px">`,
     `<p style="margin:0 0 8px;font-size:12px;color:#6b7280">${escapedReason}</p>`,
-    `<p style="margin:0;font-size:12px;color:#6b7280"><a href="${escapedUnsubscribeUrl}" style="color:#4b5563">Wyłącz powiadomienia z tej kategorii</a></p>`,
+    unsubscribeBlock,
     `</div>`,
   ].join("");
 
@@ -359,9 +368,13 @@ export function notificationMail({
     subject,
     text: textParts.join("\n"),
     html,
-    headers: {
-      "List-Unsubscribe": `<${unsubscribeUrl}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
+    ...(unsubscribeUrl
+      ? {
+          headers: {
+            "List-Unsubscribe": `<${unsubscribeUrl}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
+        }
+      : {}),
   };
 }

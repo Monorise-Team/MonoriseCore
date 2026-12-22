@@ -1929,7 +1929,7 @@
         ],
         "operationId": "listMyNotificationPreferences",
         "summary": "Lista ustawień powiadomień zalogowanego użytkownika",
-        "description": "Zwraca kategorie powiadomień kanału logowania (zawsze włączone, bez możliwości wyłączenia) oraz kategorie produktów, do których bieżąca firma ma aktywny `Entitlement`, wraz z bieżącym stanem `enabled` dla konta (brak zapisu oznacza `enabled = true`).",
+        "description": "Zwraca kategorie powiadomień kanału logowania (zawsze włączone, bez możliwości wyłączenia), kategorię `billing` tylko dla Ownera (bez możliwości wyłączenia) i osób z `core.organization.manage` oraz kategorie produktów, do których bieżąca firma ma aktywny `Entitlement`, wraz z bieżącym stanem `enabled` dla konta (brak zapisu oznacza `enabled = true`).",
         "security": [
           {
             "bearerAuth": []
@@ -3213,6 +3213,63 @@
           },
           "422": {
             "description": "Błędne dane wejściowe (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Wewnętrzny błąd serwera (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/organization/usage": {
+      "get": {
+        "tags": [
+          "Organization"
+        ],
+        "operationId": "getOrganizationUsage",
+        "summary": "Pobierz zużycie zasobów firmy i limity",
+        "description": "Zwraca zużycie każdego zasobu z limitem na firmę (dziś `storage.bytes`, miejsce na pliki wspólne dla wszystkich produktów, ADR-0121): sumę, limit, stan (`OK`, `WARNING` od 80%, `EXCEEDED` od 100%) i podział na produkty z datą ostatniego raportu. Wymaga uprawnienia `core.organization.manage` w zakresie całej firmy albo roli Ownera.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Zużycie i limity zasobów firmy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationUsageListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Brak albo nieważny token dostępu albo wyłączone konto (UNAUTHENTICATED, ACCOUNT_DEACTIVATED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Brak uprawnień (PERMISSION_DENIED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5359,6 +5416,118 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RegisterRoleTemplatesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Brak albo nieważny token dostępu albo wyłączone konto (UNAUTHENTICATED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Brak uprawnień (PERMISSION_DENIED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nie znaleziono zasobu (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Błędne dane wejściowe (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Wewnętrzny błąd serwera (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/products/{productKey}/usage/{organizationId}": {
+      "put": {
+        "tags": [
+          "Organization"
+        ],
+        "operationId": "reportProductUsage",
+        "summary": "Raport zużycia zasobu firmy z produktu",
+        "description": "Endpoint maszynowy dla serwerów produktów z plikami (token OAuth 2.1 `client_credentials` z zakresem `core:usage.report`, ADR-0121). Klient musi należeć do produktu `productKey` (`403`), a firma musi mieć teraz albo wcześniej dostęp do tego produktu (`403`). Produkt podaje całą bieżącą sumę (nie przyrost), więc raport można bezpiecznie powtórzyć. Odpowiedź to stan całej firmy: suma ostatnich raportów wszystkich produktów, limit i `state` (`OK`, `WARNING` od 80%, `EXCEEDED` od 100%). Po przekroczeniu progu Core wysyła e-mail do Ownera i osób z `core.organization.manage`, każdy próg najwyżej raz na 30 dni; licznik zeruje się poniżej 75%.",
+        "security": [
+          {
+            "productOAuth": [
+              "core:usage.report"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "productKey",
+            "in": "path",
+            "required": true,
+            "description": "Klucz produktu zgodny z prefiksem kluczy uprawnień (np. `timotime`).",
+            "schema": {
+              "$ref": "#/components/schemas/ProductKey"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "description": "Identyfikator firmy (UUID v7).",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Zasób i cała suma zużycia firmy w tym produkcie.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportUsage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stan zasobu całej firmy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageStatusResponse"
                 }
               }
             }
@@ -8960,6 +9129,7 @@
         "enum": [
           "security",
           "account",
+          "billing",
           "timotime.reminders",
           "timotime.reports",
           "kivotasks.assignments",
@@ -9465,6 +9635,97 @@
           "OFFBOARDING",
           "DELETED"
         ]
+      },
+      "OrganizationUsageList": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "limitKey": {
+              "type": "string",
+              "enum": [
+                "storage.bytes"
+              ]
+            },
+            "used": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "WARNING",
+                "EXCEEDED"
+              ]
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "product": {
+                    "$ref": "#/components/schemas/ProductKey"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "used": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "measuredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "product",
+                  "name",
+                  "used",
+                  "measuredAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "limitKey",
+            "used",
+            "limit",
+            "state",
+            "products"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "OrganizationUsageListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OrganizationUsageList"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ApiMeta"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "error"
+        ],
+        "additionalProperties": false
       },
       "Permission": {
         "type": "object",
@@ -10141,6 +10402,27 @@
           "archived",
           "restored",
           "unchanged"
+        ],
+        "additionalProperties": false
+      },
+      "ReportUsage": {
+        "type": "object",
+        "properties": {
+          "limitKey": {
+            "type": "string",
+            "enum": [
+              "storage.bytes"
+            ]
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "limitKey",
+          "used"
         ],
         "additionalProperties": false
       },
@@ -10865,6 +11147,62 @@
             "$ref": "#/components/schemas/UnitStatus"
           }
         },
+        "additionalProperties": false
+      },
+      "UsageStatus": {
+        "type": "object",
+        "properties": {
+          "limitKey": {
+            "type": "string",
+            "enum": [
+              "storage.bytes"
+            ]
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "WARNING",
+              "EXCEEDED"
+            ]
+          }
+        },
+        "required": [
+          "limitKey",
+          "used",
+          "limit",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "UsageStatusResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UsageStatus"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ApiMeta"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "error"
+        ],
         "additionalProperties": false
       },
       "VerifyOrganizationDomain": {

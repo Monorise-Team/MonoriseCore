@@ -52,6 +52,7 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   ProductKey,
   PutUnitMember,
+  ReportUsage,
   RESOURCE_ROLES_WRITE_SCOPE,
   SetOrganizationMfaRequirement,
   TransferOrganizationOwner,
@@ -61,6 +62,7 @@ import {
   UpdateOrganization,
   UpdateRole,
   UpdateUnit,
+  USAGE_REPORT_SCOPE,
   VerifyOrganizationDomain,
   workScheduleEquals,
   type ApiErrorBody,
@@ -193,6 +195,13 @@ import { ManifestValidationError, registerPermissions } from "./permissions-regi
 import { registerRoleTemplates } from "./role-templates-registry.js";
 import { ROUTES, toFastifyPath, type RouteDefinition } from "./routes.js";
 import type { MachineTokenVerifier, TokenVerifier } from "./tokens.js";
+import {
+  DEFAULT_STORAGE_LIMIT_BYTES,
+  getOrganizationUsage,
+  reportProductUsage,
+  UsageError,
+  type UsageLimits,
+} from "./usage.js";
 
 class ApiFailure extends Error {
   constructor(
@@ -216,6 +225,8 @@ export interface ServerOptions {
   notificationsUnsubscribeSecret?: string | undefined;
   /** Tylko lokalnie: czy zezwolić na `trustLocally: true` w weryfikacji domeny (`CORE_DEV_TRUST_DOMAINS=1`). */
   devTrustDomains?: boolean | undefined;
+  /** Domyślny limit miejsca na pliki firmy w bajtach (`CORE_STORAGE_LIMIT_BYTES`, ADR-0121). */
+  storageLimitBytes?: number | undefined;
   /** Nadpisanie funkcji odpytywania DNS TXT (np. w testach). */
   resolveTxt?: ResolveTxtFn | undefined;
   /** Opcjonalny worker kolejki poczty budzony po zatwierdzeniu tworzenia lub ponowienia zaproszenia. */
@@ -1081,6 +1092,7 @@ export function buildServer({
   domainVerificationSecret = process.env.CORE_DOMAIN_VERIFICATION_SECRET,
   notificationsUnsubscribeSecret,
   devTrustDomains = false,
+  storageLimitBytes = DEFAULT_STORAGE_LIMIT_BYTES,
   resolveTxt,
   mailOutboxWorker,
   now: customNow,
@@ -1093,6 +1105,7 @@ export function buildServer({
     genReqId: () => `req_${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`,
   });
   const openApiDocument = buildOpenApiDocument();
+  const usageLimits: UsageLimits = { "storage.bytes": storageLimitBytes };
   const domainOptions: DomainServiceOptions = {
     domainVerificationSecret: domainVerificationSecret?.trim() || undefined,
     devTrustDomains,
@@ -1164,15 +1177,17 @@ export function buildServer({
                 ? new ApiFailure(error.status, error.code, error.message, error.details)
                 : error instanceof CalendarError
                   ? new ApiFailure(error.status, error.code, error.message, error.details)
-                  : error instanceof PermissionError
-                    ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
-                    : statusCode === 404
-                      ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
-                      : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
-                        ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
-                        : statusCode === 400
-                          ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
-                          : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
+                  : error instanceof UsageError
+                    ? new ApiFailure(error.status, error.code, error.message)
+                    : error instanceof PermissionError
+                      ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
+                      : statusCode === 404
+                        ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
+                        : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
+                          ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
+                          : statusCode === 400
+                            ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
+                            : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
     if (failure.status >= 500) request.log.error({ err: error }, "błąd Core API");
     const body: ApiResponse<null> = {
       data: null,
@@ -1528,6 +1543,20 @@ export function buildServer({
         getOrganizationCalendar(tx, who.organizationId, query.year),
       );
       return send(request, calendar);
+    },
+  });
+
+  app.route({
+    method: ROUTES.getOrganizationUsage.method,
+    url: toFastifyPath(ROUTES.getOrganizationUsage.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const usage = await withOrganization(db, who.organizationId, async (tx) => {
+        const snapshot = await loadPermissionSnapshot(tx, who);
+        assertCorePermission(snapshot, CORE_PERMISSIONS.keys["organization.manage"], {});
+        return getOrganizationUsage(tx, who.organizationId, usageLimits);
+      });
+      return send(request, usage);
     },
   });
 
@@ -3264,6 +3293,33 @@ export function buildServer({
         }
         throw error;
       }
+    },
+  });
+
+  app.route({
+    method: ROUTES.reportProductUsage.method,
+    url: toFastifyPath(ROUTES.reportProductUsage.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, USAGE_REPORT_SCOPE);
+      const params = parseInput(OrganizationProductParams, request.params);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może zgłaszać zużycia wskazanego produktu",
+      );
+      const body = parseInput(ReportUsage, request.body);
+      const { status, mailQueued } = await withOrganization(db, params.organizationId, (tx) =>
+        reportProductUsage(tx, {
+          organizationId: params.organizationId,
+          productId: product.id,
+          limitKey: body.limitKey,
+          used: body.used,
+          defaults: usageLimits,
+          now: getNow(),
+        }),
+      );
+      if (mailQueued) mailOutboxWorker?.wake();
+      return send(request, status);
     },
   });
 

@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   API_PREFIX,
+  canManageOrganizationSnapshot,
+  CORE_PERMISSIONS,
   getNotificationCategory,
   hasUnsafeUrlChars,
   NOTIFICATION_CATEGORIES,
@@ -13,6 +15,7 @@ import {
 } from "@core/contracts";
 import { uuidv7, withOrganization, type PrismaClient, type Tx } from "@core/db";
 import { z } from "zod";
+import { loadPermissionSnapshot } from "./authorization.js";
 import { escapeHtml } from "./mail.js";
 import { insertPendingMailJob } from "./mail-queue.js";
 
@@ -382,6 +385,143 @@ export async function checkRecipientProductAccess(
   return { hasAccess: activeAccess !== null, email: activeAccess !== null ? account.email : null };
 }
 
+/** Nadawca powiadomień wysyłanych przez sam Core (kategoria bez produktu, np. `billing` z ADR-0121). */
+export const PLATFORM_SENDER = "core";
+const PLATFORM_SENDER_NAME = "Monorise";
+
+const COMPANY_MANAGER_SELECT = {
+  id: true,
+  organizationId: true,
+  email: true,
+  status: true,
+  authzRevision: true,
+  employee: { select: { status: true } },
+  organization: { select: { ownerAccountId: true } },
+} as const;
+
+/**
+ * Czy konto dostaje powiadomienia Core o firmie: Owner albo osoba z `core.organization.manage` w zakresie całej firmy,
+ * czyli te same osoby, które zmieniają dane firmy i jej domeny.
+ */
+async function companyManager(
+  tx: Tx,
+  accountId: string,
+  now?: Date,
+): Promise<{ isManager: boolean; isOwner: boolean; email: string | null }> {
+  const account = await tx.account.findUnique({ where: { id: accountId }, select: COMPANY_MANAGER_SELECT });
+  if (!account || account.status !== "ACTIVE" || account.employee.status !== "ACTIVE") {
+    return { isManager: false, isOwner: false, email: null };
+  }
+  const isOwner = account.organization.ownerAccountId === account.id;
+  const isManager =
+    isOwner ||
+    canManageOrganizationSnapshot(
+      await loadPermissionSnapshot(tx, {
+        accountId: account.id,
+        organizationId: account.organizationId,
+        isOwner,
+        authzRevision: account.authzRevision,
+      }),
+      now,
+    );
+  return { isManager, isOwner, email: isManager ? account.email : null };
+}
+
+/** Konta, które dostają powiadomienia Core o firmie, w stałej kolejności. */
+export async function listCompanyManagerAccountIds(tx: Tx, organizationId: string, now: Date): Promise<string[]> {
+  const candidates = await tx.account.findMany({
+    where: {
+      organizationId,
+      status: "ACTIVE",
+      OR: [
+        { ownedOrganization: { isNot: null } },
+        {
+          roleAssignments: {
+            some: {
+              scopeType: "ORGANIZATION",
+              role: {
+                archivedAt: null,
+                permissions: { some: { permission: { key: CORE_PERMISSIONS.keys["organization.manage"] } } },
+              },
+            },
+          },
+        },
+      ],
+    },
+    select: { id: true },
+    orderBy: { id: "asc" },
+  });
+  const managers: string[] = [];
+  for (const { id } of candidates) {
+    if ((await companyManager(tx, id, now)).isManager) managers.push(id);
+  }
+  return managers;
+}
+
+/** Zleca powiadomienie wysyłane przez sam Core, z tą samą kolejką i preferencjami co powiadomienia produktów. */
+export async function createPlatformNotification(
+  tx: Tx,
+  input: Omit<CreateNotificationInput, "productId" | "productKey">,
+): Promise<CreateNotificationOutcome> {
+  const { isManager } = await companyManager(tx, input.recipientAccountId, input.now);
+  return storeNotification(tx, input, PLATFORM_SENDER, isManager);
+}
+
+export interface NotificationDelivery {
+  senderName: string;
+  /** Adres odbiorcy albo `null`, gdy w chwili wysyłki nie ma on już dostępu. */
+  email: string | null;
+  /** `false`, gdy odbiorca nie może wyłączyć tej kategorii: e-mail nie ma wtedy linku wypisania. */
+  canUnsubscribe: boolean;
+}
+
+/** Sprawdza w chwili wysyłki, kto jest nadawcą i czy odbiorca nadal może dostać wiadomość; `null` = nieznany nadawca. */
+export async function resolveNotificationDelivery(
+  tx: Tx,
+  notification: { organizationId: string; product: string; category: string; recipientAccountId: string },
+  now: Date,
+): Promise<NotificationDelivery | null> {
+  const { recipientAccountId } = notification;
+  if (notification.product === PLATFORM_SENDER) {
+    const recipient = await companyManager(tx, recipientAccountId, now);
+    return {
+      senderName: PLATFORM_SENDER_NAME,
+      email: recipient.email,
+      canUnsubscribe: !isLockedForOwner(notification.category, recipient.isOwner),
+    };
+  }
+  const product = await tx.product.findUnique({
+    where: { key: notification.product },
+    select: { id: true, name: true },
+  });
+  if (!product) return null;
+  const activeEntitlement = await tx.entitlement.findFirst({
+    where: {
+      productId: product.id,
+      status: "ACTIVE",
+      startsAt: { lte: now },
+      OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+    },
+    select: { id: true },
+  });
+  const access = activeEntitlement ? await checkRecipientProductAccess(tx, recipientAccountId, product.id) : null;
+  return { senderName: product.name, email: access?.email ?? null, canUnsubscribe: true };
+}
+
+/** Owner nie wyłączy powiadomień o limitach, bo dotyczą działania całej firmy (ADR-0121). */
+function isLockedForOwner(category: string, isOwner: boolean): boolean {
+  return isOwner && category === "billing";
+}
+
+async function isCategoryLockedForAccount(tx: Tx, accountId: string, category: string): Promise<boolean> {
+  if (!isLockedForOwner(category, true)) return false;
+  const account = await tx.account.findUnique({
+    where: { id: accountId },
+    select: { id: true, organization: { select: { ownerAccountId: true } } },
+  });
+  return account !== null && account.organization.ownerAccountId === account.id;
+}
+
 /** Zwraca, czy odbiorca ma włączoną kategorię na kanale `EMAIL` (brak wiersza oznacza włączoną). */
 export async function isEmailPreferenceEnabled(
   tx: Tx,
@@ -389,6 +529,8 @@ export async function isEmailPreferenceEnabled(
   accountId: string,
   category: string,
 ): Promise<boolean> {
+  // Osoba mogła wyłączyć kategorię, zanim została Ownerem
+  if (await isCategoryLockedForAccount(tx, accountId, category)) return true;
   const pref = await tx.notificationPreference.findUnique({
     where: {
       organizationId_accountId_category_channel: {
@@ -413,8 +555,7 @@ export async function isEmailPreferenceEnabled(
  *    w jednej transakcji.
  */
 export async function createNotification(tx: Tx, input: CreateNotificationInput): Promise<CreateNotificationOutcome> {
-  const explicitNow = input.now;
-  const now = explicitNow ?? new Date();
+  const now = input.now ?? new Date();
 
   const organization = await tx.organization.findUnique({
     where: { id: input.organizationId },
@@ -440,68 +581,44 @@ export async function createNotification(tx: Tx, input: CreateNotificationInput)
     throw new NotificationError(403, "PERMISSION_DENIED", "Firma nie ma aktywnego dostępu do tego produktu");
   }
 
-  const notificationId = uuidv7(now.getTime());
   const access = await checkRecipientProductAccess(tx, input.recipientAccountId, input.productId);
-  if (!access.hasAccess) {
-    await tx.notification.create({
-      data: {
-        id: notificationId,
-        organizationId: input.organizationId,
-        product: input.productKey,
-        category: input.category,
-        recipientAccountId: input.recipientAccountId,
-        title: input.title,
-        body: input.body,
-        actionUrl: input.actionUrl,
-        status: "SKIPPED",
-        skipReason: "NO_ACCESS",
-        ...(explicitNow !== undefined ? { createdAt: explicitNow } : {}),
-      },
-    });
-    return {
-      result: { id: notificationId, status: "SKIPPED", skipReason: "NO_ACCESS" },
-      queued: false,
-    };
-  }
+  return storeNotification(tx, input, input.productKey, access.hasAccess);
+}
 
-  const enabled = await isEmailPreferenceEnabled(tx, input.organizationId, input.recipientAccountId, input.category);
-  if (!enabled) {
-    await tx.notification.create({
-      data: {
-        id: notificationId,
-        organizationId: input.organizationId,
-        product: input.productKey,
-        category: input.category,
-        recipientAccountId: input.recipientAccountId,
-        title: input.title,
-        body: input.body,
-        actionUrl: input.actionUrl,
-        status: "SKIPPED",
-        skipReason: "PREFERENCE_OFF",
-        ...(explicitNow !== undefined ? { createdAt: explicitNow } : {}),
-      },
-    });
-    return {
-      result: { id: notificationId, status: "SKIPPED", skipReason: "PREFERENCE_OFF" },
-      queued: false,
-    };
-  }
+/** Zapisuje powiadomienie i zadanie w kolejce poczty albo samo powiadomienie `SKIPPED`, gdy nie wolno go wysłać. */
+async function storeNotification(
+  tx: Tx,
+  input: Omit<CreateNotificationInput, "productId" | "productKey">,
+  sender: string,
+  hasAccess: boolean,
+): Promise<CreateNotificationOutcome> {
+  const explicitNow = input.now;
+  const now = explicitNow ?? new Date();
+  const notificationId = uuidv7(now.getTime());
+  const skipReason = !hasAccess
+    ? ("NO_ACCESS" as const)
+    : (await isEmailPreferenceEnabled(tx, input.organizationId, input.recipientAccountId, input.category))
+      ? null
+      : ("PREFERENCE_OFF" as const);
+  const status = skipReason === null ? ("QUEUED" as const) : ("SKIPPED" as const);
 
   await tx.notification.create({
     data: {
       id: notificationId,
       organizationId: input.organizationId,
-      product: input.productKey,
+      product: sender,
       category: input.category,
       recipientAccountId: input.recipientAccountId,
       title: input.title,
       body: input.body,
       actionUrl: input.actionUrl,
-      status: "QUEUED",
-      skipReason: null,
+      status,
+      skipReason,
       ...(explicitNow !== undefined ? { createdAt: explicitNow } : {}),
     },
   });
+  const result = { id: notificationId, status, skipReason };
+  if (skipReason !== null) return { result, queued: false };
 
   const mailJob =
     explicitNow !== undefined
@@ -526,17 +643,13 @@ export async function createNotification(tx: Tx, input: CreateNotificationInput)
           notificationId,
         });
 
-  return {
-    result: { id: notificationId, status: "QUEUED", skipReason: null },
-    queued: true,
-    mailJobId: mailJob.id,
-  };
+  return { result, queued: true, mailJobId: mailJob.id };
 }
 
 /**
  * Zwraca listę kategorii powiadomień dla zalogowanego konta w bieżącej firmie:
- * kategorie kanału `login` (zawsze włączone, nieopcjonalne) oraz kategorie produktów,
- * do których firma ma aktywny `Entitlement` (domyślnie włączone przy braku wiersza).
+ * kategorie kanału `login` (zawsze włączone, nieopcjonalne), kategorie Core o firmie tylko dla osób, które je dostają,
+ * oraz kategorie produktów, do których firma ma aktywny `Entitlement` (domyślnie włączone przy braku wiersza).
  */
 export async function listNotificationPreferencesForAccount(
   tx: Tx,
@@ -564,9 +677,23 @@ export async function listNotificationPreferencesForAccount(
   const activeProducts = new Set(activeEntitlements.map((entitlement) => entitlement.product.key));
   const enabledByCategory = new Map(preferences.map((pref) => [pref.category, pref.enabled]));
 
+  const manager = await companyManager(tx, input.accountId, input.now);
+
   const items: NotificationPreference[] = [];
   for (const category of NOTIFICATION_CATEGORIES) {
-    if (category.product === null) {
+    if (category.product === null && category.optional) {
+      if (!manager.isManager) continue;
+      const locked = isLockedForOwner(category.key, manager.isOwner);
+      items.push({
+        category: category.key,
+        product: null,
+        channel: category.channel,
+        optional: !locked,
+        name: category.name,
+        description: category.description,
+        enabled: locked || (enabledByCategory.get(category.key) ?? true),
+      });
+    } else if (category.product === null) {
       items.push({
         category: category.key,
         product: null,
@@ -630,7 +757,7 @@ export async function updateNotificationPreferenceForAccount(
       { field: "category", message: "Nieznana kategoria powiadomień" },
     ]);
   }
-  if (!categoryDef.optional) {
+  if (!categoryDef.optional || (await isCategoryLockedForAccount(tx, input.accountId, categoryDef.key))) {
     throw new NotificationError(422, "VALIDATION_FAILED", "Tej kategorii powiadomień nie można wyłączyć", [
       { field: "category", message: "Tej kategorii powiadomień nie można zmienić" },
     ]);
@@ -782,7 +909,11 @@ export async function inspectUnsubscribeToken(
         organization: { select: { name: true } },
       },
     });
-    if (!account || account.status !== "ACTIVE") {
+    if (
+      !account ||
+      account.status !== "ACTIVE" ||
+      (await isCategoryLockedForAccount(tx, account.id, payload.category))
+    ) {
       throw new NotificationError(404, "NOT_FOUND", "Nieprawidłowy link wypisania z powiadomień");
     }
     return account.organization.name;
@@ -824,7 +955,11 @@ export async function unsubscribeNotificationByToken(
       where: { id: payload.accountId },
       select: { id: true, status: true },
     });
-    if (!account || account.status !== "ACTIVE") {
+    if (
+      !account ||
+      account.status !== "ACTIVE" ||
+      (await isCategoryLockedForAccount(tx, account.id, payload.category))
+    ) {
       throw new NotificationError(404, "NOT_FOUND", "Nieprawidłowy link wypisania z powiadomień");
     }
 

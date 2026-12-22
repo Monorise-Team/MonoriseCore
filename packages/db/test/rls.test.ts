@@ -2829,4 +2829,53 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
       ).rejects.toThrow(/organizations_defaultWorkSchedule_valid|check constraint|violates/i);
     }
   });
+
+  it("zużycie, limit i ostrzeżenia firmy widzi i zapisuje tylko ta firma, a raportu zużycia nie da się usunąć (ADR-0121)", async () => {
+    const productId = uuidv7();
+    await ownerDb.product.create({ data: { id: productId, key: `pliki${productId.slice(-6)}`, name: "Pliki" } });
+    const rows = (organizationId: string) => {
+      const base = { id: uuidv7(), organizationId, limitKey: "storage.bytes" };
+      return {
+        usage: { ...base, productId, used: 5n, measuredAt: new Date() },
+        limit: { ...base, value: 10n },
+        alert: { ...base, threshold: 80, sentAt: new Date() },
+      };
+    };
+    try {
+      const own = rows(acme.id);
+      await withOrganization(db, acme.id, async (tx) => {
+        await tx.usageRecord.create({ data: own.usage });
+        await tx.organizationLimit.create({ data: own.limit });
+        await tx.limitAlert.create({ data: own.alert });
+      });
+      const seen = await withOrganization(db, globex.id, async (tx) => [
+        await tx.usageRecord.count(),
+        await tx.organizationLimit.count(),
+        await tx.limitAlert.count(),
+      ]);
+      expect(seen).toEqual([0, 0, 0]);
+      const outside = await Promise.all([
+        db.usageRecord.count({ where: { organizationId: acme.id } }),
+        db.organizationLimit.count({ where: { organizationId: acme.id } }),
+        db.limitAlert.count({ where: { organizationId: acme.id } }),
+      ]);
+      expect(outside).toEqual([0, 0, 0]);
+
+      const foreign = rows(globex.id);
+      const write = (run: Parameters<typeof withOrganization>[2]) => withOrganization(db, acme.id, run);
+      await expect(write((tx) => tx.usageRecord.create({ data: foreign.usage }))).rejects.toThrow(/row-level security/);
+      await expect(write((tx) => tx.organizationLimit.create({ data: foreign.limit }))).rejects.toThrow(
+        /row-level security/,
+      );
+      await expect(write((tx) => tx.limitAlert.create({ data: foreign.alert }))).rejects.toThrow(/row-level security/);
+      await expect(write((tx) => tx.usageRecord.deleteMany({}))).rejects.toThrow(/permission denied/);
+    } finally {
+      await withOrganization(ownerDb, acme.id, async (tx) => {
+        await tx.usageRecord.deleteMany({});
+        await tx.organizationLimit.deleteMany({});
+        await tx.limitAlert.deleteMany({});
+      });
+      await ownerDb.product.delete({ where: { id: productId } });
+    }
+  });
 });

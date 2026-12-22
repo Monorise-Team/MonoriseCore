@@ -81,6 +81,9 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   Entitlement: 'Entitlement',
   AppAccess: 'AppAccess',
+  UsageRecord: 'UsageRecord',
+  OrganizationLimit: 'OrganizationLimit',
+  LimitAlert: 'LimitAlert',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -596,6 +599,42 @@ export const AppAccessScalarFieldEnum = {
 } as const
 
 export type AppAccessScalarFieldEnum = (typeof AppAccessScalarFieldEnum)[keyof typeof AppAccessScalarFieldEnum]
+
+
+export const UsageRecordScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  limitKey: 'limitKey',
+  used: 'used',
+  measuredAt: 'measuredAt'
+} as const
+
+export type UsageRecordScalarFieldEnum = (typeof UsageRecordScalarFieldEnum)[keyof typeof UsageRecordScalarFieldEnum]
+
+
+export const OrganizationLimitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  limitKey: 'limitKey',
+  value: 'value',
+  sourceType: 'sourceType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationLimitScalarFieldEnum = (typeof OrganizationLimitScalarFieldEnum)[keyof typeof OrganizationLimitScalarFieldEnum]
+
+
+export const LimitAlertScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  limitKey: 'limitKey',
+  threshold: 'threshold',
+  sentAt: 'sentAt'
+} as const
+
+export type LimitAlertScalarFieldEnum = (typeof LimitAlertScalarFieldEnum)[keyof typeof LimitAlertScalarFieldEnum]
 
 
 export const OutboxEventScalarFieldEnum = {

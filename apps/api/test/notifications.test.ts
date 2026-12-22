@@ -682,14 +682,18 @@ describe("Moduł powiadomień Core (MonoriseCore#86, ADR-0048)", () => {
       { category: "timotime.reports", enabled: true, optional: true },
     ]);
 
-    // Globex bez produktów widzi wyłącznie kategorie kanału logowania
+    // Globex bez produktów: Owner widzi kategorie kanału logowania i powiadomienia o limitach firmy
     const globexList = await app.inject({
       method: "GET",
       url: "/core/v1/me/notification-preferences",
       headers: { authorization: `Bearer ${globexBearer}` },
     });
     expect(globexList.statusCode).toBe(200);
-    expect(globexList.json().data.map((p: { category: string }) => p.category)).toEqual(["security", "account"]);
+    expect(globexList.json().data.map((p: { category: string }) => p.category)).toEqual([
+      "security",
+      "account",
+      "billing",
+    ]);
 
     // 2. PUT dla security, account oraz nieznanej kategorii -> 422
     for (const bad of ["security", "account", "nonexistent.cat"]) {

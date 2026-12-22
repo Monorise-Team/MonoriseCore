@@ -19,12 +19,12 @@ import {
 import { invitationMail, notificationMail, sendMail, sendNotificationMail, type MailSender } from "./mail.js";
 import {
   buildUnsubscribeUrl,
-  checkRecipientProductAccess,
   createUnsubscribeToken,
   isEmailPreferenceEnabled,
   isOrganizationBlockedForNotifications,
   lockNotification,
   redactUnsubscribeUrlTokens,
+  resolveNotificationDelivery,
   resolveNotificationsUnsubscribeSecret,
 } from "./notifications.js";
 
@@ -418,6 +418,7 @@ type PreparedDelivery =
       productName: string;
       category: NotificationCategoryKey;
       categoryName: string;
+      canUnsubscribe: boolean;
       title: string;
       body: string;
       actionUrl: string | null;
@@ -558,29 +559,17 @@ export async function deliverMailJob(
         }
 
         const categoryDef = getNotificationCategory(notification.category);
-        const product = await tx.product.findUnique({
-          where: { key: notification.product },
-          select: { id: true, key: true, name: true },
-        });
-        if (!categoryDef || !product) {
+        const delivery = await resolveNotificationDelivery(
+          tx,
+          { ...notification, organizationId: job.organizationId },
+          effectiveNow,
+        );
+        if (!categoryDef || !delivery) {
           const cancelled = await cancelJobFenced(tx, job, explicitNow);
           return cancelled === 0 ? { action: "skip" } : { action: "cancelled" };
         }
 
-        const activeEntitlement = await tx.entitlement.findFirst({
-          where: {
-            productId: product.id,
-            status: "ACTIVE",
-            startsAt: { lte: effectiveNow },
-            OR: [{ endsAt: null }, { endsAt: { gt: effectiveNow } }],
-          },
-          select: { id: true },
-        });
-        const access = activeEntitlement
-          ? await checkRecipientProductAccess(tx, notification.recipientAccountId, product.id)
-          : { hasAccess: false, email: null };
-
-        if (!access.hasAccess || !access.email) {
+        if (!delivery.email) {
           const cancelled = await cancelJobFenced(tx, job, explicitNow);
           if (cancelled === 0) return { action: "skip" };
           await tx.notification.updateMany({
@@ -626,11 +615,12 @@ export async function deliverMailJob(
 
         return {
           action: "send_notification",
-          to: access.email,
+          to: delivery.email,
           organizationId: job.organizationId,
           accountId: notification.recipientAccountId,
           organizationName: notification.organization.name,
-          productName: product.name,
+          productName: delivery.senderName,
+          canUnsubscribe: delivery.canUnsubscribe,
           category: categoryDef.key,
           categoryName: categoryDef.name,
           title: notification.title,
@@ -666,16 +656,19 @@ export async function deliverMailJob(
         }),
       );
     } else {
-      const unsubscribeSecret = options.notificationsUnsubscribeSecret ?? resolveNotificationsUnsubscribeSecret();
-      const unsubscribeToken = createUnsubscribeToken(
-        {
-          organizationId: prepared.organizationId,
-          accountId: prepared.accountId,
-          category: prepared.category,
-        },
-        unsubscribeSecret,
-      );
-      const unsubscribeUrl = buildUnsubscribeUrl(unsubscribeToken, options.apiUrl);
+      let unsubscribeUrl: string | null = null;
+      if (prepared.canUnsubscribe) {
+        const unsubscribeSecret = options.notificationsUnsubscribeSecret ?? resolveNotificationsUnsubscribeSecret();
+        const unsubscribeToken = createUnsubscribeToken(
+          {
+            organizationId: prepared.organizationId,
+            accountId: prepared.accountId,
+            category: prepared.category,
+          },
+          unsubscribeSecret,
+        );
+        unsubscribeUrl = buildUnsubscribeUrl(unsubscribeToken, options.apiUrl);
+      }
       const notificationsMailer = options.notificationsMailer ?? sendNotificationMail;
       await notificationsMailer(
         notificationMail({

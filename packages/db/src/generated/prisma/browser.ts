@@ -181,6 +181,21 @@ export type Entitlement = Prisma.EntitlementModel
  */
 export type AppAccess = Prisma.AppAccessModel
 /**
+ * Model UsageRecord
+ * Ostatni raport produktu o zużyciu zasobu (np. suma plików firmy). Suma produktów to zużycie firmy.
+ */
+export type UsageRecord = Prisma.UsageRecordModel
+/**
+ * Model OrganizationLimit
+ * Limit ustawiony jednej firmie poleceniem `limit:set`. Brak wiersza oznacza limit domyślny z konfiguracji Core.
+ */
+export type OrganizationLimit = Prisma.OrganizationLimitModel
+/**
+ * Model LimitAlert
+ * Kiedy ostatnio wysłano ostrzeżenie o progu (80 albo 100 procent). Wiersze znikają, gdy zużycie spadnie poniżej 75%.
+ */
+export type LimitAlert = Prisma.LimitAlertModel
+/**
  * Model OutboxEvent
  * Zdarzenia domenowe zapisywane w tej samej transakcji co zmiana stanu (wzorzec outbox).
  * Osobny proces wysyłkowy (relay) odczytuje wiersze z publishedAt = NULL.
