@@ -87,6 +87,10 @@ import {
   UpdateOrganization,
   UpdateRole,
   UpdateUnit,
+  OrganizationUsage,
+  ReportUsage,
+  USAGE_REPORT_SCOPE,
+  UsageStatus,
   VerifyOrganizationDomain,
   type ErrorCode,
 } from "@core/contracts";
@@ -232,6 +236,7 @@ export const DirectoryEmployeeList = z.array(DirectoryEmployee);
 export const ProductEventList = z.array(ProductEvent);
 export const AuditLogEntryList = z.array(AuditLogEntry);
 export const NotificationPreferenceList = z.array(NotificationPreference);
+export const OrganizationUsageList = z.array(OrganizationUsage);
 
 const UuidParam = z.uuid();
 const RepeatableUuidParam = z.array(z.uuid()).max(MAX_DIRECTORY_FILTER_IDS);
@@ -721,6 +726,30 @@ export const ROUTES = {
     errors: {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
       422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  getOrganizationUsage: {
+    method: "GET",
+    path: `${API_PREFIX}/organization/usage`,
+    operationId: "getOrganizationUsage",
+    tag: "Organization",
+    summary: "Pobierz zużycie zasobów firmy i limity",
+    description:
+      "Zwraca zużycie każdego zasobu z limitem na firmę (dziś `storage.bytes`, miejsce na pliki wspólne dla " +
+      "wszystkich produktów, ADR-0121): sumę, limit, stan (`OK`, `WARNING` od 80%, `EXCEEDED` od 100%) i podział na " +
+      "produkty z datą ostatniego raportu. Wymaga uprawnienia `core.organization.manage` w zakresie całej firmy albo " +
+      "roli Ownera.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    dataSchemaName: "OrganizationUsageList",
+    dataSchema: OrganizationUsageList,
+    responseSchemaName: "OrganizationUsageListResponse",
+    responseDescription: "Zużycie i limity zasobów firmy.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
       500: ["INTERNAL_ERROR"],
     },
   },
@@ -2197,6 +2226,38 @@ export const ROUTES = {
       500: ["INTERNAL_ERROR"],
     },
   },
+  reportProductUsage: {
+    method: "PUT",
+    path: `${API_PREFIX}/products/{productKey}/usage/{organizationId}`,
+    operationId: "reportProductUsage",
+    tag: "Organization",
+    summary: "Raport zużycia zasobu firmy z produktu",
+    description:
+      "Endpoint maszynowy dla serwerów produktów z plikami (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:usage.report`, ADR-0121). Klient musi należeć do produktu `productKey` (`403`), a firma musi mieć teraz " +
+      "albo wcześniej dostęp do tego produktu (`403`). Produkt podaje całą bieżącą sumę (nie przyrost), więc raport " +
+      "można bezpiecznie powtórzyć. Odpowiedź to stan całej firmy: suma ostatnich raportów wszystkich produktów, limit " +
+      "i `state` (`OK`, `WARNING` od 80%, `EXCEEDED` od 100%). Po przekroczeniu progu Core wysyła e-mail do Ownera " +
+      "i osób z `core.organization.manage`, każdy próg najwyżej raz na 30 dni; licznik zeruje się poniżej 75%.",
+    auth: { scheme: "productOAuth", scopes: [USAGE_REPORT_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    parameters: [PRODUCT_KEY_PARAM, ORGANIZATION_ID_PARAM],
+    requestBodySchemaName: "ReportUsage",
+    requestBodySchema: ReportUsage,
+    requestBodyDescription: "Zasób i cała suma zużycia firmy w tym produkcie.",
+    dataSchemaName: "UsageStatus",
+    dataSchema: UsageStatus,
+    responseSchemaName: "UsageStatusResponse",
+    responseDescription: "Stan zasobu całej firmy.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
   createProductAuditEntry: {
     method: "POST",
     path: `${API_PREFIX}/organizations/{organizationId}/audit-log`,
@@ -2333,7 +2394,8 @@ export const ROUTES = {
     tag: "Notifications",
     summary: "Lista ustawień powiadomień zalogowanego użytkownika",
     description:
-      "Zwraca kategorie powiadomień kanału logowania (zawsze włączone, bez możliwości wyłączenia) oraz kategorie " +
+      "Zwraca kategorie powiadomień kanału logowania (zawsze włączone, bez możliwości wyłączenia), kategorię " +
+      "`billing` tylko dla Ownera (bez możliwości wyłączenia) i osób z `core.organization.manage` oraz kategorie " +
       "produktów, do których bieżąca firma ma aktywny `Entitlement`, wraz z bieżącym stanem `enabled` dla konta " +
       "(brak zapisu oznacza `enabled = true`).",
     auth: "bearer",

@@ -1129,6 +1129,7 @@ describe("kontrakty", () => {
     expect(NOTIFICATION_CATEGORY_KEYS).toEqual([
       "security",
       "account",
+      "billing",
       "timotime.reminders",
       "timotime.reports",
       "kivotasks.assignments",
@@ -1141,7 +1142,12 @@ describe("kontrakty", () => {
       "fynrafinance.expenses",
       "fynrafinance.budgets",
     ]);
-    expect(NOTIFICATION_CATEGORIES).toHaveLength(13);
+    expect(NOTIFICATION_CATEGORIES).toHaveLength(14);
+    expect(getNotificationCategory("billing")).toMatchObject({
+      product: null,
+      channel: "notifications",
+      optional: true,
+    });
     for (const key of ["kivotasks.mentions", "kivotasks.comments", "kivotasks.deadlines", "kivotasks.sla"]) {
       expect(getNotificationCategory(key)).toMatchObject({
         product: "kivotasks",

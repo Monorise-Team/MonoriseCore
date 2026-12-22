@@ -855,6 +855,9 @@ describe("Moduł powiadomień — testy jednostkowe bez bazy (MonoriseCore#86)",
               return { ...acc, organization: { ...acc.organization, name: orgState.name }, authzRevision: 0 };
             },
           },
+          // Bez ról: konto nie zarządza firmą, więc nie widzi kategorii `billing`
+          organizationUnit: { findMany: async () => [] },
+          roleAssignment: { findMany: async () => [] },
           appAccess: {
             findFirst: async ({ where }: { where: { accountId: string; productId: string } }) =>
               activeAppAccess.has(`${currentOrgId}|${where.accountId}|${where.productId}`) ? { id: "aa-1" } : null,

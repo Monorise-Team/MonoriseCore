@@ -375,6 +375,9 @@ model Organization {
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   daysOff                 OrganizationDayOff[]
+  usageRecords            UsageRecord[]
+  limits                  OrganizationLimit[]
+  limitAlerts             LimitAlert[]
 
   @@map("organizations")
   @@schema("public")
@@ -626,6 +629,7 @@ model Product {
   entitlements         Entitlement[]
   appAccesses          AppAccess[]
   auditLogs            AuditLog[]
+  usageRecords         UsageRecord[]
 
   @@map("products")
   @@schema("public")
@@ -846,6 +850,55 @@ model AppAccess {
   @@index([organizationId, productId])
   @@index([productId])
   @@map("app_access")
+  @@schema("public")
+}
+
+// ── Limity zasobów firmy (ADR-0058, ADR-0121) ─────────────────────────────────────────────────────
+
+/// Ostatni raport produktu o zużyciu zasobu (np. suma plików firmy). Suma produktów to zużycie firmy.
+model UsageRecord {
+  id             String       @id @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  productId      String       @db.Uuid
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  limitKey       String
+  used           BigInt
+  measuredAt     DateTime     @db.Timestamptz(3)
+
+  @@unique([organizationId, productId, limitKey])
+  @@index([productId])
+  @@map("usage_records")
+  @@schema("public")
+}
+
+/// Limit ustawiony jednej firmie poleceniem `limit:set`. Brak wiersza oznacza limit domyślny z konfiguracji Core.
+model OrganizationLimit {
+  id             String                @id @db.Uuid
+  organizationId String                @db.Uuid
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  limitKey       String
+  value          BigInt
+  sourceType     EntitlementSourceType @default(MANUAL)
+  createdAt      DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime              @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, limitKey])
+  @@map("organization_limits")
+  @@schema("public")
+}
+
+/// Kiedy ostatnio wysłano ostrzeżenie o progu (80 albo 100 procent). Wiersze znikają, gdy zużycie spadnie poniżej 75%.
+model LimitAlert {
+  id             String       @id @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  limitKey       String
+  threshold      Int
+  sentAt         DateTime     @db.Timestamptz(3)
+
+  @@unique([organizationId, limitKey, threshold])
+  @@map("limit_alerts")
   @@schema("public")
 }
 

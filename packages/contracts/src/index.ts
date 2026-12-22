@@ -107,6 +107,20 @@ export {
 } from "./events.js";
 
 export {
+  OrganizationUsage,
+  ProductUsage,
+  ReportUsage,
+  USAGE_LIMIT_KEYS,
+  USAGE_REPORT_SCOPE,
+  USAGE_STATES,
+  USAGE_WARNING_RATIO,
+  UsageLimitKey,
+  usageState,
+  UsageState,
+  UsageStatus,
+} from "./usage.js";
+
+export {
   DEFAULT_ORGANIZATION_TIME_ZONE,
   effectiveWorkSchedule,
   isValidIanaTimeZone,
@@ -125,6 +139,8 @@ export {
 import { TimeZone, WorkSchedule } from "./work-schedule.js";
 
 export const API_PREFIX = "/core/v1";
+/** Klient OAuth Portalu. Portal nie jest produktem, więc nie ma wpisu w `products`. */
+export const PORTAL_CLIENT_ID = "monorise-portal";
 export const PERMISSIONS_REGISTER_SCOPE = "core:permissions.register";
 export const PERMISSIONS_READ_SCOPE = "core:permissions.read";
 export const DIRECTORY_READ_SCOPE = "core:directory.read";
