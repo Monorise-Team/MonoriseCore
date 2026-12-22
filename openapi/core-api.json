@@ -8120,7 +8120,12 @@
               "core:directory.read": "Odczyt katalogu pracowników i członkostw w jednostkach dla serwera produktu.",
               "core:events.read": "Odczyt kanału zdarzeń Core dla firm z dostępem do produktu.",
               "core:notifications.send": "Zlecanie wysyłki powiadomień e-mail produktu przez moduł powiadomień Core.",
-              "core:resource_roles.write": "Nadawanie i odbieranie gotowych ról produktu w zakresie RESOURCE w imieniu użytkownika (ADR-0109)."
+              "core:resource_roles.write": "Nadawanie i odbieranie gotowych ról produktu w zakresie RESOURCE w imieniu użytkownika (ADR-0109).",
+              "core:events.publish": "Publikowanie zdarzeń produktu w kanale zdarzeń Core (ADR-0105).",
+              "core:audit.write": "Dopisywanie wpisów produktu do dziennika firmy (ADR-0100).",
+              "core:employees.sync": "Zapis zmian kadrowych z HiraHR w Core (ADR-0106).",
+              "core:usage.report": "Zgłaszanie zajętego miejsca na pliki firmy (ADR-0121).",
+              "core:data_requests.write": "Potwierdzanie usunięcia danych osoby i przekazywanie części eksportu danych firmy (ADR-0120)."
             }
           }
         }
