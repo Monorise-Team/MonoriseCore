@@ -34,6 +34,12 @@ import {
   handlePasswordReset,
   PASSWORD_RESET_TOKEN_EXPIRES_IN_SECONDS,
 } from "./password-reset";
+import {
+  LAST_APP_COOKIE,
+  LAST_APP_MAX_AGE_SECONDS,
+  parseClientId,
+  returnClientCookieOptions,
+} from "./return-to-product";
 
 /** Konta zalogowane w przeglądarce z żądania (import w chwili użycia, bo moduł korzysta z `auth`). */
 async function browserAccounts(headers: Headers | undefined) {
@@ -126,6 +132,12 @@ export const auth = betterAuth({
         code: "TOO_MANY_ACCOUNTS",
         message: `W tej przeglądarce jest już ${MAX_BROWSER_ACCOUNTS} zalogowanych kont. Wyloguj jedno, żeby dodać kolejne.`,
       });
+    }),
+    // Aplikacja, z której zaczęło się logowanie: po aktywacji zaproszenia osoba wraca do niej (ADR-0118)
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/oauth2/authorize") return;
+      const clientId = parseClientId((ctx.query as { client_id?: unknown } | undefined)?.client_id);
+      if (clientId) ctx.setCookie(LAST_APP_COOKIE, clientId, returnClientCookieOptions(LAST_APP_MAX_AGE_SECONDS));
     }),
   },
   databaseHooks: {

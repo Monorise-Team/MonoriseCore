@@ -211,8 +211,11 @@ export async function accountMfaRequirement(
   });
 }
 
-/** Aktywne przypisanie roli, która ma uprawnienie wymagające MFA (ADR-0117). */
-function mfaRoleAssignmentWhere(now: Date): Prisma.RoleAssignmentWhereInput {
+/** Aktywne teraz przypisanie roli, która ma niewycofane uprawnienie spełniające warunek `permission`. */
+function activeRoleAssignmentWhere(
+  now: Date,
+  permission: Prisma.PermissionWhereInput,
+): Prisma.RoleAssignmentWhereInput {
   return {
     AND: [
       { OR: [{ validFrom: null }, { validFrom: { lte: now } }] },
@@ -220,8 +223,56 @@ function mfaRoleAssignmentWhere(now: Date): Prisma.RoleAssignmentWhereInput {
     ],
     role: {
       archivedAt: null,
-      permissions: { some: { permission: { requiresMfa: true, deprecatedAt: null } } },
+      permissions: { some: { permission: { ...permission, deprecatedAt: null } } },
     },
+  };
+}
+
+/** Aktywne przypisanie roli, która ma uprawnienie wymagające MFA (ADR-0117). */
+function mfaRoleAssignmentWhere(now: Date): Prisma.RoleAssignmentWhereInput {
+  return activeRoleAssignmentWhere(now, { requiresMfa: true });
+}
+
+/** Aplikacje, które osoba może otworzyć (ADR-0118). */
+export interface AccountApps {
+  /** Klucze produktów z aktywnym dostępem, posortowane, np. `["kivotasks", "timotime"]`. */
+  products: string[];
+  /** Czy osoba może otworzyć Portal („Panel firmy”). */
+  portal: boolean;
+}
+
+/**
+ * Aplikacje konta (ADR-0118), jedna reguła dla `GET /core/v1/me` (przełącznik aplikacji) i strony konta
+ * w `apps/auth`: produkty z aktywnym dostępem firmy (`Entitlement`) i konta (`AppAccess`), a dla Ownera
+ * wszystkie produkty firmy. Portal otwiera Owner i osoba, która ma choć jedno aktywne uprawnienie `core.*`
+ * w dowolnym zakresie. Konto nieaktywne nie ma aplikacji. Wywołuj w transakcji `withOrganization` tej firmy.
+ */
+export async function accountApps(
+  tx: Tx,
+  account: { id: string; status: AccountStatus; isOwner: boolean },
+  now: Date = new Date(),
+): Promise<AccountApps> {
+  if (account.status !== "ACTIVE") return { products: [], portal: false };
+  const entitlements = await tx.entitlement.findMany({
+    where: {
+      status: "ACTIVE",
+      startsAt: { lte: now },
+      OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+      ...(account.isOwner
+        ? {}
+        : { product: { appAccesses: { some: { accountId: account.id, status: "ACTIVE" as const } } } }),
+    },
+    select: { product: { select: { key: true } } },
+  });
+  const portalAssignment = account.isOwner
+    ? null
+    : await tx.roleAssignment.findFirst({
+        where: { accountId: account.id, ...activeRoleAssignmentWhere(now, { key: { startsWith: "core." } }) },
+        select: { id: true },
+      });
+  return {
+    products: [...new Set(entitlements.map((entitlement) => entitlement.product.key))].sort(),
+    portal: account.isOwner || portalAssignment !== null,
   };
 }
 

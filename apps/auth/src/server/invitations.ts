@@ -88,7 +88,7 @@ export async function inspectInvitation(token: string, options?: { now?: Date })
 export async function acceptInvitation(
   input: { token: string; password: string },
   options?: AcceptInvitationOptions,
-): Promise<{ activated: true }> {
+): Promise<{ activated: true; organizationId: string; accountId: string }> {
   const now = options?.now ?? new Date();
   const authCtx = await auth.$context;
   const minPasswordLength = authCtx.options.emailAndPassword?.minPasswordLength ?? 12;
@@ -214,12 +214,12 @@ export async function acceptInvitation(
       },
     });
 
-    return { ok: true as const };
+    return { ok: true as const, accountId: invitation.accountId };
   });
 
   if (!outcome.ok) {
     throw new CoreError("CONFLICT", 409, INVALID_INVITATION_MESSAGE);
   }
 
-  return { activated: true };
+  return { activated: true, organizationId: ref.organizationId, accountId: outcome.accountId };
 }

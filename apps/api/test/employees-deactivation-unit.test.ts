@@ -362,6 +362,8 @@ function createInMemoryDeactivationDb() {
           findMany: async () => [{ id: UNIT_KRAKOW, parentId: null }],
         },
         roleAssignment: {
+          // Dostęp do Portalu w GET /core/v1/me (ADR-0118); ten test go nie sprawdza
+          findFirst: async () => null,
           findMany: async ({ where }: { where: { accountId: string } }) => {
             if (where.accountId === HR_ACC) {
               return [

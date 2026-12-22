@@ -42,10 +42,12 @@ export function InviteAcceptForm({ token, organizationName, email }: InviteAccep
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),
       });
-      const body = (await response.json()) as ApiResponse<{ activated: boolean }>;
+      const body = (await response.json()) as ApiResponse<{ activated: boolean; returnClientId: string | null }>;
       setBusy(false);
       if (response.ok) {
-        router.push("/sign-in?activated=1");
+        const search = new URLSearchParams({ activated: "1" });
+        if (body.data?.returnClientId) search.set("client_id", body.data.returnClientId);
+        router.push(`/sign-in?${search.toString()}`);
         return;
       }
       setError(body.error?.message ?? "Nie udało się aktywować konta.");

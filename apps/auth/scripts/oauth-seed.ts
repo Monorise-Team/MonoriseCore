@@ -19,6 +19,7 @@ import { db } from "../src/server/db";
 import {
   BASE_PRODUCT_MACHINE_SCOPES,
   ensureFirstPartyClients,
+  PORTAL_CLIENT_ID,
   PRODUCT_MACHINE_SCOPES,
   PRODUCT_SCOPES,
 } from "../src/server/oauth-clients";
@@ -150,7 +151,7 @@ const secrets = await ensureFirstPartyClients({
     },
     {
       // Panel klienta (BFF bez własnej bazy): tylko Core API, bez tokenów serwerowych i bez wpisu w products
-      clientId: "monorise-portal",
+      clientId: PORTAL_CLIENT_ID,
       name: "MonorisePortal",
       uri: `${PORTAL_WEB}/`,
       redirectUris: [`${PORTAL_WEB}/api/auth/callback`],
