@@ -248,6 +248,15 @@ export function assertCanManageEmployeeInUnits(snapshot: PermissionSnapshot, uni
   assertCan(snapshot, CORE_PERMISSIONS.keys["employees.manage"], target);
 }
 
+/**
+ * Czy osoba może otworzyć Portal (ADR-0118): Owner albo choć jedno aktywne uprawnienie `core.*` w dowolnym
+ * zakresie. Przełącznik aplikacji pokazuje wtedy „Panel firmy”.
+ */
+export function canOpenPortal(snapshot: PermissionSnapshot): boolean {
+  if (snapshot.isOwner) return true;
+  return Object.values(CORE_PERMISSIONS.keys).some((permission) => can(snapshot, permission));
+}
+
 /** Czy konto widzi wszystkie wpisy dostępu do aplikacji w firmie (Owner lub `core.app_access.manage` w dowolnym zakresie). */
 export function canViewAllAppAccess(snapshot: PermissionSnapshot): boolean {
   return snapshot.isOwner || can(snapshot, CORE_PERMISSIONS.keys["app_access.manage"]);

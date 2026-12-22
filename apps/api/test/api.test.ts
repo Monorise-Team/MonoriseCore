@@ -1945,7 +1945,7 @@ describe("Core API", () => {
       expect(snapJanNoAccess.json().data.products).toEqual([]);
       expect(can(snapJanNoAccess.json().data, `${productKey}.entries.approve`, { unitIds: [krakow.id] })).toBe(false);
 
-      // 4. AppAccess: uprawnienia po jednostkach pracownika, 409 dla INVITED/DEACTIVATED/duplikatu, widoczność
+      // 4. AppAccess: uprawnienia po jednostkach pracownika, 409 dla DEACTIVATED/duplikatu, widoczność
       // Jan ma core.app_access.manage na Kraków -> może włączyć sobie (Magazyn pod Krakowem), ale 403 dla Piotra (Warszawa) i Ewy (brak jednostek)
       expect(
         (await request("POST", "/core/v1/app-access", janToken, { accountId: piotr.accountId, product: productKey }))
@@ -1960,15 +1960,7 @@ describe("Core API", () => {
         (await request("POST", "/core/v1/app-access", piotrToken, { accountId: piotr.accountId, product: productKey }))
           .statusCode,
       ).toBe(403);
-      // Owner dostaje 409 dla INVITED i DEACTIVATED
-      expect(
-        (
-          await request("POST", "/core/v1/app-access", ownerToken, {
-            accountId: invited.accountId,
-            product: productKey,
-          })
-        ).statusCode,
-      ).toBe(409);
+      // Owner dostaje 409 dla DEACTIVATED (konto INVITED może dostać dostęp: invitations-settings.test.ts, ADR-0118)
       expect(
         (
           await request("POST", "/core/v1/app-access", ownerToken, {

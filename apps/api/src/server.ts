@@ -98,7 +98,7 @@ import {
   type PrismaClient,
   type Tx,
 } from "@core/db";
-import { PermissionError } from "@monorise-team/permissions";
+import { PermissionError, type PermissionSnapshot } from "@monorise-team/permissions";
 import Fastify, { type FastifyInstance, type FastifyRequest, type RouteOptions } from "fastify";
 import { z } from "zod";
 import {
@@ -115,6 +115,7 @@ import {
   assertCanManageAppAccessForUnits,
   assertCanManageEmployeeInUnits,
   canManageEmployeeInUnits,
+  canOpenPortal,
   assertCorePermission,
   canViewAllAppAccess,
   canViewAllRoleAssignments,
@@ -733,6 +734,315 @@ async function assertUnitExists(tx: Tx, unitId: string, message: string): Promis
   if (!unit) throw new ApiFailure(404, "NOT_FOUND", message);
 }
 
+/**
+ * Dodaje osobę do jednostki albo zmienia jej rolę w jednostce (bez sprawdzania uprawnień: robi to wywołujący).
+ * Wspólne dla `PUT /units/{unitId}/members/{employeeId}` i zaproszenia z ustawieniami (ADR-0118).
+ */
+async function upsertUnitMembership(
+  tx: Tx,
+  request: FastifyRequest,
+  who: Caller,
+  input: { unitId: string; employeeId: string; role: PutUnitMember["role"] },
+) {
+  const unit = await tx.organizationUnit.findUnique({
+    where: { id: input.unitId },
+    select: { id: true, status: true },
+  });
+  if (!unit) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono jednostki organizacyjnej");
+  if (unit.status === "ARCHIVED") {
+    throw new ApiFailure(409, "CONFLICT", "Nie można zmieniać członków zarchiwizowanej jednostki");
+  }
+  const employee = await tx.employee.findUnique({
+    where: { id: input.employeeId },
+    select: { id: true },
+  });
+  if (!employee) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono pracownika");
+  const previous = await tx.unitMembership.findUnique({
+    where: { unitId_employeeId: { unitId: input.unitId, employeeId: input.employeeId } },
+    select: { role: true },
+  });
+  const saved = await tx.unitMembership.upsert({
+    where: { unitId_employeeId: { unitId: input.unitId, employeeId: input.employeeId } },
+    create: {
+      id: uuidv7(),
+      organizationId: who.organizationId,
+      unitId: input.unitId,
+      employeeId: input.employeeId,
+      role: input.role,
+    },
+    update: { role: input.role },
+    include: { employee: { include: { account: { select: { id: true, status: true } } } } },
+  });
+  // Nowe członkostwo albo zmiana roli: `added` z bieżącą rolą; członkostwo podbija wersję jednostki
+  if (previous?.role !== saved.role) {
+    const bumped = await tx.organizationUnit.update({
+      where: { id: input.unitId },
+      data: { version: { increment: 1 } },
+      select: { version: true },
+    });
+    await emitCoreEvent(
+      tx,
+      organizationUnitMemberAdded,
+      {
+        organizationId: who.organizationId,
+        resourceType: "unit",
+        resourceId: input.unitId,
+        resourceVersion: bumped.version,
+      },
+      { employeeId: input.employeeId, role: saved.role },
+    );
+  }
+  await writeAudit(tx, request, who, {
+    action: "unit.member.set",
+    resourceType: "unit_member",
+    resourceId: saved.id,
+    metadata: {
+      unitId: input.unitId,
+      employeeId: input.employeeId,
+      role: saved.role,
+    },
+  });
+  return saved;
+}
+
+/**
+ * Przypisuje rolę kontu po sprawdzeniu zakresu i reguły delegowania (ADR-0035). Wywołujący blokuje rolę
+ * (`lockRole`) i wczytuje migawkę. Wspólne dla `POST /role-assignments` i zaproszenia z ustawieniami (ADR-0118).
+ */
+async function createRoleAssignmentFor(
+  tx: Tx,
+  request: FastifyRequest,
+  who: Caller,
+  snapshot: PermissionSnapshot,
+  input: {
+    accountId: string;
+    roleId: string;
+    scopeType: CreateRoleAssignment["scopeType"];
+    scopeId?: string | null | undefined;
+    validFrom?: string | null | undefined;
+    validUntil?: string | null | undefined;
+  },
+) {
+  const scopeId = input.scopeType === "ORGANIZATION" ? null : (input.scopeId ?? null);
+  const grantScope = toGrantScope(input.scopeType, scopeId);
+
+  assertCanAssignInScope(snapshot, grantScope);
+
+  const account = await tx.account.findUnique({
+    where: { id: input.accountId },
+    select: { id: true, status: true },
+  });
+  if (!account) {
+    throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono konta");
+  }
+  if (account.status === "DEACTIVATED") {
+    throw new ApiFailure(409, "CONFLICT", "Nie można nadać roli wyłączonemu kontu");
+  }
+
+  const role = await tx.role.findUnique({
+    where: { id: input.roleId },
+    include: {
+      permissions: { select: { permission: { select: { key: true, deprecatedAt: true } } } },
+    },
+  });
+  if (!role) {
+    throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono roli");
+  }
+  if (role.archivedAt !== null) {
+    throw new ApiFailure(409, "CONFLICT", "Nie można przypisać zarchiwizowanej roli");
+  }
+
+  if (input.scopeType === "UNIT" && scopeId) {
+    const unit = await tx.organizationUnit.findUnique({
+      where: { id: scopeId },
+      select: { id: true, status: true },
+    });
+    if (!unit) {
+      throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono jednostki organizacyjnej");
+    }
+    if (unit.status === "ARCHIVED") {
+      throw new ApiFailure(409, "CONFLICT", "Nie można przypisać roli do zarchiwizowanej jednostki");
+    }
+  }
+
+  const activePermissionKeys = role.permissions
+    .filter((rp) => rp.permission.deprecatedAt === null)
+    .map((rp) => rp.permission.key);
+  assertCanDelegateRole(snapshot, activePermissionKeys, grantScope);
+
+  const assignment = await tx.roleAssignment.create({
+    data: {
+      id: uuidv7(),
+      organizationId: who.organizationId,
+      accountId: input.accountId,
+      roleId: input.roleId,
+      scopeType: input.scopeType,
+      scopeId,
+      validFrom: input.validFrom ? new Date(input.validFrom) : null,
+      validUntil: input.validUntil ? new Date(input.validUntil) : null,
+      grantedByAccountId: who.accountId,
+    },
+  });
+
+  await bumpAuthzRevisions(tx, who.organizationId, { id: input.accountId });
+
+  await writeAudit(tx, request, who, {
+    action: "role.assigned",
+    resourceType: "role_assignment",
+    resourceId: assignment.id,
+    metadata: {
+      accountId: assignment.accountId,
+      roleId: assignment.roleId,
+      scopeType: assignment.scopeType,
+      scopeId: assignment.scopeId,
+      validFrom: assignment.validFrom ? assignment.validFrom.toISOString() : null,
+      validUntil: assignment.validUntil ? assignment.validUntil.toISOString() : null,
+    },
+  });
+
+  return assignment;
+}
+
+/**
+ * Włącza kontu dostęp do produktu (`core.app_access.manage` w zakresie jednostek pracownika albo Owner).
+ * Wspólne dla `POST /app-access` i zaproszenia z ustawieniami (ADR-0118).
+ */
+async function grantAppAccessFor(
+  tx: Tx,
+  request: FastifyRequest,
+  who: Caller,
+  snapshot: PermissionSnapshot,
+  now: Date,
+  input: { accountId: string; product: string },
+) {
+  const account = await tx.account.findUnique({
+    where: { id: input.accountId },
+    select: {
+      id: true,
+      status: true,
+      employee: {
+        select: { unitMemberships: { select: { unitId: true } } },
+      },
+    },
+  });
+  if (!account) {
+    throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono konta");
+  }
+
+  const unitIds = account.employee.unitMemberships.map((m) => m.unitId);
+  assertCanManageAppAccessForUnits(snapshot, unitIds);
+
+  const product = await tx.product.findUnique({
+    where: { key: input.product },
+    select: { id: true, key: true },
+  });
+  if (!product) {
+    throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono produktu");
+  }
+
+  // Konto `INVITED` też może dostać dostęp (ADR-0118): migawka produktu i tak jest pusta do aktywacji.
+  if (account.status === "DEACTIVATED") {
+    throw new ApiFailure(409, "CONFLICT", "Nie można włączyć dostępu do aplikacji wyłączonemu kontu");
+  }
+
+  const entitlement = await tx.entitlement.findFirst({
+    where: {
+      productId: product.id,
+      status: "ACTIVE",
+      startsAt: { lte: now },
+      OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+    },
+    select: { id: true },
+  });
+  if (!entitlement) {
+    throw new ApiFailure(409, "CONFLICT", "Firma nie ma aktywnego dostępu do tego produktu");
+  }
+
+  const existing = await tx.appAccess.findFirst({
+    where: { accountId: account.id, productId: product.id, status: "ACTIVE" },
+    select: { id: true },
+  });
+  if (existing) {
+    throw new ApiFailure(409, "CONFLICT", "To konto ma już włączony dostęp do tego produktu");
+  }
+
+  const access = await tx.appAccess.create({
+    data: {
+      id: uuidv7(),
+      organizationId: who.organizationId,
+      accountId: account.id,
+      productId: product.id,
+      status: "ACTIVE",
+      grantedByAccountId: who.accountId,
+      revokedAt: null,
+    },
+    include: { product: { select: { key: true } } },
+  });
+
+  const [grantedRevision] = await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
+  if (grantedRevision) {
+    await emitCoreEvent(
+      tx,
+      organizationAppAccessGranted,
+      {
+        organizationId: who.organizationId,
+        resourceType: "account",
+        resourceId: account.id,
+        resourceVersion: grantedRevision.authzRevision,
+      },
+      { productKey: product.key, authzRevision: grantedRevision.authzRevision },
+    );
+  }
+
+  await writeAudit(tx, request, who, {
+    action: "app_access.granted",
+    resourceType: "app_access",
+    resourceId: access.id,
+    metadata: {
+      accountId: access.accountId,
+      product: product.key,
+    },
+  });
+
+  return access;
+}
+
+/** Nazwy sekcji formularza zaproszenia, które Core wskazuje w błędzie (ADR-0118). */
+const INVITATION_SECTION_MESSAGES = {
+  unitIds: "Nie możesz dodać tej osoby do wybranego działu",
+  apps: "Nie możesz włączyć tej osobie wybranej aplikacji",
+  roleAssignments: "Nie możesz nadać tej osobie wybranej roli",
+} as const;
+
+/**
+ * Wykonuje jedną sekcję zaproszenia i dopisuje jej nazwę do błędu: brak uprawnień to `403 PERMISSION_DENIED`
+ * z polem sekcji w `details`, a inne błędy API dostają pole sekcji, jeśli nie mają własnych szczegółów.
+ * Cała transakcja i tak się wycofuje (albo wszystko, albo nic).
+ */
+async function inInvitationSection(
+  section: keyof typeof INVITATION_SECTION_MESSAGES,
+  run: () => Promise<void>,
+): Promise<void> {
+  try {
+    await run();
+  } catch (error) {
+    if (error instanceof PermissionError) {
+      throw new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji", [
+        { field: section, message: INVITATION_SECTION_MESSAGES[section] },
+      ]);
+    }
+    if (error instanceof ApiFailure && error.details.length === 0) {
+      throw new ApiFailure(error.status, error.code, error.message, [{ field: section, message: error.message }]);
+    }
+    if (isUniqueViolation(error)) {
+      throw new ApiFailure(409, "CONFLICT", "Ustawienia zaproszenia się powtarzają", [
+        { field: section, message: "Ta sama rola w tym samym zakresie jest podana dwa razy" },
+      ]);
+    }
+    throw error;
+  }
+}
+
 const FORM_BODY_LIMIT_BYTES = 16 * 1024;
 
 export interface LoggableRequest {
@@ -1078,11 +1388,27 @@ export function buildServer({
     url: toFastifyPath(ROUTES.getMe.path),
     handler: async (request) => {
       const who = await caller(request);
+      const now = new Date();
       const me = await withOrganization(db, who.organizationId, async (tx) => {
         const account = await tx.account.findUniqueOrThrow({
           where: { id: who.accountId },
           include: { employee: true, organization: true },
         });
+        const isOwner = account.organization.ownerAccountId === account.id;
+        const snapshot = await loadPermissionSnapshot(tx, who);
+        // Przełącznik aplikacji (ADR-0118): produkty z aktywnym dostępem firmy (`Entitlement`) i konta
+        // (`AppAccess`), a Owner widzi wszystkie produkty firmy. Konto nieaktywne nie ma aplikacji.
+        const entitledProducts = await tx.entitlement.findMany({
+          where: {
+            status: "ACTIVE",
+            startsAt: { lte: now },
+            OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+            ...(isOwner ? {} : { product: { appAccesses: { some: { accountId: account.id, status: "ACTIVE" } } } }),
+          },
+          select: { product: { select: { key: true } } },
+        });
+        const appProducts =
+          account.status === "ACTIVE" ? [...new Set(entitledProducts.map((e) => e.product.key))].sort() : [];
         const serializedEmployee = serializeEmployee({
           ...account.employee,
           account: { id: account.id, status: account.status },
@@ -1093,7 +1419,7 @@ export function buildServer({
             id: account.id,
             email: account.email,
             status: account.status,
-            isOwner: account.organization.ownerAccountId === account.id,
+            isOwner,
           },
           employee: {
             ...serializedEmployee,
@@ -1105,6 +1431,10 @@ export function buildServer({
             status: account.organization.status,
             timeZone: account.organization.timeZone,
             defaultWorkSchedule: organizationDefaultSchedule,
+          },
+          apps: {
+            products: appProducts,
+            portal: account.status === "ACTIVE" && canOpenPortal(snapshot),
           },
         } satisfies Me;
       });
@@ -1809,15 +2139,52 @@ export function buildServer({
       const body = parseInput(CreateInvitation, request.body);
       const snapshot = await loadPermissionSnapshot(tx, who);
       assertCorePermission(snapshot, CORE_PERMISSIONS.keys["employees.manage"], {});
+      const unitIds = [...new Set(body.unitIds ?? [])];
+      const apps = [...new Set(body.apps ?? [])];
+      const roleAssignments = body.roleAssignments ?? [];
+
+      // Zaproszenie z ustawieniami (ADR-0118): każda sekcja wymaga tego samego uprawnienia co osobna operacja.
+      // Sprawdzamy członkostwa przed zapisem, żeby brak uprawnień nie zostawiał pracy do wycofania.
+      if (unitIds.length > 0) {
+        await lockOrganizationUnits(tx, who.organizationId);
+        await inInvitationSection("unitIds", async () => {
+          for (const unitId of unitIds) {
+            await assertUnitExists(tx, unitId, "Nie znaleziono jednostki organizacyjnej");
+            assertCorePermission(snapshot, CORE_PERMISSIONS.keys["structure.manage"], { unitIds: [unitId] });
+          }
+        });
+      }
+      for (const assignment of roleAssignments) {
+        await lockRole(tx, assignment.roleId);
+      }
+
       const result = await createInvitation(tx, {
         organizationId: who.organizationId,
         email: body.email,
         firstName: body.firstName,
         lastName: body.lastName,
         employeeId: body.employeeId,
+        workSchedule: body.workSchedule,
         invitedBy: who.accountId,
         actor: invitationActorFromRequest(request, who),
         now: customNow ? now : undefined,
+      });
+      const { accountId, employeeId } = result.invitation;
+
+      await inInvitationSection("unitIds", async () => {
+        for (const unitId of unitIds) {
+          await upsertUnitMembership(tx, request, who, { unitId, employeeId, role: "MEMBER" });
+        }
+      });
+      await inInvitationSection("apps", async () => {
+        for (const product of apps) {
+          await grantAppAccessFor(tx, request, who, snapshot, now, { accountId, product });
+        }
+      });
+      await inInvitationSection("roleAssignments", async () => {
+        for (const assignment of roleAssignments) {
+          await createRoleAssignmentFor(tx, request, who, snapshot, { accountId, ...assignment });
+        }
       });
       return result.invitation;
     },
@@ -2112,65 +2479,11 @@ export function buildServer({
         await assertUnitExists(tx, params.unitId, "Nie znaleziono jednostki organizacyjnej");
         const snapshot = await loadPermissionSnapshot(tx, who);
         assertCorePermission(snapshot, CORE_PERMISSIONS.keys["structure.manage"], { unitIds: [params.unitId] });
-        const unit = await tx.organizationUnit.findUnique({
-          where: { id: params.unitId },
-          select: { id: true, status: true },
+        return upsertUnitMembership(tx, request, who, {
+          unitId: params.unitId,
+          employeeId: params.employeeId,
+          role: body.role,
         });
-        if (!unit) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono jednostki organizacyjnej");
-        if (unit.status === "ARCHIVED") {
-          throw new ApiFailure(409, "CONFLICT", "Nie można zmieniać członków zarchiwizowanej jednostki");
-        }
-        const employee = await tx.employee.findUnique({
-          where: { id: params.employeeId },
-          select: { id: true },
-        });
-        if (!employee) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono pracownika");
-        const previous = await tx.unitMembership.findUnique({
-          where: { unitId_employeeId: { unitId: params.unitId, employeeId: params.employeeId } },
-          select: { role: true },
-        });
-        const saved = await tx.unitMembership.upsert({
-          where: { unitId_employeeId: { unitId: params.unitId, employeeId: params.employeeId } },
-          create: {
-            id: uuidv7(),
-            organizationId: who.organizationId,
-            unitId: params.unitId,
-            employeeId: params.employeeId,
-            role: body.role,
-          },
-          update: { role: body.role },
-          include: { employee: { include: { account: { select: { id: true, status: true } } } } },
-        });
-        // Nowe członkostwo albo zmiana roli: `added` z bieżącą rolą; członkostwo podbija wersję jednostki
-        if (previous?.role !== saved.role) {
-          const bumped = await tx.organizationUnit.update({
-            where: { id: params.unitId },
-            data: { version: { increment: 1 } },
-            select: { version: true },
-          });
-          await emitCoreEvent(
-            tx,
-            organizationUnitMemberAdded,
-            {
-              organizationId: who.organizationId,
-              resourceType: "unit",
-              resourceId: params.unitId,
-              resourceVersion: bumped.version,
-            },
-            { employeeId: params.employeeId, role: saved.role },
-          );
-        }
-        await writeAudit(tx, request, who, {
-          action: "unit.member.set",
-          resourceType: "unit_member",
-          resourceId: saved.id,
-          metadata: {
-            unitId: params.unitId,
-            employeeId: params.employeeId,
-            role: saved.role,
-          },
-        });
-        return saved;
       });
       return send(request, serializeUnitMember(membership));
     },
@@ -2706,87 +3019,11 @@ export function buildServer({
 
   registerPostRoute(ROUTES.createRoleAssignment, async ({ request, who, tx }) => {
     const body = parseInput(CreateRoleAssignment, request.body);
-    const scopeId = body.scopeType === "ORGANIZATION" ? null : (body.scopeId ?? null);
-    const grantScope = toGrantScope(body.scopeType, scopeId);
 
     try {
       await lockRole(tx, body.roleId);
       const snapshot = await loadPermissionSnapshot(tx, who);
-      assertCanAssignInScope(snapshot, grantScope);
-
-      const account = await tx.account.findUnique({
-        where: { id: body.accountId },
-        select: { id: true, status: true },
-      });
-      if (!account) {
-        throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono konta");
-      }
-      if (account.status === "DEACTIVATED") {
-        throw new ApiFailure(409, "CONFLICT", "Nie można nadać roli wyłączonemu kontu");
-      }
-
-      const role = await tx.role.findUnique({
-        where: { id: body.roleId },
-        include: {
-          permissions: { select: { permission: { select: { key: true, deprecatedAt: true } } } },
-        },
-      });
-      if (!role) {
-        throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono roli");
-      }
-      if (role.archivedAt !== null) {
-        throw new ApiFailure(409, "CONFLICT", "Nie można przypisać zarchiwizowanej roli");
-      }
-
-      if (body.scopeType === "UNIT" && scopeId) {
-        const unit = await tx.organizationUnit.findUnique({
-          where: { id: scopeId },
-          select: { id: true, status: true },
-        });
-        if (!unit) {
-          throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono jednostki organizacyjnej");
-        }
-        if (unit.status === "ARCHIVED") {
-          throw new ApiFailure(409, "CONFLICT", "Nie można przypisać roli do zarchiwizowanej jednostki");
-        }
-      }
-
-      const activePermissionKeys = role.permissions
-        .filter((rp) => rp.permission.deprecatedAt === null)
-        .map((rp) => rp.permission.key);
-      assertCanDelegateRole(snapshot, activePermissionKeys, grantScope);
-
-      const assignment = await tx.roleAssignment.create({
-        data: {
-          id: uuidv7(),
-          organizationId: who.organizationId,
-          accountId: body.accountId,
-          roleId: body.roleId,
-          scopeType: body.scopeType,
-          scopeId,
-          validFrom: body.validFrom ? new Date(body.validFrom) : null,
-          validUntil: body.validUntil ? new Date(body.validUntil) : null,
-          grantedByAccountId: who.accountId,
-        },
-      });
-
-      await bumpAuthzRevisions(tx, who.organizationId, { id: body.accountId });
-
-      await writeAudit(tx, request, who, {
-        action: "role.assigned",
-        resourceType: "role_assignment",
-        resourceId: assignment.id,
-        metadata: {
-          accountId: assignment.accountId,
-          roleId: assignment.roleId,
-          scopeType: assignment.scopeType,
-          scopeId: assignment.scopeId,
-          validFrom: assignment.validFrom ? assignment.validFrom.toISOString() : null,
-          validUntil: assignment.validUntil ? assignment.validUntil.toISOString() : null,
-        },
-      });
-
-      return serializeRoleAssignment(assignment);
+      return serializeRoleAssignment(await createRoleAssignmentFor(tx, request, who, snapshot, body));
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ApiFailure(409, "CONFLICT", "To konto ma już przypisaną tę rolę w tym zakresie");
@@ -3862,95 +4099,9 @@ export function buildServer({
         throw new PermissionError(CORE_PERMISSIONS.keys["app_access.manage"]);
       }
 
-      const account = await tx.account.findUnique({
-        where: { id: body.accountId },
-        select: {
-          id: true,
-          status: true,
-          employee: {
-            select: { unitMemberships: { select: { unitId: true } } },
-          },
-        },
-      });
-      if (!account) {
-        throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono konta");
-      }
-
-      const unitIds = account.employee.unitMemberships.map((m) => m.unitId);
-      assertCanManageAppAccessForUnits(snapshot, unitIds);
-
-      const product = await tx.product.findUnique({
-        where: { key: body.product },
-        select: { id: true, key: true },
-      });
-      if (!product) {
-        throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono produktu");
-      }
-
-      if (account.status !== "ACTIVE") {
-        throw new ApiFailure(409, "CONFLICT", "Dostęp do aplikacji można włączyć wyłącznie aktywnemu kontu");
-      }
-
-      const entitlement = await tx.entitlement.findFirst({
-        where: {
-          productId: product.id,
-          status: "ACTIVE",
-          startsAt: { lte: now },
-          OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-        },
-        select: { id: true },
-      });
-      if (!entitlement) {
-        throw new ApiFailure(409, "CONFLICT", "Firma nie ma aktywnego dostępu do tego produktu");
-      }
-
-      const existing = await tx.appAccess.findFirst({
-        where: { accountId: account.id, productId: product.id, status: "ACTIVE" },
-        select: { id: true },
-      });
-      if (existing) {
-        throw new ApiFailure(409, "CONFLICT", "To konto ma już włączony dostęp do tego produktu");
-      }
-
-      const access = await tx.appAccess.create({
-        data: {
-          id: uuidv7(),
-          organizationId: who.organizationId,
-          accountId: account.id,
-          productId: product.id,
-          status: "ACTIVE",
-          grantedByAccountId: who.accountId,
-          revokedAt: null,
-        },
-        include: { product: { select: { key: true } } },
-      });
-
-      const [grantedRevision] = await bumpAuthzRevisions(tx, who.organizationId, { id: account.id });
-      if (grantedRevision) {
-        await emitCoreEvent(
-          tx,
-          organizationAppAccessGranted,
-          {
-            organizationId: who.organizationId,
-            resourceType: "account",
-            resourceId: account.id,
-            resourceVersion: grantedRevision.authzRevision,
-          },
-          { productKey: product.key, authzRevision: grantedRevision.authzRevision },
-        );
-      }
-
-      await writeAudit(tx, request, who, {
-        action: "app_access.granted",
-        resourceType: "app_access",
-        resourceId: access.id,
-        metadata: {
-          accountId: access.accountId,
-          product: product.key,
-        },
-      });
-
-      return serializeAppAccess(access);
+      return serializeAppAccess(
+        await grantAppAccessFor(tx, request, who, snapshot, now, { accountId: body.accountId, product: body.product }),
+      );
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ApiFailure(409, "CONFLICT", "To konto ma już włączony dostęp do tego produktu");

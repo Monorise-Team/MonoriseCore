@@ -509,6 +509,15 @@ export const Me = z.object({
     timeZone: true,
     defaultWorkSchedule: true,
   }),
+  /**
+   * Aplikacje do przełącznika aplikacji (ADR-0118): `products` to klucze produktów z aktywnym dostępem
+   * (Owner: wszystkie produkty firmy z aktywnym `Entitlement`), `portal` — czy osoba może otworzyć Portal
+   * (Owner albo choć jedno uprawnienie `core.*`).
+   */
+  apps: z.object({
+    products: z.array(z.string()),
+    portal: z.boolean(),
+  }),
 });
 export type Me = z.infer<typeof Me>;
 
@@ -962,12 +971,37 @@ export const Invitation = z.object({
 });
 export type Invitation = z.infer<typeof Invitation>;
 
+/** Rola nadawana razem z zaproszeniem (ADR-0118): gotowa albo firmowa, w zakresie całej firmy albo jednostki. */
+export const InvitationRoleAssignment = z
+  .object({
+    roleId: z.uuid(),
+    scopeType: z.enum(["ORGANIZATION", "UNIT"]),
+    scopeId: z.uuid().nullable().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.scopeType === "ORGANIZATION" && data.scopeId !== undefined && data.scopeId !== null) {
+      ctx.addIssue({ code: "custom", path: ["scopeId"], message: "Zakres ORGANIZATION nie przyjmuje scopeId" });
+    }
+    if (data.scopeType === "UNIT" && !data.scopeId) {
+      ctx.addIssue({ code: "custom", path: ["scopeId"], message: "Zakres UNIT wymaga podania scopeId" });
+    }
+  });
+export type InvitationRoleAssignment = z.infer<typeof InvitationRoleAssignment>;
+
 export const CreateInvitation = z
   .object({
     email: z.email().max(254),
     firstName: z.string().trim().min(1).max(80).optional(),
     lastName: z.string().trim().min(1).max(80).optional(),
     employeeId: z.uuid().optional(),
+    /** Jednostki, do których osoba od razu należy (rola członka), np. „Magazyn” (ADR-0118). */
+    unitIds: z.array(z.uuid()).max(20).optional(),
+    /** Wymiar pracy inny niż domyślny w firmie; `null` zostawia domyślny (ADR-0107, ADR-0118). */
+    workSchedule: WorkSchedule.nullable().optional(),
+    /** Klucze produktów, do których konto dostaje dostęp już jako `INVITED` (ADR-0118). */
+    apps: z.array(ProductKey).max(20).optional(),
+    /** Role nadawane od razu, np. „Pracownik” w TimoTime w zakresie działu (ADR-0118). */
+    roleAssignments: z.array(InvitationRoleAssignment).max(50).optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.employeeId) {

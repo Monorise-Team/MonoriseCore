@@ -168,6 +168,9 @@ describe("Kolejka poczty mail_outbox — testy jednostkowe bez bazy", () => {
             }),
             update: async () => ({}),
           },
+          appAccess: {
+            findMany: async () => [],
+          },
         };
         return fn(tx);
       },

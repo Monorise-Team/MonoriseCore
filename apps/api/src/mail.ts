@@ -266,14 +266,30 @@ export interface InvitationMailParams {
   organizationName: string;
   inviterName: string | null;
   inviteUrl: string;
+  /** Nazwy aplikacji włączonych przy zaproszeniu, np. `["KivoTasks", "TimoTime"]` (ADR-0118). */
+  appNames?: readonly string[] | undefined;
+}
+
+/** Lista nazw po polsku: „TimoTime”, „TimoTime i KivoTasks”, „HiraHR, TimoTime i KivoTasks”. */
+function polishList(names: readonly string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} i ${names[names.length - 1]}`;
 }
 
 /** Wiadomość z zaproszeniem pracownika do aktywacji konta Monorise (link ważny 7 dni). */
-export function invitationMail({ to, organizationName, inviterName, inviteUrl }: InvitationMailParams): OutgoingMail {
+export function invitationMail({
+  to,
+  organizationName,
+  inviterName,
+  inviteUrl,
+  appNames = [],
+}: InvitationMailParams): OutgoingMail {
   const subject = `Zaproszenie do Monorise od firmy ${organizationName}`;
-  const intro = inviterName
-    ? `${inviterName} zaprasza Cię do firmy ${organizationName} w Monorise. Otwórz link poniżej i ustaw hasło, żeby aktywować konto. Link jest ważny przez 7 dni.`
-    : `Firma ${organizationName} zaprasza Cię do Monorise. Otwórz link poniżej i ustaw hasło, żeby aktywować konto. Link jest ważny przez 7 dni.`;
+  const invite = inviterName
+    ? `${inviterName} zaprasza Cię do firmy ${organizationName} w Monorise.`
+    : `Firma ${organizationName} zaprasza Cię do Monorise.`;
+  const apps = appNames.length > 0 ? ` Będziesz korzystać z: ${polishList(appNames)}.` : "";
+  const intro = `${invite}${apps} Otwórz link poniżej i ustaw hasło, żeby aktywować konto. Link jest ważny przez 7 dni.`;
   return linkMail(to, subject, intro, "Aktywuj konto", inviteUrl);
 }
 
