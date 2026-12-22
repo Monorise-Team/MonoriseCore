@@ -1,5 +1,7 @@
 import { createDb, isDevTrustDomainsEnabled, resolveDomainVerificationSecret } from "@core/db";
+import { parseDataExportsIntervalMs, startDataExportsWorker } from "./data-exports.js";
 import { startOutboxPublisher } from "./event-feed.js";
+import { createS3ExportStorage, resolveExportS3Config } from "./export-storage.js";
 import { parseIdempotencyCleanupIntervalMs, startIdempotencyCleanup } from "./idempotency.js";
 import { resolveNotificationsMailConfig } from "./mail.js";
 import { parseMailOutboxIntervalMs, startMailOutboxWorker, type MailOutboxWorker } from "./mail-outbox.js";
@@ -40,9 +42,11 @@ const notificationsUnsubscribeSecret = resolveNotificationsUnsubscribeSecret({
 resolveNotificationsMailConfig(process.env);
 
 const mailOutboxIntervalMs = parseMailOutboxIntervalMs(process.env.CORE_MAIL_OUTBOX_INTERVAL_MS);
+const dataExportsIntervalMs = parseDataExportsIntervalMs(process.env.CORE_DATA_EXPORTS_INTERVAL_MS);
 const idempotencyCleanupIntervalMs = parseIdempotencyCleanupIntervalMs(
   process.env.CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS,
 );
+const exportStorage = createS3ExportStorage(resolveExportS3Config(process.env));
 
 let mailOutboxWorker: MailOutboxWorker | undefined;
 
@@ -54,8 +58,13 @@ const app = buildServer({
   notificationsUnsubscribeSecret,
   devTrustDomains: isDevTrustDomainsEnabled(process.env),
   storageLimitBytes: parseStorageLimitBytes(process.env.CORE_STORAGE_LIMIT_BYTES),
+  exportStorage,
   mailOutboxWorker: { wake: () => mailOutboxWorker?.wake() },
   logger: true,
+});
+
+app.addHook("onClose", async () => {
+  exportStorage.close?.();
 });
 
 const summary = await registerCorePermissions(db);
@@ -99,6 +108,28 @@ if (idempotencyCleanupIntervalMs > 0) {
   });
   app.addHook("onClose", async () => {
     await stopIdempotencyCleanup();
+  });
+}
+
+// Terminy i wygasanie eksportów danych firmy (MonoriseCore#212, ADR-0120); 0 wyłącza
+if (dataExportsIntervalMs > 0) {
+  const stopDataExportsWorker = startDataExportsWorker({
+    db,
+    storage: exportStorage,
+    intervalMs: dataExportsIntervalMs,
+    wakeMailWorker: () => mailOutboxWorker?.wake(),
+    onPartialAlert: ({ exportId, organizationId, missingProducts }) => {
+      app.log.error(
+        { exportId, organizationId, missingProducts },
+        "eksport danych firmy po 24 godzinach jest niekompletny",
+      );
+    },
+    onError: (error, target) => {
+      app.log.error({ err: error, ...target }, "obsługa terminów eksportu danych firmy nie powiodła się");
+    },
+  });
+  app.addHook("onClose", async () => {
+    await stopDataExportsWorker();
   });
 }
 

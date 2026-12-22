@@ -484,10 +484,11 @@ export async function resolveNotificationDelivery(
   const { recipientAccountId } = notification;
   if (notification.product === PLATFORM_SENDER) {
     const recipient = await companyManager(tx, recipientAccountId, now);
+    const categoryDef = getNotificationCategory(notification.category);
     return {
       senderName: PLATFORM_SENDER_NAME,
       email: recipient.email,
-      canUnsubscribe: !isLockedForOwner(notification.category, recipient.isOwner),
+      canUnsubscribe: Boolean(categoryDef?.optional) && !isLockedForOwner(notification.category, recipient.isOwner),
     };
   }
   const product = await tx.product.findUnique({
@@ -529,6 +530,8 @@ export async function isEmailPreferenceEnabled(
   accountId: string,
   category: string,
 ): Promise<boolean> {
+  const categoryDef = getNotificationCategory(category);
+  if (categoryDef && !categoryDef.optional) return true;
   // Osoba mogła wyłączyć kategorię, zanim została Ownerem
   if (await isCategoryLockedForAccount(tx, accountId, category)) return true;
   const pref = await tx.notificationPreference.findUnique({

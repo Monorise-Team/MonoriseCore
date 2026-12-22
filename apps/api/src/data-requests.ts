@@ -49,7 +49,7 @@ function normalizeName(value: string): string {
 }
 
 /** Produkty, którym kanał zdarzeń doręczy zlecenie: dostęp aktywny albo zakończony w ostatnich 90 dniach. */
-async function productsToNotify(
+export async function productsToNotify(
   tx: Tx,
   organizationId: string,
   now: Date,

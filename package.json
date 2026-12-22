@@ -22,6 +22,7 @@
     "openapi:check": "pnpm --filter @core/contracts build && pnpm --filter @core/api exec tsx src/openapi-cli.ts --check",
     "check": "pnpm format:check && pnpm check:versions && pnpm openapi:check && pnpm exec redocly lint openapi/core-api.json && turbo run lint typecheck test build",
     "db:up": "docker compose up -d",
+    "storage:up": "docker compose up -d file-storage && node scripts/storage-setup.mjs",
     "db:migrate": "pnpm --filter @core/db migrate:deploy && pnpm --filter @core/db migrate:deploy:test",
     "setup:env": "node scripts/setup-env.mjs",
     "shared:update": "node scripts/shared.mjs update",

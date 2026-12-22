@@ -17,8 +17,12 @@ import {
   CalendarDay,
   CalendarDayKind,
   CalendarYear,
+  ClaimedDataExport,
+  CompleteDataExportPart,
+  CompletedDataExportPart,
   CopyRole,
   CreateAppAccess,
+  CreateDataExportFile,
   CreateEmployee,
   CreateInvitation,
   CreateNotification,
@@ -29,6 +33,12 @@ import {
   CreateRoleAssignment,
   CreateRoleFromScratch,
   CreateUnit,
+  DataExport,
+  DataExportDownload,
+  DataExportFile,
+  DataExportFileUpload,
+  DataExportPart,
+  DataExportStatus,
   DIRECTORY_READ_SCOPE,
   EVENTS_READ_SCOPE,
   DirectoryCalendar,
@@ -334,6 +344,16 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
   register("NotificationPreference", NotificationPreference);
   register("UpdateNotificationPreference", UpdateNotificationPreference);
   register("UnsubscribeNotificationResult", UnsubscribeNotificationResult);
+  register("DataExportStatus", DataExportStatus);
+  register("DataExportFile", DataExportFile);
+  register("DataExportPart", DataExportPart);
+  register("DataExport", DataExport);
+  register("DataExportDownload", DataExportDownload);
+  register("ClaimedDataExport", ClaimedDataExport);
+  register("CreateDataExportFile", CreateDataExportFile);
+  register("DataExportFileUpload", DataExportFileUpload);
+  register("CompleteDataExportPart", CompleteDataExportPart);
+  register("CompletedDataExportPart", CompletedDataExportPart);
 
   for (const route of routes) {
     if (route.requestBodySchemaName && route.requestBodySchema) {
