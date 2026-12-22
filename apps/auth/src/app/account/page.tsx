@@ -1,8 +1,9 @@
-import { accountClaims, withOrganization } from "@core/db";
+import { accountApps, accountClaims, withOrganization } from "@core/db";
 import { Badge, Card } from "@monorise-team/ui";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { MAX_BROWSER_ACCOUNTS } from "@/server/account-chooser";
+import { appLinks } from "@/server/app-links";
 import { auth } from "@/server/auth";
 import { describeBrowserAccounts, listBrowserAccounts } from "@/server/browser-accounts";
 import { config } from "@/server/config";
@@ -13,6 +14,7 @@ import { getMfaStatus } from "@/server/mfa-account";
 import { findReturnClient, resolveAccountReturnButton, RETURN_CLIENT_COOKIE } from "@/server/return-to-product";
 import { BrowserAccounts, DomainActions, ReturnToProductAction } from "./AccountActions";
 import { SecuritySection } from "./SecuritySection";
+import { YourApps } from "./YourApps";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Konto firmy — Monorise" };
@@ -34,25 +36,35 @@ export default async function AccountPage() {
   // Konto, które musi mieć MFA, a ta sesja go nie przeszła: najpierw „Zabezpiecz konto” (ADR-0117)
   const mfaRequired = (await mfaRequirement(session.user.id)) !== null;
   if (mfaRequired && (session.session as { mfa?: unknown }).mfa !== true) redirect("/secure-account");
-  const { organization, employee, canManageDomains } = await withOrganization(db, claims.organizationId, async (tx) => {
-    const [organization, employee] = await Promise.all([
-      tx.organization.findUniqueOrThrow({
-        where: { id: claims.organizationId },
-        include: { domains: { orderBy: { createdAt: "asc" } } },
-      }),
-      tx.employee.findUniqueOrThrow({ where: { id: claims.employeeId } }),
-    ]);
-    const hasPendingPrimary = organization.domains.some((d) => d.isPrimary && d.status !== "VERIFIED");
-    const canManageDomains = hasPendingPrimary
-      ? await canAccountManageOrganization(tx, {
-          accountId: session.user.id,
-          organizationId: claims.organizationId,
-          ownerAccountId: organization.ownerAccountId,
-          authzRevision: claims.authzRevision,
-        })
-      : false;
-    return { organization, employee, canManageDomains };
-  });
+  const { organization, employee, canManageDomains, apps } = await withOrganization(
+    db,
+    claims.organizationId,
+    async (tx) => {
+      const [organization, employee] = await Promise.all([
+        tx.organization.findUniqueOrThrow({
+          where: { id: claims.organizationId },
+          include: { domains: { orderBy: { createdAt: "asc" } } },
+        }),
+        tx.employee.findUniqueOrThrow({ where: { id: claims.employeeId } }),
+      ]);
+      const hasPendingPrimary = organization.domains.some((d) => d.isPrimary && d.status !== "VERIFIED");
+      const canManageDomains = hasPendingPrimary
+        ? await canAccountManageOrganization(tx, {
+            accountId: session.user.id,
+            organizationId: claims.organizationId,
+            ownerAccountId: organization.ownerAccountId,
+            authzRevision: claims.authzRevision,
+          })
+        : false;
+      const apps = await accountApps(tx, {
+        id: session.user.id,
+        status: claims.accountStatus,
+        isOwner: organization.ownerAccountId === session.user.id,
+      });
+      return { organization, employee, canManageDomains, apps };
+    },
+  );
+  const links = organization.status === "ACTIVE" ? appLinks(apps, session.user.email) : null;
   const status = STATUS[organization.status];
   const pending = organization.domains.find((d) => d.isPrimary && d.status !== "VERIFIED");
   const pendingView = pending
@@ -122,6 +134,8 @@ export default async function AccountPage() {
           {returnButton ? <ReturnToProductAction href={returnButton.href} label={returnButton.label} /> : null}
         </div>
       )}
+
+      {links ? <YourApps links={links} organizationName={organization.name} /> : null}
 
       <SecuritySection status={mfaStatus} required={mfaRequired} />
 

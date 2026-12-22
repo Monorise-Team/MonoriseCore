@@ -34,6 +34,9 @@ export const PRODUCT_MACHINE_SCOPES = [
   RESOURCE_ROLES_WRITE_SCOPE,
 ];
 
+/** Klient OAuth Portalu. Portal nie jest produktem, więc nie ma wpisu w `products`. */
+export const PORTAL_CLIENT_ID = "monorise-portal";
+
 /** Skrót sekretu klienta (ten sam w konfiguracji wtyczki OAuth i przy rejestracji aplikacji). */
 export function hashClientSecret(secret: string): string {
   return createHash("sha256").update(secret).digest("base64url");

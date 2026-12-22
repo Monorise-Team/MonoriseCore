@@ -89,6 +89,7 @@ import {
   type UnitMember,
 } from "@core/contracts";
 import {
+  accountApps,
   mfaRequiredAccountIds,
   Prisma,
   resetAccountMfa,
@@ -115,7 +116,6 @@ import {
   assertCanManageAppAccessForUnits,
   assertCanManageEmployeeInUnits,
   canManageEmployeeInUnits,
-  canOpenPortal,
   assertCorePermission,
   canViewAllAppAccess,
   canViewAllRoleAssignments,
@@ -1395,20 +1395,8 @@ export function buildServer({
           include: { employee: true, organization: true },
         });
         const isOwner = account.organization.ownerAccountId === account.id;
-        const snapshot = await loadPermissionSnapshot(tx, who);
-        // Przełącznik aplikacji (ADR-0118): produkty z aktywnym dostępem firmy (`Entitlement`) i konta
-        // (`AppAccess`), a Owner widzi wszystkie produkty firmy. Konto nieaktywne nie ma aplikacji.
-        const entitledProducts = await tx.entitlement.findMany({
-          where: {
-            status: "ACTIVE",
-            startsAt: { lte: now },
-            OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-            ...(isOwner ? {} : { product: { appAccesses: { some: { accountId: account.id, status: "ACTIVE" } } } }),
-          },
-          select: { product: { select: { key: true } } },
-        });
-        const appProducts =
-          account.status === "ACTIVE" ? [...new Set(entitledProducts.map((e) => e.product.key))].sort() : [];
+        // Przełącznik aplikacji (ADR-0118), ta sama reguła co „Twoje aplikacje” na stronie konta
+        const apps = await accountApps(tx, { id: account.id, status: account.status, isOwner }, now);
         const serializedEmployee = serializeEmployee({
           ...account.employee,
           account: { id: account.id, status: account.status },
@@ -1432,10 +1420,7 @@ export function buildServer({
             timeZone: account.organization.timeZone,
             defaultWorkSchedule: organizationDefaultSchedule,
           },
-          apps: {
-            products: appProducts,
-            portal: account.status === "ACTIVE" && canOpenPortal(snapshot),
-          },
+          apps,
         } satisfies Me;
       });
       return send(request, me);

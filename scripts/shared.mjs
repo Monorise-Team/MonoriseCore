@@ -30,7 +30,12 @@ if (!version) throw new Error(`Nie znaleziono wersji @monorise-team/* dla „${t
 
 const files = [
   "package.json",
-  ...["apps", "packages"].flatMap((dir) => readdirSync(join(root, dir)).map((name) => `${dir}/${name}/package.json`)),
+  // Tylko katalogi: na macOS w apps/ i packages/ bywa plik .DS_Store
+  ...["apps", "packages"].flatMap((dir) =>
+    readdirSync(join(root, dir), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => `${dir}/${entry.name}/package.json`),
+  ),
 ];
 let changed = 0;
 for (const file of files) {

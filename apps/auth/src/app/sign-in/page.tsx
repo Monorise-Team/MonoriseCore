@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { normalizeLoginHint } from "@/server/account-chooser";
 import { listBrowserAccounts } from "@/server/browser-accounts";
-import { parseClientId } from "@/server/return-to-product";
+import { findSignInReturn, parseClientId } from "@/server/return-to-product";
 import { SignInForm } from "./SignInForm";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +24,14 @@ export default async function SignInPage({
   // Aplikacja wskazała konto (ADR-0116): adres wpisany w formularz, hasło zawsze trzeba podać
   const loginHint = normalizeLoginHint(params.login_hint) ?? undefined;
   const browserAccounts = await listBrowserAccounts(await headers());
+  // Po aktywacji zaproszenia powrót do aplikacji (ADR-0118); adres wyłącznie z rejestru klientów OAuth
+  const returnTo = activated ? await findSignInReturn(clientId) : null;
   return (
     <SignInForm
       activated={activated}
       passwordReset={passwordReset}
       clientId={clientId}
+      returnTo={returnTo ?? undefined}
       loginHint={loginHint}
       addingAccount={browserAccounts.length > 0}
     />

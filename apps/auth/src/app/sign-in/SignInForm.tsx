@@ -18,12 +18,15 @@ export function SignInForm({
   activated = false,
   passwordReset = false,
   clientId,
+  returnTo,
   loginHint,
   addingAccount = false,
 }: {
   activated?: boolean;
   passwordReset?: boolean;
   clientId?: string;
+  /** Aplikacja, do której osoba wraca po zalogowaniu, gdy właśnie aktywowała zaproszenie (ADR-0118). */
+  returnTo?: { name: string; url: string };
   /** Adres wskazany przez aplikację (`login_hint`, ADR-0116). */
   loginHint?: string;
   /** W tej przeglądarce jest już zalogowane inne konto: logowanie doda kolejne, bez wylogowania. */
@@ -39,10 +42,11 @@ export function SignInForm({
   const [trustDevice, setTrustDevice] = useState(false);
   const signUpHref = clientId ? `/sign-up?${new URLSearchParams({ client_id: clientId }).toString()}` : "/sign-up";
 
-  /** Logowanie z produktu (OAuth): powrót do produktu z kodem; zwykłe logowanie: konto firmy. */
+  /** Logowanie z produktu (OAuth): powrót do produktu z kodem; po aktywacji: aplikacja; inaczej: strona konta. */
   function finish(data: unknown) {
     const url = (data as { url?: unknown } | null)?.url;
     if (typeof url === "string" && url) window.location.href = url;
+    else if (returnTo) window.location.href = returnTo.url;
     else router.push("/account");
   }
 
@@ -223,7 +227,9 @@ export function SignInForm({
       </div>
       {activated ? (
         <p role="status" className="rounded-lg bg-bg-tertiary p-3 text-sm text-text-primary">
-          Konto zostało aktywowane. Możesz się teraz zalogować.
+          {returnTo
+            ? `Konto zostało aktywowane. Po zalogowaniu otworzy się ${returnTo.name}.`
+            : "Konto zostało aktywowane. Zaloguj się, żeby zobaczyć swoje aplikacje."}
         </p>
       ) : null}
       {passwordReset ? (

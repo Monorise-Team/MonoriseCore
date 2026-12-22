@@ -1,11 +1,21 @@
 import "server-only";
+import { accountApps, withOrganization } from "@core/db";
+import { monoriseAppSwitchUrl } from "@monorise-team/config/apps";
 import type { NextResponse } from "next/server";
 import { config } from "./config";
 import { db } from "./db";
+import { PORTAL_CLIENT_ID } from "./oauth-clients";
 
 export const RETURN_CLIENT_COOKIE = "monorise-return-client";
 export const RETURN_CLIENT_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 export const RETURN_TO_PRODUCT_PATH = "/api/return-to-product";
+
+/**
+ * Aplikacja, z której osoba ostatnio przyszła się zalogować (tylko identyfikator klienta OAuth, `HttpOnly`,
+ * godzina). Czyta je wyłącznie aktywacja zaproszenia, żeby wrócić do tej aplikacji (ADR-0118).
+ */
+export const LAST_APP_COOKIE = "monorise-last-app";
+export const LAST_APP_MAX_AGE_SECONDS = 60 * 60;
 
 const CLIENT_ID_PATTERN = /^[a-zA-Z0-9._-]{1,128}$/;
 
@@ -91,6 +101,49 @@ export async function findReturnClient(rawClientId: unknown): Promise<ReturnClie
   const name = client.name?.trim();
   if (!uri || !name) return null;
   return { clientId: client.clientId, name, uri };
+}
+
+/**
+ * Aplikacja, do której osoba wraca po aktywacji zaproszenia i zalogowaniu (ADR-0118): ta, z której przyszła
+ * się zalogować, jeśli ma do niej dostęp. W innym przypadku `null`, a Core pokazuje „Twoje aplikacje”.
+ */
+export async function findInvitationReturnClient(
+  rawClientId: unknown,
+  account: { organizationId: string; accountId: string },
+): Promise<ReturnClient | null> {
+  const client = await findReturnClient(rawClientId);
+  if (!client) return null;
+  const apps = await withOrganization(db, account.organizationId, async (tx) => {
+    const { status, organization } = await tx.account.findUniqueOrThrow({
+      where: { id: account.accountId },
+      select: { status: true, organization: { select: { ownerAccountId: true } } },
+    });
+    const isOwner = organization.ownerAccountId === account.accountId;
+    return accountApps(tx, { id: account.accountId, status, isOwner });
+  });
+  const app = await clientApp(client.clientId);
+  if (!app) return null;
+  return (app === "portal" ? apps.portal : apps.products.includes(app)) ? client : null;
+}
+
+/** Klucz aplikacji klienta OAuth: `portal` albo klucz produktu z rejestru. */
+async function clientApp(clientId: string): Promise<string | null> {
+  if (clientId === PORTAL_CLIENT_ID) return "portal";
+  const product = await db.product.findFirst({ where: { registrationClientId: clientId }, select: { key: true } });
+  return product?.key ?? null;
+}
+
+/**
+ * Dokąd wrócić po zalogowaniu tuż po aktywacji zaproszenia (ADR-0118): logowanie aplikacji pod jej adresem
+ * z rejestru klientów OAuth, więc osoba od razu jest w środku. Dla aplikacji spoza `@monorise-team/config`
+ * sam adres z rejestru.
+ */
+export async function findSignInReturn(rawClientId: unknown): Promise<{ name: string; url: string } | null> {
+  const client = await findReturnClient(rawClientId);
+  const app = client ? await clientApp(client.clientId) : null;
+  if (!client || !app) return null;
+  const url = monoriseAppSwitchUrl(app, { overrides: { [app]: new URL(client.uri).origin } });
+  return { name: app === "portal" ? "Panel firmy" : client.name, url: url ?? client.uri };
 }
 
 /**
