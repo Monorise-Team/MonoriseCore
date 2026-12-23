@@ -18,12 +18,15 @@ import {
   deleteSupportUsers,
   listExpiredSupportAccess,
   SUPPORT_TICKET_TTL_MS,
+  supportEntryClaims,
   uuidv7,
   withOrganization,
   type Prisma,
   type PrismaClient,
   type Tx,
 } from "@core/db";
+import { permissionSnapshotSchema, type PermissionSnapshot } from "@monorise-team/permissions";
+import type { ProductSnapshotTarget } from "./authorization.js";
 import { formatWarsawDateTime, polishList, readDbNow } from "./data-exports.js";
 import { queueOwnerNotification } from "./notifications.js";
 import { startWorkerLoop } from "./worker-loop.js";
@@ -256,6 +259,38 @@ export async function createSupportAccessEntry(
     ticketExpiresAt: ticketExpiresAt.toISOString(),
     accessExpiresAt: grant.expiresAt.toISOString(),
   };
+}
+
+/**
+ * Migawka osoby wsparcia: uprawnienia aplikacji oznaczone `support`, w zakresie całej firmy i najdłużej do końca
+ * zgody. Gdy zgoda już nie działa albo pyta inna aplikacja, jest pusta jak dla konta bez dostępu. `null` znaczy, że
+ * w tej firmie nie ma takiego wejścia.
+ */
+export async function loadSupportSnapshot(
+  tx: Tx,
+  { entryId, product }: { entryId: string; product: ProductSnapshotTarget },
+): Promise<PermissionSnapshot | null> {
+  const entry = await tx.supportAccessEntry.findUnique({ where: { id: entryId }, select: { organizationId: true } });
+  if (!entry) return null;
+  const claims = await supportEntryClaims(tx, entryId);
+  const validUntil = claims?.productId === product.id ? claims.expiresAt.toISOString() : null;
+  const permissions =
+    validUntil === null
+      ? []
+      : await tx.permission.findMany({
+          where: { productId: product.id, supportAccess: true, deprecatedAt: null },
+          select: { key: true },
+          orderBy: { key: "asc" },
+        });
+  return permissionSnapshotSchema.parse({
+    accountId: entryId,
+    organizationId: entry.organizationId,
+    authzRevision: 0,
+    isOwner: false,
+    products: validUntil === null ? [] : [product.key],
+    grants: permissions.map(({ key }) => ({ permission: key, scope: { type: "ORGANIZATION" }, validUntil })),
+    units: await tx.organizationUnit.findMany({ select: { id: true, parentId: true } }),
+  });
 }
 
 /** Zgody firmy od najnowszych. */

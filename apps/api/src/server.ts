@@ -121,6 +121,8 @@ import {
   listAuditLogEntries,
   writeAudit,
   writeProductAudit,
+  findSupportActor,
+  type ProductAuditSupportActor,
   type AuditLogCursor,
 } from "./audit.js";
 import {
@@ -227,6 +229,7 @@ import {
   createSupportAccessEntry,
   createSupportAccessGrant,
   listSupportAccessGrants,
+  loadSupportSnapshot,
   revokeSupportAccessGrant,
   SUPPORT_ACCESS_RESOURCE_TYPE,
   SupportAccessError,
@@ -3566,6 +3569,9 @@ export function buildServer({
           },
         });
         if (!account) {
+          // Osoba wsparcia nie ma konta w firmie: `sub` jej tokenu to identyfikator wejścia operatora (ADR-0119)
+          const support = await loadSupportSnapshot(tx, { entryId: query.accountId, product });
+          if (support) return support;
           throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono konta w firmie");
         }
         return loadPermissionSnapshot(tx, {
@@ -3782,10 +3788,12 @@ export function buildServer({
         if (!(await hasActiveEntitlementForWrite(tx, params.organizationId, product.id, now))) {
           throw new ApiFailure(403, "PERMISSION_DENIED", "Firma nie ma aktywnego dostępu do tego produktu");
         }
+        let support: ProductAuditSupportActor | null = null;
         if (body.actorAccountId) {
           // RLS widzi tylko konta tej firmy, więc konto innej firmy wygląda jak nieistniejące
           const actor = await tx.account.findUnique({ where: { id: body.actorAccountId }, select: { id: true } });
-          if (!actor) {
+          support = actor ? null : await findSupportActor(tx, { entryId: body.actorAccountId, productId: product.id });
+          if (!actor && !support) {
             throw new ApiFailure(422, "VALIDATION_FAILED", "Niepoprawne dane", [
               { field: "actorAccountId", message: "Konto nie należy do tej firmy" },
             ]);
@@ -3795,6 +3803,7 @@ export function buildServer({
           organizationId: params.organizationId,
           productId: product.id,
           actorAccountId: body.actorAccountId ?? null,
+          support,
           action: body.action,
           resourceType: body.resourceType,
           resourceId: body.resourceId,

@@ -314,10 +314,31 @@ function extractUserAgent(request: FastifyRequest): string | null {
   return typeof header === "string" && header.length > 0 ? header : null;
 }
 
+/** Operator w trybie wsparcia (ADR-0119): produkt podaje tylko `sub` z tokenu, a resztę ustala Core. */
+export interface ProductAuditSupportActor {
+  operatorId: string;
+  grantId: string;
+}
+
+/**
+ * Wejście operatora do tej aplikacji w bieżącej firmie albo `null`. Bez sprawdzania, czy zgoda nadal działa: wpis
+ * o odczycie sprzed chwili może dojść już po jej końcu i nie może zginąć.
+ */
+export async function findSupportActor(
+  tx: Tx,
+  { entryId, productId }: { entryId: string; productId: string },
+): Promise<ProductAuditSupportActor | null> {
+  return tx.supportAccessEntry.findFirst({
+    where: { id: entryId, productId, enteredAt: { not: null } },
+    select: { operatorId: true, grantId: true },
+  });
+}
+
 /**
  * Wpis produktu we wspólnym dzienniku (ADR-0105): `actorType = PRODUCT`, produkt i opcjonalne konto osoby.
  * `metadata` przechodzi przy zapisie to samo czyszczenie co przy odczycie (bez tokenów, sekretów, haseł, skrótów,
  * nagłówków autoryzacji i ciasteczek), żeby takie dane z produktu w ogóle nie trafiły do bazy.
+ * Wpis o osobie wsparcia (`support`) ma `actorType = OPERATOR` i numer zgody, a `actorAccountId` zostaje pusty.
  */
 export async function writeProductAudit(
   tx: Tx,
@@ -325,6 +346,7 @@ export async function writeProductAudit(
     organizationId: string;
     productId: string;
     actorAccountId: string | null;
+    support?: ProductAuditSupportActor | null;
     action: string;
     resourceType: string;
     resourceId: string;
@@ -332,12 +354,18 @@ export async function writeProductAudit(
     requestId: string;
   },
 ): Promise<{ id: string; createdAt: Date }> {
+  const actor = input.support
+    ? ({
+        actorType: "OPERATOR",
+        actorOperatorId: input.support.operatorId,
+        supportAccessGrantId: input.support.grantId,
+      } as const)
+    : ({ actorType: "PRODUCT", actorAccountId: input.actorAccountId } as const);
   return tx.auditLog.create({
     data: {
       id: uuidv7(),
       organizationId: input.organizationId,
-      actorType: "PRODUCT",
-      actorAccountId: input.actorAccountId,
+      ...actor,
       productId: input.productId,
       action: input.action,
       resourceType: input.resourceType,
