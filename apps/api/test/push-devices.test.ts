@@ -3,7 +3,7 @@ import { createDb, revokeUserAuthTokens, uuidv7, withOrganization } from "@core/
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from "jose";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
-  cleanupAllUnusedPushDevices,
+  cleanupOldPushData,
   MAX_PUSH_DEVICES_PER_APP,
   registerPushDevice,
   type PushDeviceCaller,
@@ -365,7 +365,7 @@ describe("usuwanie telefonu", () => {
       );
     await age(jan, 31);
     await age(olga, 29);
-    expect(await cleanupAllUnusedPushDevices(db, 1)).toBeGreaterThanOrEqual(1);
+    expect(await cleanupOldPushData(db, 1)).toBeGreaterThanOrEqual(1);
     expect(await devicesOf(jan)).toHaveLength(0);
     expect(await devicesOf(olga)).toHaveLength(1);
   });

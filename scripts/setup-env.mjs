@@ -51,6 +51,7 @@ const files = {
     "CORE_SMTP_URL=smtp://localhost:1125",
     "CORE_MAIL_FROM=Monorise <no-reply@monorise.studio>",
     "# Osobny kanał powiadomień (CORE_NOTIFICATIONS_SMTP_URL, CORE_NOTIFICATIONS_FROM, CORE_NOTIFICATIONS_UNSUBSCRIBE_SECRET) lokalnie korzysta z ustawień powyżej.",
+    "# Powiadomienia na telefon są lokalnie wyłączone: brakuje CORE_EXPO_ACCESS_TOKEN (klucz Expo, tylko w Core).",
     "# Lokalny magazyn plików MinIO na eksporty firmy (pnpm storage:up)",
     "CORE_S3_ENDPOINT=http://127.0.0.1:9042",
     "CORE_S3_REGION=eu-central-1",

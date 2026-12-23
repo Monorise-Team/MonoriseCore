@@ -1450,12 +1450,17 @@ model PushOutbox {
   lastAttemptAt  DateTime?    @db.Timestamptz(3)
   sentAt         DateTime?    @db.Timestamptz(3)
   failedAt       DateTime?    @db.Timestamptz(3)
+  /// Kod błędu Expo albo powód rezygnacji, nigdy treść ani identyfikator telefonu.
   lastError      String?
+  /// Numer nadany przez Expo; znika po odebraniu potwierdzenia.
+  ticketId       String?
+  receiptCheckAt DateTime?    @db.Timestamptz(3)
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
 
   @@unique([organizationId, notificationId, deviceId])
   @@index([organizationId, deviceId])
+  @@index([createdAt])
   @@map("push_outbox")
   @@schema("public")
 }

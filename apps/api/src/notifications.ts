@@ -94,7 +94,10 @@ export interface CreateNotificationInput {
 
 export interface CreateNotificationOutcome {
   result: NotificationResult;
+  /** Czy e-mail czeka w kolejce. */
   queued: boolean;
+  /** Czy w kolejce czeka push na co najmniej jeden telefon. */
+  pushQueued: boolean;
   mailJobId?: string | undefined;
 }
 
@@ -723,7 +726,8 @@ async function storeNotification(
     });
   }
   const result = { id: notificationId, status, skipReason };
-  if (skipReason !== null) return { result, queued: false };
+  const pushQueued = pushDeviceIds.length > 0;
+  if (skipReason !== null) return { result, queued: false, pushQueued };
 
   const mailJob =
     explicitNow !== undefined
@@ -748,7 +752,7 @@ async function storeNotification(
           notificationId,
         });
 
-  return { result, queued: true, mailJobId: mailJob.id };
+  return { result, queued: true, pushQueued, mailJobId: mailJob.id };
 }
 
 /**

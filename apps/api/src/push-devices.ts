@@ -1,5 +1,6 @@
 import type { PushDevice, RegisterPushDevice } from "@core/contracts";
 import {
+  cleanupPushOutbox,
   cleanupUnusedPushDevices,
   isPhoneOAuthClient,
   releasePushDevice,
@@ -13,8 +14,8 @@ import { startWorkerLoop } from "./worker-loop.js";
 
 /** Ile telefonów jednej osoby pamiętamy w jednej aplikacji; przy kolejnym znika najdawniej używany. */
 export const MAX_PUSH_DEVICES_PER_APP = 10;
-/** Ile nieużywanych telefonów usuwamy w jednej transakcji (`push_devices_cleanup`). */
-export const PUSH_DEVICES_CLEANUP_BATCH_SIZE = 1000;
+/** Ile telefonów albo wpisów kolejki usuwamy w jednej transakcji. */
+export const PUSH_CLEANUP_BATCH_SIZE = 1000;
 
 export interface PushDeviceCaller {
   organizationId: string;
@@ -116,23 +117,28 @@ export async function removePushDevice(tx: Tx, who: PushDeviceCaller, deviceId: 
   if (count === 0) throw new ApiFailure(404, "NOT_FOUND", "Nie znaleziono telefonu");
 }
 
-/** Usuwa w porcjach telefony bez otwarcia aplikacji od 30 dni; przerywa między porcjami przy zamykaniu serwera. */
-export async function cleanupAllUnusedPushDevices(
+/**
+ * Usuwa w porcjach telefony bez otwarcia aplikacji od 30 dni i tak samo stare wpisy kolejki push; przerywa między
+ * porcjami przy zamykaniu serwera.
+ */
+export async function cleanupOldPushData(
   db: PrismaClient,
-  batchSize = PUSH_DEVICES_CLEANUP_BATCH_SIZE,
+  batchSize = PUSH_CLEANUP_BATCH_SIZE,
   shouldStop?: () => boolean,
 ): Promise<number> {
   let total = 0;
-  for (;;) {
-    if (shouldStop?.()) return total;
-    const deleted = await cleanupUnusedPushDevices(db, batchSize);
-    total += deleted;
-    if (deleted < batchSize) return total;
+  for (const cleanup of [cleanupUnusedPushDevices, cleanupPushOutbox]) {
+    let deleted = batchSize;
+    while (deleted >= batchSize && !shouldStop?.()) {
+      deleted = await cleanup(db, batchSize);
+      total += deleted;
+    }
   }
+  return total;
 }
 
-/** Okresowe sprzątanie nieużywanych telefonów w procesie Core API. */
-export function startPushDevicesCleanup(options: {
+/** Okresowe sprzątanie telefonów i kolejki push w procesie Core API, także przy wyłączonej wysyłce. */
+export function startPushCleanup(options: {
   db: PrismaClient;
   intervalMs: number;
   onError?: (error: unknown) => void;
@@ -140,7 +146,7 @@ export function startPushDevicesCleanup(options: {
   let stopped = false;
   const stop = startWorkerLoop({
     intervalMs: options.intervalMs,
-    run: () => cleanupAllUnusedPushDevices(options.db, PUSH_DEVICES_CLEANUP_BATCH_SIZE, () => stopped),
+    run: () => cleanupOldPushData(options.db, PUSH_CLEANUP_BATCH_SIZE, () => stopped),
     onError: options.onError,
   });
   return async () => {

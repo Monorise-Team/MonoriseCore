@@ -2,8 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   accountClaims,
   claimMailOutboxJobs,
+  claimPushJobs,
+  claimPushReceipts,
   cleanupExpiredIdempotencyKeys,
   cleanupMailOutbox,
+  cleanupPushOutbox,
   cleanupUnusedPushDevices,
   createDb,
   domainOwner,
@@ -3033,42 +3036,44 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
     expect(await countIn(temp)).toBe(0);
   });
 
+  /** Powiadomienie z krótką treścią i telefon odbiorcy w jednej firmie. */
+  const seedPush = async (company: Company) => {
+    const notificationId = uuidv7();
+    const deviceId = uuidv7();
+    await withOrganization(db, company.id, async (tx) => {
+      await tx.notification.create({
+        data: {
+          id: notificationId,
+          organizationId: company.id,
+          product: "kivotasks",
+          category: "kivotasks.assignments",
+          recipientAccountId: company.accountId,
+          title: "Nowe zadanie",
+          body: "Treść",
+          pushBody: "Nowe zadanie dla Ciebie: MAG-12",
+          pushPath: "/issues/MAG-12",
+        },
+      });
+      await tx.pushDevice.create({
+        data: {
+          id: deviceId,
+          organizationId: company.id,
+          accountId: company.accountId,
+          clientId: "acme-mobile",
+          platform: "ANDROID",
+          token: `ExponentPushToken[${uuidv7()}]`,
+        },
+      });
+    });
+    return { organizationId: company.id, notificationId, deviceId };
+  };
+
   it("kolejkę push widzi tylko jej firma, a usunięty telefon znika z niej razem z wierszami (ADR-0124)", async () => {
     const asAcme = (run: Parameters<typeof withOrganization>[2]) => withOrganization(db, acme.id, run);
-    const seed = async (company: Company) => {
-      const notificationId = uuidv7();
-      const deviceId = uuidv7();
-      await withOrganization(db, company.id, async (tx) => {
-        await tx.notification.create({
-          data: {
-            id: notificationId,
-            organizationId: company.id,
-            product: "kivotasks",
-            category: "kivotasks.assignments",
-            recipientAccountId: company.accountId,
-            title: "Nowe zadanie",
-            body: "Treść",
-            pushBody: "Nowe zadanie dla Ciebie: MAG-12",
-            pushPath: "/issues/MAG-12",
-          },
-        });
-        await tx.pushDevice.create({
-          data: {
-            id: deviceId,
-            organizationId: company.id,
-            accountId: company.accountId,
-            clientId: "acme-mobile",
-            platform: "ANDROID",
-            token: `ExponentPushToken[${uuidv7()}]`,
-          },
-        });
-      });
-      return { organizationId: company.id, notificationId, deviceId };
-    };
     const temp = await createCompany("TempPushQueue");
     try {
-      const own = await seed(acme);
-      const foreign = await seed(temp);
+      const own = await seedPush(acme);
+      const foreign = await seedPush(temp);
       const row = (refs: typeof own) => ({ id: uuidv7(), ...refs });
       await withOrganization(db, temp.id, (tx) => tx.pushOutbox.create({ data: row(foreign) }));
       await asAcme((tx) => tx.pushOutbox.create({ data: row(own) }));
@@ -3097,6 +3102,84 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
       expect(await withOrganization(db, temp.id, (tx) => tx.pushOutbox.count())).toBe(1);
       await withOrganization(ownerDb, acme.id, (tx) => tx.notification.delete({ where: { id: own.notificationId } }));
     } finally {
+      await withOrganization(db, temp.id, (tx) => tx.organization.delete({ where: { id: temp.id } }));
+      await db.authUser.delete({ where: { id: temp.accountId } });
+    }
+  });
+
+  it("kolejkę push wszystkich firm obsługują tylko wąskie funkcje, według zegara bazy (ADR-0124)", async () => {
+    const temp = await createCompany("TempPushClaim");
+    const own = await seedPush(acme);
+    const foreign = await seedPush(temp);
+    const ids = { acme: uuidv7(), temp: uuidv7() };
+    const change = (company: Company, assignments: string) =>
+      withOrganization(ownerDb, company.id, (tx) =>
+        tx.$executeRawUnsafe(`UPDATE "public"."push_outbox" SET ${assignments}`),
+      );
+    const read = (company: Company) => withOrganization(db, company.id, (tx) => tx.pushOutbox.findFirst({}));
+    try {
+      await withOrganization(db, acme.id, (tx) => tx.pushOutbox.create({ data: { id: ids.acme, ...own } }));
+      await withOrganization(db, temp.id, (tx) => tx.pushOutbox.create({ data: { id: ids.temp, ...foreign } }));
+
+      // Najdawniejsze zadania mają pierwszeństwo, więc ten test nie zabierze zadań innym plikom testów
+      await change(acme, `"nextAttemptAt" = '2000-01-01', "createdAt" = now() - interval '61 minutes'`);
+      await change(temp, `"nextAttemptAt" = '2000-01-02', "createdAt" = now() - interval '59 minutes'`);
+      const claimed = await claimPushJobs(db, { limit: 2, leaseMs: 60_000 });
+      expect(claimed.sort((a, b) => Number(b.expired) - Number(a.expired))).toEqual([
+        { id: ids.acme, organizationId: acme.id, attempts: 1, expired: true },
+        { id: ids.temp, organizationId: temp.id, attempts: 1, expired: false },
+      ]);
+      const ofTemp = { limit: 10, leaseMs: 60_000, organizationId: temp.id };
+      expect(await claimPushJobs(db, ofTemp)).toEqual([]); // rezerwacja trwa
+      await change(temp, `"lockedUntil" = now() - interval '1 second'`);
+      expect(await claimPushJobs(db, { ...ofTemp, organizationId: acme.id })).toEqual([]);
+      expect(await claimPushJobs(db, ofTemp)).toMatchObject([{ id: ids.temp, attempts: 2 }]);
+
+      const sent = `"status" = 'SENT', "ticketId" = 'bilet', "lockedUntil" = NULL`;
+      await change(acme, `${sent}, "sentAt" = now() - interval '23 hours', "receiptCheckAt" = '2000-01-01'`);
+      await change(temp, `${sent}, "sentAt" = now() - interval '22 hours', "receiptCheckAt" = '2000-01-02'`);
+      const receipts = await claimPushReceipts(db, { limit: 2, retryMs: 60_000 });
+      expect(new Set(receipts.map(({ id }) => id))).toEqual(new Set([ids.acme, ids.temp]));
+      expect(receipts[0]).toMatchObject({ ticketId: "bilet" });
+      expect(await claimPushReceipts(db, { limit: 2, retryMs: 60_000, organizationId: temp.id })).toEqual([]);
+      expect((await read(acme))!.receiptCheckAt).toBeNull(); // ostatnie pytanie
+      expect((await read(temp))!.receiptCheckAt!.getTime()).toBeGreaterThan(Date.now());
+
+      // Sprzątanie nie patrzy na stan, tylko na wiek
+      await change(acme, `"createdAt" = now() - interval '31 days'`);
+      await change(temp, `"createdAt" = now() - interval '29 days'`);
+      expect(await cleanupPushOutbox(db, 1000)).toBeGreaterThanOrEqual(1);
+      expect(await read(acme)).toBeNull();
+      expect(await read(temp)).not.toBeNull();
+
+      for (const [limit, leaseMs] of [
+        [0, 1000],
+        [1001, 1000],
+        [1, 0],
+        [1, 3_600_001],
+      ] as const) {
+        await expect(claimPushJobs(db, { limit, leaseMs })).rejects.toThrow(/musi być w zakresie/);
+        await expect(claimPushReceipts(db, { limit, retryMs: leaseMs })).rejects.toThrow(/musi być w zakresie/);
+      }
+      await expect(cleanupPushOutbox(db, 10_001)).rejects.toThrow(/musi być w zakresie/);
+      const privileges = await db.$queryRaw<{ name: string; app: boolean; everyone: boolean; owner: string }[]>`
+        SELECT p.proname AS name, pg_get_userbyid(p.proowner) AS owner,
+               has_function_privilege('core_app', p.oid, 'EXECUTE') AS app,
+               has_function_privilege('public', p.oid, 'EXECUTE') AS everyone
+        FROM pg_proc p WHERE p.proname LIKE 'push\\_outbox\\_%' ORDER BY 1`;
+      expect(privileges).toEqual(
+        ["push_outbox_claim", "push_outbox_claim_receipts", "push_outbox_cleanup"].map((name) => ({
+          name,
+          owner: "core_lookup",
+          app: true,
+          everyone: false,
+        })),
+      );
+    } finally {
+      await withOrganization(ownerDb, acme.id, async (tx) => {
+        await tx.notification.delete({ where: { id: own.notificationId } });
+        await tx.pushDevice.delete({ where: { id: own.deviceId } });
+      });
       await withOrganization(db, temp.id, (tx) => tx.organization.delete({ where: { id: temp.id } }));
       await db.authUser.delete({ where: { id: temp.accountId } });
     }

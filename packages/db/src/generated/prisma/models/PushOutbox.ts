@@ -48,6 +48,8 @@ export type PushOutboxMinAggregateOutputType = {
   sentAt: Date | null
   failedAt: Date | null
   lastError: string | null
+  ticketId: string | null
+  receiptCheckAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -65,6 +67,8 @@ export type PushOutboxMaxAggregateOutputType = {
   sentAt: Date | null
   failedAt: Date | null
   lastError: string | null
+  ticketId: string | null
+  receiptCheckAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -82,6 +86,8 @@ export type PushOutboxCountAggregateOutputType = {
   sentAt: number
   failedAt: number
   lastError: number
+  ticketId: number
+  receiptCheckAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -109,6 +115,8 @@ export type PushOutboxMinAggregateInputType = {
   sentAt?: true
   failedAt?: true
   lastError?: true
+  ticketId?: true
+  receiptCheckAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,6 +134,8 @@ export type PushOutboxMaxAggregateInputType = {
   sentAt?: true
   failedAt?: true
   lastError?: true
+  ticketId?: true
+  receiptCheckAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -143,6 +153,8 @@ export type PushOutboxCountAggregateInputType = {
   sentAt?: true
   failedAt?: true
   lastError?: true
+  ticketId?: true
+  receiptCheckAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -247,6 +259,8 @@ export type PushOutboxGroupByOutputType = {
   sentAt: Date | null
   failedAt: Date | null
   lastError: string | null
+  ticketId: string | null
+  receiptCheckAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: PushOutboxCountAggregateOutputType | null
@@ -287,6 +301,8 @@ export type PushOutboxWhereInput = {
   sentAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"PushOutbox"> | string | null
+  ticketId?: Prisma.StringNullableFilter<"PushOutbox"> | string | null
+  receiptCheckAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PushOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PushOutbox"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -307,6 +323,8 @@ export type PushOutboxOrderByWithRelationInput = {
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  ticketId?: Prisma.SortOrderInput | Prisma.SortOrder
+  receiptCheckAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -331,6 +349,8 @@ export type PushOutboxWhereUniqueInput = Prisma.AtLeast<{
   sentAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"PushOutbox"> | string | null
+  ticketId?: Prisma.StringNullableFilter<"PushOutbox"> | string | null
+  receiptCheckAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PushOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PushOutbox"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -351,6 +371,8 @@ export type PushOutboxOrderByWithAggregationInput = {
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  ticketId?: Prisma.SortOrderInput | Prisma.SortOrder
+  receiptCheckAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PushOutboxCountOrderByAggregateInput
@@ -376,6 +398,8 @@ export type PushOutboxScalarWhereWithAggregatesInput = {
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PushOutbox"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PushOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableWithAggregatesFilter<"PushOutbox"> | string | null
+  ticketId?: Prisma.StringNullableWithAggregatesFilter<"PushOutbox"> | string | null
+  receiptCheckAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PushOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PushOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PushOutbox"> | Date | string
 }
@@ -390,6 +414,8 @@ export type PushOutboxCreateInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPushOutboxInput
@@ -410,6 +436,8 @@ export type PushOutboxUncheckedCreateInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -424,6 +452,8 @@ export type PushOutboxUpdateInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPushOutboxNestedInput
@@ -444,6 +474,8 @@ export type PushOutboxUncheckedUpdateInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -461,6 +493,8 @@ export type PushOutboxCreateManyInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -475,6 +509,8 @@ export type PushOutboxUpdateManyMutationInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -492,6 +528,8 @@ export type PushOutboxUncheckedUpdateManyInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -525,6 +563,8 @@ export type PushOutboxCountOrderByAggregateInput = {
   sentAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  ticketId?: Prisma.SortOrder
+  receiptCheckAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -546,6 +586,8 @@ export type PushOutboxMaxOrderByAggregateInput = {
   sentAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  ticketId?: Prisma.SortOrder
+  receiptCheckAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -563,6 +605,8 @@ export type PushOutboxMinOrderByAggregateInput = {
   sentAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  ticketId?: Prisma.SortOrder
+  receiptCheckAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -711,6 +755,8 @@ export type PushOutboxCreateWithoutOrganizationInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   notification: Prisma.NotificationCreateNestedOneWithoutPushOutboxInput
@@ -729,6 +775,8 @@ export type PushOutboxUncheckedCreateWithoutOrganizationInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -775,6 +823,8 @@ export type PushOutboxScalarWhereInput = {
   sentAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"PushOutbox"> | string | null
+  ticketId?: Prisma.StringNullableFilter<"PushOutbox"> | string | null
+  receiptCheckAt?: Prisma.DateTimeNullableFilter<"PushOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PushOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PushOutbox"> | Date | string
 }
@@ -789,6 +839,8 @@ export type PushOutboxCreateWithoutNotificationInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPushOutboxInput
@@ -806,6 +858,8 @@ export type PushOutboxUncheckedCreateWithoutNotificationInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -846,6 +900,8 @@ export type PushOutboxCreateWithoutDeviceInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPushOutboxInput
@@ -863,6 +919,8 @@ export type PushOutboxUncheckedCreateWithoutDeviceInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -905,6 +963,8 @@ export type PushOutboxCreateManyOrganizationInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -919,6 +979,8 @@ export type PushOutboxUpdateWithoutOrganizationInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notification?: Prisma.NotificationUpdateOneRequiredWithoutPushOutboxNestedInput
@@ -937,6 +999,8 @@ export type PushOutboxUncheckedUpdateWithoutOrganizationInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -953,6 +1017,8 @@ export type PushOutboxUncheckedUpdateManyWithoutOrganizationInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -968,6 +1034,8 @@ export type PushOutboxCreateManyNotificationInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -982,6 +1050,8 @@ export type PushOutboxUpdateWithoutNotificationInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPushOutboxNestedInput
@@ -999,6 +1069,8 @@ export type PushOutboxUncheckedUpdateWithoutNotificationInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1014,6 +1086,8 @@ export type PushOutboxUncheckedUpdateManyWithoutNotificationInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1029,6 +1103,8 @@ export type PushOutboxCreateManyDeviceInput = {
   sentAt?: Date | string | null
   failedAt?: Date | string | null
   lastError?: string | null
+  ticketId?: string | null
+  receiptCheckAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1043,6 +1119,8 @@ export type PushOutboxUpdateWithoutDeviceInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPushOutboxNestedInput
@@ -1060,6 +1138,8 @@ export type PushOutboxUncheckedUpdateWithoutDeviceInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1075,6 +1155,8 @@ export type PushOutboxUncheckedUpdateManyWithoutDeviceInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1094,6 +1176,8 @@ export type PushOutboxSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   sentAt?: boolean
   failedAt?: boolean
   lastError?: boolean
+  ticketId?: boolean
+  receiptCheckAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1114,6 +1198,8 @@ export type PushOutboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   sentAt?: boolean
   failedAt?: boolean
   lastError?: boolean
+  ticketId?: boolean
+  receiptCheckAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1134,6 +1220,8 @@ export type PushOutboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   sentAt?: boolean
   failedAt?: boolean
   lastError?: boolean
+  ticketId?: boolean
+  receiptCheckAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1154,11 +1242,13 @@ export type PushOutboxSelectScalar = {
   sentAt?: boolean
   failedAt?: boolean
   lastError?: boolean
+  ticketId?: boolean
+  receiptCheckAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PushOutboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "notificationId" | "deviceId" | "status" | "attempts" | "nextAttemptAt" | "lockedUntil" | "lastAttemptAt" | "sentAt" | "failedAt" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["pushOutbox"]>
+export type PushOutboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "notificationId" | "deviceId" | "status" | "attempts" | "nextAttemptAt" | "lockedUntil" | "lastAttemptAt" | "sentAt" | "failedAt" | "lastError" | "ticketId" | "receiptCheckAt" | "createdAt" | "updatedAt", ExtArgs["result"]["pushOutbox"]>
 export type PushOutboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
@@ -1194,7 +1284,15 @@ export type $PushOutboxPayload<ExtArgs extends runtime.Types.Extensions.Internal
     lastAttemptAt: Date | null
     sentAt: Date | null
     failedAt: Date | null
+    /**
+     * Kod błędu Expo albo powód rezygnacji, nigdy treść ani identyfikator telefonu.
+     */
     lastError: string | null
+    /**
+     * Numer nadany przez Expo; znika po odebraniu potwierdzenia.
+     */
+    ticketId: string | null
+    receiptCheckAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["pushOutbox"]>
@@ -1635,6 +1733,8 @@ export interface PushOutboxFieldRefs {
   readonly sentAt: Prisma.FieldRef<"PushOutbox", 'DateTime'>
   readonly failedAt: Prisma.FieldRef<"PushOutbox", 'DateTime'>
   readonly lastError: Prisma.FieldRef<"PushOutbox", 'String'>
+  readonly ticketId: Prisma.FieldRef<"PushOutbox", 'String'>
+  readonly receiptCheckAt: Prisma.FieldRef<"PushOutbox", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"PushOutbox", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PushOutbox", 'DateTime'>
 }

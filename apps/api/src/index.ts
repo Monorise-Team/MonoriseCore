@@ -2,6 +2,7 @@ import { createDb, isDevTrustDomainsEnabled, resolveDomainVerificationSecret } f
 import { createCoreDataExports } from "./core-data-export-loop.js";
 import { parseDataExportsIntervalMs, startDataExportsWorker } from "./data-exports.js";
 import { startOutboxPublisher } from "./event-feed.js";
+import { createExpoPushClient, resolveExpoAccessToken } from "./expo-push.js";
 import { createS3ExportStorage, resolveExportS3Config } from "./export-storage.js";
 import { parseIdempotencyCleanupIntervalMs, startIdempotencyCleanup } from "./idempotency.js";
 import { resolveNotificationsMailConfig } from "./mail.js";
@@ -9,7 +10,8 @@ import { parseMailOutboxIntervalMs, startMailOutboxWorker, type MailOutboxWorker
 import { resolveApiUrl, resolveNotificationsUnsubscribeSecret } from "./notifications.js";
 import { startOrganizationDeletionsWorker } from "./organization-deletion.js";
 import { registerCorePermissions } from "./permissions-registry.js";
-import { startPushDevicesCleanup } from "./push-devices.js";
+import { startPushCleanup } from "./push-devices.js";
+import { parsePushOutboxIntervalMs, startPushOutboxWorker } from "./push-outbox.js";
 import { registerCoreRoleTemplates } from "./role-templates-registry.js";
 import { buildServer } from "./server.js";
 import { startSupportAccessWorker } from "./support-access.js";
@@ -21,6 +23,7 @@ import {
   resolveOperatorAuthConfig,
 } from "./tokens.js";
 import { parseStorageLimitBytes } from "./usage.js";
+import type { WorkerLoop } from "./worker-loop.js";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -55,6 +58,9 @@ const notificationsUnsubscribeSecret = resolveNotificationsUnsubscribeSecret({
 resolveNotificationsMailConfig(process.env);
 
 const mailOutboxIntervalMs = parseMailOutboxIntervalMs(process.env.CORE_MAIL_OUTBOX_INTERVAL_MS);
+const pushOutboxIntervalMs = parsePushOutboxIntervalMs(process.env.CORE_PUSH_OUTBOX_INTERVAL_MS);
+// Bez klucza Expo (np. lokalnie) Core nie wysyła push, a kolejka push zostaje pusta (ADR-0124)
+const expoAccessToken = resolveExpoAccessToken(process.env.CORE_EXPO_ACCESS_TOKEN);
 const dataExportsIntervalMs = parseDataExportsIntervalMs(process.env.CORE_DATA_EXPORTS_INTERVAL_MS);
 const idempotencyCleanupIntervalMs = parseIdempotencyCleanupIntervalMs(
   process.env.CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS,
@@ -64,6 +70,7 @@ const exportStorage = createS3ExportStorage(resolveExportS3Config(process.env));
 const storageLimitBytes = parseStorageLimitBytes(process.env.CORE_STORAGE_LIMIT_BYTES);
 
 let mailOutboxWorker: MailOutboxWorker | undefined;
+let pushOutboxWorker: WorkerLoop | undefined;
 
 const coreDataExports = createCoreDataExports({
   db,
@@ -97,6 +104,8 @@ const app = buildServer({
   storageLimitBytes,
   exportStorage,
   mailOutboxWorker: { wake: () => mailOutboxWorker?.wake() },
+  pushEnabled: expoAccessToken !== null,
+  pushOutboxWorker: { wake: () => pushOutboxWorker?.wake() },
   coreDataExports,
   logger: true,
 });
@@ -137,21 +146,36 @@ if (mailOutboxIntervalMs > 0) {
   });
 }
 
-// Sprzątanie wygasłych kluczy powtórzeń Idempotency-Key (MonoriseCore#30) i telefonów bez otwarcia aplikacji
-// od 30 dni (MonoriseCore#244); 0 wyłącza
+// Wysyłka powiadomień push przez Expo (MonoriseCore#248); 0 wyłącza (np. gdy wysyła inna instancja)
+if (expoAccessToken === null) {
+  app.log.info("wysyłka powiadomień push jest wyłączona: brak CORE_EXPO_ACCESS_TOKEN");
+} else if (pushOutboxIntervalMs > 0) {
+  pushOutboxWorker = startPushOutboxWorker({
+    db,
+    expo: createExpoPushClient({ accessToken: expoAccessToken }),
+    intervalMs: pushOutboxIntervalMs,
+    onError: (error) => app.log.error({ err: error }, "wysyłka powiadomień push nie powiodła się"),
+  });
+  app.addHook("onClose", async () => {
+    await pushOutboxWorker?.stop();
+  });
+}
+
+// Sprzątanie wygasłych kluczy powtórzeń Idempotency-Key (MonoriseCore#30), telefonów bez otwarcia aplikacji
+// od 30 dni (MonoriseCore#244) i starych wpisów kolejki push (MonoriseCore#248); 0 wyłącza
 if (idempotencyCleanupIntervalMs > 0) {
   const stopIdempotencyCleanup = startIdempotencyCleanup({
     db,
     intervalMs: idempotencyCleanupIntervalMs,
     onError: (error) => app.log.error({ err: error }, "sprzątanie wygasłych kluczy Idempotency-Key nie powiodło się"),
   });
-  const stopPushDevicesCleanup = startPushDevicesCleanup({
+  const stopPushCleanup = startPushCleanup({
     db,
     intervalMs: idempotencyCleanupIntervalMs,
-    onError: (error) => app.log.error({ err: error }, "sprzątanie nieużywanych telefonów nie powiodło się"),
+    onError: (error) => app.log.error({ err: error }, "sprzątanie telefonów i kolejki push nie powiodło się"),
   });
   app.addHook("onClose", async () => {
-    await Promise.all([stopIdempotencyCleanup(), stopPushDevicesCleanup()]);
+    await Promise.all([stopIdempotencyCleanup(), stopPushCleanup()]);
   });
 }
 

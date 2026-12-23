@@ -74,7 +74,9 @@ Polecenia `pnpm operator` czytają z `packages/operator-db/.env` adres właścic
 | `CORE_DEV_TRUST_DOMAINS`                | nie                 | `1` wyłącznie gdy `NODE_ENV` ma wartość `development` lub `test` — włącza lokalne potwierdzanie domen (`trustLocally: true`) w `POST .../verify`.                                                                                          |
 | `CORE_OUTBOX_PUBLISH_INTERVAL_MS`       | nie                 | Odstęp wysyłki zdarzeń outbox w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                                                        |
 | `CORE_MAIL_OUTBOX_INTERVAL_MS`          | nie                 | Odstęp pracy workera transakcyjnej kolejki poczty (`mail_outbox`) w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                    |
-| `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`  | nie                 | Odstęp sprzątania wygasłych kluczy `Idempotency-Key` i nieużywanych telefonów w ms (domyślnie 1 godzina, `0` wyłącza).                                                                                                                     |
+| `CORE_EXPO_ACCESS_TOKEN`                | nie                 | Klucz Expo do wysyłki powiadomień na telefon (ADR-0124); bez niego Core nie wysyła push i nie zapisuje ich w kolejce.                                                                                                                      |
+| `CORE_PUSH_OUTBOX_INTERVAL_MS`          | nie                 | Odstęp pracy wysyłki push (`push_outbox`) w ms (domyślnie `1000`, `0` wyłącza, np. gdy wysyła inna instancja).                                                                                                                             |
+| `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`  | nie                 | Odstęp sprzątania wygasłych kluczy `Idempotency-Key`, nieużywanych telefonów i starej kolejki push w ms (domyślnie 1 godzina, `0` wyłącza).                                                                                                |
 | `CORE_DATA_EXPORTS_INTERVAL_MS`         | nie                 | Odstęp pracy w tle przy eksportach firmy, usuwaniu firm po końcu umowy i wygasaniu dostępu serwisowego w ms (domyślnie `30000`, `0` wyłącza).                                                                                              |
 | `CORE_S3_ENDPOINT`                      | nie                 | Adres S3 dla archiwów eksportu firmy (lokalnie `http://127.0.0.1:9042`; na produkcji wyłącznie `https://`).                                                                                                                                |
 | `CORE_S3_REGION`                        | nie                 | Region S3 dla eksportów firmy (domyślnie `eu-central-1`).                                                                                                                                                                                  |
@@ -254,7 +256,19 @@ Produkt zleca jedno powiadomienie i może dołączyć krótką treść na telefo
 - **Aplikacja produktu** to `products.phoneClientId`, wpisywane przez `pnpm oauth:seed` (`kivotasks-mobile`). Push idzie na każdy telefon odbiorcy z tą aplikacją.
 - **Ustawienia** e-maila i telefonu są osobne: wyłączony e-mail nie wyłącza telefonu i odwrotnie. Stan w `notifications` i w odpowiedzi opisuje tylko e-mail.
 - **`push_outbox`** (RLS `ENABLE` + `FORCE`) ma jeden wiersz na powiadomienie i telefon, osobno od kolejki poczty. Usunięcie telefonu usuwa jego wiersze, a zlecenie blokuje telefony odbiorcy (`FOR KEY SHARE`), więc wylogowanie w tej samej chwili niczego nie zostawi w kolejce.
-- **Bez wysyłki** (`pushEnabled` w `buildServer`, domyślnie wyłączone) kolejka zostaje pusta. Wysyłka przez Expo będzie następnym krokiem.
+- **Bez klucza Expo** (np. lokalnie) kolejka push zostaje pusta, a e-maile działają normalnie.
+
+### Wysyłka przez Expo
+
+Osobny proces w tle (`push-outbox.ts`) wysyła powiadomienia przez Expo Push Service. Z Expo rozmawia tylko moduł `expo-push.ts`, a klucz `CORE_EXPO_ACCESS_TOKEN` ma tylko Core. W Expo włączamy „enhanced push security”, więc bez klucza nikt nie wyśle powiadomienia, nawet gdy zna identyfikator telefonu.
+
+- **Sprawdzenie tuż przed wysłaniem**: dostęp do aplikacji, ustawienie „Telefon” i to, czy osoba jest nadal zalogowana na telefonie. Przykład: Jan wylogował się minutę po przypisaniu zadania, więc push już nie wychodzi, a zadanie w kolejce dostaje stan `CANCELLED` z powodem (`SIGNED_OUT`, `NO_ACCESS`, `PREFERENCE_OFF`).
+- **Paczki** mają do 100 powiadomień, osobno dla każdej aplikacji. Gdy Expo odrzuci całą paczkę, Core dzieli ją na pół, żeby jedno błędne powiadomienie nie zatrzymało pozostałych.
+- **Ponawianie**: gdy Expo nie odpowiada, ogranicza ruch albo nie przyjmuje klucza, kolejne próby są po 10, 20, 40 sekundach i dalej najwyżej co 10 minut. Po godzinie od zlecenia Core rezygnuje (`FAILED`), a wpis czeka w skrzynce aplikacji. Ponowienie zastępuje na telefonie poprzednie powiadomienie, zamiast pokazać je drugi raz.
+- **Potwierdzenia**: po kwadransie Core pyta Expo, czy Apple i Google przyjęły powiadomienie. Brak odpowiedzi to kolejne pytania co pół godziny, najdłużej przez 23 godziny, bo Expo trzyma odpowiedzi przez dobę.
+- **Telefon nieznany w Expo** (`DeviceNotRegistered`, np. aplikacja odinstalowana) znika razem ze swoją kolejką, chyba że aplikacja zdążyła zapisać się na nowo.
+- **Błędy** trafiają do logów i `push_outbox."lastError"` tylko jako kody, bo komunikaty Expo zawierają identyfikatory telefonów. `InvalidCredentials` i `MismatchSenderId` oznaczają złe klucze Apple albo Google w Expo, a `UNAUTHORIZED` zły klucz Core.
+- **Funkcje bazy** (`SECURITY DEFINER`, `core_lookup`): `push_outbox_claim` i `push_outbox_claim_receipts` rezerwują porcje zadań wszystkich firm i zwracają tylko odwołania, a `push_outbox_cleanup` usuwa wpisy starsze niż 30 dni.
 
 ## Usunięcie danych osoby (ADR-0120)
 
