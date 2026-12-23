@@ -1,6 +1,8 @@
 import {
   ADMIN_CLIENT_ID,
+  AUDIT_WRITE_SCOPE,
   CORE_PERMISSIONS,
+  PERMISSIONS_READ_SCOPE,
   SUPPORT_ENTER_SCOPE,
   type AuditLogEntry,
   type SupportAccessEntry,
@@ -129,12 +131,12 @@ async function call(
   });
 }
 
-/** Wejście operatora z serwera MonoriseAdmin. */
-async function enter(
-  person: Person,
-  grantId: string,
-  payload: Record<string, unknown> = { product: time.key, operator: OPERATOR },
-  { clientId = ADMIN_CLIENT_ID, scope = SUPPORT_ENTER_SCOPE }: { clientId?: string; scope?: string } = {},
+/** Żądanie serwera (token `client_credentials`), np. MonoriseAdmin albo produktu. */
+async function machine(
+  { clientId, scope }: { clientId: string; scope: string },
+  method: "GET" | "POST",
+  path: string,
+  payload?: Record<string, unknown>,
 ) {
   const token = await new SignJWT({ client_id: clientId, azp: clientId, scope })
     .setProtectedHeader({ alg: "EdDSA" })
@@ -145,11 +147,31 @@ async function enter(
     .setExpirationTime("5m")
     .sign(signingKey);
   return app.inject({
-    method: "POST",
-    url: `/core/v1/organizations/${person.organizationId}/support-access/${grantId}/entries`,
+    method,
+    url: `/core/v1${path}`,
     headers: { authorization: `Bearer ${token}` },
-    payload,
+    ...(payload ? { payload } : {}),
   });
+}
+
+/** Wejście operatora z serwera MonoriseAdmin. */
+const enter = (
+  person: Person,
+  grantId: string,
+  payload: Record<string, unknown> = { product: time.key, operator: OPERATOR },
+  { clientId = ADMIN_CLIENT_ID, scope = SUPPORT_ENTER_SCOPE }: { clientId?: string; scope?: string } = {},
+) =>
+  machine(
+    { clientId, scope },
+    "POST",
+    `/organizations/${person.organizationId}/support-access/${grantId}/entries`,
+    payload,
+  );
+
+/** Operator w aplikacji: użyty bilet. Zwraca `sub` jego tokenów. */
+async function enterApp(person: Person, grantId: string): Promise<string> {
+  const { ticket } = (await enter(person, grantId)).json().data as SupportAccessEntry;
+  return (await redeemSupportTicket(db, ticket))!.userId;
 }
 
 const entryMails = (person: Person) =>
@@ -238,7 +260,9 @@ afterAll(async () => {
     });
   }
   await db.authUser.deleteMany({ where: { id: { in: accountIds } } });
-  await ownerDb.product.deleteMany({ where: { id: { in: [time.id, tasks.id, files.id] } } });
+  const productIds = [time.id, tasks.id, files.id];
+  await ownerDb.permission.deleteMany({ where: { productId: { in: productIds } } });
+  await ownerDb.product.deleteMany({ where: { id: { in: productIds } } });
   await db.$disconnect();
   await ownerDb.$disconnect();
 });
@@ -481,13 +505,9 @@ describe("wejście operatora (ADR-0119)", () => {
   });
 
   it("odwołanie i koniec zgody usuwają osoby wsparcia, a wejścia zostają w historii", async () => {
-    const enterApp = async (grantId: string) => {
-      const { ticket } = (await enter(anna, grantId)).json().data as SupportAccessEntry;
-      return (await redeemSupportTicket(db, ticket))!.userId;
-    };
     const revoked = await grant(anna);
     const expired = await grant(anna);
-    const userIds = [await enterApp(revoked.id), await enterApp(expired.id)];
+    const userIds = [await enterApp(anna, revoked.id), await enterApp(anna, expired.id)];
     const users = () => db.authUser.count({ where: { id: { in: userIds } } });
     expect(await users()).toBe(2);
 
@@ -502,5 +522,105 @@ describe("wejście operatora (ADR-0119)", () => {
     expect(entries).toBe(2);
     // Konto Ownera nie jest osobą wsparcia, więc zostaje
     expect(await db.authUser.count({ where: { id: anna.accountId } })).toBe(1);
+  });
+});
+
+describe("uprawnienia i dziennik w trybie wsparcia (ADR-0119)", () => {
+  const snapshotOf = (person: Person, accountId: string, product = time) =>
+    machine(
+      { clientId: `${product.key}-web`, scope: PERMISSIONS_READ_SCOPE },
+      "GET",
+      `/products/${product.key}/permission-snapshot?organizationId=${person.organizationId}&accountId=${accountId}`,
+    );
+  const writeEntry = (person: Person, actorAccountId: string, product = time) =>
+    machine(
+      { clientId: `${product.key}-web`, scope: AUDIT_WRITE_SCOPE },
+      "POST",
+      `/organizations/${person.organizationId}/audit-log`,
+      {
+        action: `${product.key}.support.viewed`,
+        resourceType: "timesheet",
+        resourceId: "2026-11",
+        actorAccountId,
+        metadata: { screen: "timesheet" },
+      },
+    );
+
+  beforeAll(async () => {
+    const permission = (
+      product: typeof time,
+      name: string,
+      flags: { supportAccess?: boolean; deprecatedAt?: Date },
+    ) => ({
+      id: uuidv7(),
+      key: `${product.key}.${name}`,
+      productId: product.id,
+      description: name,
+      ...flags,
+    });
+    await db.permission.createMany({
+      data: [
+        permission(time, "entries.read", { supportAccess: true }),
+        permission(time, "entries.old", { supportAccess: true, deprecatedAt: new Date() }),
+        permission(time, "entries.approve", {}),
+        permission(tasks, "issues.read", { supportAccess: true }),
+      ],
+    });
+  });
+
+  it("migawka ma tylko odczyty oznaczone dla wsparcia, w całej firmie i do końca zgody", async () => {
+    const created = await grant(anna, { products: [time.key, tasks.key], durationHours: 24 });
+    const entryId = await enterApp(anna, created.id);
+
+    const response = await snapshotOf(anna, entryId);
+    expect(response.statusCode).toBe(200);
+    expect(response.json().data).toEqual({
+      accountId: entryId,
+      organizationId: anna.organizationId,
+      authzRevision: 0,
+      isOwner: false,
+      products: [time.key],
+      grants: [
+        { permission: `${time.key}.entries.read`, scope: { type: "ORGANIZATION" }, validUntil: created.expiresAt },
+      ],
+      units: [],
+    });
+    // Zgoda obejmuje też KivoTasks, ale to wejście było do TimoTime
+    expect((await snapshotOf(anna, entryId, tasks)).json().data).toMatchObject({ products: [], grants: [] });
+    expect((await snapshotOf(olga, entryId)).statusCode).toBe(404);
+    // Bilet bez użycia nie daje uprawnień
+    const unused = (await enter(anna, created.id)).json().data as SupportAccessEntry;
+    expect((await snapshotOf(anna, unused.id)).json().data).toMatchObject({ products: [], grants: [] });
+
+    await call(anna, "DELETE", `/support-access/${created.id}`);
+    expect((await snapshotOf(anna, entryId)).json().data).toMatchObject({ products: [], grants: [] });
+  });
+
+  it("wpis aplikacji o osobie wsparcia jest wpisem operatora przy właściwej zgodzie", async () => {
+    const created = await grant(anna, { products: [time.key, tasks.key], durationHours: 24 });
+    const entryId = await enterApp(anna, created.id);
+    expect((await writeEntry(anna, entryId)).statusCode).toBe(201);
+    expect((await auditOf(anna, created.id))[0]).toMatchObject({
+      actorType: "OPERATOR",
+      actorAccountId: null,
+      actorDisplayName: "Ola Operator",
+      product: time.key,
+      action: `${time.key}.support.viewed`,
+      resourceId: "2026-11",
+    });
+
+    // Inna aplikacja, inna firma i nieużyty bilet: taka osoba dla nich nie istnieje
+    const unused = (await enter(anna, created.id)).json().data as SupportAccessEntry;
+    expect((await writeEntry(anna, entryId, tasks)).statusCode).toBe(422);
+    expect((await writeEntry(olga, entryId)).statusCode).toBe(422);
+    expect((await writeEntry(anna, unused.id)).statusCode).toBe(422);
+
+    // Wpis o odczycie sprzed odwołania dochodzi chwilę później i nie ginie
+    await call(anna, "DELETE", `/support-access/${created.id}`);
+    expect((await writeEntry(anna, entryId)).statusCode).toBe(201);
+    // Zwykła osoba nadal jest zwykłą osobą, bez numeru zgody
+    const before = (await auditOf(anna, created.id)).length;
+    expect((await writeEntry(anna, anna.accountId)).statusCode).toBe(201);
+    expect(await auditOf(anna, created.id)).toHaveLength(before);
   });
 });

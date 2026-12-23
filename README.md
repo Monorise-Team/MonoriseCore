@@ -270,7 +270,7 @@ pnpm organization:cancel-offboarding -- --organization acme.com
 
 Zespół Monorise nie widzi treści w aplikacjach firmy. Gdy firma potrzebuje pomocy, Owner daje mu czasowy wgląd w wybrane aplikacje. Przykład: Annie z Acme zniknęły godziny, więc daje dostęp do TimoTime na 48 godzin z powodem „Zgłoszenie 123”.
 
-Core ma zgody i wejście operatora z tokenem wsparcia. Uprawnienia wsparcia w migawce, obsługa w produktach i MonoriseAdmin dojdą w następnych etapach; do tego czasu produkty odrzucają taki token.
+Core ma zgody, wejście operatora z tokenem wsparcia, migawkę uprawnień i dziennik. Obsługa w produktach i MonoriseAdmin dojdą w następnych etapach; do tego czasu produkty odrzucają token wsparcia.
 
 ### Zgody
 
@@ -296,6 +296,13 @@ Operator klika w MonoriseAdmin „Otwórz TimoTime w trybie wsparcia” i po chw
 - **Każde wejście ma wpis:** kod logowania da się wymienić na token tylko przez 5 minut od użycia biletu, także z przedłużoną sesją. Osoba wsparcia nie zaloguje się inaczej i nie doda sobie klucza dostępu.
 - **Tabela `support_access_entries`** (RLS `ENABLE` + `FORCE`): kto z Monorise, kiedy i do której aplikacji; z biletu tylko skrót SHA-256. Baza sama pilnuje, że aplikacja jest na liście zgody, bilet żyje najwyżej 60 sekund i działa raz. Wejścia są w eksporcie danych firmy (bez skrótu biletu).
 - **Funkcje `core_lookup`:** `support_access_entry_by_ticket` (firma i wejście dla ważnego, nieużytego biletu) i `support_access_entry_claims` (dane do tokenu, tylko przy działającej zgodzie).
+
+### Uprawnienia i dziennik w aplikacji
+
+Dla aplikacji osoba wsparcia to `sub` z tokenu, czyli identyfikator wejścia. Aplikacja używa go tam, gdzie zwykle podaje konto, a resztę ustala Core.
+
+- **Migawka** (`GET /core/v1/products/{productKey}/permission-snapshot?accountId=<sub>`): tylko uprawnienia tej aplikacji oznaczone w manifeście `support: true`, w zakresie całej firmy, z `validUntil` równym końcowi zgody. Przykład: operator w TimoTime dostaje odczyt wpisów, ale nie ich akceptację. Gdy zgoda już nie działa albo pyta inna aplikacja, migawka jest pusta.
+- **Dziennik** (`POST /core/v1/organizations/{organizationId}/audit-log` z `actorAccountId: <sub>`): Core zapisuje wpis operatora (`actorType = OPERATOR`) z jego nazwiskiem i numerem zgody, więc aplikacja nie podaje numeru sama. Przyjmuje go też tuż po końcu zgody, żeby wpis o ostatnim odczycie nie zginął.
 
 ## Limit miejsca na pliki firmy (ADR-0121)
 

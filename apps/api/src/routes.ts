@@ -2200,7 +2200,8 @@ export const ROUTES = {
       "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
       "`core:permissions.read`). Zwraca migawkę uprawnień zgodną ze schematem `permissionSnapshotSchema` " +
       "z `@monorise-team/permissions`: aktywność produktu dla firmy i konta, wyłącznie nadania uprawnień tego produktu " +
-      "(nigdy `core.*`) oraz pełne drzewo jednostek firmy (łącznie z `ARCHIVED`).",
+      "(nigdy `core.*`) oraz pełne drzewo jednostek firmy (łącznie z `ARCHIVED`). Dla `sub` z tokenu wsparcia " +
+      "(ADR-0119) zwraca uprawnienia produktu oznaczone `support`, w zakresie całej firmy i do końca zgody.",
     auth: { scheme: "productOAuth", scopes: [PERMISSIONS_READ_SCOPE] },
     successStatus: 200,
     envelope: true,
@@ -2217,7 +2218,7 @@ export const ROUTES = {
         name: "accountId",
         in: "query",
         required: true,
-        description: "Identyfikator konta pracownika (UUID v7).",
+        description: "Identyfikator konta pracownika (UUID v7) albo `sub` z tokenu wsparcia.",
         schema: UuidParam,
       },
     ],
@@ -2742,7 +2743,9 @@ export const ROUTES = {
       "wywołującego klienta (`422`), opcjonalne `actorAccountId` musi być kontem tej firmy (`422`), `metadata` ma " +
       "najwyżej 4 KB i nie zawiera danych osobowych poza identyfikatorami (klucze z tokenami, sekretami, hasłami, " +
       "skrótami, nagłówkami autoryzacji i ciasteczkami Core usuwa przy zapisie), a firma musi mieć aktywny dostęp do " +
-      "produktu (`403`). Wpis ma `actorType = PRODUCT` i jest widoczny w dzienniku Portalu razem z nazwą produktu.",
+      "produktu (`403`). Wpis ma `actorType = PRODUCT` i jest widoczny w dzienniku Portalu razem z nazwą produktu. " +
+      "Gdy `actorAccountId` to `sub` z tokenu wsparcia tego produktu (ADR-0119), Core zapisuje wpis operatora " +
+      "(`actorType = OPERATOR`) z numerem zgody.",
     auth: { scheme: "productOAuth", scopes: [AUDIT_WRITE_SCOPE] },
     successStatus: 201,
     envelope: true,
