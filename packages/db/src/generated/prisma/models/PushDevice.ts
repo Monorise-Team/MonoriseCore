@@ -209,6 +209,7 @@ export type PushDeviceWhereInput = {
   lastSeenAt?: Prisma.DateTimeFilter<"PushDevice"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
+  pushOutbox?: Prisma.PushOutboxListRelationFilter
 }
 
 export type PushDeviceOrderByWithRelationInput = {
@@ -222,11 +223,13 @@ export type PushDeviceOrderByWithRelationInput = {
   lastSeenAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   account?: Prisma.AccountOrderByWithRelationInput
+  pushOutbox?: Prisma.PushOutboxOrderByRelationAggregateInput
 }
 
 export type PushDeviceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   token?: string
+  organizationId_id?: Prisma.PushDeviceOrganizationIdIdCompoundUniqueInput
   AND?: Prisma.PushDeviceWhereInput | Prisma.PushDeviceWhereInput[]
   OR?: Prisma.PushDeviceWhereInput[]
   NOT?: Prisma.PushDeviceWhereInput | Prisma.PushDeviceWhereInput[]
@@ -238,7 +241,8 @@ export type PushDeviceWhereUniqueInput = Prisma.AtLeast<{
   lastSeenAt?: Prisma.DateTimeFilter<"PushDevice"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
-}, "id" | "token">
+  pushOutbox?: Prisma.PushOutboxListRelationFilter
+}, "id" | "token" | "organizationId_id">
 
 export type PushDeviceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -277,6 +281,7 @@ export type PushDeviceCreateInput = {
   lastSeenAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPushDevicesInput
   account: Prisma.AccountCreateNestedOneWithoutPushDevicesInput
+  pushOutbox?: Prisma.PushOutboxCreateNestedManyWithoutDeviceInput
 }
 
 export type PushDeviceUncheckedCreateInput = {
@@ -288,6 +293,7 @@ export type PushDeviceUncheckedCreateInput = {
   token: string
   createdAt?: Date | string
   lastSeenAt?: Date | string
+  pushOutbox?: Prisma.PushOutboxUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type PushDeviceUpdateInput = {
@@ -299,6 +305,7 @@ export type PushDeviceUpdateInput = {
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPushDevicesNestedInput
   account?: Prisma.AccountUpdateOneRequiredWithoutPushDevicesNestedInput
+  pushOutbox?: Prisma.PushOutboxUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushDeviceUncheckedUpdateInput = {
@@ -310,6 +317,7 @@ export type PushDeviceUncheckedUpdateInput = {
   token?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pushOutbox?: Prisma.PushOutboxUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushDeviceCreateManyInput = {
@@ -353,6 +361,11 @@ export type PushDeviceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type PushDeviceOrganizationIdIdCompoundUniqueInput = {
+  organizationId: string
+  id: string
+}
+
 export type PushDeviceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
@@ -384,6 +397,11 @@ export type PushDeviceMinOrderByAggregateInput = {
   token?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+}
+
+export type PushDeviceScalarRelationFilter = {
+  is?: Prisma.PushDeviceWhereInput
+  isNot?: Prisma.PushDeviceWhereInput
 }
 
 export type PushDeviceCreateNestedManyWithoutOrganizationInput = {
@@ -474,6 +492,20 @@ export type EnumPushPlatformFieldUpdateOperationsInput = {
   set?: $Enums.PushPlatform
 }
 
+export type PushDeviceCreateNestedOneWithoutPushOutboxInput = {
+  create?: Prisma.XOR<Prisma.PushDeviceCreateWithoutPushOutboxInput, Prisma.PushDeviceUncheckedCreateWithoutPushOutboxInput>
+  connectOrCreate?: Prisma.PushDeviceCreateOrConnectWithoutPushOutboxInput
+  connect?: Prisma.PushDeviceWhereUniqueInput
+}
+
+export type PushDeviceUpdateOneRequiredWithoutPushOutboxNestedInput = {
+  create?: Prisma.XOR<Prisma.PushDeviceCreateWithoutPushOutboxInput, Prisma.PushDeviceUncheckedCreateWithoutPushOutboxInput>
+  connectOrCreate?: Prisma.PushDeviceCreateOrConnectWithoutPushOutboxInput
+  upsert?: Prisma.PushDeviceUpsertWithoutPushOutboxInput
+  connect?: Prisma.PushDeviceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PushDeviceUpdateToOneWithWhereWithoutPushOutboxInput, Prisma.PushDeviceUpdateWithoutPushOutboxInput>, Prisma.PushDeviceUncheckedUpdateWithoutPushOutboxInput>
+}
+
 export type PushDeviceCreateWithoutOrganizationInput = {
   id: string
   clientId: string
@@ -482,6 +514,7 @@ export type PushDeviceCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   lastSeenAt?: Date | string
   account: Prisma.AccountCreateNestedOneWithoutPushDevicesInput
+  pushOutbox?: Prisma.PushOutboxCreateNestedManyWithoutDeviceInput
 }
 
 export type PushDeviceUncheckedCreateWithoutOrganizationInput = {
@@ -492,6 +525,7 @@ export type PushDeviceUncheckedCreateWithoutOrganizationInput = {
   token: string
   createdAt?: Date | string
   lastSeenAt?: Date | string
+  pushOutbox?: Prisma.PushOutboxUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type PushDeviceCreateOrConnectWithoutOrganizationInput = {
@@ -542,6 +576,7 @@ export type PushDeviceCreateWithoutAccountInput = {
   createdAt?: Date | string
   lastSeenAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPushDevicesInput
+  pushOutbox?: Prisma.PushOutboxCreateNestedManyWithoutDeviceInput
 }
 
 export type PushDeviceUncheckedCreateWithoutAccountInput = {
@@ -551,6 +586,7 @@ export type PushDeviceUncheckedCreateWithoutAccountInput = {
   token: string
   createdAt?: Date | string
   lastSeenAt?: Date | string
+  pushOutbox?: Prisma.PushOutboxUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type PushDeviceCreateOrConnectWithoutAccountInput = {
@@ -579,6 +615,66 @@ export type PushDeviceUpdateManyWithWhereWithoutAccountInput = {
   data: Prisma.XOR<Prisma.PushDeviceUpdateManyMutationInput, Prisma.PushDeviceUncheckedUpdateManyWithoutAccountInput>
 }
 
+export type PushDeviceCreateWithoutPushOutboxInput = {
+  id: string
+  clientId: string
+  platform: $Enums.PushPlatform
+  token: string
+  createdAt?: Date | string
+  lastSeenAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPushDevicesInput
+  account: Prisma.AccountCreateNestedOneWithoutPushDevicesInput
+}
+
+export type PushDeviceUncheckedCreateWithoutPushOutboxInput = {
+  id: string
+  organizationId: string
+  accountId: string
+  clientId: string
+  platform: $Enums.PushPlatform
+  token: string
+  createdAt?: Date | string
+  lastSeenAt?: Date | string
+}
+
+export type PushDeviceCreateOrConnectWithoutPushOutboxInput = {
+  where: Prisma.PushDeviceWhereUniqueInput
+  create: Prisma.XOR<Prisma.PushDeviceCreateWithoutPushOutboxInput, Prisma.PushDeviceUncheckedCreateWithoutPushOutboxInput>
+}
+
+export type PushDeviceUpsertWithoutPushOutboxInput = {
+  update: Prisma.XOR<Prisma.PushDeviceUpdateWithoutPushOutboxInput, Prisma.PushDeviceUncheckedUpdateWithoutPushOutboxInput>
+  create: Prisma.XOR<Prisma.PushDeviceCreateWithoutPushOutboxInput, Prisma.PushDeviceUncheckedCreateWithoutPushOutboxInput>
+  where?: Prisma.PushDeviceWhereInput
+}
+
+export type PushDeviceUpdateToOneWithWhereWithoutPushOutboxInput = {
+  where?: Prisma.PushDeviceWhereInput
+  data: Prisma.XOR<Prisma.PushDeviceUpdateWithoutPushOutboxInput, Prisma.PushDeviceUncheckedUpdateWithoutPushOutboxInput>
+}
+
+export type PushDeviceUpdateWithoutPushOutboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.StringFieldUpdateOperationsInput | string
+  platform?: Prisma.EnumPushPlatformFieldUpdateOperationsInput | $Enums.PushPlatform
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPushDevicesNestedInput
+  account?: Prisma.AccountUpdateOneRequiredWithoutPushDevicesNestedInput
+}
+
+export type PushDeviceUncheckedUpdateWithoutPushOutboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.StringFieldUpdateOperationsInput | string
+  platform?: Prisma.EnumPushPlatformFieldUpdateOperationsInput | $Enums.PushPlatform
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type PushDeviceCreateManyOrganizationInput = {
   id: string
   accountId: string
@@ -597,6 +693,7 @@ export type PushDeviceUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.AccountUpdateOneRequiredWithoutPushDevicesNestedInput
+  pushOutbox?: Prisma.PushOutboxUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushDeviceUncheckedUpdateWithoutOrganizationInput = {
@@ -607,6 +704,7 @@ export type PushDeviceUncheckedUpdateWithoutOrganizationInput = {
   token?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pushOutbox?: Prisma.PushOutboxUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushDeviceUncheckedUpdateManyWithoutOrganizationInput = {
@@ -636,6 +734,7 @@ export type PushDeviceUpdateWithoutAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPushDevicesNestedInput
+  pushOutbox?: Prisma.PushOutboxUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushDeviceUncheckedUpdateWithoutAccountInput = {
@@ -645,6 +744,7 @@ export type PushDeviceUncheckedUpdateWithoutAccountInput = {
   token?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pushOutbox?: Prisma.PushOutboxUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type PushDeviceUncheckedUpdateManyWithoutAccountInput = {
@@ -656,6 +756,35 @@ export type PushDeviceUncheckedUpdateManyWithoutAccountInput = {
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type PushDeviceCountOutputType
+ */
+
+export type PushDeviceCountOutputType = {
+  pushOutbox: number
+}
+
+export type PushDeviceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  pushOutbox?: boolean | PushDeviceCountOutputTypeCountPushOutboxArgs
+}
+
+/**
+ * PushDeviceCountOutputType without action
+ */
+export type PushDeviceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushDeviceCountOutputType
+   */
+  select?: Prisma.PushDeviceCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PushDeviceCountOutputType without action
+ */
+export type PushDeviceCountOutputTypeCountPushOutboxArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushOutboxWhereInput
+}
 
 
 export type PushDeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -669,6 +798,8 @@ export type PushDeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   lastSeenAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
+  pushOutbox?: boolean | Prisma.PushDevice$pushOutboxArgs<ExtArgs>
+  _count?: boolean | Prisma.PushDeviceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushDevice"]>
 
 export type PushDeviceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -712,6 +843,8 @@ export type PushDeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type PushDeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
+  pushOutbox?: boolean | Prisma.PushDevice$pushOutboxArgs<ExtArgs>
+  _count?: boolean | Prisma.PushDeviceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PushDeviceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -727,6 +860,7 @@ export type $PushDevicePayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     account: Prisma.$AccountPayload<ExtArgs>
+    pushOutbox: Prisma.$PushOutboxPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1139,6 +1273,7 @@ export interface Prisma__PushDeviceClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   account<T extends Prisma.AccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AccountDefaultArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  pushOutbox<T extends Prisma.PushDevice$pushOutboxArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PushDevice$pushOutboxArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1574,6 +1709,30 @@ export type PushDeviceDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many PushDevices to delete.
    */
   limit?: number
+}
+
+/**
+ * PushDevice.pushOutbox
+ */
+export type PushDevice$pushOutboxArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushOutbox
+   */
+  select?: Prisma.PushOutboxSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PushOutbox
+   */
+  omit?: Prisma.PushOutboxOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PushOutboxInclude<ExtArgs> | null
+  where?: Prisma.PushOutboxWhereInput
+  orderBy?: Prisma.PushOutboxOrderByWithRelationInput | Prisma.PushOutboxOrderByWithRelationInput[]
+  cursor?: Prisma.PushOutboxWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushOutboxScalarFieldEnum | Prisma.PushOutboxScalarFieldEnum[]
 }
 
 /**

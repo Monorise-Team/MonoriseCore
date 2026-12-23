@@ -2859,7 +2859,7 @@ export const ROUTES = {
     path: `${API_PREFIX}/organizations/{organizationId}/notifications`,
     operationId: "sendNotification",
     tag: "Notifications",
-    summary: "Zleć wysyłkę powiadomienia e-mail przez produkt",
+    summary: "Zleć wysyłkę powiadomienia przez produkt",
     description:
       "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
       "`core:notifications.send`, obsługuje nagłówek `Idempotency-Key`). Weryfikuje własność kategorii przez produkt " +
@@ -2867,7 +2867,9 @@ export const ROUTES = {
       "klienta OAuth (`422`). Gdy odbiorca nie jest aktywnym pracownikiem firmy z aktywnym kontem i dostępem do " +
       "produktu, zwraca `202` ze statusem `SKIPPED` i powodem `NO_ACCESS` (bez zdradzania szczegółów); wyłączona " +
       "kategoria daje `202` `SKIPPED` / `PREFERENCE_OFF`. W pozostałych przypadkach zapisuje powiadomienie `QUEUED` " +
-      "wraz z zadaniem w `mail_outbox` w jednej transakcji i zwraca `202`.",
+      "wraz z zadaniem w `mail_outbox` w jednej transakcji i zwraca `202`. Opcjonalne `push` to krótka treść na " +
+      "telefon i ścieżka w aplikacji (ADR-0124): idzie na każdy telefon odbiorcy z aplikacją produktu, niezależnie " +
+      "od ustawienia e-maila, a dla kategorii bez push daje `422`. Status odpowiedzi opisuje tylko e-mail.",
     auth: { scheme: "productOAuth", scopes: [NOTIFICATIONS_SEND_SCOPE] },
     successStatus: 202,
     envelope: true,
@@ -2896,8 +2898,8 @@ export const ROUTES = {
     description:
       "Zwraca kategorie powiadomień kanału logowania (zawsze włączone, bez możliwości wyłączenia), kategorię " +
       "`billing` tylko dla Ownera (bez możliwości wyłączenia) i osób z `core.organization.manage` oraz kategorie " +
-      "produktów, do których bieżąca firma ma aktywny `Entitlement`, wraz z bieżącym stanem `enabled` dla konta " +
-      "(brak zapisu oznacza `enabled = true`).",
+      "produktów, do których bieżąca firma ma aktywny `Entitlement`, wraz z bieżącym stanem dla konta: `enabled` dla " +
+      "e-maila i `pushEnabled` dla telefonu (brak zapisu oznacza włączone, `null` kategorię bez powiadomień push).",
     auth: "bearer",
     successStatus: 200,
     envelope: true,
@@ -2915,11 +2917,12 @@ export const ROUTES = {
     path: `${API_PREFIX}/me/notification-preferences/{category}`,
     operationId: "updateMyNotificationPreference",
     tag: "Notifications",
-    summary: "Zmień ustawienie kategorii powiadomień e-mail",
+    summary: "Zmień ustawienie kategorii powiadomień",
     description:
-      "Włącza albo wyłącza opcjonalną kategorię powiadomień e-mail dla zalogowanego konta w bieżącej firmie " +
-      "i zapisuje wpis `notification.preference_changed` w dzienniku zdarzeń. Zwraca `422 VALIDATION_FAILED` " +
-      "dla nieznanych kategorii oraz kategorii obowiązkowych (np. `security`, `account`).",
+      "Włącza albo wyłącza opcjonalną kategorię powiadomień zalogowanego konta w bieżącej firmie, osobno dla e-maila " +
+      "(`enabled`) i telefonu (`pushEnabled`); pominięte pole zostaje bez zmian. Każda zmiana zapisuje wpis " +
+      "`notification.preference_changed` w dzienniku zdarzeń. Zwraca `422 VALIDATION_FAILED` dla nieznanych " +
+      "kategorii, kategorii obowiązkowych (np. `security`, `account`) i `pushEnabled` w kategorii bez push.",
     auth: "bearer",
     successStatus: 200,
     envelope: true,

@@ -88,6 +88,7 @@ import {
   NotificationChannel,
   NotificationMailChannel,
   NotificationPreference,
+  NotificationPush,
   NotificationResult,
   NotificationSkipReason,
   NotificationStatus,
@@ -1342,12 +1343,39 @@ describe("kontrakty", () => {
         name: "Bezpieczeństwo",
         description: "Wiadomości dotyczące bezpieczeństwa konta.",
         enabled: true,
+        pushEnabled: null,
       }).optional,
     ).toBe(false);
 
     expect(UpdateNotificationPreference.parse({ enabled: false })).toEqual({ enabled: false });
     expect(UpdateNotificationPreference.safeParse({ enabled: "false" }).success).toBe(false);
     expect(UpdateNotificationPreference.safeParse({ enabled: false, extra: 1 }).success).toBe(false);
+    expect(UpdateNotificationPreference.parse({ pushEnabled: false })).toEqual({ pushEnabled: false });
+    expect(UpdateNotificationPreference.safeParse({}).success).toBe(false);
+
+    // Push (ADR-0124): na start pięć kategorii KivoTasks, treść w jednej linii i ścieżka tylko wewnątrz aplikacji
+    expect(NOTIFICATION_CATEGORIES.filter((category) => category.push).map((category) => category.key)).toEqual([
+      "kivotasks.assignments",
+      "kivotasks.mentions",
+      "kivotasks.comments",
+      "kivotasks.deadlines",
+      "kivotasks.sla",
+    ]);
+    const push = { body: "Nowe zadanie dla Ciebie: MAG-12", path: "/issues/MAG-12" };
+    expect(NotificationPush.parse(push)).toEqual(push);
+    for (const wrong of [
+      { body: " " },
+      { body: "dwie\nlinie" },
+      { body: "a".repeat(201) },
+      { path: "issues/MAG-12" },
+      { path: "//zlo.test/x" },
+      { path: "/\\zlo.test" },
+      { path: "https://zlo.test" },
+      { path: "/a b" },
+      { path: `/${"a".repeat(512)}` },
+    ]) {
+      expect(NotificationPush.safeParse({ ...push, ...wrong }).success, JSON.stringify(wrong).slice(0, 60)).toBe(false);
+    }
 
     expect(UnsubscribeNotificationResult.parse({ category: "timotime.reminders", enabled: false })).toEqual({
       category: "timotime.reminders",

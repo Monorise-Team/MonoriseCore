@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model Notification
- * Powiadomienie e-mail zlecone przez produkt platformy Monorise (ADR-0048).
+ * Powiadomienie zlecone przez produkt platformy Monorise (ADR-0048). `status`, `skipReason` i `sentAt` opisują
+ * e-mail; stan push (ADR-0124) jest w `push_outbox`, osobno dla każdego telefonu.
  */
 export type NotificationModel = runtime.Types.Result.DefaultSelection<Prisma.$NotificationPayload>
 
@@ -33,6 +34,8 @@ export type NotificationMinAggregateOutputType = {
   title: string | null
   body: string | null
   actionUrl: string | null
+  pushBody: string | null
+  pushPath: string | null
   status: $Enums.NotificationStatus | null
   skipReason: $Enums.NotificationSkipReason | null
   createdAt: Date | null
@@ -48,6 +51,8 @@ export type NotificationMaxAggregateOutputType = {
   title: string | null
   body: string | null
   actionUrl: string | null
+  pushBody: string | null
+  pushPath: string | null
   status: $Enums.NotificationStatus | null
   skipReason: $Enums.NotificationSkipReason | null
   createdAt: Date | null
@@ -63,6 +68,8 @@ export type NotificationCountAggregateOutputType = {
   title: number
   body: number
   actionUrl: number
+  pushBody: number
+  pushPath: number
   status: number
   skipReason: number
   createdAt: number
@@ -80,6 +87,8 @@ export type NotificationMinAggregateInputType = {
   title?: true
   body?: true
   actionUrl?: true
+  pushBody?: true
+  pushPath?: true
   status?: true
   skipReason?: true
   createdAt?: true
@@ -95,6 +104,8 @@ export type NotificationMaxAggregateInputType = {
   title?: true
   body?: true
   actionUrl?: true
+  pushBody?: true
+  pushPath?: true
   status?: true
   skipReason?: true
   createdAt?: true
@@ -110,6 +121,8 @@ export type NotificationCountAggregateInputType = {
   title?: true
   body?: true
   actionUrl?: true
+  pushBody?: true
+  pushPath?: true
   status?: true
   skipReason?: true
   createdAt?: true
@@ -198,6 +211,8 @@ export type NotificationGroupByOutputType = {
   title: string
   body: string
   actionUrl: string | null
+  pushBody: string | null
+  pushPath: string | null
   status: $Enums.NotificationStatus
   skipReason: $Enums.NotificationSkipReason | null
   createdAt: Date
@@ -234,12 +249,15 @@ export type NotificationWhereInput = {
   title?: Prisma.StringFilter<"Notification"> | string
   body?: Prisma.StringFilter<"Notification"> | string
   actionUrl?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushBody?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushPath?: Prisma.StringNullableFilter<"Notification"> | string | null
   status?: Prisma.EnumNotificationStatusFilter<"Notification"> | $Enums.NotificationStatus
   skipReason?: Prisma.EnumNotificationSkipReasonNullableFilter<"Notification"> | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   sentAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   mailOutbox?: Prisma.MailOutboxListRelationFilter
+  pushOutbox?: Prisma.PushOutboxListRelationFilter
 }
 
 export type NotificationOrderByWithRelationInput = {
@@ -251,12 +269,15 @@ export type NotificationOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
   actionUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushBody?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushPath?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   skipReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   mailOutbox?: Prisma.MailOutboxOrderByRelationAggregateInput
+  pushOutbox?: Prisma.PushOutboxOrderByRelationAggregateInput
 }
 
 export type NotificationWhereUniqueInput = Prisma.AtLeast<{
@@ -272,12 +293,15 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Notification"> | string
   body?: Prisma.StringFilter<"Notification"> | string
   actionUrl?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushBody?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushPath?: Prisma.StringNullableFilter<"Notification"> | string | null
   status?: Prisma.EnumNotificationStatusFilter<"Notification"> | $Enums.NotificationStatus
   skipReason?: Prisma.EnumNotificationSkipReasonNullableFilter<"Notification"> | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   sentAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   mailOutbox?: Prisma.MailOutboxListRelationFilter
+  pushOutbox?: Prisma.PushOutboxListRelationFilter
 }, "id" | "organizationId_id">
 
 export type NotificationOrderByWithAggregationInput = {
@@ -289,6 +313,8 @@ export type NotificationOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
   actionUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushBody?: Prisma.SortOrderInput | Prisma.SortOrder
+  pushPath?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   skipReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -310,6 +336,8 @@ export type NotificationScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   body?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   actionUrl?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
+  pushBody?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
+  pushPath?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   status?: Prisma.EnumNotificationStatusWithAggregatesFilter<"Notification"> | $Enums.NotificationStatus
   skipReason?: Prisma.EnumNotificationSkipReasonNullableWithAggregatesFilter<"Notification"> | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
@@ -324,12 +352,15 @@ export type NotificationCreateInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
   sentAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
   mailOutbox?: Prisma.MailOutboxCreateNestedManyWithoutNotificationInput
+  pushOutbox?: Prisma.PushOutboxCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationUncheckedCreateInput = {
@@ -341,11 +372,14 @@ export type NotificationUncheckedCreateInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
   sentAt?: Date | string | null
   mailOutbox?: Prisma.MailOutboxUncheckedCreateNestedManyWithoutNotificationInput
+  pushOutbox?: Prisma.PushOutboxUncheckedCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationUpdateInput = {
@@ -356,12 +390,15 @@ export type NotificationUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNotificationsNestedInput
   mailOutbox?: Prisma.MailOutboxUpdateManyWithoutNotificationNestedInput
+  pushOutbox?: Prisma.PushOutboxUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationUncheckedUpdateInput = {
@@ -373,11 +410,14 @@ export type NotificationUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailOutbox?: Prisma.MailOutboxUncheckedUpdateManyWithoutNotificationNestedInput
+  pushOutbox?: Prisma.PushOutboxUncheckedUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationCreateManyInput = {
@@ -389,6 +429,8 @@ export type NotificationCreateManyInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
@@ -403,6 +445,8 @@ export type NotificationUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +462,8 @@ export type NotificationUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,6 +499,8 @@ export type NotificationCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
   actionUrl?: Prisma.SortOrder
+  pushBody?: Prisma.SortOrder
+  pushPath?: Prisma.SortOrder
   status?: Prisma.SortOrder
   skipReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -468,6 +516,8 @@ export type NotificationMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
   actionUrl?: Prisma.SortOrder
+  pushBody?: Prisma.SortOrder
+  pushPath?: Prisma.SortOrder
   status?: Prisma.SortOrder
   skipReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -483,10 +533,17 @@ export type NotificationMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
   actionUrl?: Prisma.SortOrder
+  pushBody?: Prisma.SortOrder
+  pushPath?: Prisma.SortOrder
   status?: Prisma.SortOrder
   skipReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
+}
+
+export type NotificationScalarRelationFilter = {
+  is?: Prisma.NotificationWhereInput
+  isNot?: Prisma.NotificationWhereInput
 }
 
 export type NotificationCreateNestedManyWithoutOrganizationInput = {
@@ -555,6 +612,20 @@ export type NullableEnumNotificationSkipReasonFieldUpdateOperationsInput = {
   set?: $Enums.NotificationSkipReason | null
 }
 
+export type NotificationCreateNestedOneWithoutPushOutboxInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutPushOutboxInput, Prisma.NotificationUncheckedCreateWithoutPushOutboxInput>
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutPushOutboxInput
+  connect?: Prisma.NotificationWhereUniqueInput
+}
+
+export type NotificationUpdateOneRequiredWithoutPushOutboxNestedInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutPushOutboxInput, Prisma.NotificationUncheckedCreateWithoutPushOutboxInput>
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutPushOutboxInput
+  upsert?: Prisma.NotificationUpsertWithoutPushOutboxInput
+  connect?: Prisma.NotificationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NotificationUpdateToOneWithWhereWithoutPushOutboxInput, Prisma.NotificationUpdateWithoutPushOutboxInput>, Prisma.NotificationUncheckedUpdateWithoutPushOutboxInput>
+}
+
 export type NotificationCreateWithoutOrganizationInput = {
   id: string
   product: string
@@ -563,11 +634,14 @@ export type NotificationCreateWithoutOrganizationInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
   sentAt?: Date | string | null
   mailOutbox?: Prisma.MailOutboxCreateNestedManyWithoutNotificationInput
+  pushOutbox?: Prisma.PushOutboxCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationUncheckedCreateWithoutOrganizationInput = {
@@ -578,11 +652,14 @@ export type NotificationUncheckedCreateWithoutOrganizationInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
   sentAt?: Date | string | null
   mailOutbox?: Prisma.MailOutboxUncheckedCreateNestedManyWithoutNotificationInput
+  pushOutbox?: Prisma.PushOutboxUncheckedCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationCreateOrConnectWithoutOrganizationInput = {
@@ -623,6 +700,8 @@ export type NotificationScalarWhereInput = {
   title?: Prisma.StringFilter<"Notification"> | string
   body?: Prisma.StringFilter<"Notification"> | string
   actionUrl?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushBody?: Prisma.StringNullableFilter<"Notification"> | string | null
+  pushPath?: Prisma.StringNullableFilter<"Notification"> | string | null
   status?: Prisma.EnumNotificationStatusFilter<"Notification"> | $Enums.NotificationStatus
   skipReason?: Prisma.EnumNotificationSkipReasonNullableFilter<"Notification"> | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
@@ -637,11 +716,14 @@ export type NotificationCreateWithoutMailOutboxInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
   sentAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
+  pushOutbox?: Prisma.PushOutboxCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationUncheckedCreateWithoutMailOutboxInput = {
@@ -653,10 +735,13 @@ export type NotificationUncheckedCreateWithoutMailOutboxInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
   sentAt?: Date | string | null
+  pushOutbox?: Prisma.PushOutboxUncheckedCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationCreateOrConnectWithoutMailOutboxInput = {
@@ -683,11 +768,14 @@ export type NotificationUpdateWithoutMailOutboxInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNotificationsNestedInput
+  pushOutbox?: Prisma.PushOutboxUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationUncheckedUpdateWithoutMailOutboxInput = {
@@ -699,10 +787,101 @@ export type NotificationUncheckedUpdateWithoutMailOutboxInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pushOutbox?: Prisma.PushOutboxUncheckedUpdateManyWithoutNotificationNestedInput
+}
+
+export type NotificationCreateWithoutPushOutboxInput = {
+  id: string
+  product: string
+  category: string
+  recipientAccountId: string
+  title: string
+  body: string
+  actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
+  status?: $Enums.NotificationStatus
+  skipReason?: $Enums.NotificationSkipReason | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
+  mailOutbox?: Prisma.MailOutboxCreateNestedManyWithoutNotificationInput
+}
+
+export type NotificationUncheckedCreateWithoutPushOutboxInput = {
+  id: string
+  organizationId: string
+  product: string
+  category: string
+  recipientAccountId: string
+  title: string
+  body: string
+  actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
+  status?: $Enums.NotificationStatus
+  skipReason?: $Enums.NotificationSkipReason | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  mailOutbox?: Prisma.MailOutboxUncheckedCreateNestedManyWithoutNotificationInput
+}
+
+export type NotificationCreateOrConnectWithoutPushOutboxInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutPushOutboxInput, Prisma.NotificationUncheckedCreateWithoutPushOutboxInput>
+}
+
+export type NotificationUpsertWithoutPushOutboxInput = {
+  update: Prisma.XOR<Prisma.NotificationUpdateWithoutPushOutboxInput, Prisma.NotificationUncheckedUpdateWithoutPushOutboxInput>
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutPushOutboxInput, Prisma.NotificationUncheckedCreateWithoutPushOutboxInput>
+  where?: Prisma.NotificationWhereInput
+}
+
+export type NotificationUpdateToOneWithWhereWithoutPushOutboxInput = {
+  where?: Prisma.NotificationWhereInput
+  data: Prisma.XOR<Prisma.NotificationUpdateWithoutPushOutboxInput, Prisma.NotificationUncheckedUpdateWithoutPushOutboxInput>
+}
+
+export type NotificationUpdateWithoutPushOutboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  product?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
+  skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutNotificationsNestedInput
+  mailOutbox?: Prisma.MailOutboxUpdateManyWithoutNotificationNestedInput
+}
+
+export type NotificationUncheckedUpdateWithoutPushOutboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  product?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
+  skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailOutbox?: Prisma.MailOutboxUncheckedUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationCreateManyOrganizationInput = {
@@ -713,6 +892,8 @@ export type NotificationCreateManyOrganizationInput = {
   title: string
   body: string
   actionUrl?: string | null
+  pushBody?: string | null
+  pushPath?: string | null
   status?: $Enums.NotificationStatus
   skipReason?: $Enums.NotificationSkipReason | null
   createdAt?: Date | string
@@ -727,11 +908,14 @@ export type NotificationUpdateWithoutOrganizationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailOutbox?: Prisma.MailOutboxUpdateManyWithoutNotificationNestedInput
+  pushOutbox?: Prisma.PushOutboxUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationUncheckedUpdateWithoutOrganizationInput = {
@@ -742,11 +926,14 @@ export type NotificationUncheckedUpdateWithoutOrganizationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailOutbox?: Prisma.MailOutboxUncheckedUpdateManyWithoutNotificationNestedInput
+  pushOutbox?: Prisma.PushOutboxUncheckedUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationUncheckedUpdateManyWithoutOrganizationInput = {
@@ -757,6 +944,8 @@ export type NotificationUncheckedUpdateManyWithoutOrganizationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushBody?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pushPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
   skipReason?: Prisma.NullableEnumNotificationSkipReasonFieldUpdateOperationsInput | $Enums.NotificationSkipReason | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -770,10 +959,12 @@ export type NotificationUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type NotificationCountOutputType = {
   mailOutbox: number
+  pushOutbox: number
 }
 
 export type NotificationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   mailOutbox?: boolean | NotificationCountOutputTypeCountMailOutboxArgs
+  pushOutbox?: boolean | NotificationCountOutputTypeCountPushOutboxArgs
 }
 
 /**
@@ -793,6 +984,13 @@ export type NotificationCountOutputTypeCountMailOutboxArgs<ExtArgs extends runti
   where?: Prisma.MailOutboxWhereInput
 }
 
+/**
+ * NotificationCountOutputType without action
+ */
+export type NotificationCountOutputTypeCountPushOutboxArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushOutboxWhereInput
+}
+
 
 export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -803,12 +1001,15 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   title?: boolean
   body?: boolean
   actionUrl?: boolean
+  pushBody?: boolean
+  pushPath?: boolean
   status?: boolean
   skipReason?: boolean
   createdAt?: boolean
   sentAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   mailOutbox?: boolean | Prisma.Notification$mailOutboxArgs<ExtArgs>
+  pushOutbox?: boolean | Prisma.Notification$pushOutboxArgs<ExtArgs>
   _count?: boolean | Prisma.NotificationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -821,6 +1022,8 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   title?: boolean
   body?: boolean
   actionUrl?: boolean
+  pushBody?: boolean
+  pushPath?: boolean
   status?: boolean
   skipReason?: boolean
   createdAt?: boolean
@@ -837,6 +1040,8 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   title?: boolean
   body?: boolean
   actionUrl?: boolean
+  pushBody?: boolean
+  pushPath?: boolean
   status?: boolean
   skipReason?: boolean
   createdAt?: boolean
@@ -853,16 +1058,19 @@ export type NotificationSelectScalar = {
   title?: boolean
   body?: boolean
   actionUrl?: boolean
+  pushBody?: boolean
+  pushPath?: boolean
   status?: boolean
   skipReason?: boolean
   createdAt?: boolean
   sentAt?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "product" | "category" | "recipientAccountId" | "title" | "body" | "actionUrl" | "status" | "skipReason" | "createdAt" | "sentAt", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "product" | "category" | "recipientAccountId" | "title" | "body" | "actionUrl" | "pushBody" | "pushPath" | "status" | "skipReason" | "createdAt" | "sentAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   mailOutbox?: boolean | Prisma.Notification$mailOutboxArgs<ExtArgs>
+  pushOutbox?: boolean | Prisma.Notification$pushOutboxArgs<ExtArgs>
   _count?: boolean | Prisma.NotificationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type NotificationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -877,6 +1085,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     mailOutbox: Prisma.$MailOutboxPayload<ExtArgs>[]
+    pushOutbox: Prisma.$PushOutboxPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -887,6 +1096,14 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     title: string
     body: string
     actionUrl: string | null
+    /**
+     * Krótka treść na telefon, bez nazwisk i tytułów. Zapisana tylko wtedy, gdy powiadomienie idzie na telefon.
+     */
+    pushBody: string | null
+    /**
+     * Ścieżka w aplikacji na telefon, np. `/issues/MAG-12`.
+     */
+    pushPath: string | null
     status: $Enums.NotificationStatus
     skipReason: $Enums.NotificationSkipReason | null
     createdAt: Date
@@ -1287,6 +1504,7 @@ export interface Prisma__NotificationClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   mailOutbox<T extends Prisma.Notification$mailOutboxArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$mailOutboxArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MailOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pushOutbox<T extends Prisma.Notification$pushOutboxArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$pushOutboxArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1324,6 +1542,8 @@ export interface NotificationFieldRefs {
   readonly title: Prisma.FieldRef<"Notification", 'String'>
   readonly body: Prisma.FieldRef<"Notification", 'String'>
   readonly actionUrl: Prisma.FieldRef<"Notification", 'String'>
+  readonly pushBody: Prisma.FieldRef<"Notification", 'String'>
+  readonly pushPath: Prisma.FieldRef<"Notification", 'String'>
   readonly status: Prisma.FieldRef<"Notification", 'NotificationStatus'>
   readonly skipReason: Prisma.FieldRef<"Notification", 'NotificationSkipReason'>
   readonly createdAt: Prisma.FieldRef<"Notification", 'DateTime'>
@@ -1750,6 +1970,30 @@ export type Notification$mailOutboxArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.MailOutboxScalarFieldEnum | Prisma.MailOutboxScalarFieldEnum[]
+}
+
+/**
+ * Notification.pushOutbox
+ */
+export type Notification$pushOutboxArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushOutbox
+   */
+  select?: Prisma.PushOutboxSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PushOutbox
+   */
+  omit?: Prisma.PushOutboxOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PushOutboxInclude<ExtArgs> | null
+  where?: Prisma.PushOutboxWhereInput
+  orderBy?: Prisma.PushOutboxOrderByWithRelationInput | Prisma.PushOutboxOrderByWithRelationInput[]
+  cursor?: Prisma.PushOutboxWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushOutboxScalarFieldEnum | Prisma.PushOutboxScalarFieldEnum[]
 }
 
 /**

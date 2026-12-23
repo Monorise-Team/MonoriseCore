@@ -265,3 +265,13 @@ export const PushPlatform = {
 } as const
 
 export type PushPlatform = (typeof PushPlatform)[keyof typeof PushPlatform]
+
+
+export const PushStatus = {
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type PushStatus = (typeof PushStatus)[keyof typeof PushStatus]

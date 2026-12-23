@@ -10,7 +10,10 @@ import {
   PORTAL_CLIENT_ID,
   type ApiErrorBody,
   type ErrorCode,
+  type NotificationCategoryDefinition,
+  type NotificationChannel,
   type NotificationPreference,
+  type NotificationPush,
   type NotificationResult,
   type UnsubscribeNotificationResult,
 } from "@core/contracts";
@@ -83,6 +86,8 @@ export interface CreateNotificationInput {
   title: string;
   body: string;
   actionUrl: string | null;
+  /** Krótka treść na telefon i aplikacja, która ma ją pokazać; `null`, gdy powiadomienie idzie tylko e-mailem. */
+  push?: (NotificationPush & { phoneClientId: string }) | null | undefined;
   /** Jawny zegar wyłącznie do testów; `undefined` używa zegara PostgreSQL `now()` dla `mail_outbox`. */
   now?: Date | undefined;
 }
@@ -568,18 +573,33 @@ export async function isEmailPreferenceEnabled(
   if (categoryDef && !categoryDef.optional) return true;
   // Osoba mogła wyłączyć kategorię, zanim została Ownerem
   if (await isCategoryLockedForAccount(tx, accountId, category)) return true;
+  return readChannelPreference(tx, { organizationId, accountId, category, channel: "EMAIL" });
+}
+
+/** Zwraca, czy kategoria ma push i odbiorca go nie wyłączył (brak wiersza oznacza włączony, ADR-0124). */
+export async function isPushPreferenceEnabled(
+  tx: Tx,
+  organizationId: string,
+  accountId: string,
+  category: string,
+): Promise<boolean> {
+  if (!getNotificationCategory(category)?.push) return false;
+  return readChannelPreference(tx, { organizationId, accountId, category, channel: "PUSH" });
+}
+
+interface ChannelPreferenceKey {
+  organizationId: string;
+  accountId: string;
+  category: string;
+  channel: NotificationChannel;
+}
+
+async function readChannelPreference(tx: Tx, key: ChannelPreferenceKey): Promise<boolean> {
   const pref = await tx.notificationPreference.findUnique({
-    where: {
-      organizationId_accountId_category_channel: {
-        organizationId,
-        accountId,
-        category,
-        channel: "EMAIL",
-      },
-    },
+    where: { organizationId_accountId_category_channel: key },
     select: { enabled: true },
   });
-  return pref ? pref.enabled : true;
+  return pref?.enabled ?? true;
 }
 
 /**
@@ -590,6 +610,8 @@ export async function isEmailPreferenceEnabled(
  * 3. Sprawdza preferencję e-mail odbiorcy dla kategorii (wyłączona -> zapisuje `SKIPPED` / `PREFERENCE_OFF`).
  * 4. W przeciwnym razie zapisuje `notifications` (`QUEUED`) oraz wpis w `mail_outbox` (`NOTIFICATION`, `PENDING`)
  *    w jednej transakcji.
+ * 5. Niezależnie od e-maila dopisuje do `push_outbox` każdy telefon odbiorcy z aplikacją produktu, gdy zlecenie ma
+ *    krótką treść push i odbiorca nie wyłączył push dla kategorii (ADR-0124).
  */
 export async function createNotification(tx: Tx, input: CreateNotificationInput): Promise<CreateNotificationOutcome> {
   const now = input.now ?? new Date();
@@ -622,7 +644,43 @@ export async function createNotification(tx: Tx, input: CreateNotificationInput)
   return storeNotification(tx, input, input.productKey, access.hasAccess);
 }
 
-/** Zapisuje powiadomienie i zadanie w kolejce poczty albo samo powiadomienie `SKIPPED`, gdy nie wolno go wysłać. */
+/**
+ * Telefony odbiorcy, na które ma pójść push. Blokuje je do końca transakcji, żeby wylogowanie w tej samej chwili
+ * poczekało i usunęło telefon razem z wierszem kolejki, zamiast odrzucić całe zlecenie.
+ */
+async function lockPushTargets(
+  tx: Tx,
+  input: Omit<CreateNotificationInput, "productId" | "productKey">,
+): Promise<string[]> {
+  if (!input.push) return [];
+  const { organizationId, recipientAccountId, category, push } = input;
+  if (!(await isPushPreferenceEnabled(tx, organizationId, recipientAccountId, category))) return [];
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "public"."push_devices"
+    WHERE "organizationId" = ${organizationId}::uuid
+      AND "accountId" = ${recipientAccountId}::uuid
+      AND "clientId" = ${push.phoneClientId}
+    ORDER BY "id"
+    FOR KEY SHARE`;
+  return rows.map((row) => row.id);
+}
+
+/** Czas w kolejce ustawia zegar bazy, tak jak w `insertPendingMailJob`. */
+async function insertPendingPushJobs(
+  tx: Tx,
+  input: { organizationId: string; notificationId: string; deviceIds: string[] },
+): Promise<void> {
+  const ids = input.deviceIds.map(() => uuidv7());
+  await tx.$executeRaw`
+    INSERT INTO "public"."push_outbox" ("id", "organizationId", "notificationId", "deviceId", "updatedAt")
+    SELECT job."id", ${input.organizationId}::uuid, ${input.notificationId}::uuid, job."deviceId", now()
+    FROM unnest(${ids}::uuid[], ${input.deviceIds}::uuid[]) AS job("id", "deviceId")`;
+}
+
+/**
+ * Zapisuje powiadomienie z zadaniem w kolejce poczty albo jako `SKIPPED`, gdy e-maila nie wolno wysłać,
+ * i osobno zadania push. Status powiadomienia opisuje tylko e-mail.
+ */
 async function storeNotification(
   tx: Tx,
   input: Omit<CreateNotificationInput, "productId" | "productKey">,
@@ -638,6 +696,8 @@ async function storeNotification(
       ? null
       : ("PREFERENCE_OFF" as const);
   const status = skipReason === null ? ("QUEUED" as const) : ("SKIPPED" as const);
+  const pushDeviceIds = hasAccess ? await lockPushTargets(tx, input) : [];
+  const push = pushDeviceIds.length > 0 ? input.push : null;
 
   await tx.notification.create({
     data: {
@@ -649,11 +709,19 @@ async function storeNotification(
       title: input.title,
       body: input.body,
       actionUrl: input.actionUrl,
+      ...(push ? { pushBody: push.body, pushPath: push.path } : {}),
       status,
       skipReason,
       ...(explicitNow !== undefined ? { createdAt: explicitNow } : {}),
     },
   });
+  if (push) {
+    await insertPendingPushJobs(tx, {
+      organizationId: input.organizationId,
+      notificationId,
+      deviceIds: pushDeviceIds,
+    });
+  }
   const result = { id: notificationId, status, skipReason };
   if (skipReason !== null) return { result, queued: false };
 
@@ -705,54 +773,47 @@ export async function listNotificationPreferencesForAccount(
       where: {
         organizationId: input.organizationId,
         accountId: input.accountId,
-        channel: "EMAIL",
       },
-      select: { category: true, enabled: true },
+      select: { category: true, channel: true, enabled: true },
     }),
   ]);
 
   const activeProducts = new Set(activeEntitlements.map((entitlement) => entitlement.product.key));
-  const enabledByCategory = new Map(preferences.map((pref) => [pref.category, pref.enabled]));
+  const saved = new Map(preferences.map((pref) => [`${pref.channel}:${pref.category}`, pref.enabled]));
+  const isEnabled = (channel: NotificationChannel, category: string) => saved.get(`${channel}:${category}`) ?? true;
 
   const manager = await companyManager(tx, input.accountId, input.now);
 
   const items: NotificationPreference[] = [];
   for (const category of NOTIFICATION_CATEGORIES) {
-    if (category.product === null && category.optional) {
-      if (!manager.isManager) continue;
-      const locked = isLockedForOwner(category.key, manager.isOwner);
-      items.push({
-        category: category.key,
-        product: null,
-        channel: category.channel,
-        optional: !locked,
-        name: category.name,
-        description: category.description,
-        enabled: locked || (enabledByCategory.get(category.key) ?? true),
-      });
-    } else if (category.product === null) {
-      items.push({
-        category: category.key,
-        product: null,
-        channel: category.channel,
-        optional: category.optional,
-        name: category.name,
-        description: category.description,
-        enabled: true,
-      });
-    } else if (activeProducts.has(category.product)) {
-      items.push({
-        category: category.key,
-        product: category.product,
-        channel: category.channel,
-        optional: category.optional,
-        name: category.name,
-        description: category.description,
-        enabled: enabledByCategory.get(category.key) ?? true,
-      });
-    }
+    if (category.product !== null && !activeProducts.has(category.product)) continue;
+    if (category.product === null && category.optional && !manager.isManager) continue;
+    const optional = category.optional && !isLockedForOwner(category.key, manager.isOwner);
+    items.push(
+      describePreference(category, {
+        optional,
+        enabled: !optional || isEnabled("EMAIL", category.key),
+        pushEnabled: isEnabled("PUSH", category.key),
+      }),
+    );
   }
   return items;
+}
+
+function describePreference(
+  category: NotificationCategoryDefinition,
+  state: { optional: boolean; enabled: boolean; pushEnabled: boolean },
+): NotificationPreference {
+  return {
+    category: category.key,
+    product: category.product,
+    channel: category.channel,
+    optional: state.optional,
+    name: category.name,
+    description: category.description,
+    enabled: state.enabled,
+    pushEnabled: category.push ? state.pushEnabled : null,
+  };
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -761,20 +822,9 @@ function isUniqueViolation(error: unknown): boolean {
   return /duplicate key value violates unique constraint/i.test(String(err?.message ?? ""));
 }
 
-async function lockNotificationPreference(
-  tx: Tx,
-  organizationId: string,
-  accountId: string,
-  category: string,
-): Promise<void> {
-  const lockKey = `notification_preference:${organizationId}:${accountId}:${category}:EMAIL`;
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}::text, 0))`;
-}
-
 /**
- * Zapisuje ustawienie kategorii powiadomień dla konta na kanale `EMAIL` (bezpiecznie przy
- * równoczesnych zapisach dzięki blokadzie doradczej i obsłudze konfliktu unikalności) oraz
- * dopisuje wpis `notification.preference_changed` do dziennika zdarzeń wyłącznie przy faktycznej zmianie.
+ * Zmienia ustawienia kategorii powiadomień konta: `enabled` dla e-maila, `pushEnabled` dla telefonu (ADR-0124).
+ * Kanał bez podanej wartości zostaje bez zmian.
  */
 export async function updateNotificationPreferenceForAccount(
   tx: Tx,
@@ -782,7 +832,8 @@ export async function updateNotificationPreferenceForAccount(
     organizationId: string;
     accountId: string;
     category: string;
-    enabled: boolean;
+    enabled?: boolean | undefined;
+    pushEnabled?: boolean | undefined;
     now: Date;
     auditMeta: NotificationAuditMeta;
     source: "api" | "unsubscribe_link";
@@ -799,99 +850,89 @@ export async function updateNotificationPreferenceForAccount(
       { field: "category", message: "Tej kategorii powiadomień nie można zmienić" },
     ]);
   }
-
-  const key = {
-    organizationId: input.organizationId,
-    accountId: input.accountId,
-    category: categoryDef.key,
-    channel: "EMAIL" as const,
-  };
-
-  await lockNotificationPreference(tx, input.organizationId, input.accountId, categoryDef.key);
-
-  const existing = await tx.notificationPreference.findUnique({
-    where: { organizationId_accountId_category_channel: key },
-    select: { id: true, enabled: true },
-  });
-  const previousEnabled = existing ? existing.enabled : true;
-
-  if (previousEnabled === input.enabled) {
-    return {
-      category: categoryDef.key,
-      product: categoryDef.product,
-      channel: categoryDef.channel,
-      optional: categoryDef.optional,
-      name: categoryDef.name,
-      description: categoryDef.description,
-      enabled: previousEnabled,
-    };
+  if (input.pushEnabled !== undefined && !categoryDef.push) {
+    throw new NotificationError(422, "VALIDATION_FAILED", "Ta kategoria nie ma powiadomień na telefon", [
+      { field: "pushEnabled", message: "Ta kategoria nie ma powiadomień na telefon" },
+    ]);
   }
 
-  let saved: { id: string; enabled: boolean };
-  let effectivePreviousEnabled = previousEnabled;
+  const setOrRead = (channel: NotificationChannel, enabled: boolean | undefined) => {
+    const key = {
+      organizationId: input.organizationId,
+      accountId: input.accountId,
+      category: categoryDef.key,
+      channel,
+    };
+    return enabled === undefined
+      ? readChannelPreference(tx, key)
+      : saveChannelPreference(tx, { ...input, key, enabled });
+  };
+  return describePreference(categoryDef, {
+    optional: true,
+    enabled: await setOrRead("EMAIL", input.enabled),
+    pushEnabled: categoryDef.push && (await setOrRead("PUSH", input.pushEnabled)),
+  });
+}
 
+/**
+ * Zapisuje ustawienie jednego kanału (bezpiecznie przy równoczesnych zapisach dzięki blokadzie doradczej i obsłudze
+ * konfliktu unikalności) i dopisuje `notification.preference_changed` do dziennika wyłącznie przy faktycznej zmianie.
+ */
+async function saveChannelPreference(
+  tx: Tx,
+  input: {
+    key: ChannelPreferenceKey;
+    enabled: boolean;
+    now: Date;
+    auditMeta: NotificationAuditMeta;
+    source: "api" | "unsubscribe_link";
+  },
+): Promise<boolean> {
+  const { key } = input;
+  const where = { organizationId_accountId_category_channel: key };
+  const select = { id: true, enabled: true } as const;
+  const lockKey = `notification_preference:${key.organizationId}:${key.accountId}:${key.category}:${key.channel}`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}::text, 0))`;
+
+  const existing = await tx.notificationPreference.findUnique({ where, select });
+  let previousEnabled = existing?.enabled ?? true;
+  if (previousEnabled === input.enabled) return previousEnabled;
+
+  let saved: { id: string; enabled: boolean };
   try {
     saved = await tx.notificationPreference.upsert({
-      where: { organizationId_accountId_category_channel: key },
-      create: {
-        id: uuidv7(input.now.getTime()),
-        organizationId: input.organizationId,
-        accountId: input.accountId,
-        category: categoryDef.key,
-        channel: "EMAIL",
-        enabled: input.enabled,
-        updatedAt: input.now,
-      },
-      update: {
-        enabled: input.enabled,
-        updatedAt: input.now,
-      },
-      select: { id: true, enabled: true },
+      where,
+      create: { id: uuidv7(input.now.getTime()), ...key, enabled: input.enabled, updatedAt: input.now },
+      update: { enabled: input.enabled, updatedAt: input.now },
+      select,
     });
   } catch (error) {
-    if (!isUniqueViolation(error)) {
-      throw error;
-    }
-    const raced = await tx.notificationPreference.findUnique({
-      where: { organizationId_accountId_category_channel: key },
-      select: { id: true, enabled: true },
-    });
-    if (!raced) {
-      throw error;
-    }
-    effectivePreviousEnabled = raced.enabled;
-    if (raced.enabled === input.enabled) {
-      return {
-        category: categoryDef.key,
-        product: categoryDef.product,
-        channel: categoryDef.channel,
-        optional: categoryDef.optional,
-        name: categoryDef.name,
-        description: categoryDef.description,
-        enabled: raced.enabled,
-      };
-    }
+    if (!isUniqueViolation(error)) throw error;
+    const raced = await tx.notificationPreference.findUnique({ where, select });
+    if (!raced) throw error;
+    previousEnabled = raced.enabled;
+    if (raced.enabled === input.enabled) return raced.enabled;
     saved = await tx.notificationPreference.update({
       where: { id: raced.id },
       data: { enabled: input.enabled, updatedAt: input.now },
-      select: { id: true, enabled: true },
+      select,
     });
   }
 
   await tx.auditLog.create({
     data: {
       id: uuidv7(input.now.getTime()),
-      organizationId: input.organizationId,
+      organizationId: key.organizationId,
       actorType: "ACCOUNT",
-      actorAccountId: input.accountId,
+      actorAccountId: key.accountId,
       action: "notification.preference_changed",
       resourceType: "notification_preference",
       resourceId: saved.id,
       metadata: {
-        accountId: input.accountId,
-        category: categoryDef.key,
-        channel: "EMAIL",
-        previousEnabled: effectivePreviousEnabled,
+        accountId: key.accountId,
+        category: key.category,
+        channel: key.channel,
+        previousEnabled,
         enabled: saved.enabled,
         source: input.source,
       },
@@ -901,16 +942,7 @@ export async function updateNotificationPreferenceForAccount(
       createdAt: input.now,
     },
   });
-
-  return {
-    category: categoryDef.key,
-    product: categoryDef.product,
-    channel: categoryDef.channel,
-    optional: categoryDef.optional,
-    name: categoryDef.name,
-    description: categoryDef.description,
-    enabled: saved.enabled,
-  };
+  return saved.enabled;
 }
 
 export interface UnsubscribeTokenContext {

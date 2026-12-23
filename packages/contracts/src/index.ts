@@ -42,6 +42,7 @@ export {
   NotificationChannel,
   NotificationMailChannel,
   NotificationPreference,
+  NotificationPush,
   NotificationResult,
   NotificationSkipReason,
   NotificationStatus,

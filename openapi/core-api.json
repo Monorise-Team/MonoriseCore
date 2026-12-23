@@ -2482,7 +2482,7 @@
         ],
         "operationId": "listMyNotificationPreferences",
         "summary": "Lista ustawień powiadomień zalogowanego użytkownika",
-        "description": "Zwraca kategorie powiadomień kanału logowania (zawsze włączone, bez możliwości wyłączenia), kategorię `billing` tylko dla Ownera (bez możliwości wyłączenia) i osób z `core.organization.manage` oraz kategorie produktów, do których bieżąca firma ma aktywny `Entitlement`, wraz z bieżącym stanem `enabled` dla konta (brak zapisu oznacza `enabled = true`).",
+        "description": "Zwraca kategorie powiadomień kanału logowania (zawsze włączone, bez możliwości wyłączenia), kategorię `billing` tylko dla Ownera (bez możliwości wyłączenia) i osób z `core.organization.manage` oraz kategorie produktów, do których bieżąca firma ma aktywny `Entitlement`, wraz z bieżącym stanem dla konta: `enabled` dla e-maila i `pushEnabled` dla telefonu (brak zapisu oznacza włączone, `null` kategorię bez powiadomień push).",
         "security": [
           {
             "bearerAuth": []
@@ -2528,8 +2528,8 @@
           "Notifications"
         ],
         "operationId": "updateMyNotificationPreference",
-        "summary": "Zmień ustawienie kategorii powiadomień e-mail",
-        "description": "Włącza albo wyłącza opcjonalną kategorię powiadomień e-mail dla zalogowanego konta w bieżącej firmie i zapisuje wpis `notification.preference_changed` w dzienniku zdarzeń. Zwraca `422 VALIDATION_FAILED` dla nieznanych kategorii oraz kategorii obowiązkowych (np. `security`, `account`).",
+        "summary": "Zmień ustawienie kategorii powiadomień",
+        "description": "Włącza albo wyłącza opcjonalną kategorię powiadomień zalogowanego konta w bieżącej firmie, osobno dla e-maila (`enabled`) i telefonu (`pushEnabled`); pominięte pole zostaje bez zmian. Każda zmiana zapisuje wpis `notification.preference_changed` w dzienniku zdarzeń. Zwraca `422 VALIDATION_FAILED` dla nieznanych kategorii, kategorii obowiązkowych (np. `security`, `account`) i `pushEnabled` w kategorii bez push.",
         "security": [
           {
             "bearerAuth": []
@@ -4844,8 +4844,8 @@
           "Notifications"
         ],
         "operationId": "sendNotification",
-        "summary": "Zleć wysyłkę powiadomienia e-mail przez produkt",
-        "description": "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem `core:notifications.send`, obsługuje nagłówek `Idempotency-Key`). Weryfikuje własność kategorii przez produkt wywołującego klienta (`403`), aktywny `Entitlement` firmy (`403`) oraz origin `actionUrl` zgodny z `uri` klienta OAuth (`422`). Gdy odbiorca nie jest aktywnym pracownikiem firmy z aktywnym kontem i dostępem do produktu, zwraca `202` ze statusem `SKIPPED` i powodem `NO_ACCESS` (bez zdradzania szczegółów); wyłączona kategoria daje `202` `SKIPPED` / `PREFERENCE_OFF`. W pozostałych przypadkach zapisuje powiadomienie `QUEUED` wraz z zadaniem w `mail_outbox` w jednej transakcji i zwraca `202`.",
+        "summary": "Zleć wysyłkę powiadomienia przez produkt",
+        "description": "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem `core:notifications.send`, obsługuje nagłówek `Idempotency-Key`). Weryfikuje własność kategorii przez produkt wywołującego klienta (`403`), aktywny `Entitlement` firmy (`403`) oraz origin `actionUrl` zgodny z `uri` klienta OAuth (`422`). Gdy odbiorca nie jest aktywnym pracownikiem firmy z aktywnym kontem i dostępem do produktu, zwraca `202` ze statusem `SKIPPED` i powodem `NO_ACCESS` (bez zdradzania szczegółów); wyłączona kategoria daje `202` `SKIPPED` / `PREFERENCE_OFF`. W pozostałych przypadkach zapisuje powiadomienie `QUEUED` wraz z zadaniem w `mail_outbox` w jednej transakcji i zwraca `202`. Opcjonalne `push` to krótka treść na telefon i ścieżka w aplikacji (ADR-0124): idzie na każdy telefon odbiorcy z aplikacją produktu, niezależnie od ustawienia e-maila, a dla kategorii bez push daje `422`. Status odpowiedzi opisuje tylko e-mail.",
         "security": [
           {
             "productOAuth": [
@@ -9715,6 +9715,27 @@
                 "type": "null"
               }
             ]
+          },
+          "push": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^\\r\\n]+$"
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 512,
+                "pattern": "^\\/(?!\\/)"
+              }
+            },
+            "required": [
+              "body",
+              "path"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -11740,6 +11761,12 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "pushEnabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11749,7 +11776,8 @@
           "optional",
           "name",
           "description",
-          "enabled"
+          "enabled",
+          "pushEnabled"
         ],
         "additionalProperties": false
       },
@@ -13930,11 +13958,11 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          },
+          "pushEnabled": {
+            "type": "boolean"
           }
         },
-        "required": [
-          "enabled"
-        ],
         "additionalProperties": false
       },
       "UpdateOrganization": {

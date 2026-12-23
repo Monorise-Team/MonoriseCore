@@ -277,7 +277,8 @@ export type IdempotencyKey = Prisma.IdempotencyKeyModel
 export type MailOutbox = Prisma.MailOutboxModel
 /**
  * Model Notification
- * Powiadomienie e-mail zlecone przez produkt platformy Monorise (ADR-0048).
+ * Powiadomienie zlecone przez produkt platformy Monorise (ADR-0048). `status`, `skipReason` i `sentAt` opisują
+ * e-mail; stan push (ADR-0124) jest w `push_outbox`, osobno dla każdego telefonu.
  */
 export type Notification = Prisma.NotificationModel
 /**
@@ -292,3 +293,9 @@ export type NotificationPreference = Prisma.NotificationPreferenceModel
  * `token` to identyfikator Expo, unikalny w całej bazie; nie trafia do logów, dziennika ani eksportu firmy.
  */
 export type PushDevice = Prisma.PushDeviceModel
+/**
+ * Model PushOutbox
+ * Kolejka powiadomień push (ADR-0124): jeden wiersz na powiadomienie i telefon, osobno od kolejki poczty.
+ * Przechowuje tylko odwołania. Usunięcie telefonu usuwa też jego wiersze, więc push nie trafi do kolejnej osoby.
+ */
+export type PushOutbox = Prisma.PushOutboxModel

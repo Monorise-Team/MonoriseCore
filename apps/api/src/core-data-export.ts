@@ -82,11 +82,12 @@ export const NOT_EXPORTED_MODELS: Readonly<Record<string, string>> = {
   IdempotencyKey: "stan techniczny API",
   LimitAlert: "stan techniczny ostrzeżeń",
   MailOutbox: "kolejka techniczna poczty",
-  Notification: "kopie wysłanych e-maili, źródłem są aplikacje",
+  Notification: "kopie wysłanych powiadomień, źródłem są aplikacje",
   OrganizationDeletion: "wpis platformy po usuniętej firmie, powstaje dopiero po usunięciu danych",
   OutboxEvent: "kolejka techniczna zdarzeń",
   Product: "dane platformy; nazwy aplikacji są w tabelach",
   PushDevice: "identyfikatory telefonów do powiadomień, znikają po wylogowaniu",
+  PushOutbox: "kolejka techniczna powiadomień na telefon",
 };
 
 const ORGANIZATION_STATUS: Record<OrganizationStatus, string> = {

@@ -29,6 +29,7 @@ export type ProductMinAggregateOutputType = {
   key: string | null
   name: string | null
   registrationClientId: string | null
+  phoneClientId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,6 +39,7 @@ export type ProductMaxAggregateOutputType = {
   key: string | null
   name: string | null
   registrationClientId: string | null
+  phoneClientId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +49,7 @@ export type ProductCountAggregateOutputType = {
   key: number
   name: number
   registrationClientId: number
+  phoneClientId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -58,6 +61,7 @@ export type ProductMinAggregateInputType = {
   key?: true
   name?: true
   registrationClientId?: true
+  phoneClientId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +71,7 @@ export type ProductMaxAggregateInputType = {
   key?: true
   name?: true
   registrationClientId?: true
+  phoneClientId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,6 +81,7 @@ export type ProductCountAggregateInputType = {
   key?: true
   name?: true
   registrationClientId?: true
+  phoneClientId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -158,6 +164,7 @@ export type ProductGroupByOutputType = {
   key: string
   name: string
   registrationClientId: string | null
+  phoneClientId: string | null
   createdAt: Date
   updatedAt: Date
   _count: ProductCountAggregateOutputType | null
@@ -188,6 +195,7 @@ export type ProductWhereInput = {
   key?: Prisma.StringFilter<"Product"> | string
   name?: Prisma.StringFilter<"Product"> | string
   registrationClientId?: Prisma.StringNullableFilter<"Product"> | string | null
+  phoneClientId?: Prisma.StringNullableFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   permissions?: Prisma.PermissionListRelationFilter
@@ -207,6 +215,7 @@ export type ProductOrderByWithRelationInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   registrationClientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  phoneClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   permissions?: Prisma.PermissionOrderByRelationAggregateInput
@@ -225,6 +234,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   key?: string
   registrationClientId?: string
+  phoneClientId?: string
   AND?: Prisma.ProductWhereInput | Prisma.ProductWhereInput[]
   OR?: Prisma.ProductWhereInput[]
   NOT?: Prisma.ProductWhereInput | Prisma.ProductWhereInput[]
@@ -241,13 +251,14 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   dataExportParts?: Prisma.DataExportPartListRelationFilter
   supportAccessGrants?: Prisma.SupportAccessGrantProductListRelationFilter
   emergencyRequests?: Prisma.EmergencyAccessRequestProductListRelationFilter
-}, "id" | "key" | "registrationClientId">
+}, "id" | "key" | "registrationClientId" | "phoneClientId">
 
 export type ProductOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   registrationClientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  phoneClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProductCountOrderByAggregateInput
@@ -263,6 +274,7 @@ export type ProductScalarWhereWithAggregatesInput = {
   key?: Prisma.StringWithAggregatesFilter<"Product"> | string
   name?: Prisma.StringWithAggregatesFilter<"Product"> | string
   registrationClientId?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  phoneClientId?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
 }
@@ -272,6 +284,7 @@ export type ProductCreateInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -291,6 +304,7 @@ export type ProductUncheckedCreateInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -310,6 +324,7 @@ export type ProductUpdateInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -329,6 +344,7 @@ export type ProductUncheckedUpdateInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -348,6 +364,7 @@ export type ProductCreateManyInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -357,6 +374,7 @@ export type ProductUpdateManyMutationInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -366,6 +384,7 @@ export type ProductUncheckedUpdateManyInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -375,6 +394,7 @@ export type ProductCountOrderByAggregateInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   registrationClientId?: Prisma.SortOrder
+  phoneClientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -384,6 +404,7 @@ export type ProductMaxOrderByAggregateInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   registrationClientId?: Prisma.SortOrder
+  phoneClientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -393,6 +414,7 @@ export type ProductMinOrderByAggregateInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   registrationClientId?: Prisma.SortOrder
+  phoneClientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -560,6 +582,7 @@ export type ProductCreateWithoutPermissionsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   roles?: Prisma.RoleCreateNestedManyWithoutProductInput
@@ -578,6 +601,7 @@ export type ProductUncheckedCreateWithoutPermissionsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutProductInput
@@ -612,6 +636,7 @@ export type ProductUpdateWithoutPermissionsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.RoleUpdateManyWithoutProductNestedInput
@@ -630,6 +655,7 @@ export type ProductUncheckedUpdateWithoutPermissionsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.RoleUncheckedUpdateManyWithoutProductNestedInput
@@ -648,6 +674,7 @@ export type ProductCreateWithoutRolesInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -666,6 +693,7 @@ export type ProductUncheckedCreateWithoutRolesInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -700,6 +728,7 @@ export type ProductUpdateWithoutRolesInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -718,6 +747,7 @@ export type ProductUncheckedUpdateWithoutRolesInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -736,6 +766,7 @@ export type ProductCreateWithoutAuditLogsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -754,6 +785,7 @@ export type ProductUncheckedCreateWithoutAuditLogsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -788,6 +820,7 @@ export type ProductUpdateWithoutAuditLogsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -806,6 +839,7 @@ export type ProductUncheckedUpdateWithoutAuditLogsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -824,6 +858,7 @@ export type ProductCreateWithoutEntitlementsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -842,6 +877,7 @@ export type ProductUncheckedCreateWithoutEntitlementsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -876,6 +912,7 @@ export type ProductUpdateWithoutEntitlementsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -894,6 +931,7 @@ export type ProductUncheckedUpdateWithoutEntitlementsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -912,6 +950,7 @@ export type ProductCreateWithoutAppAccessesInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -930,6 +969,7 @@ export type ProductUncheckedCreateWithoutAppAccessesInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -964,6 +1004,7 @@ export type ProductUpdateWithoutAppAccessesInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -982,6 +1023,7 @@ export type ProductUncheckedUpdateWithoutAppAccessesInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -1000,6 +1042,7 @@ export type ProductCreateWithoutUsageRecordsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -1018,6 +1061,7 @@ export type ProductUncheckedCreateWithoutUsageRecordsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -1052,6 +1096,7 @@ export type ProductUpdateWithoutUsageRecordsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -1070,6 +1115,7 @@ export type ProductUncheckedUpdateWithoutUsageRecordsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -1088,6 +1134,7 @@ export type ProductCreateWithoutDataRequestPartsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -1106,6 +1153,7 @@ export type ProductUncheckedCreateWithoutDataRequestPartsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -1140,6 +1188,7 @@ export type ProductUpdateWithoutDataRequestPartsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -1158,6 +1207,7 @@ export type ProductUncheckedUpdateWithoutDataRequestPartsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -1176,6 +1226,7 @@ export type ProductCreateWithoutDataExportPartsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -1194,6 +1245,7 @@ export type ProductUncheckedCreateWithoutDataExportPartsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -1228,6 +1280,7 @@ export type ProductUpdateWithoutDataExportPartsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -1246,6 +1299,7 @@ export type ProductUncheckedUpdateWithoutDataExportPartsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -1264,6 +1318,7 @@ export type ProductCreateWithoutSupportAccessGrantsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -1282,6 +1337,7 @@ export type ProductUncheckedCreateWithoutSupportAccessGrantsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -1316,6 +1372,7 @@ export type ProductUpdateWithoutSupportAccessGrantsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -1334,6 +1391,7 @@ export type ProductUncheckedUpdateWithoutSupportAccessGrantsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -1352,6 +1410,7 @@ export type ProductCreateWithoutEmergencyRequestsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
@@ -1370,6 +1429,7 @@ export type ProductUncheckedCreateWithoutEmergencyRequestsInput = {
   key: string
   name: string
   registrationClientId?: string | null
+  phoneClientId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
@@ -1404,6 +1464,7 @@ export type ProductUpdateWithoutEmergencyRequestsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
@@ -1422,6 +1483,7 @@ export type ProductUncheckedUpdateWithoutEmergencyRequestsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
@@ -1552,6 +1614,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   key?: boolean
   name?: boolean
   registrationClientId?: boolean
+  phoneClientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   permissions?: boolean | Prisma.Product$permissionsArgs<ExtArgs>
@@ -1572,6 +1635,7 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   key?: boolean
   name?: boolean
   registrationClientId?: boolean
+  phoneClientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["product"]>
@@ -1581,6 +1645,7 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   key?: boolean
   name?: boolean
   registrationClientId?: boolean
+  phoneClientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["product"]>
@@ -1590,11 +1655,12 @@ export type ProductSelectScalar = {
   key?: boolean
   name?: boolean
   registrationClientId?: boolean
+  phoneClientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "name" | "registrationClientId" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "name" | "registrationClientId" | "phoneClientId" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   permissions?: boolean | Prisma.Product$permissionsArgs<ExtArgs>
   roles?: boolean | Prisma.Product$rolesArgs<ExtArgs>
@@ -1630,6 +1696,10 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     key: string
     name: string
     registrationClientId: string | null
+    /**
+     * Klient OAuth aplikacji na telefon, np. `kivotasks-mobile` (ADR-0124). Bez niego produkt nie ma powiadomień push.
+     */
+    phoneClientId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["product"]>
@@ -2069,6 +2139,7 @@ export interface ProductFieldRefs {
   readonly key: Prisma.FieldRef<"Product", 'String'>
   readonly name: Prisma.FieldRef<"Product", 'String'>
   readonly registrationClientId: Prisma.FieldRef<"Product", 'String'>
+  readonly phoneClientId: Prisma.FieldRef<"Product", 'String'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Product", 'DateTime'>
 }

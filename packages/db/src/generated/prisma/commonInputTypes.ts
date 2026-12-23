@@ -918,6 +918,23 @@ export type EnumPushPlatformWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPushPlatformFilter<$PrismaModel>
 }
 
+export type EnumPushStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PushStatus | Prisma.EnumPushStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPushStatusFilter<$PrismaModel> | $Enums.PushStatus
+}
+
+export type EnumPushStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PushStatus | Prisma.EnumPushStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPushStatusWithAggregatesFilter<$PrismaModel> | $Enums.PushStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPushStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPushStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1775,6 +1792,23 @@ export type NestedEnumPushPlatformWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPushPlatformFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPushPlatformFilter<$PrismaModel>
+}
+
+export type NestedEnumPushStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PushStatus | Prisma.EnumPushStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPushStatusFilter<$PrismaModel> | $Enums.PushStatus
+}
+
+export type NestedEnumPushStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PushStatus | Prisma.EnumPushStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PushStatus[] | Prisma.ListEnumPushStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPushStatusWithAggregatesFilter<$PrismaModel> | $Enums.PushStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPushStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPushStatusFilter<$PrismaModel>
 }
 
 

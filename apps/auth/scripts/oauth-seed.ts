@@ -177,7 +177,13 @@ const secrets = await ensureFirstPartyClients({
   products: [
     { key: "avenmail", name: "AvenMail", registrationClientId: "avenmail-web" },
     { key: "timotime", name: "TimoTime", registrationClientId: "timotime-web" },
-    { key: "kivotasks", name: "KivoTasks", registrationClientId: "kivotasks-web" },
+    // Z aplikacji na telefon powiadomienia push wysyła na razie tylko KivoTasks (ADR-0124)
+    {
+      key: "kivotasks",
+      name: "KivoTasks",
+      registrationClientId: "kivotasks-web",
+      phoneClientId: "kivotasks-mobile",
+    },
     { key: "hirahr", name: "HiraHR", registrationClientId: "hirahr-web" },
     { key: "fynrafinance", name: "FynraFinance", registrationClientId: "fynrafinance-web" },
   ],
