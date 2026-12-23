@@ -202,6 +202,21 @@ describe("reset hasła w apps/auth (MonoriseCore#76)", () => {
     expect(rotatedRes.status).toBe(200);
     const rotatedTokens = (await rotatedRes.json()) as { access_token: string; refresh_token: string };
 
+    const pushDevices = () => withOrganization(db, account.organizationId, (tx) => tx.pushDevice.count());
+    await withOrganization(db, account.organizationId, (tx) =>
+      tx.pushDevice.create({
+        data: {
+          id: uuidv7(),
+          organizationId: account.organizationId,
+          accountId: account.userId,
+          clientId: CLIENT_ID,
+          platform: "ANDROID",
+          token: `ExponentPushToken[${uuidv7()}]`,
+        },
+      }),
+    );
+    expect(await pushDevices()).toBe(1);
+
     // 2. Żądanie resetu hasła
     clearSentMails();
     const requestRes = await call("/api/auth/request-password-reset", {
@@ -237,7 +252,8 @@ describe("reset hasła w apps/auth (MonoriseCore#76)", () => {
     expect(resetRes.status).toBe(200);
     expect(await resetRes.json()).toEqual({ status: true });
 
-    // 5. Poprzednie sesje Better Auth i wszystkie tokeny OAuth (także z okna powtórki) są unieważnione
+    // 5. Poprzednie sesje Better Auth, wszystkie tokeny OAuth (także z okna powtórki) i telefony są unieważnione
+    expect(await pushDevices()).toBe(0);
     expect(await auth.api.getSession({ headers: new Headers({ cookie: sessionCookie }) })).toBeNull();
     expect(await db.authSession.count({ where: { userId: account.userId } })).toBe(0);
     expect(await db.authOAuthAccessToken.count({ where: { userId: account.userId } })).toBe(0);

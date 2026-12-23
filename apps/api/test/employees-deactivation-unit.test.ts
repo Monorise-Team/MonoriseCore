@@ -481,6 +481,8 @@ function createInMemoryDeactivationDb() {
             return { count: before - accessTokens.length };
           },
         },
+        // Usuwanie telefonów sprawdza push-devices.test.ts na prawdziwej bazie
+        pushDevice: { deleteMany: async () => ({ count: 0 }) },
         invitation: {
           updateMany: async ({
             where,

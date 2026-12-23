@@ -379,6 +379,36 @@ export async function cleanupExpiredIdempotencyKeys(db: PrismaClient | Tx, limit
   return rows[0]?.deleted ?? 0;
 }
 
+/**
+ * Usuwa zapis tego samego telefonu u innej osoby, także z innej firmy (`public.push_device_release`,
+ * `SECURITY DEFINER`), i blokuje ten telefon do końca transakcji. Zwraca liczbę usuniętych zapisów.
+ */
+export async function releasePushDevice(tx: Tx, token: string, accountId: string): Promise<number> {
+  const rows = await tx.$queryRaw<{ released: number }[]>`
+    SELECT "public"."push_device_release"(${token}::text, ${accountId}::uuid) AS released`;
+  return rows[0]?.released ?? 0;
+}
+
+/** Usuwa porcję telefonów bez otwarcia aplikacji od 30 dni (`public.push_devices_cleanup`, `SECURITY DEFINER`). */
+export async function cleanupUnusedPushDevices(db: PrismaClient | Tx, limit = 1000): Promise<number> {
+  const rows = await db.$queryRaw<{ deleted: number }[]>`
+    SELECT "public"."push_devices_cleanup"(${limit}::integer) AS deleted`;
+  return rows[0]?.deleted ?? 0;
+}
+
+/**
+ * Czy to aplikacja na telefon (ADR-0124): klient publiczny z rejestru, który wraca własnym adresem aplikacji
+ * (np. `kivotasks://oauth/callback`). Aplikacja na komputer wraca na 127.0.0.1, więc nią nie jest.
+ */
+export async function isPhoneOAuthClient(db: PrismaClient | Tx, clientId: string): Promise<boolean> {
+  const client = await db.authOAuthClient.findUnique({
+    where: { clientId },
+    select: { applicationType: true, redirectUris: true, disabled: true },
+  });
+  if (!client || client.disabled || client.applicationType !== "native") return false;
+  return client.redirectUris.some((uri) => !/^https?:/i.test(uri));
+}
+
 export interface ClaimedMailOutboxJob {
   id: string;
   organizationId: string;
@@ -500,13 +530,15 @@ export interface RevokedUserAuthTokens {
 
 /**
  * Usuwa wszystkie tokeny dostępu i odświeżania OAuth (włącznie z obróconymi w 20-sekundowym oknie powtórki)
- * oraz sesje Better Auth wskazanego konta w bieżącej transakcji.
+ * oraz sesje Better Auth i telefony do powiadomień push wskazanego konta w bieżącej transakcji.
  * Wywoływane wyłącznie dla `userId` rozwiązanego wcześniej z danych bieżącej firmy pod RLS.
  */
 export async function revokeUserAuthTokens(tx: Tx, userId: string): Promise<RevokedUserAuthTokens> {
   const accessTokens = await tx.authOAuthAccessToken.deleteMany({ where: { userId } });
   const refreshTokens = await tx.authOAuthRefreshToken.deleteMany({ where: { userId } });
   const sessions = await tx.authSession.deleteMany({ where: { userId } });
+  // Po tokenach: zapis telefonu trzyma blokadę na tokenie odświeżania, więc nie prześlizgnie się obok (ADR-0124)
+  await tx.pushDevice.deleteMany({ where: { accountId: userId } });
   return {
     accessTokens: accessTokens.count,
     refreshTokens: refreshTokens.count,

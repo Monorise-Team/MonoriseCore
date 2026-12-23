@@ -272,6 +272,7 @@ export type AccountWhereInput = {
   roleAssignments?: Prisma.RoleAssignmentListRelationFilter
   appAccesses?: Prisma.AppAccessListRelationFilter
   notificationPreferences?: Prisma.NotificationPreferenceListRelationFilter
+  pushDevices?: Prisma.PushDeviceListRelationFilter
 }
 
 export type AccountOrderByWithRelationInput = {
@@ -294,6 +295,7 @@ export type AccountOrderByWithRelationInput = {
   roleAssignments?: Prisma.RoleAssignmentOrderByRelationAggregateInput
   appAccesses?: Prisma.AppAccessOrderByRelationAggregateInput
   notificationPreferences?: Prisma.NotificationPreferenceOrderByRelationAggregateInput
+  pushDevices?: Prisma.PushDeviceOrderByRelationAggregateInput
 }
 
 export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -320,6 +322,7 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   roleAssignments?: Prisma.RoleAssignmentListRelationFilter
   appAccesses?: Prisma.AppAccessListRelationFilter
   notificationPreferences?: Prisma.NotificationPreferenceListRelationFilter
+  pushDevices?: Prisma.PushDeviceListRelationFilter
 }, "id" | "employeeId" | "normalizedEmail" | "organizationId_id">
 
 export type AccountOrderByWithAggregationInput = {
@@ -375,6 +378,7 @@ export type AccountCreateInput = {
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateInput = {
@@ -394,6 +398,7 @@ export type AccountUncheckedCreateInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUpdateInput = {
@@ -413,6 +418,7 @@ export type AccountUpdateInput = {
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateInput = {
@@ -432,6 +438,7 @@ export type AccountUncheckedUpdateInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateManyInput = {
@@ -730,6 +737,20 @@ export type AccountUpdateOneRequiredWithoutNotificationPreferencesNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutNotificationPreferencesInput, Prisma.AccountUpdateWithoutNotificationPreferencesInput>, Prisma.AccountUncheckedUpdateWithoutNotificationPreferencesInput>
 }
 
+export type AccountCreateNestedOneWithoutPushDevicesInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutPushDevicesInput, Prisma.AccountUncheckedCreateWithoutPushDevicesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPushDevicesInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutPushDevicesNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutPushDevicesInput, Prisma.AccountUncheckedCreateWithoutPushDevicesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPushDevicesInput
+  upsert?: Prisma.AccountUpsertWithoutPushDevicesInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutPushDevicesInput, Prisma.AccountUpdateWithoutPushDevicesInput>, Prisma.AccountUncheckedUpdateWithoutPushDevicesInput>
+}
+
 export type AccountCreateWithoutAuthUserInput = {
   email: string
   normalizedEmail: string
@@ -746,6 +767,7 @@ export type AccountCreateWithoutAuthUserInput = {
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutAuthUserInput = {
@@ -764,6 +786,7 @@ export type AccountUncheckedCreateWithoutAuthUserInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutAuthUserInput = {
@@ -798,6 +821,7 @@ export type AccountUpdateWithoutAuthUserInput = {
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutAuthUserInput = {
@@ -816,6 +840,7 @@ export type AccountUncheckedUpdateWithoutAuthUserInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutOwnedOrganizationInput = {
@@ -834,6 +859,7 @@ export type AccountCreateWithoutOwnedOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutOwnedOrganizationInput = {
@@ -852,6 +878,7 @@ export type AccountUncheckedCreateWithoutOwnedOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutOwnedOrganizationInput = {
@@ -875,6 +902,7 @@ export type AccountCreateWithoutOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutOrganizationInput = {
@@ -893,6 +921,7 @@ export type AccountUncheckedCreateWithoutOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutOrganizationInput = {
@@ -932,6 +961,7 @@ export type AccountUpdateWithoutOwnedOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutOwnedOrganizationInput = {
@@ -950,6 +980,7 @@ export type AccountUncheckedUpdateWithoutOwnedOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUpsertWithWhereUniqueWithoutOrganizationInput = {
@@ -1001,6 +1032,7 @@ export type AccountCreateWithoutEmployeeInput = {
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutEmployeeInput = {
@@ -1019,6 +1051,7 @@ export type AccountUncheckedCreateWithoutEmployeeInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutEmployeeInput = {
@@ -1053,6 +1086,7 @@ export type AccountUpdateWithoutEmployeeInput = {
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutEmployeeInput = {
@@ -1071,6 +1105,7 @@ export type AccountUncheckedUpdateWithoutEmployeeInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutInvitationsInput = {
@@ -1089,6 +1124,7 @@ export type AccountCreateWithoutInvitationsInput = {
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutInvitationsInput = {
@@ -1107,6 +1143,7 @@ export type AccountUncheckedCreateWithoutInvitationsInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutInvitationsInput = {
@@ -1141,6 +1178,7 @@ export type AccountUpdateWithoutInvitationsInput = {
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutInvitationsInput = {
@@ -1159,6 +1197,7 @@ export type AccountUncheckedUpdateWithoutInvitationsInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutRoleAssignmentsInput = {
@@ -1177,6 +1216,7 @@ export type AccountCreateWithoutRoleAssignmentsInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutRoleAssignmentsInput = {
@@ -1195,6 +1235,7 @@ export type AccountUncheckedCreateWithoutRoleAssignmentsInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutRoleAssignmentsInput = {
@@ -1229,6 +1270,7 @@ export type AccountUpdateWithoutRoleAssignmentsInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutRoleAssignmentsInput = {
@@ -1247,6 +1289,7 @@ export type AccountUncheckedUpdateWithoutRoleAssignmentsInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutAppAccessesInput = {
@@ -1265,6 +1308,7 @@ export type AccountCreateWithoutAppAccessesInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutAccountInput
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutAppAccessesInput = {
@@ -1283,6 +1327,7 @@ export type AccountUncheckedCreateWithoutAppAccessesInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutAccountInput
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutAppAccessesInput = {
@@ -1317,6 +1362,7 @@ export type AccountUpdateWithoutAppAccessesInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutAccountNestedInput
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutAppAccessesInput = {
@@ -1335,6 +1381,7 @@ export type AccountUncheckedUpdateWithoutAppAccessesInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutAccountNestedInput
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutNotificationPreferencesInput = {
@@ -1353,6 +1400,7 @@ export type AccountCreateWithoutNotificationPreferencesInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutAccountInput
   roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutNotificationPreferencesInput = {
@@ -1371,6 +1419,7 @@ export type AccountUncheckedCreateWithoutNotificationPreferencesInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutAccountInput
   roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
   appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutNotificationPreferencesInput = {
@@ -1405,6 +1454,7 @@ export type AccountUpdateWithoutNotificationPreferencesInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutAccountNestedInput
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutNotificationPreferencesInput = {
@@ -1423,6 +1473,99 @@ export type AccountUncheckedUpdateWithoutNotificationPreferencesInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutAccountNestedInput
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
+}
+
+export type AccountCreateWithoutPushDevicesInput = {
+  email: string
+  normalizedEmail: string
+  status?: $Enums.AccountStatus
+  authzRevision?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deactivatedAt?: Date | string | null
+  authUser: Prisma.AuthUserCreateNestedOneWithoutAccountInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutAccountsInput
+  ownedOrganization?: Prisma.OrganizationCreateNestedOneWithoutOwnerAccountInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutAccountInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutAccountInput
+  roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutAccountInput
+  appAccesses?: Prisma.AppAccessCreateNestedManyWithoutAccountInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutAccountInput
+}
+
+export type AccountUncheckedCreateWithoutPushDevicesInput = {
+  id: string
+  organizationId: string
+  employeeId: string
+  email: string
+  normalizedEmail: string
+  status?: $Enums.AccountStatus
+  authzRevision?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deactivatedAt?: Date | string | null
+  ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerAccountInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutAccountInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutAccountInput
+  appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutAccountInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutAccountInput
+}
+
+export type AccountCreateOrConnectWithoutPushDevicesInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutPushDevicesInput, Prisma.AccountUncheckedCreateWithoutPushDevicesInput>
+}
+
+export type AccountUpsertWithoutPushDevicesInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutPushDevicesInput, Prisma.AccountUncheckedUpdateWithoutPushDevicesInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutPushDevicesInput, Prisma.AccountUncheckedCreateWithoutPushDevicesInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutPushDevicesInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutPushDevicesInput, Prisma.AccountUncheckedUpdateWithoutPushDevicesInput>
+}
+
+export type AccountUpdateWithoutPushDevicesInput = {
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  authzRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authUser?: Prisma.AuthUserUpdateOneRequiredWithoutAccountNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAccountsNestedInput
+  ownedOrganization?: Prisma.OrganizationUpdateOneWithoutOwnerAccountNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAccountNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutAccountNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
+  appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutPushDevicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  authzRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerAccountNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutAccountNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
+  appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateManyOrganizationInput = {
@@ -1454,6 +1597,7 @@ export type AccountUpdateWithoutOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutOrganizationInput = {
@@ -1472,6 +1616,7 @@ export type AccountUncheckedUpdateWithoutOrganizationInput = {
   roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutAccountNestedInput
   appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutAccountNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutAccountNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1497,6 +1642,7 @@ export type AccountCountOutputType = {
   roleAssignments: number
   appAccesses: number
   notificationPreferences: number
+  pushDevices: number
 }
 
 export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1504,6 +1650,7 @@ export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   roleAssignments?: boolean | AccountCountOutputTypeCountRoleAssignmentsArgs
   appAccesses?: boolean | AccountCountOutputTypeCountAppAccessesArgs
   notificationPreferences?: boolean | AccountCountOutputTypeCountNotificationPreferencesArgs
+  pushDevices?: boolean | AccountCountOutputTypeCountPushDevicesArgs
 }
 
 /**
@@ -1544,6 +1691,13 @@ export type AccountCountOutputTypeCountNotificationPreferencesArgs<ExtArgs exten
   where?: Prisma.NotificationPreferenceWhereInput
 }
 
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountPushDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushDeviceWhereInput
+}
+
 
 export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1565,6 +1719,7 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   roleAssignments?: boolean | Prisma.Account$roleAssignmentsArgs<ExtArgs>
   appAccesses?: boolean | Prisma.Account$appAccessesArgs<ExtArgs>
   notificationPreferences?: boolean | Prisma.Account$notificationPreferencesArgs<ExtArgs>
+  pushDevices?: boolean | Prisma.Account$pushDevicesArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
 
@@ -1626,6 +1781,7 @@ export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   roleAssignments?: boolean | Prisma.Account$roleAssignmentsArgs<ExtArgs>
   appAccesses?: boolean | Prisma.Account$appAccessesArgs<ExtArgs>
   notificationPreferences?: boolean | Prisma.Account$notificationPreferencesArgs<ExtArgs>
+  pushDevices?: boolean | Prisma.Account$pushDevicesArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1650,6 +1806,7 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     roleAssignments: Prisma.$RoleAssignmentPayload<ExtArgs>[]
     appAccesses: Prisma.$AppAccessPayload<ExtArgs>[]
     notificationPreferences: Prisma.$NotificationPreferencePayload<ExtArgs>[]
+    pushDevices: Prisma.$PushDevicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2065,6 +2222,7 @@ export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.
   roleAssignments<T extends Prisma.Account$roleAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$roleAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoleAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appAccesses<T extends Prisma.Account$appAccessesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$appAccessesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notificationPreferences<T extends Prisma.Account$notificationPreferencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$notificationPreferencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pushDevices<T extends Prisma.Account$pushDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$pushDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2618,6 +2776,30 @@ export type Account$notificationPreferencesArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.NotificationPreferenceScalarFieldEnum | Prisma.NotificationPreferenceScalarFieldEnum[]
+}
+
+/**
+ * Account.pushDevices
+ */
+export type Account$pushDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushDevice
+   */
+  select?: Prisma.PushDeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PushDevice
+   */
+  omit?: Prisma.PushDeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PushDeviceInclude<ExtArgs> | null
+  where?: Prisma.PushDeviceWhereInput
+  orderBy?: Prisma.PushDeviceOrderByWithRelationInput | Prisma.PushDeviceOrderByWithRelationInput[]
+  cursor?: Prisma.PushDeviceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushDeviceScalarFieldEnum | Prisma.PushDeviceScalarFieldEnum[]
 }
 
 /**

@@ -9,6 +9,7 @@ import { parseMailOutboxIntervalMs, startMailOutboxWorker, type MailOutboxWorker
 import { resolveApiUrl, resolveNotificationsUnsubscribeSecret } from "./notifications.js";
 import { startOrganizationDeletionsWorker } from "./organization-deletion.js";
 import { registerCorePermissions } from "./permissions-registry.js";
+import { startPushDevicesCleanup } from "./push-devices.js";
 import { registerCoreRoleTemplates } from "./role-templates-registry.js";
 import { buildServer } from "./server.js";
 import { startSupportAccessWorker } from "./support-access.js";
@@ -136,15 +137,21 @@ if (mailOutboxIntervalMs > 0) {
   });
 }
 
-// Sprzątanie wygasłych kluczy powtórzeń Idempotency-Key (MonoriseCore#30); 0 wyłącza
+// Sprzątanie wygasłych kluczy powtórzeń Idempotency-Key (MonoriseCore#30) i telefonów bez otwarcia aplikacji
+// od 30 dni (MonoriseCore#244); 0 wyłącza
 if (idempotencyCleanupIntervalMs > 0) {
   const stopIdempotencyCleanup = startIdempotencyCleanup({
     db,
     intervalMs: idempotencyCleanupIntervalMs,
     onError: (error) => app.log.error({ err: error }, "sprzątanie wygasłych kluczy Idempotency-Key nie powiodło się"),
   });
+  const stopPushDevicesCleanup = startPushDevicesCleanup({
+    db,
+    intervalMs: idempotencyCleanupIntervalMs,
+    onError: (error) => app.log.error({ err: error }, "sprzątanie nieużywanych telefonów nie powiodło się"),
+  });
   app.addHook("onClose", async () => {
-    await stopIdempotencyCleanup();
+    await Promise.all([stopIdempotencyCleanup(), stopPushDevicesCleanup()]);
   });
 }
 
