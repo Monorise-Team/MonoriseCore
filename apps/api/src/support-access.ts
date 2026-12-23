@@ -5,13 +5,25 @@
  */
 import type {
   ApiErrorBody,
+  CreateSupportAccessEntry,
   CreateSupportAccessGrant,
   ErrorCode,
+  SupportAccessEntry,
   SupportAccessGrant,
   SupportAccessPerson,
   SupportAccessStatus,
 } from "@core/contracts";
-import { listExpiredSupportAccess, uuidv7, withOrganization, type Prisma, type PrismaClient, type Tx } from "@core/db";
+import {
+  createSupportTicket,
+  deleteSupportUsers,
+  listExpiredSupportAccess,
+  SUPPORT_TICKET_TTL_MS,
+  uuidv7,
+  withOrganization,
+  type Prisma,
+  type PrismaClient,
+  type Tx,
+} from "@core/db";
 import { formatWarsawDateTime, polishList, readDbNow } from "./data-exports.js";
 import { queueOwnerNotification } from "./notifications.js";
 import { startWorkerLoop } from "./worker-loop.js";
@@ -78,6 +90,15 @@ async function serializeGrants(tx: Tx, rows: readonly GrantRow[], now: Date): Pr
   }));
 }
 
+/** Dostęp firmy do aplikacji, który działa w chwili `now`. */
+const activeEntitlement = (organizationId: string, now: Date) =>
+  ({
+    organizationId,
+    status: "ACTIVE",
+    startsAt: { lte: now },
+    OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+  }) satisfies Prisma.EntitlementWhereInput;
+
 /** Aplikacje z listy, do których firma ma teraz dostęp; pozostałe kończą się błędem z nazwą pola. */
 async function entitledProducts(
   tx: Tx,
@@ -88,14 +109,7 @@ async function entitledProducts(
   const products = await tx.product.findMany({
     where: {
       key: { in: [...keys] },
-      entitlements: {
-        some: {
-          organizationId,
-          status: "ACTIVE",
-          startsAt: { lte: now },
-          OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-        },
-      },
+      entitlements: { some: activeEntitlement(organizationId, now) },
     },
     select: { id: true, key: true, name: true },
     orderBy: { key: "asc" },
@@ -155,6 +169,95 @@ export async function createSupportAccessGrant(
   return (await serializeGrants(tx, [row], now))[0]!;
 }
 
+/**
+ * Wejście operatora do jednej aplikacji ze zgody: jednorazowy bilet dla MonoriseAdmin. W tej samej transakcji
+ * powstaje wpis w dzienniku firmy, a przy pierwszym wejściu e-mail do Ownera, więc nikt nie wejdzie bez śladu.
+ */
+export async function createSupportAccessEntry(
+  tx: Tx,
+  input: CreateSupportAccessEntry & { organizationId: string; grantId: string; requestId: string },
+): Promise<SupportAccessEntry> {
+  const { organizationId, grantId, operator } = input;
+  // Blokada zgody: odwołanie czeka na zapis wejścia, a dwa wejścia naraz wyślą jeden e-mail
+  await tx.$queryRaw`SELECT "id" FROM "public"."support_access_grants" WHERE "id" = ${grantId}::uuid FOR UPDATE`;
+  const now = await readDbNow(tx);
+  const grant = await tx.supportAccessGrant.findUnique({
+    where: { id: grantId },
+    include: { ...GRANT_INCLUDE, organization: { select: { status: true } } },
+  });
+  if (!grant) throw new SupportAccessError(404, "NOT_FOUND", "Nie znaleziono zgody na dostęp serwisowy");
+  if (effectiveSupportAccessStatus(grant, now) !== "ACTIVE") {
+    throw new SupportAccessError(409, "CONFLICT", "Ta zgoda już nie działa");
+  }
+  if (grant.organization.status === "SUSPENDED" || grant.organization.status === "DELETED") {
+    throw new SupportAccessError(409, "CONFLICT", "Firma jest wstrzymana albo usunięta");
+  }
+  const granted = grant.products.find(({ product }) => product.key === input.product);
+  const usable =
+    granted &&
+    (await tx.entitlement.count({
+      where: { productId: granted.productId, ...activeEntitlement(organizationId, now) },
+    })) > 0;
+  if (!usable) {
+    throw new SupportAccessError(422, "VALIDATION_FAILED", "Niepoprawne dane", [
+      { field: "product", message: "Zgoda nie obejmuje tej aplikacji albo firma nie ma już do niej dostępu" },
+    ]);
+  }
+
+  const isFirst = (await tx.supportAccessEntry.count({ where: { organizationId, grantId } })) === 0;
+  const { ticket, ticketHash } = createSupportTicket();
+  const ticketExpiresAt = new Date(now.getTime() + SUPPORT_TICKET_TTL_MS);
+  const id = uuidv7(now.getTime());
+  await tx.supportAccessEntry.create({
+    data: {
+      id,
+      organizationId,
+      grantId,
+      productId: granted.productId,
+      operatorId: operator.id,
+      operatorName: operator.name,
+      ticketHash,
+      ticketExpiresAt,
+      createdAt: now,
+    },
+  });
+  await tx.auditLog.create({
+    data: {
+      id: uuidv7(),
+      organizationId,
+      actorType: "OPERATOR",
+      actorOperatorId: operator.id,
+      action: "support_access.entered",
+      resourceType: SUPPORT_ACCESS_RESOURCE_TYPE,
+      resourceId: grantId,
+      metadata: { product: input.product, entryId: id },
+      requestId: input.requestId,
+      supportAccessGrantId: grantId,
+    },
+  });
+  if (isFirst) {
+    const application = granted.product.name;
+    await queueOwnerNotification(tx, {
+      organizationId,
+      category: "security",
+      portalPath: PORTAL_SUPPORT_ACCESS_PATH,
+      title: `Zespół Monorise wszedł do ${application}`,
+      body:
+        `${operator.name} z zespołu Monorise korzysta z dostępu serwisowego i ogląda dane Twojej firmy w ` +
+        `${application}. Nie może niczego zmienić, a dostęp kończy się ${formatWarsawDateTime(grant.expiresAt)}.\n\n` +
+        "O kolejnych wejściach nie wysyłamy e-maili: wszystkie są w dzienniku firmy. Dostęp możesz odwołać " +
+        "w każdej chwili w Panelu firmy.",
+      now,
+    });
+  }
+  return {
+    id,
+    ticket,
+    ticketExpiresAt: ticketExpiresAt.toISOString(),
+    accessExpiresAt: grant.expiresAt.toISOString(),
+  };
+}
+
 /** Zgody firmy od najnowszych. */
 export async function listSupportAccessGrants(
   tx: Tx,
@@ -172,7 +275,7 @@ export async function listSupportAccessGrants(
 /** Odwołuje działającą zgodę. Jedna zmiana warunkowa rozstrzyga wyścig z wygaśnięciem i drugim odwołaniem. */
 export async function revokeSupportAccessGrant(
   tx: Tx,
-  input: { grantId: string; accountId: string; now?: Date | undefined },
+  input: { organizationId: string; grantId: string; accountId: string; now?: Date | undefined },
   hooks: { audit: () => Promise<void> },
 ): Promise<void> {
   const now = input.now ?? (await readDbNow(tx));
@@ -180,7 +283,10 @@ export async function revokeSupportAccessGrant(
     where: { id: input.grantId, status: "ACTIVE", expiresAt: { gt: now } },
     data: { status: "REVOKED", revokedAt: now, revokedByAccountId: input.accountId },
   });
-  if (count === 1) return hooks.audit();
+  if (count === 1) {
+    await deleteSupportUsers(tx, { organizationId: input.organizationId, grantId: input.grantId });
+    return hooks.audit();
+  }
   const exists = await tx.supportAccessGrant.count({ where: { id: input.grantId } });
   throw exists === 0
     ? new SupportAccessError(404, "NOT_FOUND", "Nie znaleziono zgody na dostęp serwisowy")
@@ -200,6 +306,7 @@ export async function expireSupportAccessGrant(
       data: { status: "EXPIRED" },
     });
     if (count === 0) return false;
+    await deleteSupportUsers(tx, { organizationId, grantId });
     await tx.auditLog.create({
       data: {
         id: uuidv7(),

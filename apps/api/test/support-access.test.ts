@@ -1,5 +1,19 @@
-import { CORE_PERMISSIONS, type AuditLogEntry, type SupportAccessGrant } from "@core/contracts";
-import { createDb, listExpiredSupportAccess, uuidv7, withOrganization } from "@core/db";
+import {
+  ADMIN_CLIENT_ID,
+  CORE_PERMISSIONS,
+  SUPPORT_ENTER_SCOPE,
+  type AuditLogEntry,
+  type SupportAccessEntry,
+  type SupportAccessGrant,
+} from "@core/contracts";
+import {
+  createDb,
+  listExpiredSupportAccess,
+  redeemSupportTicket,
+  supportEntryClaims,
+  uuidv7,
+  withOrganization,
+} from "@core/db";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { registerCorePermissions } from "../src/permissions-registry.js";
@@ -13,6 +27,7 @@ const ISSUER = "http://localhost:3100";
 const AUDIENCE = "http://localhost:3200";
 const HOUR = 60 * 60 * 1000;
 const REASON = "Zgłoszenie 123: zniknęły godziny Jana";
+const OPERATOR = { id: uuidv7(), name: "Ola Operator" };
 
 const db = createDb(
   process.env.CORE_TEST_APP_DATABASE_URL ?? "postgresql://core_app:core_app@localhost:5433/monorise_core_test",
@@ -113,6 +128,34 @@ async function call(
     ...(payload ? { payload } : {}),
   });
 }
+
+/** Wejście operatora z serwera MonoriseAdmin. */
+async function enter(
+  person: Person,
+  grantId: string,
+  payload: Record<string, unknown> = { product: time.key, operator: OPERATOR },
+  { clientId = ADMIN_CLIENT_ID, scope = SUPPORT_ENTER_SCOPE }: { clientId?: string; scope?: string } = {},
+) {
+  const token = await new SignJWT({ client_id: clientId, azp: clientId, scope })
+    .setProtectedHeader({ alg: "EdDSA" })
+    .setIssuer(ISSUER)
+    .setAudience(AUDIENCE)
+    .setSubject(clientId)
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(signingKey);
+  return app.inject({
+    method: "POST",
+    url: `/core/v1/organizations/${person.organizationId}/support-access/${grantId}/entries`,
+    headers: { authorization: `Bearer ${token}` },
+    payload,
+  });
+}
+
+const entryMails = (person: Person) =>
+  withOrganization(db, person.organizationId, (tx) =>
+    tx.notification.findMany({ where: { title: { startsWith: "Zespół Monorise wszedł" } } }),
+  );
 
 async function grant(person: Person, payload: Record<string, unknown> = { products: [time.key] }) {
   const response = await call(person, "POST", "/support-access", payload);
@@ -329,5 +372,135 @@ describe("zgody na dostęp serwisowy (ADR-0119)", () => {
     ]);
     const after = (await call(anna, "GET", "/support-access")).json().data as SupportAccessGrant[];
     expect(after.find(({ id }) => id === active.id)?.status).toBe("ACTIVE");
+  });
+});
+
+describe("wejście operatora (ADR-0119)", () => {
+  it("wydaje bilet, zapisuje każde wejście w dzienniku i wysyła Ownerowi jeden e-mail na zgodę", async () => {
+    const created = await grant(anna, { products: [time.key, tasks.key], durationHours: 24 });
+    const responses = await Promise.all([
+      enter(anna, created.id),
+      enter(anna, created.id, { product: tasks.key, operator: OPERATOR }),
+    ]);
+    expect(responses.map(({ statusCode }) => statusCode)).toEqual([201, 201]);
+    const [first, second] = responses.map((response) => response.json().data as SupportAccessEntry);
+    expect(first!.accessExpiresAt).toBe(created.expiresAt);
+    expect(first!.ticket).not.toBe(second!.ticket);
+    expect(responses[0]!.headers["cache-control"]).toBe("no-store");
+
+    const audit = await auditOf(anna, created.id);
+    expect(audit).toHaveLength(3);
+    expect(audit.find(({ metadata }) => metadata?.entryId === first!.id)).toMatchObject({
+      actorType: "OPERATOR",
+      actorDisplayName: "Ola Operator",
+      action: "support_access.entered",
+      actionLabel: "Operator Monorise wszedł do aplikacji w trybie wsparcia",
+      metadata: { product: time.key },
+    });
+
+    const mails = await entryMails(anna);
+    expect(mails).toHaveLength(1);
+    expect(mails[0]).toMatchObject({ category: "security", recipientAccountId: anna.accountId });
+    expect(mails[0]!.body).toContain("Ola Operator");
+    // Biletu nie ma nigdzie poza odpowiedzią
+    const stored = await withOrganization(db, anna.organizationId, async (tx) =>
+      JSON.stringify([await tx.supportAccessEntry.findMany(), await tx.auditLog.findMany(), mails]),
+    );
+    expect(stored).not.toContain(first!.ticket);
+  });
+
+  it("odmawia innemu klientowi, bez zakresu, cudzej lub zakończonej zgodzie i aplikacji spoza zgody", async () => {
+    const created = await grant(anna);
+    const before = (await auditOf(anna, created.id)).length;
+    expect((await enter(anna, created.id, undefined, { clientId: `${time.key}-web` })).statusCode).toBe(403);
+    expect((await enter(anna, created.id, undefined, { scope: "core:audit.write" })).statusCode).toBe(403);
+    expect(
+      (
+        await call(anna, "POST", `/organizations/${anna.organizationId}/support-access/${created.id}/entries`, {
+          product: time.key,
+          operator: OPERATOR,
+        })
+      ).statusCode,
+    ).toBe(401);
+    expect((await enter(olga, created.id)).statusCode).toBe(404);
+    for (const payload of [
+      { product: tasks.key, operator: OPERATOR },
+      { product: time.key },
+      { product: time.key, operator: { ...OPERATOR, name: " " } },
+      { product: time.key, operator: OPERATOR, organizationId: olga.organizationId },
+    ]) {
+      expect((await enter(anna, created.id, payload)).statusCode).toBe(422);
+    }
+    expect(await auditOf(anna, created.id)).toHaveLength(before);
+
+    await call(anna, "DELETE", `/support-access/${created.id}`);
+    expect((await enter(anna, created.id)).statusCode).toBe(409);
+    const late = await grant(anna);
+    await moveToPast(anna, late.id);
+    expect((await enter(anna, late.id)).statusCode).toBe(409);
+  });
+
+  it("wstrzymana firma i aplikacja po końcu dostępu nie wpuszczają, także z wydanym już biletem", async () => {
+    const owner = await createCompany("Initech Wsparcie", "Iga");
+    try {
+      await entitle(owner.organizationId, time.id);
+      const created = await grant(owner);
+      const { ticket } = (await enter(owner, created.id)).json().data as SupportAccessEntry;
+      const setStatus = (status: "ACTIVE" | "SUSPENDED") =>
+        withOrganization(db, owner.organizationId, (tx) =>
+          tx.organization.update({ where: { id: owner.organizationId }, data: { status } }),
+        );
+      await setStatus("SUSPENDED");
+      expect((await enter(owner, created.id)).statusCode).toBe(409);
+      expect(await redeemSupportTicket(db, ticket)).toBeNull();
+      await setStatus("ACTIVE");
+
+      const next = (await enter(owner, created.id)).json().data as SupportAccessEntry;
+      expect(await redeemSupportTicket(db, next.ticket)).toEqual({ userId: next.id, clientId: `${time.key}-web` });
+      expect(await supportEntryClaims(db, next.id)).toMatchObject({
+        organizationId: owner.organizationId,
+        grantId: created.id,
+        operatorId: OPERATOR.id,
+        productId: time.id,
+      });
+      await withOrganization(db, owner.organizationId, async (tx) => {
+        await tx.$executeRaw`SELECT set_config('app.entitlement_write', 'on', true)`;
+        await tx.entitlement.updateMany({
+          where: { productId: time.id },
+          data: { endsAt: new Date(Date.now() - HOUR) },
+        });
+      });
+      expect(await supportEntryClaims(db, next.id)).toBeNull();
+      expect((await enter(owner, created.id)).statusCode).toBe(422);
+    } finally {
+      await withOrganization(ownerDb, owner.organizationId, (tx) =>
+        tx.organization.delete({ where: { id: owner.organizationId } }),
+      );
+      await db.authUser.deleteMany({ where: { id: owner.accountId } });
+    }
+  });
+
+  it("odwołanie i koniec zgody usuwają osoby wsparcia, a wejścia zostają w historii", async () => {
+    const enterApp = async (grantId: string) => {
+      const { ticket } = (await enter(anna, grantId)).json().data as SupportAccessEntry;
+      return (await redeemSupportTicket(db, ticket))!.userId;
+    };
+    const revoked = await grant(anna);
+    const expired = await grant(anna);
+    const userIds = [await enterApp(revoked.id), await enterApp(expired.id)];
+    const users = () => db.authUser.count({ where: { id: { in: userIds } } });
+    expect(await users()).toBe(2);
+
+    await call(anna, "DELETE", `/support-access/${revoked.id}`);
+    expect(await users()).toBe(1);
+    await moveToPast(anna, expired.id);
+    await expireSupportAccessGrant(db, { organizationId: anna.organizationId, grantId: expired.id });
+    expect(await users()).toBe(0);
+    const entries = await withOrganization(db, anna.organizationId, (tx) =>
+      tx.supportAccessEntry.count({ where: { id: { in: userIds } } }),
+    );
+    expect(entries).toBe(2);
+    // Konto Ownera nie jest osobą wsparcia, więc zostaje
+    expect(await db.authUser.count({ where: { id: anna.accountId } })).toBe(1);
   });
 });

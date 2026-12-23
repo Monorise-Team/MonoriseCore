@@ -438,6 +438,7 @@ export const ModelName = {
   DataExportFile: 'DataExportFile',
   SupportAccessGrant: 'SupportAccessGrant',
   SupportAccessGrantProduct: 'SupportAccessGrantProduct',
+  SupportAccessEntry: 'SupportAccessEntry',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -458,7 +459,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3496,6 +3497,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SupportAccessEntry: {
+      payload: Prisma.$SupportAccessEntryPayload<ExtArgs>
+      fields: Prisma.SupportAccessEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SupportAccessEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SupportAccessEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.SupportAccessEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SupportAccessEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>
+        }
+        findMany: {
+          args: Prisma.SupportAccessEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>[]
+        }
+        create: {
+          args: Prisma.SupportAccessEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>
+        }
+        createMany: {
+          args: Prisma.SupportAccessEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SupportAccessEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.SupportAccessEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>
+        }
+        update: {
+          args: Prisma.SupportAccessEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.SupportAccessEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SupportAccessEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupportAccessEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.SupportAccessEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportAccessEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.SupportAccessEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSupportAccessEntry>
+        }
+        groupBy: {
+          args: Prisma.SupportAccessEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportAccessEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SupportAccessEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportAccessEntryCountAggregateOutputType> | number
+        }
+      }
+    }
     OutboxEvent: {
       payload: Prisma.$OutboxEventPayload<ExtArgs>
       fields: Prisma.OutboxEventFieldRefs
@@ -4547,6 +4622,22 @@ export const SupportAccessGrantProductScalarFieldEnum = {
 export type SupportAccessGrantProductScalarFieldEnum = (typeof SupportAccessGrantProductScalarFieldEnum)[keyof typeof SupportAccessGrantProductScalarFieldEnum]
 
 
+export const SupportAccessEntryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  grantId: 'grantId',
+  productId: 'productId',
+  operatorId: 'operatorId',
+  operatorName: 'operatorName',
+  ticketHash: 'ticketHash',
+  ticketExpiresAt: 'ticketExpiresAt',
+  enteredAt: 'enteredAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportAccessEntryScalarFieldEnum = (typeof SupportAccessEntryScalarFieldEnum)[keyof typeof SupportAccessEntryScalarFieldEnum]
+
+
 export const OutboxEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -5348,6 +5439,7 @@ export type GlobalOmitConfig = {
   dataExportFile?: Prisma.DataExportFileOmit
   supportAccessGrant?: Prisma.SupportAccessGrantOmit
   supportAccessGrantProduct?: Prisma.SupportAccessGrantProductOmit
+  supportAccessEntry?: Prisma.SupportAccessEntryOmit
   outboxEvent?: Prisma.OutboxEventOmit
   idempotencyKey?: Prisma.IdempotencyKeyOmit
   mailOutbox?: Prisma.MailOutboxOmit

@@ -12,6 +12,7 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   PORTAL_CLIENT_ID,
   RESOURCE_ROLES_WRITE_SCOPE,
+  SUPPORT_ENTER_SCOPE,
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { uuidv7 } from "@core/db";
@@ -39,6 +40,8 @@ export const PRODUCT_MACHINE_SCOPES = [
   RESOURCE_ROLES_WRITE_SCOPE,
   // Tylko dla produktów z plikami, nadawane w rejestracji klienta (ADR-0121)
   USAGE_REPORT_SCOPE,
+  // Tylko dla MonoriseAdmin, nadawane w rejestracji klienta (ADR-0119)
+  SUPPORT_ENTER_SCOPE,
 ];
 
 export { PORTAL_CLIENT_ID };
@@ -60,6 +63,7 @@ export interface FirstPartyClient {
   /** Stały identyfikator, np. avenmail-web */
   clientId: string;
   name: string;
+  /** Pusta lista: klient tylko maszynowy, bez logowania osób (np. MonoriseAdmin). */
   redirectUris: string[];
   /** Strona produktu, która zaczyna logowanie (OIDC `client_uri`), np. https://time.monorise.studio/app. */
   uri?: string;
@@ -106,10 +110,11 @@ export async function ensureFirstPartyClients({
     if (m2mScopes.length > 0 && !client.confidential) {
       throw new Error(`Klient publiczny ${client.clientId} nie może mieć zakresów client_credentials`);
     }
-    const grantTypes =
-      m2mScopes.length > 0
-        ? ["authorization_code", "refresh_token", "client_credentials"]
-        : ["authorization_code", "refresh_token"];
+    const signsIn = client.redirectUris.length > 0;
+    const grantTypes = [
+      ...(signsIn ? ["authorization_code", "refresh_token"] : []),
+      ...(m2mScopes.length > 0 ? ["client_credentials"] : []),
+    ];
     const data = {
       name: client.name,
       uri: client.uri ?? null,
@@ -117,11 +122,11 @@ export async function ensureFirstPartyClients({
       skipConsent: true,
       requirePKCE: true,
       disabled: false,
-      enableEndSession: true,
-      scopes: PRODUCT_SCOPES,
+      enableEndSession: signsIn,
+      scopes: signsIn ? PRODUCT_SCOPES : [],
       clientCredentialsScopes: m2mScopes,
       grantTypes,
-      responseTypes: ["code"],
+      responseTypes: signsIn ? ["code"] : [],
       tokenEndpointAuthMethod: client.confidential ? "client_secret_post" : "none",
       applicationType: client.confidential ? "web" : "native",
     };

@@ -89,6 +89,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "entitlement.granted": "Przyznano firmie dostęp do produktu",
   "entitlement.ended": "Zakończono dostęp firmy do produktu",
   "support_access.granted": "Udzielono dostępu serwisowego zespołowi Monorise",
+  "support_access.entered": "Operator Monorise wszedł do aplikacji w trybie wsparcia",
   "support_access.revoked": "Odwołano dostęp serwisowy zespołu Monorise",
   "support_access.expired": "Dostęp serwisowy zespołu Monorise wygasł",
   "notification.preference_changed": "Zmieniono ustawienia powiadomień",
@@ -225,6 +226,7 @@ export async function listAuditLogEntries(
       id: true,
       actorType: true,
       actorAccountId: true,
+      actorOperatorId: true,
       product: { select: { key: true, name: true } },
       action: true,
       resourceType: true,
@@ -266,11 +268,30 @@ export async function listAuditLogEntries(
     }
   }
 
+  // Operator Monorise nie ma konta w firmie: jego imię i nazwisko jest przy wejściu w trybie wsparcia (ADR-0119)
+  const operatorIds = [...new Set(pageRows.map((row) => row.actorOperatorId).filter((id) => id !== null))];
+  const operatorNames = new Map(
+    operatorIds.length === 0
+      ? []
+      : (
+          await tx.supportAccessEntry.findMany({
+            where: { organizationId, operatorId: { in: operatorIds } },
+            distinct: ["operatorId"],
+            orderBy: [{ operatorId: "asc" }, { createdAt: "desc" }],
+            select: { operatorId: true, operatorName: true },
+          })
+        ).map(({ operatorId, operatorName }) => [operatorId, operatorName] as const),
+  );
+  const actorName = (row: { actorAccountId: string | null; actorOperatorId: string | null }): string | null =>
+    (row.actorAccountId && displayNameByAccountId.get(row.actorAccountId)) ||
+    (row.actorOperatorId && operatorNames.get(row.actorOperatorId)) ||
+    null;
+
   const items: AuditLogEntry[] = pageRows.map((row) => ({
     id: row.id,
     actorType: row.actorType,
     actorAccountId: row.actorAccountId,
-    actorDisplayName: row.actorAccountId !== null ? (displayNameByAccountId.get(row.actorAccountId) ?? null) : null,
+    actorDisplayName: actorName(row),
     product: row.product?.key ?? null,
     productName: row.product?.name ?? null,
     action: row.action,

@@ -9,11 +9,13 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
+  ADMIN_CLIENT_ID,
   AUDIT_WRITE_SCOPE,
   EMPLOYEES_SYNC_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   NOTIFICATIONS_SEND_SCOPE,
   RESOURCE_ROLES_WRITE_SCOPE,
+  SUPPORT_ENTER_SCOPE,
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { db } from "../src/server/db";
@@ -38,6 +40,7 @@ const FYNRA_API = env("CORE_FYNRAFINANCE_API_URL", "http://fynra.localhost:3700"
 const FYNRA_WEB = env("CORE_FYNRAFINANCE_WEB_URL", "http://fynrafinance.localhost:3700");
 const CORE_API = env("CORE_API_URL", "http://localhost:3200");
 const PORTAL_WEB = env("CORE_PORTAL_WEB_URL", "http://portal.localhost:3400");
+const ADMIN_WEB = env("CORE_ADMIN_WEB_URL", "http://admin.localhost:3800");
 // Expo Go podczas pracy lokalnej wraca adresem exp:// serwera Metro (`expo start --localhost`)
 const EXPO_GO = env("CORE_EXPO_GO_REDIRECT", "exp://127.0.0.1:8081/--/oauth/callback");
 
@@ -164,6 +167,17 @@ const secrets = await ensureFirstPartyClients({
       redirectUris: [`${PORTAL_WEB}/api/auth/callback`],
       confidential: true,
       resources: [CORE_API],
+    },
+    {
+      // Panel operatorów: osobne logowanie (ADR-0025), więc w Core tylko tokeny serwera do wejść wsparcia (ADR-0119).
+      // Z adresu `uri` serwer logowania przyjmuje formularze z biletem.
+      clientId: ADMIN_CLIENT_ID,
+      name: "MonoriseAdmin",
+      uri: `${ADMIN_WEB}/`,
+      redirectUris: [],
+      confidential: true,
+      resources: [CORE_API],
+      clientCredentialsScopes: [SUPPORT_ENTER_SCOPE],
     },
   ],
   products: [

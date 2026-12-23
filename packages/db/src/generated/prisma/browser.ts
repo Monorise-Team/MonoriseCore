@@ -239,6 +239,12 @@ export type SupportAccessGrant = Prisma.SupportAccessGrantModel
  */
 export type SupportAccessGrantProduct = Prisma.SupportAccessGrantProductModel
 /**
+ * Model SupportAccessEntry
+ * Wejście operatora Monorise do jednej aplikacji w trybie wsparcia (ADR-0119). `id` jest też `sub` tokenów wsparcia
+ * i identyfikatorem osoby wsparcia w `auth.users`.
+ */
+export type SupportAccessEntry = Prisma.SupportAccessEntryModel
+/**
  * Model OutboxEvent
  * Zdarzenia domenowe zapisywane w tej samej transakcji co zmiana stanu (wzorzec outbox).
  * Osobny proces wysyłkowy (relay) odczytuje wiersze z publishedAt = NULL.

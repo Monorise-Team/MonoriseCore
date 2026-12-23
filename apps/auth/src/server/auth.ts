@@ -40,6 +40,7 @@ import {
   parseClientId,
   returnClientCookieOptions,
 } from "./return-to-product";
+import { isSupportUser, monoriseSupport, SUPPORT_ENTER_PATH, supportSessionData, supportTokenClaims } from "./support";
 
 /** Konta zalogowane w przeglądarce z żądania (import w chwili użycia, bo moduł korzysta z `auth`). */
 async function browserAccounts(headers: Headers | undefined) {
@@ -145,6 +146,11 @@ export const auth = betterAuth({
       create: {
         // Konto zaproszone (INVITED), dezaktywowane albo firma wstrzymana: bez nowej sesji (spec §11)
         before: async (session, ctx) => {
+          // Osoba wsparcia nie ma konta w firmie: sesję dostaje tylko za bilet operatora (ADR-0119)
+          if (ctx?.path === SUPPORT_ENTER_PATH) {
+            const support = await supportSessionData(session.userId);
+            return support ? { data: { ...session, ...support } } : false;
+          }
           const claims = await accountClaims(db, session.userId);
           if (!claims || claims.accountStatus !== "ACTIVE") return false;
           if (BLOCKED_ORGANIZATIONS.has(claims.organizationStatus)) return false;
@@ -168,6 +174,9 @@ export const auth = betterAuth({
   },
   plugins: [
     jwt({
+      // Token wydaje tylko /token. Domyślnie wtyczka dokłada go też do każdego odczytu sesji, a to kończyło się
+      // błędem strony dla osoby bez aktywnego konta (konto wyłączone, tryb wsparcia)
+      disableSettingJwtHeader: true,
       jwks: { keyPairConfig: { alg: "EdDSA", crv: "Ed25519" } },
       jwt: {
         issuer: config.authUrl,
@@ -198,6 +207,8 @@ export const auth = betterAuth({
       selectAccount: {
         page: "/select-account",
         shouldRedirect: async ({ headers, user }): Promise<boolean> => {
+          // Operator wybrał już firmę i aplikację w MonoriseAdmin (ADR-0119)
+          if (isSupportUser(user)) return false;
           const state = await getOAuthProviderState();
           return needsAccountSelection({
             activeEmail: user.email,
@@ -216,7 +227,7 @@ export const auth = betterAuth({
           (session as { mfa?: unknown }).mfa !== true && (await mfaRequirement(user.id)) !== null,
       },
       // Pole mfa w tokenach produktów i odmowa mfa_required przy wymianie kodu i odświeżeniu tokenu
-      extensions: [mfaTokenClaims()],
+      extensions: [mfaTokenClaims(), supportTokenClaims()],
       // Zakresy maszynowe (core:permissions.*) działają wyłącznie w przepływie client_credentials (nie ma ich w client.scopes ani w metadanych).
       scopes: [...PRODUCT_SCOPES, ...PRODUCT_MACHINE_SCOPES],
       advertisedMetadata: { scopes_supported: PRODUCT_SCOPES },
@@ -240,6 +251,8 @@ export const auth = betterAuth({
       customAccessTokenClaims: async ({ user }) => {
         // W przepływie client_credentials (M2M) brak usera -> brak org_id, employee_id i authz_rev
         if (!user) return {};
+        // Pola tokenu wsparcia i sprawdzenie zgody: supportTokenClaims
+        if (isSupportUser(user)) return {};
         const claims = await accountClaims(db, user.id);
         // Nieaktywne konto albo wstrzymana firma: zwykła odmowa (400 invalid_grant), żeby aplikacja zakończyła
         // sesję, a nie uznała tego za awarię Core
@@ -279,6 +292,8 @@ export const auth = betterAuth({
     }),
     // Zasady MFA Monorise: musi stać po twoFactor i passkey
     monoriseMfa(),
+    // Wejście operatora Monorise w trybie wsparcia (ADR-0119)
+    monoriseSupport(),
     // Kilka kont w jednej przeglądarce (ADR-0116); limit pilnuje też hooks.before przy logowaniu
     multiSession({ maximumSessions: MAX_BROWSER_ACCOUNTS }),
     // Ciasteczka sesji z akcji serwera Next.js (musi być ostatnia)

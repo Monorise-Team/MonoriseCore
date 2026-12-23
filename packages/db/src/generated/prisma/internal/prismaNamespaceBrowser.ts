@@ -92,6 +92,7 @@ export const ModelName = {
   DataExportFile: 'DataExportFile',
   SupportAccessGrant: 'SupportAccessGrant',
   SupportAccessGrantProduct: 'SupportAccessGrantProduct',
+  SupportAccessEntry: 'SupportAccessEntry',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
   MailOutbox: 'MailOutbox',
@@ -755,6 +756,22 @@ export const SupportAccessGrantProductScalarFieldEnum = {
 } as const
 
 export type SupportAccessGrantProductScalarFieldEnum = (typeof SupportAccessGrantProductScalarFieldEnum)[keyof typeof SupportAccessGrantProductScalarFieldEnum]
+
+
+export const SupportAccessEntryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  grantId: 'grantId',
+  productId: 'productId',
+  operatorId: 'operatorId',
+  operatorName: 'operatorName',
+  ticketHash: 'ticketHash',
+  ticketExpiresAt: 'ticketExpiresAt',
+  enteredAt: 'enteredAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportAccessEntryScalarFieldEnum = (typeof SupportAccessEntryScalarFieldEnum)[keyof typeof SupportAccessEntryScalarFieldEnum]
 
 
 export const OutboxEventScalarFieldEnum = {

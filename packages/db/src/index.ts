@@ -7,6 +7,7 @@ export * from "./generated/prisma/enums.js";
 export { Prisma, PrismaClient } from "./generated/prisma/client.js";
 export type * from "./generated/prisma/models.js";
 export { uuidv7 } from "./ids.js";
+export * from "./support-entry.js";
 
 const DOMAIN_TXT_PREFIX = "monorise-verification=";
 export const MIN_DOMAIN_VERIFICATION_SECRET_LENGTH = 32;

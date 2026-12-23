@@ -45,6 +45,7 @@ import {
   EMPLOYEES_SYNC_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   EVENTS_READ_SCOPE,
+  SUPPORT_ENTER_SCOPE,
   USAGE_REPORT_SCOPE,
   DirectoryCalendar,
   DirectoryEmployee,
@@ -637,6 +638,7 @@ export function buildOpenApiDocument(): OpenApiSpec {
                 [EVENTS_PUBLISH_SCOPE]: "Publikowanie zdarzeń produktu w kanale zdarzeń Core (ADR-0105).",
                 [AUDIT_WRITE_SCOPE]: "Dopisywanie wpisów produktu do dziennika firmy (ADR-0100).",
                 [EMPLOYEES_SYNC_SCOPE]: "Zapis zmian kadrowych z HiraHR w Core (ADR-0106).",
+                [SUPPORT_ENTER_SCOPE]: "Wejście operatora Monorise w trybie wsparcia, tylko MonoriseAdmin (ADR-0119).",
                 [USAGE_REPORT_SCOPE]: "Zgłaszanie zajętego miejsca na pliki firmy (ADR-0121).",
                 [DATA_REQUESTS_WRITE_SCOPE]:
                   "Potwierdzanie usunięcia danych osoby i przekazywanie części eksportu danych firmy (ADR-0120).",

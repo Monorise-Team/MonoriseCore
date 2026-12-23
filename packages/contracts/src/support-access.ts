@@ -64,3 +64,28 @@ export const CreateSupportAccessGrant = z
   })
   .strict();
 export type CreateSupportAccessGrant = z.infer<typeof CreateSupportAccessGrant>;
+
+/** Prośba MonoriseAdmin o wejście operatora do jednej aplikacji ze zgody. */
+export const CreateSupportAccessEntry = z
+  .object({
+    product: productNameSchema,
+    operator: z
+      .object({
+        id: z.uuid(),
+        /** Widzi je Owner w dzienniku i w e-mailu. */
+        name: z.string().trim().min(1, "Podaj imię i nazwisko operatora").max(120),
+      })
+      .strict(),
+  })
+  .strict();
+export type CreateSupportAccessEntry = z.infer<typeof CreateSupportAccessEntry>;
+
+export const SupportAccessEntry = z.object({
+  id: z.uuid(),
+  /** Jednorazowy: MonoriseAdmin od razu przekazuje go formularzem do serwera logowania i nigdzie nie zapisuje. */
+  ticket: z.string(),
+  ticketExpiresAt: z.iso.datetime(),
+  /** Koniec zgody, a więc i dostępu. */
+  accessExpiresAt: z.iso.datetime(),
+});
+export type SupportAccessEntry = z.infer<typeof SupportAccessEntry>;

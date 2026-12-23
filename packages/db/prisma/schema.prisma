@@ -1124,10 +1124,36 @@ model SupportAccessGrantProduct {
   grant          SupportAccessGrant @relation(fields: [organizationId, grantId], references: [organizationId, id], onDelete: Cascade)
   productId      String             @db.Uuid
   product        Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  entries        SupportAccessEntry[]
 
   @@id([organizationId, grantId, productId])
   @@index([productId])
   @@map("support_access_grant_products")
+  @@schema("public")
+}
+
+/// Wejście operatora Monorise do jednej aplikacji w trybie wsparcia (ADR-0119). `id` jest też `sub` tokenów wsparcia
+/// i identyfikatorem osoby wsparcia w `auth.users`.
+model SupportAccessEntry {
+  id              String                    @id @db.Uuid
+  organizationId  String                    @db.Uuid
+  grantId         String                    @db.Uuid
+  productId       String                    @db.Uuid
+  /// Aplikacja musi być na liście zgody
+  grantProduct    SupportAccessGrantProduct @relation(fields: [organizationId, grantId, productId], references: [organizationId, grantId, productId], onDelete: Cascade)
+  /// Operator z MonoriseAdmin (osobne logowanie, ADR-0025), więc bez klucza obcego
+  operatorId      String                    @db.Uuid
+  operatorName    String
+  /// Skrót jednorazowego biletu; samego biletu Core nie zapisuje
+  ticketHash      String                    @unique
+  ticketExpiresAt DateTime                  @db.Timestamptz(3)
+  /// Kiedy bilet zamieniono na sesję; drugi raz się nie da
+  enteredAt       DateTime?                 @db.Timestamptz(3)
+  createdAt       DateTime                  @db.Timestamptz(3)
+
+  @@index([organizationId, grantId])
+  @@index([organizationId, operatorId])
+  @@map("support_access_entries")
   @@schema("public")
 }
 
