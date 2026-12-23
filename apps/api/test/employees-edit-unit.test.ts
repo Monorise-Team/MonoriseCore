@@ -284,6 +284,8 @@ function createInMemoryEmployeeDb() {
           // Aplikacje w GET /core/v1/me (ADR-0118); ten test nie sprawdza przełącznika aplikacji
           findMany: async () => [],
         },
+        // Bez aktywnego dostępu katalog jest otwarty tylko na czas przygotowania części eksportu (ADR-0120)
+        dataExportPart: { findFirst: async () => null },
         organizationDomain: {
           findFirst: async ({ where }: { where: { organizationId?: string; domain: string; status: string } }) => {
             const orgId = where.organizationId ?? currentOrgId;

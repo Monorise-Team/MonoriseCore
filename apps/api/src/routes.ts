@@ -88,6 +88,7 @@ import {
   UpdateRole,
   UpdateUnit,
   AnonymizeEmployee,
+  ClaimDataDeletionResult,
   ClaimDataExportResult,
   CompleteDataExportPart,
   CompleteDataRequest,
@@ -1104,7 +1105,8 @@ export const ROUTES = {
     description:
       "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
       "`core:data_requests.write`, ADR-0120). Produkt potwierdza, że usunął u siebie dane osoby ze zdarzenia " +
-      "`organization.employee.anonymized`. `retention` podaje powód i ostatni dzień przechowywania danych, które firma " +
+      "`organization.employee.anonymized` albo dane całej firmy ze zlecenia `claimProductDataDeletion` (wtedy " +
+      "`retention` musi być `null`). `retention` podaje powód i ostatni dzień przechowywania danych, które firma " +
       "musi trzymać z mocy prawa, albo `null`. Potwierdzenie można powtórzyć; po usunięciu zatrzymanych danych produkt " +
       "wysyła je jeszcze raz z `null`. Klient musi należeć do produktu `productKey` (`403`), a produkt musi mieć " +
       "część w tym zleceniu (`404`).",
@@ -1119,6 +1121,35 @@ export const ROUTES = {
     dataSchema: DataRequest,
     responseSchemaName: "DataRequestResponse",
     responseDescription: "Zlecenie po potwierdzeniu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  claimProductDataDeletion: {
+    method: "POST",
+    path: `${API_PREFIX}/products/{productKey}/data-deletions/claim`,
+    operationId: "claimProductDataDeletion",
+    tag: "Organization",
+    summary: "Pobierz zlecenie usunięcia danych firmy",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (zakres `core:data_requests.write`, ADR-0120). " +
+      "Po końcu umowy i czasie na pobranie danych atomowo rezerwuje dla produktu `productKey` na 30 minut najstarsze " +
+      "niepotwierdzone zlecenie usunięcia firmy. Produkt usuwa wszystkie dane i pliki tej firmy, a potem potwierdza " +
+      "je przez `completeProductDataRequest` z `retention: null`. Gdy nie ma pracy, zwraca `data: null`. " +
+      "Operacja nie używa `Idempotency-Key`, ponieważ za każdym razem rezerwuje kolejne wolne zlecenie.",
+    auth: { scheme: "productOAuth", scopes: [DATA_REQUESTS_WRITE_SCOPE] },
+    idempotencyKey: false,
+    successStatus: 200,
+    envelope: true,
+    parameters: [PRODUCT_KEY_PARAM],
+    dataSchemaName: "ClaimDataDeletionResult",
+    dataSchema: ClaimDataDeletionResult,
+    responseSchemaName: "ClaimDataDeletionResponse",
+    responseDescription: "Zarezerwowane zlecenie usunięcia albo `null`.",
     errors: {
       401: ["UNAUTHENTICATED"],
       403: ["PERMISSION_DENIED"],

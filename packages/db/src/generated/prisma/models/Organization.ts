@@ -44,6 +44,8 @@ export type OrganizationMinAggregateOutputType = {
   mfaRequiredForAll: boolean | null
   suspendedAt: Date | null
   offboardingStartedAt: Date | null
+  deletionScheduledAt: Date | null
+  deletionRemindedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   version: number | null
@@ -59,6 +61,8 @@ export type OrganizationMaxAggregateOutputType = {
   mfaRequiredForAll: boolean | null
   suspendedAt: Date | null
   offboardingStartedAt: Date | null
+  deletionScheduledAt: Date | null
+  deletionRemindedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   version: number | null
@@ -75,6 +79,8 @@ export type OrganizationCountAggregateOutputType = {
   mfaRequiredForAll: number
   suspendedAt: number
   offboardingStartedAt: number
+  deletionScheduledAt: number
+  deletionRemindedAt: number
   createdAt: number
   updatedAt: number
   version: number
@@ -100,6 +106,8 @@ export type OrganizationMinAggregateInputType = {
   mfaRequiredForAll?: true
   suspendedAt?: true
   offboardingStartedAt?: true
+  deletionScheduledAt?: true
+  deletionRemindedAt?: true
   createdAt?: true
   updatedAt?: true
   version?: true
@@ -115,6 +123,8 @@ export type OrganizationMaxAggregateInputType = {
   mfaRequiredForAll?: true
   suspendedAt?: true
   offboardingStartedAt?: true
+  deletionScheduledAt?: true
+  deletionRemindedAt?: true
   createdAt?: true
   updatedAt?: true
   version?: true
@@ -131,6 +141,8 @@ export type OrganizationCountAggregateInputType = {
   mfaRequiredForAll?: true
   suspendedAt?: true
   offboardingStartedAt?: true
+  deletionScheduledAt?: true
+  deletionRemindedAt?: true
   createdAt?: true
   updatedAt?: true
   version?: true
@@ -234,6 +246,8 @@ export type OrganizationGroupByOutputType = {
   mfaRequiredForAll: boolean
   suspendedAt: Date | null
   offboardingStartedAt: Date | null
+  deletionScheduledAt: Date | null
+  deletionRemindedAt: Date | null
   createdAt: Date
   updatedAt: Date
   version: number
@@ -273,6 +287,8 @@ export type OrganizationWhereInput = {
   mfaRequiredForAll?: Prisma.BoolFilter<"Organization"> | boolean
   suspendedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   offboardingStartedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  deletionScheduledAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  deletionRemindedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   version?: Prisma.IntFilter<"Organization"> | number
@@ -315,6 +331,8 @@ export type OrganizationOrderByWithRelationInput = {
   mfaRequiredForAll?: Prisma.SortOrder
   suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   offboardingStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletionRemindedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
@@ -360,6 +378,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   mfaRequiredForAll?: Prisma.BoolFilter<"Organization"> | boolean
   suspendedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   offboardingStartedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  deletionScheduledAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  deletionRemindedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   version?: Prisma.IntFilter<"Organization"> | number
@@ -402,6 +422,8 @@ export type OrganizationOrderByWithAggregationInput = {
   mfaRequiredForAll?: Prisma.SortOrder
   suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   offboardingStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletionRemindedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
@@ -426,6 +448,8 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   mfaRequiredForAll?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
   suspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
   offboardingStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  deletionScheduledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  deletionRemindedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   version?: Prisma.IntWithAggregatesFilter<"Organization"> | number
@@ -441,6 +465,8 @@ export type OrganizationCreateInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -483,6 +509,8 @@ export type OrganizationUncheckedCreateInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -523,6 +551,8 @@ export type OrganizationUpdateInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -565,6 +595,8 @@ export type OrganizationUncheckedUpdateInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -606,6 +638,8 @@ export type OrganizationCreateManyInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -621,6 +655,8 @@ export type OrganizationUpdateManyMutationInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -637,6 +673,8 @@ export type OrganizationUncheckedUpdateManyInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -653,6 +691,8 @@ export type OrganizationCountOrderByAggregateInput = {
   mfaRequiredForAll?: Prisma.SortOrder
   suspendedAt?: Prisma.SortOrder
   offboardingStartedAt?: Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrder
+  deletionRemindedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
@@ -672,6 +712,8 @@ export type OrganizationMaxOrderByAggregateInput = {
   mfaRequiredForAll?: Prisma.SortOrder
   suspendedAt?: Prisma.SortOrder
   offboardingStartedAt?: Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrder
+  deletionRemindedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
@@ -687,6 +729,8 @@ export type OrganizationMinOrderByAggregateInput = {
   mfaRequiredForAll?: Prisma.SortOrder
   suspendedAt?: Prisma.SortOrder
   offboardingStartedAt?: Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrder
+  deletionRemindedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
@@ -1112,6 +1156,8 @@ export type OrganizationCreateWithoutDomainsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1153,6 +1199,8 @@ export type OrganizationUncheckedCreateWithoutDomainsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1208,6 +1256,8 @@ export type OrganizationUpdateWithoutDomainsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1249,6 +1299,8 @@ export type OrganizationUncheckedUpdateWithoutDomainsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1288,6 +1340,8 @@ export type OrganizationCreateWithoutDaysOffInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1329,6 +1383,8 @@ export type OrganizationUncheckedCreateWithoutDaysOffInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1384,6 +1440,8 @@ export type OrganizationUpdateWithoutDaysOffInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1425,6 +1483,8 @@ export type OrganizationUncheckedUpdateWithoutDaysOffInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1464,6 +1524,8 @@ export type OrganizationCreateWithoutEmployeesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1505,6 +1567,8 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1560,6 +1624,8 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1601,6 +1667,8 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1640,6 +1708,8 @@ export type OrganizationCreateWithoutAccountsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1681,6 +1751,8 @@ export type OrganizationUncheckedCreateWithoutAccountsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1725,6 +1797,8 @@ export type OrganizationCreateWithoutOwnerAccountInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1765,6 +1839,8 @@ export type OrganizationUncheckedCreateWithoutOwnerAccountInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -1821,6 +1897,8 @@ export type OrganizationUpdateWithoutAccountsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1862,6 +1940,8 @@ export type OrganizationUncheckedUpdateWithoutAccountsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1912,6 +1992,8 @@ export type OrganizationUpdateWithoutOwnerAccountInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1952,6 +2034,8 @@ export type OrganizationUncheckedUpdateWithoutOwnerAccountInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1992,6 +2076,8 @@ export type OrganizationCreateWithoutInvitationsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2033,6 +2119,8 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2088,6 +2176,8 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2129,6 +2219,8 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2168,6 +2260,8 @@ export type OrganizationCreateWithoutUnitsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2209,6 +2303,8 @@ export type OrganizationUncheckedCreateWithoutUnitsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2264,6 +2360,8 @@ export type OrganizationUpdateWithoutUnitsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2305,6 +2403,8 @@ export type OrganizationUncheckedUpdateWithoutUnitsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2344,6 +2444,8 @@ export type OrganizationCreateWithoutUnitMembershipsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2385,6 +2487,8 @@ export type OrganizationUncheckedCreateWithoutUnitMembershipsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2440,6 +2544,8 @@ export type OrganizationUpdateWithoutUnitMembershipsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2481,6 +2587,8 @@ export type OrganizationUncheckedUpdateWithoutUnitMembershipsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2520,6 +2628,8 @@ export type OrganizationCreateWithoutRolesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2561,6 +2671,8 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2616,6 +2728,8 @@ export type OrganizationUpdateWithoutRolesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2657,6 +2771,8 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2696,6 +2812,8 @@ export type OrganizationCreateWithoutRoleAssignmentsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2737,6 +2855,8 @@ export type OrganizationUncheckedCreateWithoutRoleAssignmentsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2792,6 +2912,8 @@ export type OrganizationUpdateWithoutRoleAssignmentsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2833,6 +2955,8 @@ export type OrganizationUncheckedUpdateWithoutRoleAssignmentsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2872,6 +2996,8 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2913,6 +3039,8 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -2968,6 +3096,8 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3009,6 +3139,8 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3048,6 +3180,8 @@ export type OrganizationCreateWithoutEntitlementsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3089,6 +3223,8 @@ export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3144,6 +3280,8 @@ export type OrganizationUpdateWithoutEntitlementsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3185,6 +3323,8 @@ export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3224,6 +3364,8 @@ export type OrganizationCreateWithoutAppAccessesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3265,6 +3407,8 @@ export type OrganizationUncheckedCreateWithoutAppAccessesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3320,6 +3464,8 @@ export type OrganizationUpdateWithoutAppAccessesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3361,6 +3507,8 @@ export type OrganizationUncheckedUpdateWithoutAppAccessesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3400,6 +3548,8 @@ export type OrganizationCreateWithoutUsageRecordsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3441,6 +3591,8 @@ export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3496,6 +3648,8 @@ export type OrganizationUpdateWithoutUsageRecordsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3537,6 +3691,8 @@ export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3576,6 +3732,8 @@ export type OrganizationCreateWithoutLimitsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3617,6 +3775,8 @@ export type OrganizationUncheckedCreateWithoutLimitsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3672,6 +3832,8 @@ export type OrganizationUpdateWithoutLimitsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3713,6 +3875,8 @@ export type OrganizationUncheckedUpdateWithoutLimitsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3752,6 +3916,8 @@ export type OrganizationCreateWithoutLimitAlertsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3793,6 +3959,8 @@ export type OrganizationUncheckedCreateWithoutLimitAlertsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3848,6 +4016,8 @@ export type OrganizationUpdateWithoutLimitAlertsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3889,6 +4059,8 @@ export type OrganizationUncheckedUpdateWithoutLimitAlertsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3928,6 +4100,8 @@ export type OrganizationCreateWithoutDataRequestsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -3969,6 +4143,8 @@ export type OrganizationUncheckedCreateWithoutDataRequestsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4024,6 +4200,8 @@ export type OrganizationUpdateWithoutDataRequestsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4065,6 +4243,8 @@ export type OrganizationUncheckedUpdateWithoutDataRequestsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4104,6 +4284,8 @@ export type OrganizationCreateWithoutDataRequestPartsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4145,6 +4327,8 @@ export type OrganizationUncheckedCreateWithoutDataRequestPartsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4200,6 +4384,8 @@ export type OrganizationUpdateWithoutDataRequestPartsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4241,6 +4427,8 @@ export type OrganizationUncheckedUpdateWithoutDataRequestPartsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4280,6 +4468,8 @@ export type OrganizationCreateWithoutDataExportsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4321,6 +4511,8 @@ export type OrganizationUncheckedCreateWithoutDataExportsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4376,6 +4568,8 @@ export type OrganizationUpdateWithoutDataExportsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4417,6 +4611,8 @@ export type OrganizationUncheckedUpdateWithoutDataExportsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4456,6 +4652,8 @@ export type OrganizationCreateWithoutDataExportPartsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4497,6 +4695,8 @@ export type OrganizationUncheckedCreateWithoutDataExportPartsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4552,6 +4752,8 @@ export type OrganizationUpdateWithoutDataExportPartsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4593,6 +4795,8 @@ export type OrganizationUncheckedUpdateWithoutDataExportPartsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4632,6 +4836,8 @@ export type OrganizationCreateWithoutDataExportFilesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4673,6 +4879,8 @@ export type OrganizationUncheckedCreateWithoutDataExportFilesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4728,6 +4936,8 @@ export type OrganizationUpdateWithoutDataExportFilesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4769,6 +4979,8 @@ export type OrganizationUncheckedUpdateWithoutDataExportFilesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4808,6 +5020,8 @@ export type OrganizationCreateWithoutOutboxEventsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4849,6 +5063,8 @@ export type OrganizationUncheckedCreateWithoutOutboxEventsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -4904,6 +5120,8 @@ export type OrganizationUpdateWithoutOutboxEventsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4945,6 +5163,8 @@ export type OrganizationUncheckedUpdateWithoutOutboxEventsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4984,6 +5204,8 @@ export type OrganizationCreateWithoutIdempotencyKeysInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5025,6 +5247,8 @@ export type OrganizationUncheckedCreateWithoutIdempotencyKeysInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5080,6 +5304,8 @@ export type OrganizationUpdateWithoutIdempotencyKeysInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5121,6 +5347,8 @@ export type OrganizationUncheckedUpdateWithoutIdempotencyKeysInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5160,6 +5388,8 @@ export type OrganizationCreateWithoutMailOutboxInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5201,6 +5431,8 @@ export type OrganizationUncheckedCreateWithoutMailOutboxInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5256,6 +5488,8 @@ export type OrganizationUpdateWithoutMailOutboxInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5297,6 +5531,8 @@ export type OrganizationUncheckedUpdateWithoutMailOutboxInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5336,6 +5572,8 @@ export type OrganizationCreateWithoutNotificationsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5377,6 +5615,8 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5432,6 +5672,8 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5473,6 +5715,8 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5512,6 +5756,8 @@ export type OrganizationCreateWithoutNotificationPreferencesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5553,6 +5799,8 @@ export type OrganizationUncheckedCreateWithoutNotificationPreferencesInput = {
   mfaRequiredForAll?: boolean
   suspendedAt?: Date | string | null
   offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   version?: number
@@ -5608,6 +5856,8 @@ export type OrganizationUpdateWithoutNotificationPreferencesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5649,6 +5899,8 @@ export type OrganizationUncheckedUpdateWithoutNotificationPreferencesInput = {
   mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
   suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5936,6 +6188,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   mfaRequiredForAll?: boolean
   suspendedAt?: boolean
   offboardingStartedAt?: boolean
+  deletionScheduledAt?: boolean
+  deletionRemindedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
@@ -5979,6 +6233,8 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   mfaRequiredForAll?: boolean
   suspendedAt?: boolean
   offboardingStartedAt?: boolean
+  deletionScheduledAt?: boolean
+  deletionRemindedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
@@ -5996,6 +6252,8 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   mfaRequiredForAll?: boolean
   suspendedAt?: boolean
   offboardingStartedAt?: boolean
+  deletionScheduledAt?: boolean
+  deletionRemindedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
@@ -6013,12 +6271,14 @@ export type OrganizationSelectScalar = {
   mfaRequiredForAll?: boolean
   suspendedAt?: boolean
   offboardingStartedAt?: boolean
+  deletionScheduledAt?: boolean
+  deletionRemindedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   version?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "timeZone" | "defaultWorkSchedule" | "createdVia" | "ownerAccountId" | "mfaRequiredForAll" | "suspendedAt" | "offboardingStartedAt" | "createdAt" | "updatedAt" | "version", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "timeZone" | "defaultWorkSchedule" | "createdVia" | "ownerAccountId" | "mfaRequiredForAll" | "suspendedAt" | "offboardingStartedAt" | "deletionScheduledAt" | "deletionRemindedAt" | "createdAt" | "updatedAt" | "version", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ownerAccount?: boolean | Prisma.Organization$ownerAccountArgs<ExtArgs>
   domains?: boolean | Prisma.Organization$domainsArgs<ExtArgs>
@@ -6096,6 +6356,11 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     mfaRequiredForAll: boolean
     suspendedAt: Date | null
     offboardingStartedAt: Date | null
+    /**
+     * Kiedy Core zleci usunięcie danych firmy po końcu umowy (ADR-0041, ADR-0120)
+     */
+    deletionScheduledAt: Date | null
+    deletionRemindedAt: Date | null
     createdAt: Date
     updatedAt: Date
     /**
@@ -6561,6 +6826,8 @@ export interface OrganizationFieldRefs {
   readonly mfaRequiredForAll: Prisma.FieldRef<"Organization", 'Boolean'>
   readonly suspendedAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly offboardingStartedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly deletionScheduledAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly deletionRemindedAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly version: Prisma.FieldRef<"Organization", 'Int'>

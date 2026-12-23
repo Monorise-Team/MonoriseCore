@@ -77,6 +77,7 @@ export {
   AccountEventData,
   AppAccessEventData,
   CORE_EVENT_CATALOG,
+  DataDeletionRequestedEventData,
   DataExportRequestedEventData,
   EmployeeAnonymizedEventData,
   EmployeeCreatedEventData,
@@ -95,6 +96,7 @@ export {
   organizationAppAccessGranted,
   organizationAppAccessRevoked,
   organizationCalendarUpdated,
+  organizationDataDeletionRequested,
   organizationDataExportRequested,
   organizationEmployeeAnonymized,
   organizationEmployeeCreated,
@@ -110,6 +112,8 @@ export {
 
 export {
   AnonymizeEmployee,
+  ClaimDataDeletionResult,
+  ClaimedDataDeletion,
   CompleteDataRequest,
   DATA_REQUEST_KINDS,
   DATA_REQUESTS_WRITE_SCOPE,
@@ -397,6 +401,8 @@ export const Organization = z.object({
   defaultWorkSchedule: WorkSchedule.nullable(),
   /** Firma wymaga drugiego składnika logowania od wszystkich (ADR-0117); zmienia go tylko Owner. */
   mfaRequiredForAll: z.boolean(),
+  /** Po końcu umowy (`OFFBOARDING`): kiedy usuniemy dane firmy. Do tego czasu Owner może pobrać ich komplet (ADR-0120). */
+  deletionScheduledAt: z.iso.datetime().nullable(),
   domains: z.array(OrganizationDomain),
   createdAt: z.string(),
 });

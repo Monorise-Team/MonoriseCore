@@ -7,6 +7,7 @@ import { parseIdempotencyCleanupIntervalMs, startIdempotencyCleanup } from "./id
 import { resolveNotificationsMailConfig } from "./mail.js";
 import { parseMailOutboxIntervalMs, startMailOutboxWorker, type MailOutboxWorker } from "./mail-outbox.js";
 import { resolveApiUrl, resolveNotificationsUnsubscribeSecret } from "./notifications.js";
+import { startOrganizationDeletionsWorker } from "./organization-deletion.js";
 import { registerCorePermissions } from "./permissions-registry.js";
 import { registerCoreRoleTemplates } from "./role-templates-registry.js";
 import { buildServer } from "./server.js";
@@ -129,7 +130,8 @@ if (idempotencyCleanupIntervalMs > 0) {
   });
 }
 
-// Terminy, wygasanie i część Core w eksportach danych firmy (MonoriseCore#212 i #214, ADR-0120); 0 wyłącza
+// Terminy, wygasanie i część Core w eksportach danych firmy (MonoriseCore#212 i #214, ADR-0120) oraz usuwanie firm
+// po końcu umowy (MonoriseCore#216); 0 wyłącza
 if (dataExportsIntervalMs > 0) {
   const stopDataExportsWorker = startDataExportsWorker({
     db,
@@ -147,9 +149,24 @@ if (dataExportsIntervalMs > 0) {
     },
   });
   const stopCoreDataExports = coreDataExports.start();
+  const stopOrganizationDeletionsWorker = startOrganizationDeletionsWorker({
+    db,
+    storage: exportStorage,
+    intervalMs: dataExportsIntervalMs,
+    wakeMailWorker: () => mailOutboxWorker?.wake(),
+    onOverdue: (alert) => {
+      app.log.error(alert, "aplikacje nie potwierdziły usunięcia danych firmy w ciągu 7 dni");
+    },
+    onDeleted: ({ organizationId }) => {
+      app.log.info({ organizationId }, "usunięto dane firmy po końcu umowy");
+    },
+    onError: (error, organizationId) => {
+      app.log.error({ err: error, organizationId }, "obsługa końca umowy firmy nie powiodła się");
+    },
+  });
   app.addHook("onClose", async () => {
     stopCoreDataExports();
-    await stopDataExportsWorker();
+    await Promise.all([stopDataExportsWorker(), stopOrganizationDeletionsWorker()]);
   });
 }
 

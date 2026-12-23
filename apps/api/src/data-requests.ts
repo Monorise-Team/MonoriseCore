@@ -1,6 +1,7 @@
 /**
- * Zlecenia danych (ADR-0120): dziś usunięcie danych osoby. Core od razu czyści swoje dane i wysyła zdarzenie
- * `organization.employee.anonymized`, a każdy produkt firmy robi swoją część i ją potwierdza.
+ * Zlecenia danych (ADR-0120): usunięcie danych osoby i potwierdzenia produktów. Core od razu czyści dane osoby
+ * u siebie i wysyła zdarzenie `organization.employee.anonymized`, a każdy produkt firmy robi swoją część i ją
+ * potwierdza. Usunięcie całej firmy (`organization-deletion.ts`) korzysta z tych samych potwierdzeń.
  */
 import {
   HR_PRODUCT_KEY,
@@ -11,6 +12,7 @@ import {
   type ApiErrorBody,
   type CompleteDataRequest,
   type DataRequest,
+  type DataRequestKind,
   type DataRequestProduct,
   type ErrorCode,
 } from "@core/contracts";
@@ -44,7 +46,7 @@ export async function lockEmployee(tx: Tx, employeeId: string): Promise<void> {
 }
 
 /** Wpisane potwierdzenie nie musi mieć tych samych odstępów ani wielkości liter. */
-function normalizeName(value: string): string {
+export function normalizeName(value: string): string {
   return value.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("pl");
 }
 
@@ -66,6 +68,18 @@ export async function productsToNotify(
     products.set(product.id, { ...product, active: active || (products.get(product.id)?.active ?? false) });
   }
   return [...products.values()].sort((a, b) => a.key.localeCompare(b.key));
+}
+
+/**
+ * Wszystkie produkty, z których firma kiedykolwiek korzystała. Po końcu umowy eksport i usunięcie muszą objąć także
+ * aplikację wyłączoną rok wcześniej, bo jej dane nadal tam są.
+ */
+export async function productsEverUsed(tx: Tx, organizationId: string): Promise<{ id: string; key: string }[]> {
+  return tx.product.findMany({
+    where: { entitlements: { some: { organizationId } } },
+    select: { id: true, key: true },
+    orderBy: { key: "asc" },
+  });
 }
 
 /** Kolejny numer „Usunięta osoba #N” w firmie; blokada do końca transakcji, żeby numer się nie powtórzył. */
@@ -380,17 +394,24 @@ export async function listDataRequests(
 export async function completeDataRequestPart(
   tx: Tx,
   input: { requestId: string; productId: string; body: CompleteDataRequest; now: Date },
-  hooks: { audit: (entry: { employeeId: string | null; body: CompleteDataRequest }) => Promise<void> },
+  hooks: {
+    audit: (entry: { kind: DataRequestKind; employeeId: string | null; body: CompleteDataRequest }) => Promise<void>;
+  },
 ): Promise<DataRequest> {
   const { requestId, productId, body, now } = input;
   // Blokada zlecenia: dwa produkty kończące naraz muszą zobaczyć nawzajem swoje potwierdzenia
   await tx.$executeRaw`SELECT "id" FROM "public"."data_requests" WHERE "id" = ${requestId}::uuid FOR UPDATE`;
   const part = await tx.dataRequestPart.findUnique({
     where: { requestId_productId: { requestId, productId } },
-    include: { request: { select: { employeeId: true, status: true } } },
+    include: { request: { select: { kind: true, employeeId: true, status: true } } },
   });
   if (!part) throw new DataRequestError(404, "NOT_FOUND", "Nie znaleziono zlecenia dla tego produktu");
 
+  if (part.request.kind === "ORGANIZATION_DELETION" && body.retention !== null) {
+    throw new DataRequestError(422, "VALIDATION_FAILED", "Niepoprawne dane", [
+      { field: "retention", message: "Przy usuwaniu firmy nie można zatrzymać żadnych danych" },
+    ]);
+  }
   const until = body.retention?.until ?? null;
   if (until !== null && until < now.toISOString().slice(0, 10)) {
     throw new DataRequestError(422, "VALIDATION_FAILED", "Niepoprawne dane", [
@@ -420,6 +441,6 @@ export async function completeDataRequestPart(
       await tx.dataRequest.update({ where: { id: requestId }, data: { status: "COMPLETED", completedAt: now } });
     }
   }
-  await hooks.audit({ employeeId: part.request.employeeId, body });
+  await hooks.audit({ kind: part.request.kind, employeeId: part.request.employeeId, body });
   return loadDataRequest(tx, requestId);
 }

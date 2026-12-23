@@ -25,10 +25,11 @@ import {
   type PrismaClient,
   type Tx,
 } from "@core/db";
-import { productsToNotify } from "./data-requests.js";
+import { productsEverUsed, productsToNotify } from "./data-requests.js";
 import { exportStorageKey, type ExportStorage } from "./export-storage.js";
 import { createPlatformNotification, isOrganizationBlockedForNotifications } from "./notifications.js";
 import { emitCoreEvent } from "./outbox.js";
+import { startWorkerLoop } from "./worker-loop.js";
 
 /** Minimalny odstęp między kolejnymi eksportami tej samej firmy (24 godziny). */
 export const EXPORT_RATE_LIMIT_MS = 24 * 60 * 60 * 1000;
@@ -91,12 +92,12 @@ export function parseDataExportsIntervalMs(raw: string | undefined): number {
   return value;
 }
 
-async function readDbNow(tx: Tx): Promise<Date> {
+export async function readDbNow(tx: Tx): Promise<Date> {
   const rows = await tx.$queryRaw<{ now: Date }[]>`SELECT now() AS now`;
   return rows[0]?.now ?? new Date();
 }
 
-function formatWarsawDateTime(date: Date): string {
+export function formatWarsawDateTime(date: Date): string {
   return WARSAW_DATE_TIME_FORMAT.format(date);
 }
 
@@ -203,7 +204,14 @@ export async function createDataExport(
     );
   }
 
-  const products = await productsToNotify(tx, organizationId, now);
+  const { status } = await tx.organization.findUniqueOrThrow({
+    where: { id: organizationId },
+    select: { status: true },
+  });
+  const products =
+    status === "OFFBOARDING"
+      ? await productsEverUsed(tx, organizationId)
+      : await productsToNotify(tx, organizationId, now);
   const exportId = uuidv7(now.getTime());
 
   await tx.dataExport.create({
@@ -453,7 +461,8 @@ export async function addDataExportPartFile(
   };
 }
 
-async function queueExportOwnerNotification(
+/** E-mail do Ownera o danych firmy z linkiem do eksportu w Portalu; `false`, gdy nie ma komu go wysłać. */
+export async function queueOwnerDataNotification(
   tx: Tx,
   input: {
     organizationId: string;
@@ -679,7 +688,7 @@ export async function completeDataExportPart(
         partNames,
         expiresAt,
       });
-      mailQueued = await queueExportOwnerNotification(tx, {
+      mailQueued = await queueOwnerDataNotification(tx, {
         organizationId: input.organizationId,
         title,
         body,
@@ -826,7 +835,7 @@ export async function processAttentionDataExport(
       missingNames: missingParts.map((part) => partDisplayName(part)),
       expiresAt,
     });
-    const mailQueued = await queueExportOwnerNotification(tx, {
+    const mailQueued = await queueOwnerDataNotification(tx, {
       organizationId: target.organizationId,
       title,
       body,
@@ -893,45 +902,10 @@ export interface DataExportsWorkerOptions extends ProcessAttentionOptions {
  * Przebiegi nie nakładają się, a zwracana funkcja zatrzymuje pętlę i czeka na bieżący przebieg.
  */
 export function startDataExportsWorker(options: DataExportsWorkerOptions): () => Promise<void> {
-  let stopped = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let inFlight: Promise<void> | null = null;
-
-  const schedule = (delayMs: number) => {
-    if (stopped) return;
-    timer = setTimeout(() => {
-      timer = undefined;
-      inFlight = tick().finally(() => {
-        inFlight = null;
-      });
-    }, delayMs);
-    timer.unref?.();
-  };
-
-  const tick = async () => {
-    try {
-      await processAttentionDataExports(options.db, options.storage, {
-        now: options.now,
-        onPartialAlert: options.onPartialAlert,
-        wakeMailWorker: options.wakeMailWorker,
-        onError: (error, target) => options.onError?.(error, target),
-      });
-    } catch (error) {
-      options.onError?.(error);
-    }
-    schedule(options.intervalMs);
-  };
-
-  schedule(0);
-
-  return async () => {
-    stopped = true;
-    if (timer) {
-      clearTimeout(timer);
-      timer = undefined;
-    }
-    if (inFlight) {
-      await inFlight;
-    }
-  };
+  const { db, storage, intervalMs, onError, ...attention } = options;
+  return startWorkerLoop({
+    intervalMs,
+    run: () => processAttentionDataExports(db, storage, { ...attention, onError }),
+    onError: (error) => onError?.(error),
+  });
 }

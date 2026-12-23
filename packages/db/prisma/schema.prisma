@@ -354,6 +354,9 @@ model Organization {
   mfaRequiredForAll       Boolean                  @default(false)
   suspendedAt             DateTime?                @db.Timestamptz(3)
   offboardingStartedAt    DateTime?                @db.Timestamptz(3)
+  /// Kiedy Core zleci usunięcie danych firmy po końcu umowy (ADR-0041, ADR-0120)
+  deletionScheduledAt     DateTime?                @db.Timestamptz(3)
+  deletionRemindedAt      DateTime?                @db.Timestamptz(3)
   createdAt               DateTime                 @default(now()) @db.Timestamptz(3)
   updatedAt               DateTime                 @updatedAt @db.Timestamptz(3)
   /// Licznik wersji zasobu w zdarzeniach (ADR-0105), rośnie przy każdym zdarzeniu tego zasobu
@@ -917,6 +920,7 @@ model LimitAlert {
 
 enum DataRequestKind {
   PERSON_ANONYMIZATION
+  ORGANIZATION_DELETION
 
   @@schema("public")
 }
@@ -940,16 +944,18 @@ enum DataRetentionReason {
 /// Zlecenie firmy wykonywane przez Core i produkty, dziś tylko usunięcie danych osoby.
 /// COMPLETED, gdy potwierdziły wszystkie produkty.
 model DataRequest {
-  id             String            @id @db.Uuid
-  organizationId String            @db.Uuid
-  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  kind           DataRequestKind
-  status         DataRequestStatus @default(PENDING)
-  employeeId     String?           @db.Uuid
-  employee       Employee?         @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Cascade)
-  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
-  completedAt    DateTime?         @db.Timestamptz(3)
-  parts          DataRequestPart[]
+  id               String            @id @db.Uuid
+  organizationId   String            @db.Uuid
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind             DataRequestKind
+  status           DataRequestStatus @default(PENDING)
+  employeeId       String?           @db.Uuid
+  employee         Employee?         @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Cascade)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  completedAt      DateTime?         @db.Timestamptz(3)
+  /// Ostatni alert o produktach, które po 7 dniach nie usunęły danych firmy
+  overdueAlertedAt DateTime?         @db.Timestamptz(3)
+  parts            DataRequestPart[]
 
   @@unique([organizationId, id])
   @@index([organizationId, employeeId])
@@ -970,6 +976,9 @@ model DataRequestPart {
   completedAt     DateTime?            @db.Timestamptz(3)
   retentionReason DataRetentionReason?
   retainedUntil   DateTime?            @db.Date
+  /// Próba i dzierżawa produktu przy usuwaniu danych firmy (`data_deletion_claim`)
+  attempt         Int                  @default(0)
+  leaseUntil      DateTime?            @db.Timestamptz(3)
 
   @@unique([requestId, productId])
   @@index([organizationId, requestId])
@@ -979,6 +988,20 @@ model DataRequestPart {
 }
 
 // ── Eksport danych firmy (ADR-0120) ───────────────────────────────────────────────────────────────
+
+/// Wpis po usuniętej firmie (ADR-0120): dowód, że firma istniała i kiedy zniknęły jej dane. Bez danych osób.
+model OrganizationDeletion {
+  organizationId       String   @id @db.Uuid
+  name                 String
+  offboardingStartedAt DateTime @db.Timestamptz(3)
+  requestedAt          DateTime @db.Timestamptz(3)
+  deletedAt            DateTime @db.Timestamptz(3)
+  /// Klucze produktów, które potwierdziły usunięcie
+  products             String[]
+
+  @@map("organization_deletions")
+  @@schema("public")
+}
 
 enum DataExportStatus {
   PREPARING

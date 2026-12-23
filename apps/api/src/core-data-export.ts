@@ -75,6 +75,7 @@ export const NOT_EXPORTED_MODELS: Readonly<Record<string, string>> = {
   LimitAlert: "stan techniczny ostrzeżeń",
   MailOutbox: "kolejka techniczna poczty",
   Notification: "kopie wysłanych e-maili, źródłem są aplikacje",
+  OrganizationDeletion: "wpis platformy po usuniętej firmie, powstaje dopiero po usunięciu danych",
   OutboxEvent: "kolejka techniczna zdarzeń",
   Product: "dane platformy; nazwy aplikacji są w tabelach",
 };
@@ -278,6 +279,7 @@ export async function collectCoreData(
       ["createdAt", "Data założenia", (row) => row.createdAt],
       ["suspendedAt", "Data zawieszenia", (row) => row.suspendedAt],
       ["offboardingStartedAt", "Początek zakończenia umowy", (row) => row.offboardingStartedAt],
+      ["deletionScheduledAt", "Termin usunięcia danych firmy", (row) => row.deletionScheduledAt],
     ],
   );
 

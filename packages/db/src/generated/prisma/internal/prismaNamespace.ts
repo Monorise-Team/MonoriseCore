@@ -432,6 +432,7 @@ export const ModelName = {
   LimitAlert: 'LimitAlert',
   DataRequest: 'DataRequest',
   DataRequestPart: 'DataRequestPart',
+  OrganizationDeletion: 'OrganizationDeletion',
   DataExport: 'DataExport',
   DataExportPart: 'DataExportPart',
   DataExportFile: 'DataExportFile',
@@ -455,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "dataExport" | "dataExportPart" | "dataExportFile" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3049,6 +3050,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OrganizationDeletion: {
+      payload: Prisma.$OrganizationDeletionPayload<ExtArgs>
+      fields: Prisma.OrganizationDeletionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationDeletionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationDeletionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationDeletionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationDeletionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationDeletionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationDeletionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationDeletionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationDeletionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationDeletionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>
+        }
+        update: {
+          args: Prisma.OrganizationDeletionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationDeletionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationDeletionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationDeletionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationDeletionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDeletionPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationDeletionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationDeletion>
+        }
+        groupBy: {
+          args: Prisma.OrganizationDeletionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDeletionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationDeletionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDeletionCountAggregateOutputType> | number
+        }
+      }
+    }
     DataExport: {
       payload: Prisma.$DataExportPayload<ExtArgs>
       fields: Prisma.DataExportFieldRefs
@@ -3937,6 +4012,8 @@ export const OrganizationScalarFieldEnum = {
   mfaRequiredForAll: 'mfaRequiredForAll',
   suspendedAt: 'suspendedAt',
   offboardingStartedAt: 'offboardingStartedAt',
+  deletionScheduledAt: 'deletionScheduledAt',
+  deletionRemindedAt: 'deletionRemindedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   version: 'version'
@@ -4218,7 +4295,8 @@ export const DataRequestScalarFieldEnum = {
   status: 'status',
   employeeId: 'employeeId',
   createdAt: 'createdAt',
-  completedAt: 'completedAt'
+  completedAt: 'completedAt',
+  overdueAlertedAt: 'overdueAlertedAt'
 } as const
 
 export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
@@ -4232,10 +4310,24 @@ export const DataRequestPartScalarFieldEnum = {
   status: 'status',
   completedAt: 'completedAt',
   retentionReason: 'retentionReason',
-  retainedUntil: 'retainedUntil'
+  retainedUntil: 'retainedUntil',
+  attempt: 'attempt',
+  leaseUntil: 'leaseUntil'
 } as const
 
 export type DataRequestPartScalarFieldEnum = (typeof DataRequestPartScalarFieldEnum)[keyof typeof DataRequestPartScalarFieldEnum]
+
+
+export const OrganizationDeletionScalarFieldEnum = {
+  organizationId: 'organizationId',
+  name: 'name',
+  offboardingStartedAt: 'offboardingStartedAt',
+  requestedAt: 'requestedAt',
+  deletedAt: 'deletedAt',
+  products: 'products'
+} as const
+
+export type OrganizationDeletionScalarFieldEnum = (typeof OrganizationDeletionScalarFieldEnum)[keyof typeof OrganizationDeletionScalarFieldEnum]
 
 
 export const DataExportScalarFieldEnum = {
@@ -5045,6 +5137,7 @@ export type GlobalOmitConfig = {
   limitAlert?: Prisma.LimitAlertOmit
   dataRequest?: Prisma.DataRequestOmit
   dataRequestPart?: Prisma.DataRequestPartOmit
+  organizationDeletion?: Prisma.OrganizationDeletionOmit
   dataExport?: Prisma.DataExportOmit
   dataExportPart?: Prisma.DataExportPartOmit
   dataExportFile?: Prisma.DataExportFileOmit

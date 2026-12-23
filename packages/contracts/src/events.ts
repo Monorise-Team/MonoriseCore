@@ -86,6 +86,9 @@ export type EmployeeAnonymizedEventData = z.infer<typeof EmployeeAnonymizedEvent
 export const DataExportRequestedEventData = z.object({ exportId: z.uuid() }).strict();
 export type DataExportRequestedEventData = z.infer<typeof DataExportRequestedEventData>;
 
+export const DataDeletionRequestedEventData = z.object({ requestId: z.uuid() }).strict();
+export type DataDeletionRequestedEventData = z.infer<typeof DataDeletionRequestedEventData>;
+
 export const AccountEventData = z
   .object({
     employeeId: z.uuid(),
@@ -170,6 +173,13 @@ export const organizationDataExportRequested = defineEvent({
   data: DataExportRequestedEventData,
 });
 
+/** Umowa firmy się skończyła i minął czas na pobranie danych: produkt usuwa wszystko, co ma o tej firmie (ADR-0120). */
+export const organizationDataDeletionRequested = defineEvent({
+  type: "organization.data_deletion.requested",
+  version: 1,
+  data: DataDeletionRequestedEventData,
+});
+
 export const organizationAccountInvited = defineEvent({
   type: "organization.account.invited",
   version: 1,
@@ -221,6 +231,7 @@ export const CORE_EVENT_CATALOG = defineEventCatalog([
   organizationEmployeeUpdated,
   organizationEmployeeAnonymized,
   organizationDataExportRequested,
+  organizationDataDeletionRequested,
   organizationAccountInvited,
   organizationAccountActivated,
   organizationAccountDeactivated,

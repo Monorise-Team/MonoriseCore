@@ -20,8 +20,18 @@ export type DataRequestPartModel = runtime.Types.Result.DefaultSelection<Prisma.
 
 export type AggregateDataRequestPart = {
   _count: DataRequestPartCountAggregateOutputType | null
+  _avg: DataRequestPartAvgAggregateOutputType | null
+  _sum: DataRequestPartSumAggregateOutputType | null
   _min: DataRequestPartMinAggregateOutputType | null
   _max: DataRequestPartMaxAggregateOutputType | null
+}
+
+export type DataRequestPartAvgAggregateOutputType = {
+  attempt: number | null
+}
+
+export type DataRequestPartSumAggregateOutputType = {
+  attempt: number | null
 }
 
 export type DataRequestPartMinAggregateOutputType = {
@@ -33,6 +43,8 @@ export type DataRequestPartMinAggregateOutputType = {
   completedAt: Date | null
   retentionReason: $Enums.DataRetentionReason | null
   retainedUntil: Date | null
+  attempt: number | null
+  leaseUntil: Date | null
 }
 
 export type DataRequestPartMaxAggregateOutputType = {
@@ -44,6 +56,8 @@ export type DataRequestPartMaxAggregateOutputType = {
   completedAt: Date | null
   retentionReason: $Enums.DataRetentionReason | null
   retainedUntil: Date | null
+  attempt: number | null
+  leaseUntil: Date | null
 }
 
 export type DataRequestPartCountAggregateOutputType = {
@@ -55,9 +69,19 @@ export type DataRequestPartCountAggregateOutputType = {
   completedAt: number
   retentionReason: number
   retainedUntil: number
+  attempt: number
+  leaseUntil: number
   _all: number
 }
 
+
+export type DataRequestPartAvgAggregateInputType = {
+  attempt?: true
+}
+
+export type DataRequestPartSumAggregateInputType = {
+  attempt?: true
+}
 
 export type DataRequestPartMinAggregateInputType = {
   id?: true
@@ -68,6 +92,8 @@ export type DataRequestPartMinAggregateInputType = {
   completedAt?: true
   retentionReason?: true
   retainedUntil?: true
+  attempt?: true
+  leaseUntil?: true
 }
 
 export type DataRequestPartMaxAggregateInputType = {
@@ -79,6 +105,8 @@ export type DataRequestPartMaxAggregateInputType = {
   completedAt?: true
   retentionReason?: true
   retainedUntil?: true
+  attempt?: true
+  leaseUntil?: true
 }
 
 export type DataRequestPartCountAggregateInputType = {
@@ -90,6 +118,8 @@ export type DataRequestPartCountAggregateInputType = {
   completedAt?: true
   retentionReason?: true
   retainedUntil?: true
+  attempt?: true
+  leaseUntil?: true
   _all?: true
 }
 
@@ -131,6 +161,18 @@ export type DataRequestPartAggregateArgs<ExtArgs extends runtime.Types.Extension
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: DataRequestPartAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: DataRequestPartSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: DataRequestPartMinAggregateInputType
@@ -161,6 +203,8 @@ export type DataRequestPartGroupByArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   _count?: DataRequestPartCountAggregateInputType | true
+  _avg?: DataRequestPartAvgAggregateInputType
+  _sum?: DataRequestPartSumAggregateInputType
   _min?: DataRequestPartMinAggregateInputType
   _max?: DataRequestPartMaxAggregateInputType
 }
@@ -174,7 +218,11 @@ export type DataRequestPartGroupByOutputType = {
   completedAt: Date | null
   retentionReason: $Enums.DataRetentionReason | null
   retainedUntil: Date | null
+  attempt: number
+  leaseUntil: Date | null
   _count: DataRequestPartCountAggregateOutputType | null
+  _avg: DataRequestPartAvgAggregateOutputType | null
+  _sum: DataRequestPartSumAggregateOutputType | null
   _min: DataRequestPartMinAggregateOutputType | null
   _max: DataRequestPartMaxAggregateOutputType | null
 }
@@ -206,6 +254,8 @@ export type DataRequestPartWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
   retentionReason?: Prisma.EnumDataRetentionReasonNullableFilter<"DataRequestPart"> | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
+  attempt?: Prisma.IntFilter<"DataRequestPart"> | number
+  leaseUntil?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   request?: Prisma.XOR<Prisma.DataRequestScalarRelationFilter, Prisma.DataRequestWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
@@ -220,6 +270,8 @@ export type DataRequestPartOrderByWithRelationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   retentionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   retainedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempt?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   request?: Prisma.DataRequestOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
@@ -238,6 +290,8 @@ export type DataRequestPartWhereUniqueInput = Prisma.AtLeast<{
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
   retentionReason?: Prisma.EnumDataRetentionReasonNullableFilter<"DataRequestPart"> | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
+  attempt?: Prisma.IntFilter<"DataRequestPart"> | number
+  leaseUntil?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   request?: Prisma.XOR<Prisma.DataRequestScalarRelationFilter, Prisma.DataRequestWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
@@ -252,9 +306,13 @@ export type DataRequestPartOrderByWithAggregationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   retentionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   retainedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempt?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DataRequestPartCountOrderByAggregateInput
+  _avg?: Prisma.DataRequestPartAvgOrderByAggregateInput
   _max?: Prisma.DataRequestPartMaxOrderByAggregateInput
   _min?: Prisma.DataRequestPartMinOrderByAggregateInput
+  _sum?: Prisma.DataRequestPartSumOrderByAggregateInput
 }
 
 export type DataRequestPartScalarWhereWithAggregatesInput = {
@@ -269,6 +327,8 @@ export type DataRequestPartScalarWhereWithAggregatesInput = {
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DataRequestPart"> | Date | string | null
   retentionReason?: Prisma.EnumDataRetentionReasonNullableWithAggregatesFilter<"DataRequestPart"> | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"DataRequestPart"> | Date | string | null
+  attempt?: Prisma.IntWithAggregatesFilter<"DataRequestPart"> | number
+  leaseUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"DataRequestPart"> | Date | string | null
 }
 
 export type DataRequestPartCreateInput = {
@@ -277,6 +337,8 @@ export type DataRequestPartCreateInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutDataRequestPartsInput
   request: Prisma.DataRequestCreateNestedOneWithoutPartsInput
   product: Prisma.ProductCreateNestedOneWithoutDataRequestPartsInput
@@ -291,6 +353,8 @@ export type DataRequestPartUncheckedCreateInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartUpdateInput = {
@@ -299,6 +363,8 @@ export type DataRequestPartUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDataRequestPartsNestedInput
   request?: Prisma.DataRequestUpdateOneRequiredWithoutPartsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutDataRequestPartsNestedInput
@@ -313,6 +379,8 @@ export type DataRequestPartUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartCreateManyInput = {
@@ -324,6 +392,8 @@ export type DataRequestPartCreateManyInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartUpdateManyMutationInput = {
@@ -332,6 +402,8 @@ export type DataRequestPartUpdateManyMutationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartUncheckedUpdateManyInput = {
@@ -343,6 +415,8 @@ export type DataRequestPartUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartListRelationFilter = {
@@ -369,6 +443,12 @@ export type DataRequestPartCountOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   retentionReason?: Prisma.SortOrder
   retainedUntil?: Prisma.SortOrder
+  attempt?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
+}
+
+export type DataRequestPartAvgOrderByAggregateInput = {
+  attempt?: Prisma.SortOrder
 }
 
 export type DataRequestPartMaxOrderByAggregateInput = {
@@ -380,6 +460,8 @@ export type DataRequestPartMaxOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   retentionReason?: Prisma.SortOrder
   retainedUntil?: Prisma.SortOrder
+  attempt?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
 }
 
 export type DataRequestPartMinOrderByAggregateInput = {
@@ -391,6 +473,12 @@ export type DataRequestPartMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   retentionReason?: Prisma.SortOrder
   retainedUntil?: Prisma.SortOrder
+  attempt?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
+}
+
+export type DataRequestPartSumOrderByAggregateInput = {
+  attempt?: Prisma.SortOrder
 }
 
 export type DataRequestPartCreateNestedManyWithoutOrganizationInput = {
@@ -529,6 +617,8 @@ export type DataRequestPartCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
   request: Prisma.DataRequestCreateNestedOneWithoutPartsInput
   product: Prisma.ProductCreateNestedOneWithoutDataRequestPartsInput
 }
@@ -541,6 +631,8 @@ export type DataRequestPartUncheckedCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartCreateOrConnectWithoutOrganizationInput = {
@@ -581,6 +673,8 @@ export type DataRequestPartScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
   retentionReason?: Prisma.EnumDataRetentionReasonNullableFilter<"DataRequestPart"> | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
+  attempt?: Prisma.IntFilter<"DataRequestPart"> | number
+  leaseUntil?: Prisma.DateTimeNullableFilter<"DataRequestPart"> | Date | string | null
 }
 
 export type DataRequestPartCreateWithoutProductInput = {
@@ -589,6 +683,8 @@ export type DataRequestPartCreateWithoutProductInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutDataRequestPartsInput
   request: Prisma.DataRequestCreateNestedOneWithoutPartsInput
 }
@@ -601,6 +697,8 @@ export type DataRequestPartUncheckedCreateWithoutProductInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartCreateOrConnectWithoutProductInput = {
@@ -635,6 +733,8 @@ export type DataRequestPartCreateWithoutRequestInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutDataRequestPartsInput
   product: Prisma.ProductCreateNestedOneWithoutDataRequestPartsInput
 }
@@ -646,6 +746,8 @@ export type DataRequestPartUncheckedCreateWithoutRequestInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartCreateOrConnectWithoutRequestInput = {
@@ -682,6 +784,8 @@ export type DataRequestPartCreateManyOrganizationInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartUpdateWithoutOrganizationInput = {
@@ -690,6 +794,8 @@ export type DataRequestPartUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   request?: Prisma.DataRequestUpdateOneRequiredWithoutPartsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutDataRequestPartsNestedInput
 }
@@ -702,6 +808,8 @@ export type DataRequestPartUncheckedUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartUncheckedUpdateManyWithoutOrganizationInput = {
@@ -712,6 +820,8 @@ export type DataRequestPartUncheckedUpdateManyWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartCreateManyProductInput = {
@@ -722,6 +832,8 @@ export type DataRequestPartCreateManyProductInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartUpdateWithoutProductInput = {
@@ -730,6 +842,8 @@ export type DataRequestPartUpdateWithoutProductInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDataRequestPartsNestedInput
   request?: Prisma.DataRequestUpdateOneRequiredWithoutPartsNestedInput
 }
@@ -742,6 +856,8 @@ export type DataRequestPartUncheckedUpdateWithoutProductInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartUncheckedUpdateManyWithoutProductInput = {
@@ -752,6 +868,8 @@ export type DataRequestPartUncheckedUpdateManyWithoutProductInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartCreateManyRequestInput = {
@@ -761,6 +879,8 @@ export type DataRequestPartCreateManyRequestInput = {
   completedAt?: Date | string | null
   retentionReason?: $Enums.DataRetentionReason | null
   retainedUntil?: Date | string | null
+  attempt?: number
+  leaseUntil?: Date | string | null
 }
 
 export type DataRequestPartUpdateWithoutRequestInput = {
@@ -769,6 +889,8 @@ export type DataRequestPartUpdateWithoutRequestInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDataRequestPartsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutDataRequestPartsNestedInput
 }
@@ -780,6 +902,8 @@ export type DataRequestPartUncheckedUpdateWithoutRequestInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestPartUncheckedUpdateManyWithoutRequestInput = {
@@ -789,6 +913,8 @@ export type DataRequestPartUncheckedUpdateManyWithoutRequestInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionReason?: Prisma.NullableEnumDataRetentionReasonFieldUpdateOperationsInput | $Enums.DataRetentionReason | null
   retainedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempt?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -802,6 +928,8 @@ export type DataRequestPartSelect<ExtArgs extends runtime.Types.Extensions.Inter
   completedAt?: boolean
   retentionReason?: boolean
   retainedUntil?: boolean
+  attempt?: boolean
+  leaseUntil?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   request?: boolean | Prisma.DataRequestDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -816,6 +944,8 @@ export type DataRequestPartSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   completedAt?: boolean
   retentionReason?: boolean
   retainedUntil?: boolean
+  attempt?: boolean
+  leaseUntil?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   request?: boolean | Prisma.DataRequestDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -830,6 +960,8 @@ export type DataRequestPartSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   completedAt?: boolean
   retentionReason?: boolean
   retainedUntil?: boolean
+  attempt?: boolean
+  leaseUntil?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   request?: boolean | Prisma.DataRequestDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -844,9 +976,11 @@ export type DataRequestPartSelectScalar = {
   completedAt?: boolean
   retentionReason?: boolean
   retainedUntil?: boolean
+  attempt?: boolean
+  leaseUntil?: boolean
 }
 
-export type DataRequestPartOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "requestId" | "productId" | "status" | "completedAt" | "retentionReason" | "retainedUntil", ExtArgs["result"]["dataRequestPart"]>
+export type DataRequestPartOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "requestId" | "productId" | "status" | "completedAt" | "retentionReason" | "retainedUntil" | "attempt" | "leaseUntil", ExtArgs["result"]["dataRequestPart"]>
 export type DataRequestPartInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   request?: boolean | Prisma.DataRequestDefaultArgs<ExtArgs>
@@ -879,6 +1013,11 @@ export type $DataRequestPartPayload<ExtArgs extends runtime.Types.Extensions.Int
     completedAt: Date | null
     retentionReason: $Enums.DataRetentionReason | null
     retainedUntil: Date | null
+    /**
+     * Próba i dzierżawa produktu przy usuwaniu danych firmy (`data_deletion_claim`)
+     */
+    attempt: number
+    leaseUntil: Date | null
   }, ExtArgs["result"]["dataRequestPart"]>
   composites: {}
 }
@@ -1313,6 +1452,8 @@ export interface DataRequestPartFieldRefs {
   readonly completedAt: Prisma.FieldRef<"DataRequestPart", 'DateTime'>
   readonly retentionReason: Prisma.FieldRef<"DataRequestPart", 'DataRetentionReason'>
   readonly retainedUntil: Prisma.FieldRef<"DataRequestPart", 'DateTime'>
+  readonly attempt: Prisma.FieldRef<"DataRequestPart", 'Int'>
+  readonly leaseUntil: Prisma.FieldRef<"DataRequestPart", 'DateTime'>
 }
     
 

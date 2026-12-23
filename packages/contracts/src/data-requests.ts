@@ -7,8 +7,8 @@ export const DATA_REQUESTS_WRITE_SCOPE = "core:data_requests.write";
 /** Produkt kadrowy: jeśli firma go używa, o końcu zatrudnienia decyduje umowa, a nie samo wyłączenie konta. */
 export const HR_PRODUCT_KEY = "hirahr";
 
-/** Rodzaje zleceń danych. Eksport i usunięcie firmy dojdą jako kolejne rodzaje. */
-export const DATA_REQUEST_KINDS = ["PERSON_ANONYMIZATION"] as const;
+/** Rodzaje zleceń danych: usunięcie danych osoby i usunięcie całej firmy po końcu umowy. */
+export const DATA_REQUEST_KINDS = ["PERSON_ANONYMIZATION", "ORGANIZATION_DELETION"] as const;
 export const DataRequestKind = z.enum(DATA_REQUEST_KINDS);
 export type DataRequestKind = z.infer<typeof DataRequestKind>;
 
@@ -70,6 +70,21 @@ export type AnonymizeEmployee = z.infer<typeof AnonymizeEmployee>;
 export const ListDataRequestsFilter = z.object({ employeeId: z.uuid().optional() });
 export type ListDataRequestsFilter = z.infer<typeof ListDataRequestsFilter>;
 
-/** Potwierdzenie produktu: wszystko usunięte (`null`) albo część zatrzymana z mocy prawa. */
+/**
+ * Potwierdzenie produktu: wszystko usunięte (`null`) albo część zatrzymana z mocy prawa. Przy usunięciu firmy zawsze
+ * `null`, bo obowiązek przechowywania ma firma, a ona dostała eksport.
+ */
 export const CompleteDataRequest = z.object({ retention: DataRetention.nullable() }).strict();
 export type CompleteDataRequest = z.infer<typeof CompleteDataRequest>;
+
+/** Zlecenie usunięcia danych firmy zarezerwowane dla produktu do `leaseUntil` (ADR-0120). */
+export const ClaimedDataDeletion = z.object({
+  organizationId: z.uuid(),
+  requestId: z.uuid(),
+  attempt: z.number().int().positive(),
+  leaseUntil: z.iso.datetime(),
+});
+export type ClaimedDataDeletion = z.infer<typeof ClaimedDataDeletion>;
+
+export const ClaimDataDeletionResult = ClaimedDataDeletion.nullable();
+export type ClaimDataDeletionResult = z.infer<typeof ClaimDataDeletionResult>;

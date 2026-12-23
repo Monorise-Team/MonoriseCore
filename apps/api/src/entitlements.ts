@@ -106,6 +106,29 @@ export async function resolveOrganizationId(tx: Tx, organization: string): Promi
 }
 
 /**
+ * Blokuje wiersz firmy do końca transakcji. Bierze ją zmiana stanu umowy i przyznanie dostępu, żeby firma po końcu
+ * umowy nie dostała równolegle nowej aplikacji.
+ */
+export async function lockOrganization(tx: Tx, organizationId: string): Promise<void> {
+  await tx.$executeRaw`SELECT "id" FROM "public"."organizations" WHERE "id" = ${organizationId}::uuid FOR UPDATE`;
+}
+
+/** Kończy jeden otwarty dostęp; wpis planowany na przyszłość zachowuje swoją datę końca. */
+export async function closeEntitlement(
+  tx: Tx,
+  existing: { id: string; startsAt: Date; endsAt: Date | null },
+  now: Date,
+) {
+  const alreadyOver = existing.endsAt !== null && existing.endsAt.getTime() < now.getTime();
+  const endsAt = existing.startsAt.getTime() < now.getTime() && !alreadyOver ? now : existing.endsAt;
+  await tx.$executeRaw`SELECT set_config('app.entitlement_write', 'on', true)`;
+  return tx.entitlement.update({
+    where: { id: existing.id },
+    data: { status: "ENDED", suspendedReason: null, endsAt },
+  });
+}
+
+/**
  * Przyznaje (lub odnawia/aktualizuje otwarty) dostęp firmy do produktu w trybie ręcznym (`MANUAL`),
  * podbija `authzRevision` wszystkim kontom firmy, dopisuje zdarzenia `organization.permissions.changed`
  * i zapisuje wpis audytu (`actorType = SYSTEM`, `metadata.source = "cli"`).
@@ -141,6 +164,17 @@ export async function grantEntitlement(
     }
 
     const organizationId = await resolveOrganizationId(tx, input.organization);
+    await lockOrganization(tx, organizationId);
+    const { status } = await tx.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { status: true },
+    });
+    if (status === "OFFBOARDING" || status === "DELETED") {
+      throw new EntitlementCliError(
+        "Umowa tej firmy jest zakończona. Najpierw wycofaj jej koniec (organization:cancel-offboarding)",
+        "CONFLICT",
+      );
+    }
 
     // Serializujemy równoległe operacje na (firma, produkt) i włączamy transakcyjną flagę zapisu operatora.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('entitlement:' || ${organizationId}::uuid::text || ':' || ${product.id}::uuid::text, 0))`;
@@ -241,7 +275,6 @@ export async function endEntitlement(db: PrismaClient, input: EndEntitlementInpu
     const organizationId = await resolveOrganizationId(tx, input.organization);
 
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('entitlement:' || ${organizationId}::uuid::text || ':' || ${product.id}::uuid::text, 0))`;
-    await tx.$executeRaw`SELECT set_config('app.entitlement_write', 'on', true)`;
 
     const existing = await tx.entitlement.findFirst({
       where: { organizationId, productId: product.id, status: { not: "ENDED" } },
@@ -253,21 +286,7 @@ export async function endEntitlement(db: PrismaClient, input: EndEntitlementInpu
       );
     }
 
-    const nextEndsAt =
-      now.getTime() > existing.startsAt.getTime()
-        ? existing.endsAt !== null && existing.endsAt.getTime() < now.getTime()
-          ? existing.endsAt
-          : now
-        : existing.endsAt;
-
-    const updated = await tx.entitlement.update({
-      where: { id: existing.id },
-      data: {
-        status: "ENDED",
-        suspendedReason: null,
-        endsAt: nextEndsAt,
-      },
-    });
+    const updated = await closeEntitlement(tx, existing, now);
 
     const bumped = await bumpAuthzRevisions(tx, organizationId, { organizationId });
 
