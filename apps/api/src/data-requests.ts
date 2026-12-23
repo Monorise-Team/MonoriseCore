@@ -112,7 +112,7 @@ async function clearAccount(
   });
   await tx.notification.updateMany({
     where: { recipientAccountId: accountId },
-    data: { title: REMOVED_CONTENT, body: REMOVED_CONTENT, actionUrl: null },
+    data: { title: REMOVED_CONTENT, body: REMOVED_CONTENT, actionUrl: null, pushBody: null, pushPath: null },
   });
   // Serwer pocztowy potrafi podać adres odbiorcy w treści błędu
   await tx.mailOutbox.updateMany({

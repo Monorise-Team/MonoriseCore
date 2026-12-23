@@ -6,6 +6,8 @@ export const NOTIFICATIONS_SEND_SCOPE = "core:notifications.send";
 export const NOTIFICATION_TITLE_MAX_LENGTH = 200;
 export const NOTIFICATION_BODY_MAX_LENGTH = 4000;
 export const NOTIFICATION_ACTION_URL_MAX_LENGTH = 2048;
+export const NOTIFICATION_PUSH_BODY_MAX_LENGTH = 200;
+export const NOTIFICATION_PUSH_PATH_MAX_LENGTH = 512;
 
 export const NOTIFICATION_MAIL_CHANNELS = ["login", "notifications"] as const;
 export const NotificationMailChannel = z.enum(NOTIFICATION_MAIL_CHANNELS);
@@ -29,6 +31,7 @@ export type NotificationSkipReason = z.infer<typeof NotificationSkipReason>;
  * i produkty nie mogą ich zlecać. `billing` (ADR-0121) wysyła Core do Ownera i osób zarządzających firmą;
  * wyłączyć może ją każda z tych osób poza Ownerem. Kategorie produktów korzystają z kanału `notifications`
  * i są domyślnie włączone (brak wiersza w `notification_preferences` oznacza `enabled = true`).
+ * `push: true` ma kategoria, którą aplikacja wysyła też na telefon (ADR-0124); e-mail i telefon wyłącza się osobno.
  */
 export const NOTIFICATION_CATEGORIES = [
   {
@@ -36,6 +39,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: null,
     channel: "login",
     optional: false,
+    push: false,
     name: "Bezpieczeństwo",
     description: "Wiadomości dotyczące bezpieczeństwa konta, logowania i zmiany hasła.",
   },
@@ -44,6 +48,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: null,
     channel: "login",
     optional: false,
+    push: false,
     name: "Konto i firma",
     description: "Zaproszenia do firmy oraz ważne informacje o stanie konta.",
   },
@@ -52,6 +57,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: null,
     channel: "notifications",
     optional: true,
+    push: false,
     name: "Limity i rozliczenia",
     description: "Ostrzeżenia, gdy firmie kończy się miejsce na pliki.",
   },
@@ -60,6 +66,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "timotime",
     channel: "notifications",
     optional: true,
+    push: false,
     name: "Przypomnienia TimoTime",
     description: "Przypomnienia o uzupełnianiu i zatwierdzaniu czasu pracy w TimoTime.",
   },
@@ -68,6 +75,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "timotime",
     channel: "notifications",
     optional: true,
+    push: false,
     name: "Raporty TimoTime",
     description: "Link do raportu obecności i czasu na zadaniach, gdy włączysz jego wysyłkę w TimoTime.",
   },
@@ -76,6 +84,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "kivotasks",
     channel: "notifications",
     optional: true,
+    push: true,
     name: "Przypisane zadania KivoTasks",
     description: "Powiadomienia o przypisaniu do zadań w KivoTasks.",
   },
@@ -84,6 +93,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "kivotasks",
     channel: "notifications",
     optional: true,
+    push: true,
     name: "Wzmianki w KivoTasks",
     description: "Powiadomienia, gdy ktoś wspomni o Tobie (@) w komentarzu do zadania w KivoTasks.",
   },
@@ -92,6 +102,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "kivotasks",
     channel: "notifications",
     optional: true,
+    push: true,
     name: "Komentarze w obserwowanych zadaniach KivoTasks",
     description: "Nowe komentarze w zadaniach KivoTasks, które obserwujesz.",
   },
@@ -100,6 +111,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "kivotasks",
     channel: "notifications",
     optional: true,
+    push: true,
     name: "Terminy zadań KivoTasks",
     description:
       "Przypomnienie w dzień roboczy przed terminem Twojego zadania i informacja, gdy termin minął, a zadanie jest otwarte.",
@@ -109,6 +121,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "kivotasks",
     channel: "notifications",
     optional: true,
+    push: true,
     name: "Terminy reakcji SLA KivoTasks",
     description: "Ostrzeżenia, gdy Twoje zadanie zbliża się do terminu reakcji SLA albo go przekroczyło.",
   },
@@ -117,6 +130,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "avenmail",
     channel: "notifications",
     optional: true,
+    push: false,
     name: "Problemy ze skrzynką AvenMail",
     description: "Powiadomienia, gdy AvenMail traci połączenie z Twoją skrzynką, na przykład po zmianie hasła.",
   },
@@ -125,6 +139,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "hirahr",
     channel: "notifications",
     optional: true,
+    push: false,
     name: "Urlopy HiraHR",
     description:
       "Wnioski urlopowe do akceptacji, decyzje w sprawie Twoich wniosków oraz wpisy i wycofania nieobecności.",
@@ -134,6 +149,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "fynrafinance",
     channel: "notifications",
     optional: true,
+    push: false,
     name: "Wydatki FynraFinance",
     description: "Wydatki do akceptacji oraz decyzje w sprawie Twoich wydatków (akceptacja, odrzucenie z powodem).",
   },
@@ -142,6 +158,7 @@ export const NOTIFICATION_CATEGORIES = [
     product: "fynrafinance",
     channel: "notifications",
     optional: true,
+    push: false,
     name: "Budżety FynraFinance",
     description:
       "Ostrzeżenia, gdy budżet Twojej jednostki albo budżet ustawiony przez Ciebie jest wykorzystany w 80% i 100%.",
@@ -192,7 +209,36 @@ export function hasUnsafeUrlChars(value: string): boolean {
 
 const RawUrlFormat = z.url("Podaj poprawny adres URL");
 
-/** Żądanie zlecenia powiadomienia e-mail przez serwer produktu (`POST /core/v1/organizations/{organizationId}/notifications`). */
+/**
+ * Krótkie powiadomienie na telefon (ADR-0124). Widać je na zablokowanym ekranie, więc `body` nie zawiera nazwisk,
+ * tytułów ani treści komentarzy, np. „Nowe zadanie dla Ciebie: MAG-12”. `path` to miejsce w aplikacji na telefon.
+ */
+export const NotificationPush = z
+  .object({
+    body: z
+      .string()
+      .trim()
+      .min(1, "Treść push nie może być pusta")
+      .max(
+        NOTIFICATION_PUSH_BODY_MAX_LENGTH,
+        `Treść push może mieć co najwyżej ${NOTIFICATION_PUSH_BODY_MAX_LENGTH} znaków`,
+      )
+      .regex(/^[^\r\n]+$/, "Treść push nie może zawierać znaków nowej linii"),
+    path: z
+      .string()
+      .max(
+        NOTIFICATION_PUSH_PATH_MAX_LENGTH,
+        `Ścieżka push może mieć co najwyżej ${NOTIFICATION_PUSH_PATH_MAX_LENGTH} znaków`,
+      )
+      .regex(/^\/(?!\/)/, "Ścieżka push musi zaczynać się od jednego ukośnika, np. /issues/MAG-12")
+      .refine((value) => !hasUnsafeUrlChars(value), {
+        message: "Ścieżka push nie może zawierać białych znaków, znaków sterujących ani ukośników odwrotnych",
+      }),
+  })
+  .strict();
+export type NotificationPush = z.infer<typeof NotificationPush>;
+
+/** Żądanie zlecenia powiadomienia przez serwer produktu (`POST /core/v1/organizations/{organizationId}/notifications`). */
 export const CreateNotification = z
   .object({
     recipientAccountId: z.uuid(),
@@ -229,11 +275,16 @@ export const CreateNotification = z
       .meta({ format: "uri" })
       .nullable()
       .optional(),
+    /** Bez tego pola powiadomienie idzie tylko e-mailem. */
+    push: NotificationPush.optional(),
   })
   .strict();
 export type CreateNotification = z.infer<typeof CreateNotification>;
 
-/** Odpowiedź na zlecenie powiadomienia (`202 Accepted`): zakolejkowane (`QUEUED`) albo pominięte (`SKIPPED`). */
+/**
+ * Odpowiedź na zlecenie powiadomienia (`202 Accepted`): e-mail zakolejkowany (`QUEUED`) albo pominięty (`SKIPPED`).
+ * Pominięty e-mail nie wyklucza push, bo telefon ma osobne ustawienie.
+ */
 export const NotificationResult = z.object({
   id: z.uuid(),
   status: NotificationStatus,
@@ -249,16 +300,26 @@ export const NotificationPreference = z.object({
   optional: z.boolean(),
   name: z.string(),
   description: z.string(),
+  /** E-mail. */
   enabled: z.boolean(),
+  /** Telefon; `null`, gdy kategoria nie ma powiadomień push. */
+  pushEnabled: z.boolean().nullable(),
 });
 export type NotificationPreference = z.infer<typeof NotificationPreference>;
 
-/** Zmiana ustawienia wybranej kategorii powiadomień (`PUT /core/v1/me/notification-preferences/{category}`). */
+/**
+ * Zmiana ustawienia wybranej kategorii powiadomień (`PUT /core/v1/me/notification-preferences/{category}`):
+ * `enabled` dla e-maila, `pushEnabled` dla telefonu, co najmniej jedno z nich.
+ */
 export const UpdateNotificationPreference = z
   .object({
-    enabled: z.boolean(),
+    enabled: z.boolean().optional(),
+    pushEnabled: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .refine((value) => value.enabled !== undefined || value.pushEnabled !== undefined, {
+    message: "Podaj enabled albo pushEnabled",
+  });
 export type UpdateNotificationPreference = z.infer<typeof UpdateNotificationPreference>;
 
 /** Wynik jednoklikowego wypisania z powiadomień (RFC 8058, `POST /core/v1/notifications/unsubscribe/{token}`). */

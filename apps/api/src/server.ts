@@ -254,6 +254,8 @@ export interface ServerOptions {
   domainVerificationSecret?: string | undefined;
   /** Sekret HMAC-SHA256 do podpisywania tokenów wypisania z powiadomień (`CORE_NOTIFICATIONS_UNSUBSCRIBE_SECRET`). */
   notificationsUnsubscribeSecret?: string | undefined;
+  /** Czy Core wysyła push (ADR-0124); bez tego kolejka push zostaje pusta, a e-maile działają normalnie. */
+  pushEnabled?: boolean | undefined;
   /** Tylko lokalnie: czy zezwolić na `trustLocally: true` w weryfikacji domeny (`CORE_DEV_TRUST_DOMAINS=1`). */
   devTrustDomains?: boolean | undefined;
   /** Domyślny limit miejsca na pliki firmy w bajtach (`CORE_STORAGE_LIMIT_BYTES`, ADR-0121). */
@@ -1078,6 +1080,7 @@ export function buildServer({
   logger = false,
   domainVerificationSecret = process.env.CORE_DOMAIN_VERIFICATION_SECRET,
   notificationsUnsubscribeSecret,
+  pushEnabled = false,
   devTrustDomains = false,
   storageLimitBytes = DEFAULT_STORAGE_LIMIT_BYTES,
   exportStorage,
@@ -4645,7 +4648,7 @@ export function buildServer({
 
       const product = await db.product.findUnique({
         where: { registrationClientId: machine.clientId },
-        select: { id: true, key: true, name: true },
+        select: { id: true, key: true, name: true, phoneClientId: true },
       });
       if (!product) {
         throw new ApiFailure(403, "PERMISSION_DENIED", "Ten klient nie jest przypisany do żadnego produktu");
@@ -4661,6 +4664,11 @@ export function buildServer({
         }
         if (categoryDef.channel !== "notifications" || categoryDef.product !== product.key) {
           throw new ApiFailure(403, "PERMISSION_DENIED", "Ten produkt nie może wysyłać powiadomień w tej kategorii");
+        }
+        if (body.push && !categoryDef.push) {
+          throw new ApiFailure(422, "VALIDATION_FAILED", "Ta kategoria nie ma powiadomień na telefon", [
+            { field: "push", message: "Ta kategoria nie ma powiadomień na telefon" },
+          ]);
         }
 
         let canonicalActionUrl: string | null = null;
@@ -4681,6 +4689,10 @@ export function buildServer({
           title: body.title,
           body: body.body,
           actionUrl: canonicalActionUrl,
+          push:
+            pushEnabled && body.push && product.phoneClientId
+              ? { ...body.push, phoneClientId: product.phoneClientId }
+              : null,
           now: customNow ? now : undefined,
         });
       };
@@ -4761,6 +4773,7 @@ export function buildServer({
           accountId: who.accountId,
           category: rawCategory,
           enabled: body.enabled,
+          pushEnabled: body.pushEnabled,
           now,
           auditMeta: auditMetaFromRequest(request),
           source: "api",

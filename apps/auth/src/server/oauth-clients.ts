@@ -76,6 +76,8 @@ export interface FirstPartyProduct {
   name: string;
   /** Identyfikator poufnego klienta OAuth uprawnionego do rejestracji uprawnień produktu. */
   registrationClientId: string;
+  /** Klient aplikacji na telefon, na którą Core wysyła powiadomienia push produktu (ADR-0124). */
+  phoneClientId?: string;
 }
 
 /**
@@ -152,18 +154,15 @@ export async function ensureFirstPartyClients({
     }
   }
   for (const product of products) {
+    const data = {
+      name: product.name,
+      registrationClientId: product.registrationClientId,
+      phoneClientId: product.phoneClientId ?? null,
+    };
     await db.product.upsert({
       where: { key: product.key },
-      create: {
-        id: uuidv7(),
-        key: product.key,
-        name: product.name,
-        registrationClientId: product.registrationClientId,
-      },
-      update: {
-        name: product.name,
-        registrationClientId: product.registrationClientId,
-      },
+      create: { id: uuidv7(), key: product.key, ...data },
+      update: data,
     });
   }
   return secrets;

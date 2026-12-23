@@ -378,6 +378,7 @@ model Organization {
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   pushDevices             PushDevice[]
+  pushOutbox              PushOutbox[]
   daysOff                 OrganizationDayOff[]
   usageRecords            UsageRecord[]
   limits                  OrganizationLimit[]
@@ -638,6 +639,8 @@ model Product {
   key                  String                          @unique
   name                 String
   registrationClientId String?                         @unique
+  /// Klient OAuth aplikacji na telefon, np. `kivotasks-mobile` (ADR-0124). Bez niego produkt nie ma powiadomień push.
+  phoneClientId        String?                         @unique
   createdAt            DateTime                        @default(now()) @db.Timestamptz(3)
   updatedAt            DateTime                        @updatedAt @db.Timestamptz(3)
   permissions          Permission[]
@@ -1341,7 +1344,8 @@ enum NotificationChannel {
   @@schema("public")
 }
 
-/// Powiadomienie e-mail zlecone przez produkt platformy Monorise (ADR-0048).
+/// Powiadomienie zlecone przez produkt platformy Monorise (ADR-0048). `status`, `skipReason` i `sentAt` opisują
+/// e-mail; stan push (ADR-0124) jest w `push_outbox`, osobno dla każdego telefonu.
 model Notification {
   id                 String                  @id @db.Uuid
   organizationId     String                  @db.Uuid
@@ -1352,11 +1356,16 @@ model Notification {
   title              String
   body               String
   actionUrl          String?
+  /// Krótka treść na telefon, bez nazwisk i tytułów. Zapisana tylko wtedy, gdy powiadomienie idzie na telefon.
+  pushBody           String?
+  /// Ścieżka w aplikacji na telefon, np. `/issues/MAG-12`.
+  pushPath           String?
   status             NotificationStatus      @default(QUEUED)
   skipReason         NotificationSkipReason?
   createdAt          DateTime                @default(now()) @db.Timestamptz(3)
   sentAt             DateTime?               @db.Timestamptz(3)
   mailOutbox         MailOutbox[]
+  pushOutbox         PushOutbox[]
 
   @@unique([organizationId, id])
   @@index([organizationId])
@@ -1406,9 +1415,47 @@ model PushDevice {
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   /// Ostatnie otwarcie aplikacji; po 30 dniach bez otwarcia telefon znika.
   lastSeenAt     DateTime     @default(now()) @db.Timestamptz(3)
+  pushOutbox     PushOutbox[]
 
+  @@unique([organizationId, id])
   @@index([organizationId, accountId, clientId])
   @@index([lastSeenAt])
   @@map("push_devices")
+  @@schema("public")
+}
+
+enum PushStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+
+  @@schema("public")
+}
+
+/// Kolejka powiadomień push (ADR-0124): jeden wiersz na powiadomienie i telefon, osobno od kolejki poczty.
+/// Przechowuje tylko odwołania. Usunięcie telefonu usuwa też jego wiersze, więc push nie trafi do kolejnej osoby.
+model PushOutbox {
+  id             String       @id @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  notificationId String       @db.Uuid
+  notification   Notification @relation(fields: [organizationId, notificationId], references: [organizationId, id], onDelete: Cascade)
+  deviceId       String       @db.Uuid
+  device         PushDevice   @relation(fields: [organizationId, deviceId], references: [organizationId, id], onDelete: Cascade)
+  status         PushStatus   @default(PENDING)
+  attempts       Int          @default(0)
+  nextAttemptAt  DateTime     @default(now()) @db.Timestamptz(3)
+  lockedUntil    DateTime?    @db.Timestamptz(3)
+  lastAttemptAt  DateTime?    @db.Timestamptz(3)
+  sentAt         DateTime?    @db.Timestamptz(3)
+  failedAt       DateTime?    @db.Timestamptz(3)
+  lastError      String?
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, notificationId, deviceId])
+  @@index([organizationId, deviceId])
+  @@map("push_outbox")
   @@schema("public")
 }

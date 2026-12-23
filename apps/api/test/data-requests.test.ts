@@ -343,6 +343,8 @@ describe("usunięcie danych osoby (ADR-0120)", () => {
             recipientAccountId: recipient.accountId,
             title,
             body,
+            pushBody: "Nowy komentarz w MAG-12",
+            pushPath: "/issues/MAG-12",
           },
         });
       }
@@ -371,6 +373,9 @@ describe("usunięcie danych osoby (ADR-0120)", () => {
 
     await withOrganization(db, anna.organizationId, async (tx) => {
       expect(await tx.pushDevice.count({ where: { accountId: jan.accountId } })).toBe(0);
+      expect(
+        await tx.notification.count({ where: { recipientAccountId: jan.accountId, pushBody: { not: null } } }),
+      ).toBe(0);
       const employee = await tx.employee.findUniqueOrThrow({
         where: { id: jan.employeeId },
         include: { account: { include: { roleAssignments: true, appAccesses: true } }, unitMemberships: true },

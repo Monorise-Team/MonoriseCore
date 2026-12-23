@@ -446,7 +446,8 @@ export const ModelName = {
   MailOutbox: 'MailOutbox',
   Notification: 'Notification',
   NotificationPreference: 'NotificationPreference',
-  PushDevice: 'PushDevice'
+  PushDevice: 'PushDevice',
+  PushOutbox: 'PushOutbox'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -462,7 +463,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice" | "pushOutbox"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4166,6 +4167,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PushOutbox: {
+      payload: Prisma.$PushOutboxPayload<ExtArgs>
+      fields: Prisma.PushOutboxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushOutboxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushOutboxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>
+        }
+        findFirst: {
+          args: Prisma.PushOutboxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushOutboxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>
+        }
+        findMany: {
+          args: Prisma.PushOutboxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>[]
+        }
+        create: {
+          args: Prisma.PushOutboxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>
+        }
+        createMany: {
+          args: Prisma.PushOutboxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PushOutboxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>[]
+        }
+        delete: {
+          args: Prisma.PushOutboxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>
+        }
+        update: {
+          args: Prisma.PushOutboxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>
+        }
+        deleteMany: {
+          args: Prisma.PushOutboxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushOutboxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PushOutboxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>[]
+        }
+        upsert: {
+          args: Prisma.PushOutboxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushOutboxPayload>
+        }
+        aggregate: {
+          args: Prisma.PushOutboxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushOutbox>
+        }
+        groupBy: {
+          args: Prisma.PushOutboxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushOutboxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PushOutboxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushOutboxCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4587,6 +4662,7 @@ export const ProductScalarFieldEnum = {
   key: 'key',
   name: 'name',
   registrationClientId: 'registrationClientId',
+  phoneClientId: 'phoneClientId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4959,6 +5035,8 @@ export const NotificationScalarFieldEnum = {
   title: 'title',
   body: 'body',
   actionUrl: 'actionUrl',
+  pushBody: 'pushBody',
+  pushPath: 'pushPath',
   status: 'status',
   skipReason: 'skipReason',
   createdAt: 'createdAt',
@@ -4993,6 +5071,26 @@ export const PushDeviceScalarFieldEnum = {
 } as const
 
 export type PushDeviceScalarFieldEnum = (typeof PushDeviceScalarFieldEnum)[keyof typeof PushDeviceScalarFieldEnum]
+
+
+export const PushOutboxScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  notificationId: 'notificationId',
+  deviceId: 'deviceId',
+  status: 'status',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  lockedUntil: 'lockedUntil',
+  lastAttemptAt: 'lastAttemptAt',
+  sentAt: 'sentAt',
+  failedAt: 'failedAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushOutboxScalarFieldEnum = (typeof PushOutboxScalarFieldEnum)[keyof typeof PushOutboxScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5533,6 +5631,20 @@ export type ListEnumPushPlatformFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'PushStatus'
+ */
+export type EnumPushStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PushStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PushStatus[]'
+ */
+export type ListEnumPushStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PushStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -5746,6 +5858,7 @@ export type GlobalOmitConfig = {
   notification?: Prisma.NotificationOmit
   notificationPreference?: Prisma.NotificationPreferenceOmit
   pushDevice?: Prisma.PushDeviceOmit
+  pushOutbox?: Prisma.PushOutboxOmit
 }
 
 /* Types for Logging */

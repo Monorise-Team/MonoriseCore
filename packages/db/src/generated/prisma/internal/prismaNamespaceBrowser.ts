@@ -100,7 +100,8 @@ export const ModelName = {
   MailOutbox: 'MailOutbox',
   Notification: 'Notification',
   NotificationPreference: 'NotificationPreference',
-  PushDevice: 'PushDevice'
+  PushDevice: 'PushDevice',
+  PushOutbox: 'PushOutbox'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -501,6 +502,7 @@ export const ProductScalarFieldEnum = {
   key: 'key',
   name: 'name',
   registrationClientId: 'registrationClientId',
+  phoneClientId: 'phoneClientId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -873,6 +875,8 @@ export const NotificationScalarFieldEnum = {
   title: 'title',
   body: 'body',
   actionUrl: 'actionUrl',
+  pushBody: 'pushBody',
+  pushPath: 'pushPath',
   status: 'status',
   skipReason: 'skipReason',
   createdAt: 'createdAt',
@@ -907,6 +911,26 @@ export const PushDeviceScalarFieldEnum = {
 } as const
 
 export type PushDeviceScalarFieldEnum = (typeof PushDeviceScalarFieldEnum)[keyof typeof PushDeviceScalarFieldEnum]
+
+
+export const PushOutboxScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  notificationId: 'notificationId',
+  deviceId: 'deviceId',
+  status: 'status',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  lockedUntil: 'lockedUntil',
+  lastAttemptAt: 'lastAttemptAt',
+  sentAt: 'sentAt',
+  failedAt: 'failedAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushOutboxScalarFieldEnum = (typeof PushOutboxScalarFieldEnum)[keyof typeof PushOutboxScalarFieldEnum]
 
 
 export const SortOrder = {

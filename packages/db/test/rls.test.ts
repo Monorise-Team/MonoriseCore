@@ -3033,6 +3033,75 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
     expect(await countIn(temp)).toBe(0);
   });
 
+  it("kolejkę push widzi tylko jej firma, a usunięty telefon znika z niej razem z wierszami (ADR-0124)", async () => {
+    const asAcme = (run: Parameters<typeof withOrganization>[2]) => withOrganization(db, acme.id, run);
+    const seed = async (company: Company) => {
+      const notificationId = uuidv7();
+      const deviceId = uuidv7();
+      await withOrganization(db, company.id, async (tx) => {
+        await tx.notification.create({
+          data: {
+            id: notificationId,
+            organizationId: company.id,
+            product: "kivotasks",
+            category: "kivotasks.assignments",
+            recipientAccountId: company.accountId,
+            title: "Nowe zadanie",
+            body: "Treść",
+            pushBody: "Nowe zadanie dla Ciebie: MAG-12",
+            pushPath: "/issues/MAG-12",
+          },
+        });
+        await tx.pushDevice.create({
+          data: {
+            id: deviceId,
+            organizationId: company.id,
+            accountId: company.accountId,
+            clientId: "acme-mobile",
+            platform: "ANDROID",
+            token: `ExponentPushToken[${uuidv7()}]`,
+          },
+        });
+      });
+      return { organizationId: company.id, notificationId, deviceId };
+    };
+    const temp = await createCompany("TempPushQueue");
+    try {
+      const own = await seed(acme);
+      const foreign = await seed(temp);
+      const row = (refs: typeof own) => ({ id: uuidv7(), ...refs });
+      await withOrganization(db, temp.id, (tx) => tx.pushOutbox.create({ data: row(foreign) }));
+      await asAcme((tx) => tx.pushOutbox.create({ data: row(own) }));
+
+      expect(await asAcme((tx) => tx.pushOutbox.findMany({ select: { deviceId: true } }))).toEqual([
+        { deviceId: own.deviceId },
+      ]);
+      expect(await db.pushOutbox.count()).toBe(0);
+      expect(await asAcme((tx) => tx.pushOutbox.updateMany({ data: { status: "CANCELLED" } }))).toEqual({ count: 1 });
+      await expect(asAcme((tx) => tx.pushOutbox.create({ data: row(foreign) }))).rejects.toThrow(/row-level security/);
+      // Cudzy telefon albo powiadomienie przy własnej firmie: odrzucają klucze złożone
+      for (const refs of [
+        { ...own, deviceId: foreign.deviceId },
+        { ...own, notificationId: foreign.notificationId },
+      ]) {
+        await expect(asAcme((tx) => tx.pushOutbox.create({ data: row(refs) }))).rejects.toThrow(/foreign key/i);
+      }
+      await expect(asAcme((tx) => tx.pushOutbox.create({ data: row(own) }))).rejects.toThrow(/unique/i);
+      await expect(asAcme((tx) => tx.pushOutbox.deleteMany({}))).rejects.toThrow(/permission denied/);
+      await expect(asAcme((tx) => tx.pushOutbox.updateMany({ data: { deviceId: own.deviceId } }))).rejects.toThrow(
+        /permission denied/,
+      );
+
+      await asAcme((tx) => tx.pushDevice.delete({ where: { id: own.deviceId } }));
+      expect(await asAcme((tx) => tx.pushOutbox.count())).toBe(0);
+      expect(await withOrganization(db, temp.id, (tx) => tx.pushOutbox.count())).toBe(1);
+      await withOrganization(ownerDb, acme.id, (tx) => tx.notification.delete({ where: { id: own.notificationId } }));
+    } finally {
+      await withOrganization(db, temp.id, (tx) => tx.organization.delete({ where: { id: temp.id } }));
+      await db.authUser.delete({ where: { id: temp.accountId } });
+    }
+  });
+
   it("zgodę na dostęp serwisowy widzi tylko jej firma, a udzielonej nie da się przedłużyć ani wznowić (ADR-0119)", async () => {
     const productId = uuidv7();
     await ownerDb.product.create({
