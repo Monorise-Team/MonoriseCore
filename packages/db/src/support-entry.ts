@@ -9,6 +9,9 @@ import { hashToken, withOrganization, type Tx } from "./index.js";
 /** Jak długo działa bilet; dłuższego nie przyjmie też baza. */
 export const SUPPORT_TICKET_TTL_MS = 60_000;
 
+/** Jak długo trwa jedno wejście, nawet przy dłuższej zgodzie; pilnuje tego baza w `support_access_entry_claims`. */
+export const SUPPORT_ENTRY_MAX_MS = 12 * 60 * 60_000;
+
 /** Osoba wsparcia w `auth.users`: identyfikator wejścia w domenie, która nigdy nie odbiera poczty (RFC 2606). */
 const SUPPORT_EMAIL_SUFFIX = "@support.monorise.invalid";
 const SUPPORT_USER_NAME = "Zespół Monorise";
@@ -43,13 +46,13 @@ export interface SupportEntryClaims {
   clientId: string;
   /** Kiedy operator użył biletu. */
   enteredAt: Date;
-  /** Koniec zgody. */
+  /** Koniec dostępu: razem ze zgodą, a najpóźniej 12 godzin po wejściu. */
   expiresAt: Date;
 }
 
 /**
- * Dane do tokenu wsparcia albo `null`, gdy wejście już nie działa: zgoda odwołana lub po terminie, firma
- * wstrzymana lub usunięta albo bez dostępu do aplikacji. Sprawdzane przy każdym wydaniu tokenu.
+ * Dane do tokenu wsparcia albo `null`, gdy wejście już nie działa: zgoda odwołana lub po terminie, minęło 12 godzin
+ * od wejścia, firma wstrzymana lub usunięta albo bez dostępu do aplikacji. Sprawdzane przy każdym wydaniu tokenu.
  */
 export async function supportEntryClaims(db: PrismaClient | Tx, entryId: string): Promise<SupportEntryClaims | null> {
   const rows = await db.$queryRaw<SupportEntryClaims[]>`

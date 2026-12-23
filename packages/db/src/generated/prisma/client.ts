@@ -263,6 +263,17 @@ export type SupportAccessGrant = Prisma.SupportAccessGrantModel
  */
 export type SupportAccessGrantProduct = Prisma.SupportAccessGrantProductModel
 /**
+ * Model EmergencyAccessRequest
+ * Prośba operatora Monorise o dostęp awaryjny bez zgody Ownera (ADR-0119): atak, awaria z utratą danych albo nakaz
+ * organu. Zatwierdza ją inny operator; dopiero wtedy powstaje `SupportAccessGrant` rodzaju `EMERGENCY`.
+ */
+export type EmergencyAccessRequest = Prisma.EmergencyAccessRequestModel
+/**
+ * Model EmergencyAccessRequestProduct
+ * 
+ */
+export type EmergencyAccessRequestProduct = Prisma.EmergencyAccessRequestProductModel
+/**
  * Model SupportAccessEntry
  * Wejście operatora Monorise do jednej aplikacji w trybie wsparcia (ADR-0119). `id` jest też `sub` tokenów wsparcia
  * i identyfikatorem osoby wsparcia w `auth.users`.

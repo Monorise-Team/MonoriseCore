@@ -5290,130 +5290,6 @@
         }
       }
     },
-    "/core/v1/organizations/{organizationId}/support-access/{grantId}/entries": {
-      "post": {
-        "tags": [
-          "Organization"
-        ],
-        "operationId": "createSupportAccessEntry",
-        "summary": "Wejście operatora w trybie wsparcia",
-        "description": "Endpoint maszynowy tylko dla MonoriseAdmin (token OAuth 2.1 `client_credentials` z zakresem `core:support.enter`, ADR-0119). Wydaje jednorazowy bilet do jednej aplikacji z działającej zgody, ważny 60 sekund. MonoriseAdmin od razu przekazuje go formularzem `POST` pod `/support/enter` serwera logowania. Każde wejście to wpis `support_access.entered` w dzienniku firmy, a pierwsze przy danej zgodzie także e-mail do Ownera. Bez `Idempotency-Key`, bo Core nie zapisuje odpowiedzi z biletem. Zgoda, która nie działa, albo wstrzymana firma: `409`; aplikacja spoza zgody: `422`.",
-        "security": [
-          {
-            "productOAuth": [
-              "core:support.enter"
-            ]
-          }
-        ],
-        "parameters": [
-          {
-            "name": "organizationId",
-            "in": "path",
-            "required": true,
-            "description": "Identyfikator firmy (UUID v7).",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "grantId",
-            "in": "path",
-            "required": true,
-            "description": "Identyfikator zgody na dostęp serwisowy (UUID v7).",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "Klucz aplikacji i operator, który wchodzi.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateSupportAccessEntry"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Jednorazowy bilet i koniec dostępu.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupportAccessEntryResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Brak albo nieważny token dostępu albo wyłączone konto (UNAUTHENTICATED).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Brak uprawnień (PERMISSION_DENIED).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Nie znaleziono zasobu (NOT_FOUND).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Konflikt stanu zasobu (CONFLICT).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Błędne dane wejściowe (VALIDATION_FAILED).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Wewnętrzny błąd serwera (INTERNAL_ERROR).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/core/v1/permissions": {
       "get": {
         "tags": [
@@ -8789,7 +8665,6 @@
               "core:events.publish": "Publikowanie zdarzeń produktu w kanale zdarzeń Core (ADR-0105).",
               "core:audit.write": "Dopisywanie wpisów produktu do dziennika firmy (ADR-0100).",
               "core:employees.sync": "Zapis zmian kadrowych z HiraHR w Core (ADR-0106).",
-              "core:support.enter": "Wejście operatora Monorise w trybie wsparcia, tylko MonoriseAdmin (ADR-0119).",
               "core:usage.report": "Zgłaszanie zajętego miejsca na pliki firmy (ADR-0121).",
               "core:data_requests.write": "Potwierdzanie usunięcia danych osoby i przekazywanie części eksportu danych firmy (ADR-0120)."
             }
@@ -9879,39 +9754,6 @@
           "name",
           "product",
           "permissions"
-        ],
-        "additionalProperties": false
-      },
-      "CreateSupportAccessEntry": {
-        "type": "object",
-        "properties": {
-          "product": {
-            "$ref": "#/components/schemas/ProductKey"
-          },
-          "operator": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 120
-              }
-            },
-            "required": [
-              "id",
-              "name"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "product",
-          "operator"
         ],
         "additionalProperties": false
       },
@@ -13293,56 +13135,6 @@
         ],
         "additionalProperties": false
       },
-      "SupportAccessEntry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "ticket": {
-            "type": "string"
-          },
-          "ticketExpiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "accessExpiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "id",
-          "ticket",
-          "ticketExpiresAt",
-          "accessExpiresAt"
-        ],
-        "additionalProperties": false
-      },
-      "SupportAccessEntryResponse": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/SupportAccessEntry"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/ApiMeta"
-          },
-          "error": {
-            "type": "null"
-          }
-        },
-        "required": [
-          "data",
-          "meta",
-          "error"
-        ],
-        "additionalProperties": false
-      },
       "SupportAccessGrant": {
         "type": "object",
         "properties": {
@@ -13468,6 +13260,35 @@
                 "type": "null"
               }
             ]
+          },
+          "revokedByOperator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emergency": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "requestedBy": {
+                    "type": "string"
+                  },
+                  "approvedBy": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestedBy",
+                  "approvedBy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -13480,7 +13301,9 @@
           "expiresAt",
           "grantedBy",
           "revokedAt",
-          "revokedBy"
+          "revokedBy",
+          "revokedByOperator",
+          "emergency"
         ],
         "additionalProperties": false
       },

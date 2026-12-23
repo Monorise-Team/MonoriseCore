@@ -206,6 +206,15 @@ export const SupportAccessStatus = {
 export type SupportAccessStatus = (typeof SupportAccessStatus)[keyof typeof SupportAccessStatus]
 
 
+export const EmergencyAccessStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type EmergencyAccessStatus = (typeof EmergencyAccessStatus)[keyof typeof EmergencyAccessStatus]
+
+
 export const MailKind = {
   INVITATION: 'INVITATION',
   NOTIFICATION: 'NOTIFICATION'

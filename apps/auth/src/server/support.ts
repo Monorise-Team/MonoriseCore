@@ -1,13 +1,13 @@
 import "server-only";
 import type { OAuthProviderExtension } from "@better-auth/oauth-provider";
-import { ADMIN_CLIENT_ID, type SupportTokenClaims } from "@core/contracts";
+import type { SupportTokenClaims } from "@core/contracts";
 import { isSupportUser, redeemSupportTicket, supportEntryClaims } from "@core/db";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { z } from "zod";
+import { config } from "./config";
 import { db } from "./db";
-import { findReturnClient } from "./return-to-product";
 
 /**
  * Wejście operatora Monorise do aplikacji firmy w trybie wsparcia (ADR-0119). MonoriseAdmin wysyła formularzem
@@ -102,8 +102,7 @@ export function monoriseSupport() {
   } satisfies BetterAuthPlugin;
 }
 
-/** Czy formularz z biletem przyszedł z MonoriseAdmin; adres znamy tylko z rejestru klientów OAuth. */
-export async function isAdminOrigin(origin: string | null): Promise<boolean> {
-  const admin = origin ? await findReturnClient(ADMIN_CLIENT_ID) : null;
-  return admin !== null && new URL(admin.uri).origin === origin;
+/** Czy formularz z biletem przyszedł z MonoriseAdmin; jego adres jest tylko w ustawieniach serwera. */
+export function isAdminOrigin(origin: string | null): boolean {
+  return config.adminWebUrl !== null && new URL(config.adminWebUrl).origin === origin;
 }

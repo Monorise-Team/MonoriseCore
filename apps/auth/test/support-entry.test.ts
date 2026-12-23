@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { ADMIN_CLIENT_ID, AccessTokenClaims, SUPPORT_ENTER_SCOPE, SupportTokenClaims } from "@core/contracts";
-import { createSupportTicket, deleteSupportUsers, uuidv7, withOrganization } from "@core/db";
+import { AccessTokenClaims, SupportTokenClaims } from "@core/contracts";
+import { createSupportTicket, deleteSupportUsers, SUPPORT_ENTRY_MAX_MS, uuidv7, withOrganization } from "@core/db";
 import { decodeJwt } from "jose";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -35,7 +35,6 @@ const hira = product("hira");
 const callback = (app: TestProduct) => `${app.origin}/api/auth/callback`;
 
 let secrets: Record<string, string>;
-let adminExisted = false;
 const organizationId = uuidv7();
 const operatorId = uuidv7();
 const ownerId = uuidv7();
@@ -131,7 +130,7 @@ const refresh = (app: TestProduct, refreshToken: string) =>
 
 const inCompany = <T>(run: Parameters<typeof withOrganization<T>>[2]) => withOrganization(db, organizationId, run);
 
-/** Zgoda i bilet, jak po `POST …/support-access/{grantId}/entries` w Core API. */
+/** Zgoda i bilet, jak po `POST …/support-access/{grantId}/entries` w wejściu administracyjnym Core API. */
 async function grantWithTicket(options: { expiresInMs?: number; ticketAgeMs?: number } = {}) {
   const now = Date.now();
   const expiresAt = new Date(now + (options.expiresInMs ?? 48 * HOUR));
@@ -181,28 +180,16 @@ async function expectEnded(response: Response) {
 }
 
 beforeAll(async () => {
-  adminExisted = (await db.authOAuthClient.count({ where: { clientId: ADMIN_CLIENT_ID } })) > 0;
   secrets = await ensureFirstPartyClients({
     resources: [time, hira].map(({ origin, key }) => ({ identifier: origin, name: `${key} API` })),
-    clients: [
-      ...[time, hira].map((app) => ({
-        clientId: app.clientId,
-        name: app.key,
-        uri: `${app.origin}/app`,
-        redirectUris: [callback(app)],
-        confidential: true,
-        resources: [app.origin],
-      })),
-      {
-        clientId: ADMIN_CLIENT_ID,
-        name: "MonoriseAdmin",
-        uri: `${ADMIN}/`,
-        redirectUris: [],
-        confidential: true,
-        resources: [],
-        clientCredentialsScopes: [SUPPORT_ENTER_SCOPE],
-      },
-    ],
+    clients: [time, hira].map((app) => ({
+      clientId: app.clientId,
+      name: app.key,
+      uri: `${app.origin}/app`,
+      redirectUris: [callback(app)],
+      confidential: true,
+      resources: [app.origin],
+    })),
   });
   for (const { id, key, clientId } of [time, hira]) {
     await db.product.create({ data: { id, key, name: key, registrationClientId: clientId } });
@@ -242,8 +229,7 @@ afterAll(async () => {
     await tx.authUser.deleteMany({ where: { id: ownerId } });
     await tx.organization.deleteMany({ where: { id: organizationId } });
   });
-  const clientIds = [time.clientId, hira.clientId, ...(adminExisted ? [] : [ADMIN_CLIENT_ID])];
-  await db.authOAuthClient.deleteMany({ where: { clientId: { in: clientIds } } });
+  await db.authOAuthClient.deleteMany({ where: { clientId: { in: [time.clientId, hira.clientId] } } });
   await db.authOAuthResource.deleteMany({ where: { identifier: { in: [time.origin, hira.origin] } } });
   await db.$disconnect();
 });
@@ -263,11 +249,16 @@ describe("wejście operatora w trybie wsparcia (ADR-0119)", () => {
     expect(response.status).toBe(200);
     const tokens = (await response.json()) as { access_token: string; refresh_token: string; id_token: string };
     const claims = decodeJwt(tokens.access_token);
+    // Zgoda jest na 48 godzin, ale jedno wejście trwa najwyżej 12
+    const { enteredAt } = await inCompany((tx) =>
+      tx.supportAccessEntry.findUniqueOrThrow({ where: { id: entryId }, select: { enteredAt: true } }),
+    );
+    expect(enteredAt!.getTime() + SUPPORT_ENTRY_MAX_MS).toBeLessThan(expiresAt.getTime());
     expect(claims).toMatchObject({
       sub: entryId,
       org_id: organizationId,
       support_grant_id: grantId,
-      support_exp: Math.floor(expiresAt.getTime() / 1000),
+      support_exp: Math.floor((enteredAt!.getTime() + SUPPORT_ENTRY_MAX_MS) / 1000),
       act: { sub: operatorId },
       mfa: true,
       authz_rev: 0,
@@ -279,7 +270,7 @@ describe("wejście operatora w trybie wsparcia (ADR-0119)", () => {
     expect(AccessTokenClaims.safeParse(claims).success).toBe(false);
     expect(decodeJwt(tokens.id_token)).toMatchObject({ sub: entryId });
 
-    // Sesja w Core trwa 5 minut, a zgoda do 7 dni: aplikacja odświeża token także po końcu sesji
+    // Sesja w Core trwa 5 minut, a wejście do 12 godzin: aplikacja odświeża token także po końcu sesji
     await db.authSession.deleteMany({ where: { userId: entryId } });
     const refreshed = await refresh(time, tokens.refresh_token);
     expect(refreshed.status).toBe(200);
@@ -346,25 +337,17 @@ describe("wejście operatora w trybie wsparcia (ADR-0119)", () => {
     }
   });
 
-  it("klient MonoriseAdmin dostaje tylko token serwera, bez logowania osób", async () => {
-    expect(await db.authOAuthClient.findUniqueOrThrow({ where: { clientId: ADMIN_CLIENT_ID } })).toMatchObject({
-      grantTypes: ["client_credentials"],
-      responseTypes: [],
-      redirectUris: [],
-      scopes: [],
-      clientCredentialsScopes: [SUPPORT_ENTER_SCOPE],
-    });
-    const query = new URLSearchParams({
-      response_type: "code",
-      client_id: ADMIN_CLIENT_ID,
-      redirect_uri: `${ADMIN}/`,
-      scope: "openid",
-      state: "x",
-      code_challenge: "x".repeat(43),
-      code_challenge_method: "S256",
-    });
-    const response = await new Browser().call(`/oauth2/authorize?${query}`);
-    expect(response.headers.get("location") ?? "").not.toContain("code=");
-    expect(response.headers.get("location") ?? "").not.toContain("/sign-in");
+  it("na produkcji bez adresu MonoriseAdmin w ustawieniach nikt nie wejdzie", async () => {
+    const { ticket } = await grantWithTicket();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("CORE_ADMIN_WEB_URL", "");
+    try {
+      expect(await new Browser().enter(ticket)).toBe(`${BASE}/support/expired`);
+      vi.stubEnv("CORE_ADMIN_WEB_URL", "https://admin.example.test/");
+      expect(await new Browser().enter(ticket)).toBe(`${BASE}/support/expired`);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(await new Browser().enter(ticket)).toBe(`${time.origin}/app`);
   });
 });

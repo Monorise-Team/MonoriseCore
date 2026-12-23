@@ -387,6 +387,7 @@ model Organization {
   dataExportParts         DataExportPart[]
   dataExportFiles         DataExportFile[]
   supportAccessGrants     SupportAccessGrant[]
+  emergencyAccessRequests EmergencyAccessRequest[]
 
   @@map("organizations")
   @@schema("public")
@@ -631,12 +632,12 @@ model UnitMembership {
 
 /// Produkt platformy Monorise (np. timotime, avenmail). Dane platformy, bez organizationId i bez RLS.
 model Product {
-  id                   String                      @id @db.Uuid
-  key                  String                      @unique
+  id                   String                          @id @db.Uuid
+  key                  String                          @unique
   name                 String
-  registrationClientId String?                     @unique
-  createdAt            DateTime                    @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime                    @updatedAt @db.Timestamptz(3)
+  registrationClientId String?                         @unique
+  createdAt            DateTime                        @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime                        @updatedAt @db.Timestamptz(3)
   permissions          Permission[]
   roles                Role[]
   entitlements         Entitlement[]
@@ -646,6 +647,7 @@ model Product {
   dataRequestParts     DataRequestPart[]
   dataExportParts      DataExportPart[]
   supportAccessGrants  SupportAccessGrantProduct[]
+  emergencyRequests    EmergencyAccessRequestProduct[]
 
   @@map("products")
   @@schema("public")
@@ -769,6 +771,8 @@ model AuditLog {
   actorType            AuditActorType
   actorAccountId       String?        @db.Uuid
   actorOperatorId      String?        @db.Uuid
+  /// Operator nie ma konta w firmie, więc jego imię i nazwisko jest przy wpisie
+  actorOperatorName    String?
   productId            String?        @db.Uuid
   product              Product?       @relation(fields: [productId], references: [id], onDelete: Restrict)
   action               String
@@ -1098,37 +1102,92 @@ enum SupportAccessStatus {
 /// Czasowa zgoda na wgląd zespołu Monorise w wybrane aplikacje firmy. Działa tylko przy `ACTIVE` i przed `expiresAt`;
 /// `EXPIRED` dopisuje później pętla w tle, więc samo `ACTIVE` nie wystarcza.
 model SupportAccessGrant {
-  id                 String                      @id @db.Uuid
-  organizationId     String                      @db.Uuid
-  organization       Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  kind               SupportAccessKind           @default(CONSENT)
-  status             SupportAccessStatus         @default(ACTIVE)
-  /// Tekst Ownera, np. numer zgłoszenia; nie trafia do dziennika ani do e-maila
-  reason             String?
-  grantedByAccountId String?                     @db.Uuid
-  startsAt           DateTime                    @db.Timestamptz(3)
-  expiresAt          DateTime                    @db.Timestamptz(3)
-  revokedAt          DateTime?                   @db.Timestamptz(3)
-  revokedByAccountId String?                     @db.Uuid
-  createdAt          DateTime                    @default(now()) @db.Timestamptz(3)
-  products           SupportAccessGrantProduct[]
+  id                    String                      @id @db.Uuid
+  organizationId        String                      @db.Uuid
+  organization          Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind                  SupportAccessKind           @default(CONSENT)
+  status                SupportAccessStatus         @default(ACTIVE)
+  /// Tekst Ownera, np. numer zgłoszenia; nie trafia do dziennika ani do e-maila. Przy dostępie awaryjnym powód
+  /// z prośby operatora: Owner widzi go w e-mailu i w dzienniku
+  reason                String?
+  grantedByAccountId    String?                     @db.Uuid
+  /// Zatwierdzona prośba, tylko i zawsze przy `EMERGENCY`
+  emergencyRequestId    String?                     @db.Uuid
+  emergencyRequest      EmergencyAccessRequest?     @relation(fields: [organizationId, emergencyRequestId], references: [organizationId, id], onDelete: Cascade)
+  startsAt              DateTime                    @db.Timestamptz(3)
+  expiresAt             DateTime                    @db.Timestamptz(3)
+  revokedAt             DateTime?                   @db.Timestamptz(3)
+  revokedByAccountId    String?                     @db.Uuid
+  /// Operator, który zakończył dostęp przed terminem
+  revokedByOperatorId   String?                     @db.Uuid
+  revokedByOperatorName String?
+  createdAt             DateTime                    @default(now()) @db.Timestamptz(3)
+  products              SupportAccessGrantProduct[]
 
   @@unique([organizationId, id])
+  @@unique([organizationId, emergencyRequestId])
   @@map("support_access_grants")
   @@schema("public")
 }
 
 model SupportAccessGrantProduct {
-  organizationId String             @db.Uuid
-  grantId        String             @db.Uuid
-  grant          SupportAccessGrant @relation(fields: [organizationId, grantId], references: [organizationId, id], onDelete: Cascade)
-  productId      String             @db.Uuid
-  product        Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  organizationId String               @db.Uuid
+  grantId        String               @db.Uuid
+  grant          SupportAccessGrant   @relation(fields: [organizationId, grantId], references: [organizationId, id], onDelete: Cascade)
+  productId      String               @db.Uuid
+  product        Product              @relation(fields: [productId], references: [id], onDelete: Restrict)
   entries        SupportAccessEntry[]
 
   @@id([organizationId, grantId, productId])
   @@index([productId])
   @@map("support_access_grant_products")
+  @@schema("public")
+}
+
+enum EmergencyAccessStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@schema("public")
+}
+
+/// Prośba operatora Monorise o dostęp awaryjny bez zgody Ownera (ADR-0119): atak, awaria z utratą danych albo nakaz
+/// organu. Zatwierdza ją inny operator; dopiero wtedy powstaje `SupportAccessGrant` rodzaju `EMERGENCY`.
+model EmergencyAccessRequest {
+  id                      String                          @id @db.Uuid
+  organizationId          String                          @db.Uuid
+  organization            Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status                  EmergencyAccessStatus           @default(PENDING)
+  reason                  String
+  durationHours           Int
+  /// Operatorzy mają osobne logowanie (ADR-0025), więc bez klucza obcego
+  requestedByOperatorId   String                          @db.Uuid
+  requestedByOperatorName String
+  decidedByOperatorId     String?                         @db.Uuid
+  decidedByOperatorName   String?
+  decidedAt               DateTime?                       @db.Timestamptz(3)
+  /// Do kiedy ktoś może ją zatwierdzić
+  expiresAt               DateTime                        @db.Timestamptz(3)
+  createdAt               DateTime                        @db.Timestamptz(3)
+  products                EmergencyAccessRequestProduct[]
+  grant                   SupportAccessGrant?
+
+  @@unique([organizationId, id])
+  @@map("emergency_access_requests")
+  @@schema("public")
+}
+
+model EmergencyAccessRequestProduct {
+  organizationId String                 @db.Uuid
+  requestId      String                 @db.Uuid
+  request        EmergencyAccessRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
+  productId      String                 @db.Uuid
+  product        Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, requestId, productId])
+  @@index([productId])
+  @@map("emergency_access_request_products")
   @@schema("public")
 }
 

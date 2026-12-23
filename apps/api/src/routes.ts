@@ -95,7 +95,6 @@ import {
   CompleteDataRequest,
   CompletedDataExportPart,
   CreateDataExportFile,
-  CreateSupportAccessEntry,
   CreateSupportAccessGrant,
   DATA_REQUESTS_WRITE_SCOPE,
   DataExport,
@@ -104,8 +103,6 @@ import {
   DataRequest,
   OrganizationUsage,
   ReportUsage,
-  SUPPORT_ENTER_SCOPE,
-  SupportAccessEntry,
   SupportAccessGrant,
   USAGE_REPORT_SCOPE,
   UsageStatus,
@@ -128,7 +125,11 @@ export type RouteTag =
   | "Audit"
   | "Directory"
   | "Events"
-  | "Notifications";
+  | "Notifications"
+  // Tylko w wejściu administracyjnym (`admin/routes.ts`)
+  | "Organizations"
+  | "SupportAccess"
+  | "EmergencyAccess";
 
 export type RouteAuth = false | "bearer" | { scheme: "productOAuth"; scopes: readonly string[] };
 
@@ -372,7 +373,7 @@ const DOMAIN_ID_PARAM: ParameterDefinition = {
   schema: UuidParam,
 };
 
-const SUPPORT_ACCESS_GRANT_ID_PARAM: ParameterDefinition = {
+export const SUPPORT_ACCESS_GRANT_ID_PARAM: ParameterDefinition = {
   name: "grantId",
   in: "path",
   required: true,
@@ -396,7 +397,7 @@ const CALENDAR_YEAR_PARAM: ParameterDefinition = {
   schema: CalendarYear,
 };
 
-const ORGANIZATION_ID_PARAM: ParameterDefinition = {
+export const ORGANIZATION_ID_PARAM: ParameterDefinition = {
   name: "organizationId",
   in: "path",
   required: true,
@@ -421,7 +422,7 @@ const UNSUBSCRIBE_TOKEN_PARAM: ParameterDefinition = {
   schema: z.string().min(1).max(1024),
 };
 
-const PAGE_PARAMETERS: readonly ParameterDefinition[] = [
+export const PAGE_PARAMETERS: readonly ParameterDefinition[] = [
   {
     name: "limit",
     in: "query",
@@ -1225,40 +1226,6 @@ export const ROUTES = {
     errors: {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
       403: ["PERMISSION_DENIED"],
-      422: ["VALIDATION_FAILED"],
-      500: ["INTERNAL_ERROR"],
-    },
-  },
-  createSupportAccessEntry: {
-    method: "POST",
-    path: `${API_PREFIX}/organizations/{organizationId}/support-access/{grantId}/entries`,
-    operationId: "createSupportAccessEntry",
-    tag: "Organization",
-    summary: "Wejście operatora w trybie wsparcia",
-    description:
-      "Endpoint maszynowy tylko dla MonoriseAdmin (token OAuth 2.1 `client_credentials` z zakresem " +
-      "`core:support.enter`, ADR-0119). Wydaje jednorazowy bilet do jednej aplikacji z działającej zgody, ważny " +
-      "60 sekund. MonoriseAdmin od razu przekazuje go formularzem `POST` pod `/support/enter` serwera logowania. " +
-      "Każde wejście to wpis `support_access.entered` w dzienniku firmy, a pierwsze przy danej zgodzie także e-mail " +
-      "do Ownera. Bez `Idempotency-Key`, bo Core nie zapisuje odpowiedzi z biletem. Zgoda, która nie działa, albo " +
-      "wstrzymana firma: `409`; aplikacja spoza zgody: `422`.",
-    auth: { scheme: "productOAuth", scopes: [SUPPORT_ENTER_SCOPE] },
-    idempotencyKey: false,
-    successStatus: 201,
-    envelope: true,
-    parameters: [ORGANIZATION_ID_PARAM, SUPPORT_ACCESS_GRANT_ID_PARAM],
-    requestBodySchemaName: "CreateSupportAccessEntry",
-    requestBodySchema: CreateSupportAccessEntry,
-    requestBodyDescription: "Klucz aplikacji i operator, który wchodzi.",
-    dataSchemaName: "SupportAccessEntry",
-    dataSchema: SupportAccessEntry,
-    responseSchemaName: "SupportAccessEntryResponse",
-    responseDescription: "Jednorazowy bilet i koniec dostępu.",
-    errors: {
-      401: ["UNAUTHENTICATED"],
-      403: ["PERMISSION_DENIED"],
-      404: ["NOT_FOUND"],
-      409: ["CONFLICT"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },

@@ -45,7 +45,6 @@ import {
   EMPLOYEES_SYNC_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   EVENTS_READ_SCOPE,
-  SUPPORT_ENTER_SCOPE,
   USAGE_REPORT_SCOPE,
   DirectoryCalendar,
   DirectoryEmployee,
@@ -128,6 +127,7 @@ import {
   type ErrorStatus,
   type ParameterDefinition,
   type RouteDefinition,
+  type TagDefinition,
 } from "./routes.js";
 
 const ROOT_PACKAGE_JSON_PATH = resolve(import.meta.dirname, "../../../package.json");
@@ -250,7 +250,110 @@ function stripSchemaMeta(schema: Record<string, unknown>): Record<string, unknow
   return result;
 }
 
-function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
+/** Schematy koperty i błędów, wspólne dla obu opisów API. */
+const COMMON_SCHEMAS = { ErrorCode, ApiErrorDetail, ApiErrorBody, ApiMeta, ApiListMeta, ApiErrorResponse };
+
+/** Schematy z własną nazwą w `components/schemas`; pozostałe nazywają trasy. */
+const CORE_SCHEMAS = {
+  Health,
+  OpenApiDocument,
+  OrganizationStatus,
+  DomainStatus,
+  DomainName,
+  OrganizationDomain,
+  TimeZone,
+  Organization,
+  UpdateOrganization,
+  CreateOrganizationDomain,
+  VerifyOrganizationDomain,
+  OrganizationOwner,
+  TransferOrganizationOwner,
+  CalendarYear,
+  CalendarDate,
+  CalendarDayKind,
+  CalendarDay,
+  WeekendHoliday,
+  OrganizationCalendar,
+  OrganizationDayOff,
+  CreateOrganizationDayOff,
+  EmployeeStatus,
+  WorkSchedule,
+  Employee,
+  CreateEmployee,
+  UpdateEmployee,
+  InvitationStatus,
+  MailDeliveryStatus,
+  InvitationDelivery,
+  Invitation,
+  CreateInvitation,
+  AccountStatus,
+  Me,
+  UnitType,
+  UnitStatus,
+  UnitMembershipRole,
+  Unit,
+  CreateUnit,
+  UpdateUnit,
+  UnitMember,
+  PutUnitMember,
+  ProductKey,
+  PermissionManifestEntry,
+  RegisterPermissionsResult,
+  Permission,
+  RoleTemplateKey,
+  RoleTemplateManifestEntry,
+  RegisterRoleTemplatesResult,
+  Role,
+  CreateRoleFromScratch,
+  CopyRole,
+  CreateRole,
+  UpdateRole,
+  ScopeType,
+  RoleAssignment,
+  CreateRoleAssignment,
+  ResourceRoleId,
+  ProductResourceRole,
+  CreateProductResourceRole,
+  EntitlementSourceType,
+  EntitlementStatus,
+  EntitlementSuspendedReason,
+  Entitlement,
+  AppAccessStatus,
+  AppAccess,
+  CreateAppAccess,
+  AuditActorType,
+  AuditLogEntry,
+  GrantScope,
+  PermissionGrant,
+  SnapshotUnit,
+  PermissionSnapshot,
+  DirectoryUnit,
+  DirectoryUnitMember,
+  DirectoryEmployee,
+  DirectoryOrganization,
+  DirectoryCalendar,
+  NotificationCategoryKey,
+  NotificationMailChannel,
+  NotificationStatus,
+  NotificationSkipReason,
+  CreateNotification,
+  NotificationResult,
+  NotificationPreference,
+  UpdateNotificationPreference,
+  UnsubscribeNotificationResult,
+  DataExportStatus,
+  DataExportFile,
+  DataExportPart,
+  DataExport,
+  DataExportDownload,
+  ClaimedDataExport,
+  CreateDataExportFile,
+  DataExportFileUpload,
+  CompleteDataExportPart,
+  CompletedDataExportPart,
+};
+
+function buildSchemaRegistry(routes: readonly RouteDefinition[], schemas: Readonly<Record<string, z.ZodType>>) {
   const registry = z.registry<{ id: string }>();
   const idBySchema = new Map<z.ZodType, string>();
   const register = (id: string, schema: z.ZodType) => {
@@ -259,109 +362,7 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
       idBySchema.set(schema, id);
     }
   };
-
-  register("ErrorCode", ErrorCode);
-  register("ApiErrorDetail", ApiErrorDetail);
-  register("ApiErrorBody", ApiErrorBody);
-  register("ApiMeta", ApiMeta);
-  register("ApiListMeta", ApiListMeta);
-  register("ApiErrorResponse", ApiErrorResponse);
-  register("Health", Health);
-  register("OpenApiDocument", OpenApiDocument);
-  register("OrganizationStatus", OrganizationStatus);
-  register("DomainStatus", DomainStatus);
-  register("DomainName", DomainName);
-  register("OrganizationDomain", OrganizationDomain);
-  register("TimeZone", TimeZone);
-  register("Organization", Organization);
-  register("UpdateOrganization", UpdateOrganization);
-  register("CreateOrganizationDomain", CreateOrganizationDomain);
-  register("VerifyOrganizationDomain", VerifyOrganizationDomain);
-  register("OrganizationOwner", OrganizationOwner);
-  register("TransferOrganizationOwner", TransferOrganizationOwner);
-  register("CalendarYear", CalendarYear);
-  register("CalendarDate", CalendarDate);
-  register("CalendarDayKind", CalendarDayKind);
-  register("CalendarDay", CalendarDay);
-  register("WeekendHoliday", WeekendHoliday);
-  register("OrganizationCalendar", OrganizationCalendar);
-  register("OrganizationDayOff", OrganizationDayOff);
-  register("CreateOrganizationDayOff", CreateOrganizationDayOff);
-  register("EmployeeStatus", EmployeeStatus);
-  register("WorkSchedule", WorkSchedule);
-  register("Employee", Employee);
-  register("CreateEmployee", CreateEmployee);
-  register("UpdateEmployee", UpdateEmployee);
-  register("InvitationStatus", InvitationStatus);
-  register("MailDeliveryStatus", MailDeliveryStatus);
-  register("InvitationDelivery", InvitationDelivery);
-  register("Invitation", Invitation);
-  register("CreateInvitation", CreateInvitation);
-  register("AccountStatus", AccountStatus);
-  register("Me", Me);
-  register("UnitType", UnitType);
-  register("UnitStatus", UnitStatus);
-  register("UnitMembershipRole", UnitMembershipRole);
-  register("Unit", Unit);
-  register("CreateUnit", CreateUnit);
-  register("UpdateUnit", UpdateUnit);
-  register("UnitMember", UnitMember);
-  register("PutUnitMember", PutUnitMember);
-  register("ProductKey", ProductKey);
-  register("PermissionManifestEntry", PermissionManifestEntry);
-  register("RegisterPermissionsResult", RegisterPermissionsResult);
-  register("Permission", Permission);
-  register("RoleTemplateKey", RoleTemplateKey);
-  register("RoleTemplateManifestEntry", RoleTemplateManifestEntry);
-  register("RegisterRoleTemplatesResult", RegisterRoleTemplatesResult);
-  register("Role", Role);
-  register("CreateRoleFromScratch", CreateRoleFromScratch);
-  register("CopyRole", CopyRole);
-  register("CreateRole", CreateRole);
-  register("UpdateRole", UpdateRole);
-  register("ScopeType", ScopeType);
-  register("RoleAssignment", RoleAssignment);
-  register("CreateRoleAssignment", CreateRoleAssignment);
-  register("ResourceRoleId", ResourceRoleId);
-  register("ProductResourceRole", ProductResourceRole);
-  register("CreateProductResourceRole", CreateProductResourceRole);
-  register("EntitlementSourceType", EntitlementSourceType);
-  register("EntitlementStatus", EntitlementStatus);
-  register("EntitlementSuspendedReason", EntitlementSuspendedReason);
-  register("Entitlement", Entitlement);
-  register("AppAccessStatus", AppAccessStatus);
-  register("AppAccess", AppAccess);
-  register("CreateAppAccess", CreateAppAccess);
-  register("AuditActorType", AuditActorType);
-  register("AuditLogEntry", AuditLogEntry);
-  register("GrantScope", GrantScope);
-  register("PermissionGrant", PermissionGrant);
-  register("SnapshotUnit", SnapshotUnit);
-  register("PermissionSnapshot", PermissionSnapshot);
-  register("DirectoryUnit", DirectoryUnit);
-  register("DirectoryUnitMember", DirectoryUnitMember);
-  register("DirectoryEmployee", DirectoryEmployee);
-  register("DirectoryOrganization", DirectoryOrganization);
-  register("DirectoryCalendar", DirectoryCalendar);
-  register("NotificationCategoryKey", NotificationCategoryKey);
-  register("NotificationMailChannel", NotificationMailChannel);
-  register("NotificationStatus", NotificationStatus);
-  register("NotificationSkipReason", NotificationSkipReason);
-  register("CreateNotification", CreateNotification);
-  register("NotificationResult", NotificationResult);
-  register("NotificationPreference", NotificationPreference);
-  register("UpdateNotificationPreference", UpdateNotificationPreference);
-  register("UnsubscribeNotificationResult", UnsubscribeNotificationResult);
-  register("DataExportStatus", DataExportStatus);
-  register("DataExportFile", DataExportFile);
-  register("DataExportPart", DataExportPart);
-  register("DataExport", DataExport);
-  register("DataExportDownload", DataExportDownload);
-  register("ClaimedDataExport", ClaimedDataExport);
-  register("CreateDataExportFile", CreateDataExportFile);
-  register("DataExportFileUpload", DataExportFileUpload);
-  register("CompleteDataExportPart", CompleteDataExportPart);
-  register("CompletedDataExportPart", CompletedDataExportPart);
+  for (const [id, schema] of Object.entries({ ...COMMON_SCHEMAS, ...schemas })) register(id, schema);
 
   for (const route of routes) {
     if (route.requestBodySchemaName && route.requestBodySchema) {
@@ -579,26 +580,28 @@ function buildPaths(
   return paths;
 }
 
-/**
- * Buduje deterministyczny opis OpenAPI 3.1.0 dla Core API na podstawie katalogu ścieżek i schematów Zod.
- * Ten dokument jest jedynym źródłem dla generatora klienta `@monorise-team/sdk`.
- */
-export function buildOpenApiDocument(): OpenApiSpec {
-  const usedTags = new Set(ROUTE_LIST.map((route) => route.tag));
-  const { registry, idBySchema } = buildSchemaRegistry(ROUTE_LIST);
+export interface ApiDescription {
+  title: string;
+  summary: string;
+  description: string;
+  routes: readonly RouteDefinition[];
+  tags: readonly TagDefinition[];
+  schemas: Readonly<Record<string, z.ZodType>>;
+  securitySchemes: Record<string, OpenApiSecurityScheme>;
+}
+
+/** Buduje deterministyczny opis OpenAPI 3.1.0 z katalogu ścieżek i schematów Zod. */
+export function describeApi(api: ApiDescription): OpenApiSpec {
+  const usedTags = new Set(api.routes.map((route) => route.tag));
+  const { registry, idBySchema } = buildSchemaRegistry(api.routes, api.schemas);
 
   return {
     openapi: "3.1.0",
     info: {
-      title: "Monorise Core API",
+      title: api.title,
       version: readRootVersion(),
-      summary: "Core API platformy Monorise: tożsamość, firma, pracownicy, struktura, role, uprawnienia i stan usługi.",
-      description:
-        "Opis Core API wygenerowany automatycznie z kodu (katalog ścieżek i schematy Zod) i źródło prawdy " +
-        "dla generowanego klienta `@monorise-team/sdk`. Wszystkie odpowiedzi ustawiają nagłówek `Cache-Control: no-store` " +
-        "i używają koperty `{ data, meta, error }` (ADR-0044), z wyjątkiem `GET /core/v1/openapi.json`, który zwraca " +
-        "czysty dokument OpenAPI JSON, oraz odpowiedzi `204 No Content`. Nieznane ścieżki zwracają status `404` z kodem " +
-        "`NOT_FOUND` w kopercie błędu.",
+      summary: api.summary,
+      description: api.description,
       license: {
         name: "Proprietary, all rights reserved",
         identifier: "LicenseRef-Proprietary",
@@ -608,50 +611,64 @@ export function buildOpenApiDocument(): OpenApiSpec {
       { url: "http://localhost:3200", description: "Lokalnie" },
       { url: "https://api.monorise.studio", description: "Produkcja (planowana)" },
     ],
-    tags: TAGS.filter((tag) => usedTags.has(tag.name)).map((tag) => ({
-      name: tag.name,
-      description: tag.description,
-    })),
-    paths: buildPaths(ROUTE_LIST, idBySchema),
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: "http",
-          scheme: "bearer",
-          bearerFormat: "JWT",
-          description: "Token dostępu JWT (EdDSA) z auth.monorise.studio, ważny 5 minut (ADR-0023).",
-        },
-        productOAuth: {
-          type: "oauth2",
-          description:
-            "Token maszynowy OAuth 2.1 (client_credentials, JWT EdDSA) wydany dla poufnego klienta produktu.",
-          flows: {
-            clientCredentials: {
-              tokenUrl: "https://auth.monorise.studio/api/auth/oauth2/token",
-              scopes: {
-                [PERMISSIONS_REGISTER_SCOPE]: "Rejestracja manifestu uprawnień i gotowych ról produktu w Core.",
-                [PERMISSIONS_READ_SCOPE]: "Odczyt migawki uprawnień konta dla wskazanego produktu w Core.",
-                [DIRECTORY_READ_SCOPE]: "Odczyt katalogu pracowników i członkostw w jednostkach dla serwera produktu.",
-                [EVENTS_READ_SCOPE]: "Odczyt kanału zdarzeń Core dla firm z dostępem do produktu.",
-                [NOTIFICATIONS_SEND_SCOPE]:
-                  "Zlecanie wysyłki powiadomień e-mail produktu przez moduł powiadomień Core.",
-                [RESOURCE_ROLES_WRITE_SCOPE]:
-                  "Nadawanie i odbieranie gotowych ról produktu w zakresie RESOURCE w imieniu użytkownika (ADR-0109).",
-                [EVENTS_PUBLISH_SCOPE]: "Publikowanie zdarzeń produktu w kanale zdarzeń Core (ADR-0105).",
-                [AUDIT_WRITE_SCOPE]: "Dopisywanie wpisów produktu do dziennika firmy (ADR-0100).",
-                [EMPLOYEES_SYNC_SCOPE]: "Zapis zmian kadrowych z HiraHR w Core (ADR-0106).",
-                [SUPPORT_ENTER_SCOPE]: "Wejście operatora Monorise w trybie wsparcia, tylko MonoriseAdmin (ADR-0119).",
-                [USAGE_REPORT_SCOPE]: "Zgłaszanie zajętego miejsca na pliki firmy (ADR-0121).",
-                [DATA_REQUESTS_WRITE_SCOPE]:
-                  "Potwierdzanie usunięcia danych osoby i przekazywanie części eksportu danych firmy (ADR-0120).",
-              },
+    tags: api.tags
+      .filter((tag) => usedTags.has(tag.name))
+      .map((tag) => ({ name: tag.name, description: tag.description })),
+    paths: buildPaths(api.routes, idBySchema),
+    components: { securitySchemes: api.securitySchemes, schemas: buildComponentSchemas(registry) },
+  };
+}
+
+/**
+ * Buduje deterministyczny opis OpenAPI 3.1.0 dla Core API na podstawie katalogu ścieżek i schematów Zod.
+ * Ten dokument jest jedynym źródłem dla generatora klienta `@monorise-team/sdk`.
+ */
+export function buildOpenApiDocument(): OpenApiSpec {
+  return describeApi({
+    title: "Monorise Core API",
+    summary: "Core API platformy Monorise: tożsamość, firma, pracownicy, struktura, role, uprawnienia i stan usługi.",
+    description:
+      "Opis Core API wygenerowany automatycznie z kodu (katalog ścieżek i schematy Zod) i źródło prawdy " +
+      "dla generowanego klienta `@monorise-team/sdk`. Wszystkie odpowiedzi ustawiają nagłówek `Cache-Control: no-store` " +
+      "i używają koperty `{ data, meta, error }` (ADR-0044), z wyjątkiem `GET /core/v1/openapi.json`, który zwraca " +
+      "czysty dokument OpenAPI JSON, oraz odpowiedzi `204 No Content`. Nieznane ścieżki zwracają status `404` z kodem " +
+      "`NOT_FOUND` w kopercie błędu.",
+    routes: ROUTE_LIST,
+    tags: TAGS,
+    schemas: CORE_SCHEMAS,
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+        description: "Token dostępu JWT (EdDSA) z auth.monorise.studio, ważny 5 minut (ADR-0023).",
+      },
+      productOAuth: {
+        type: "oauth2",
+        description: "Token maszynowy OAuth 2.1 (client_credentials, JWT EdDSA) wydany dla poufnego klienta produktu.",
+        flows: {
+          clientCredentials: {
+            tokenUrl: "https://auth.monorise.studio/api/auth/oauth2/token",
+            scopes: {
+              [PERMISSIONS_REGISTER_SCOPE]: "Rejestracja manifestu uprawnień i gotowych ról produktu w Core.",
+              [PERMISSIONS_READ_SCOPE]: "Odczyt migawki uprawnień konta dla wskazanego produktu w Core.",
+              [DIRECTORY_READ_SCOPE]: "Odczyt katalogu pracowników i członkostw w jednostkach dla serwera produktu.",
+              [EVENTS_READ_SCOPE]: "Odczyt kanału zdarzeń Core dla firm z dostępem do produktu.",
+              [NOTIFICATIONS_SEND_SCOPE]: "Zlecanie wysyłki powiadomień e-mail produktu przez moduł powiadomień Core.",
+              [RESOURCE_ROLES_WRITE_SCOPE]:
+                "Nadawanie i odbieranie gotowych ról produktu w zakresie RESOURCE w imieniu użytkownika (ADR-0109).",
+              [EVENTS_PUBLISH_SCOPE]: "Publikowanie zdarzeń produktu w kanale zdarzeń Core (ADR-0105).",
+              [AUDIT_WRITE_SCOPE]: "Dopisywanie wpisów produktu do dziennika firmy (ADR-0100).",
+              [EMPLOYEES_SYNC_SCOPE]: "Zapis zmian kadrowych z HiraHR w Core (ADR-0106).",
+              [USAGE_REPORT_SCOPE]: "Zgłaszanie zajętego miejsca na pliki firmy (ADR-0121).",
+              [DATA_REQUESTS_WRITE_SCOPE]:
+                "Potwierdzanie usunięcia danych osoby i przekazywanie części eksportu danych firmy (ADR-0120).",
             },
           },
         },
       },
-      schemas: buildComponentSchemas(registry),
     },
-  };
+  });
 }
 
 export function serializeOpenApiDocument(document: OpenApiSpec = buildOpenApiDocument()): string {

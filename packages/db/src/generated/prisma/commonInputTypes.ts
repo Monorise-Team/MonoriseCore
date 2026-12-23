@@ -772,6 +772,23 @@ export type EnumSupportAccessStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel>
 }
 
+export type EnumEmergencyAccessStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmergencyAccessStatus | Prisma.EnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmergencyAccessStatusFilter<$PrismaModel> | $Enums.EmergencyAccessStatus
+}
+
+export type EnumEmergencyAccessStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmergencyAccessStatus | Prisma.EnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmergencyAccessStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmergencyAccessStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmergencyAccessStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmergencyAccessStatusFilter<$PrismaModel>
+}
+
 export type BigIntNullableFilter<$PrismaModel = never> = {
   equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel> | null
   in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
@@ -1595,6 +1612,23 @@ export type NestedEnumSupportAccessStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumEmergencyAccessStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmergencyAccessStatus | Prisma.EnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmergencyAccessStatusFilter<$PrismaModel> | $Enums.EmergencyAccessStatus
+}
+
+export type NestedEnumEmergencyAccessStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmergencyAccessStatus | Prisma.EnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmergencyAccessStatus[] | Prisma.ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmergencyAccessStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmergencyAccessStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmergencyAccessStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmergencyAccessStatusFilter<$PrismaModel>
 }
 
 export type NestedBigIntNullableFilter<$PrismaModel = never> = {

@@ -14,7 +14,7 @@ const redirect = (target: string | URL) =>
  */
 export async function POST(request: NextRequest) {
   const refused = () => redirect(new URL("/support/expired", config.authUrl));
-  if (!(await isAdminOrigin(request.headers.get("origin")))) return refused();
+  if (!isAdminOrigin(request.headers.get("origin"))) return refused();
   const ticket = await request.formData().then(
     (form) => form.get("ticket"),
     () => null,

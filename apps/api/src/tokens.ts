@@ -1,4 +1,5 @@
 import { AccessTokenClaims, MachineTokenClaims } from "@core/contracts";
+import { OperatorTokenClaims } from "@core/contracts/admin";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 
 export interface TokenVerifierOptions {
@@ -10,6 +11,7 @@ export interface TokenVerifierOptions {
 
 export type TokenVerifier = (token: string) => Promise<AccessTokenClaims>;
 export type MachineTokenVerifier = (token: string) => Promise<MachineTokenClaims>;
+export type OperatorTokenVerifier = (token: string) => Promise<OperatorTokenClaims>;
 
 /**
  * Weryfikacja tokenu dostępu lokalnie, bez pytania serwera logowania przy każdym żądaniu (ADR-0023):
@@ -31,6 +33,35 @@ export function createMachineTokenVerifier({ keys, issuer, audience }: TokenVeri
     const { payload } = await jwtVerify(token, keys, { issuer, audience, algorithms: ["EdDSA"] });
     return MachineTokenClaims.parse(payload);
   };
+}
+
+/**
+ * Weryfikacja tokenu operatora Monorise (ADR-0025). `options` dotyczą osobnego logowania operatorów: innych kluczy,
+ * wystawcy i odbiorcy niż w logowaniu klientów, więc żaden token klienta tu nie przejdzie ani odwrotnie.
+ */
+export function createOperatorTokenVerifier({ keys, issuer, audience }: TokenVerifierOptions): OperatorTokenVerifier {
+  return async (token) => {
+    const { payload } = await jwtVerify(token, keys, { issuer, audience, algorithms: ["EdDSA"] });
+    return OperatorTokenClaims.parse(payload);
+  };
+}
+
+const OPERATOR_AUTH_ENV = [
+  "CORE_OPERATOR_AUTH_ISSUER",
+  "CORE_OPERATOR_AUTH_JWKS_URL",
+  "CORE_ADMIN_API_AUDIENCE",
+] as const;
+
+/** Ustawienia logowania operatorów albo `null`, gdy nie ma żadnego: wtedy Core API działa bez `/core/admin/v1`. */
+export function resolveOperatorAuthConfig(
+  env: Record<string, string | undefined>,
+): { issuer: string; jwksUrl: string; audience: string } | null {
+  const [issuer, jwksUrl, audience] = OPERATOR_AUTH_ENV.map((name) => env[name]?.trim());
+  if (!issuer && !jwksUrl && !audience) return null;
+  if (!issuer || !jwksUrl || !audience) {
+    throw new Error(`Ustaw wszystkie zmienne wejścia administracyjnego albo żadną: ${OPERATOR_AUTH_ENV.join(", ")}`);
+  }
+  return { issuer, jwksUrl, audience };
 }
 
 export function remoteKeys(jwksUrl: string): JWTVerifyGetKey {

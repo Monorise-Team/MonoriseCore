@@ -40,6 +40,15 @@ export const config = {
   mailFrom: process.env.CORE_MAIL_FROM ?? "Monorise <no-reply@monorise.studio>",
   /** Tylko lokalnie: adresy powrotu produktów po HTTP (localhost i *.localhost), np. aven-mail.localhost:3000. */
   allowLocalHttpRedirects: process.env.NODE_ENV !== "production",
+  /**
+   * Adres MonoriseAdmin, z którego przyjmujemy bilety wsparcia (ADR-0119). Na produkcji bez zmiennej
+   * `CORE_ADMIN_WEB_URL` nikt nie wejdzie w trybie wsparcia.
+   */
+  get adminWebUrl(): string | null {
+    return (
+      process.env.CORE_ADMIN_WEB_URL || (process.env.NODE_ENV === "production" ? null : "http://admin.localhost:3800")
+    );
+  },
   /** Tylko lokalnie i w testach (`NODE_ENV` = `development` lub `test` oraz `CORE_DEV_TRUST_DOMAINS=1`): bez DNS TXT. */
   get devTrustDomains(): boolean {
     return isDevTrustDomainsEnabled(process.env);

@@ -10,7 +10,6 @@ import {
   CreateProductResourceRole,
   CreateRole,
   CreateRoleAssignment,
-  CreateSupportAccessEntry,
   CreateSupportAccessGrant,
   CreateUnit,
   DeleteProductResourceRoleQuery,
@@ -20,7 +19,6 @@ import {
   emailDomain,
   EVENTS_READ_SCOPE,
   EVENTS_PUBLISH_SCOPE,
-  ADMIN_CLIENT_ID,
   AUDIT_WRITE_SCOPE,
   EMPLOYEES_SYNC_SCOPE,
   HrCreateEmployee,
@@ -50,14 +48,12 @@ import {
   organizationUnitMemberAdded,
   organizationUnitMemberRemoved,
   organizationUnitUpdated,
-  PageQuery,
   PERMISSIONS_READ_SCOPE,
   PERMISSIONS_REGISTER_SCOPE,
   ProductKey,
   PutUnitMember,
   ReportUsage,
   RESOURCE_ROLES_WRITE_SCOPE,
-  SUPPORT_ENTER_SCOPE,
   SetOrganizationMfaRequirement,
   TransferOrganizationOwner,
   UnitStatus,
@@ -76,7 +72,6 @@ import {
   DATA_REQUESTS_WRITE_SCOPE,
   ListDataRequestsFilter,
   type ApiErrorBody,
-  type ApiListResponse,
   type ApiResponse,
   type AppAccess,
   type DirectoryEmployee,
@@ -87,7 +82,6 @@ import {
   type Employee,
   type EmployeeMfa,
   type Entitlement,
-  type ErrorCode,
   type Health,
   type MachineTokenClaims,
   type Me,
@@ -101,6 +95,7 @@ import {
   type Unit,
   type UnitMember,
 } from "@core/contracts";
+import { ADMIN_API_PREFIX } from "@core/contracts/admin";
 import {
   accountApps,
   mfaRequiredAccountIds,
@@ -116,6 +111,8 @@ import { PermissionError, type PermissionSnapshot } from "@monorise-team/permiss
 import type { DataExports } from "@monorise-team/sdk/exports";
 import Fastify, { type FastifyInstance, type FastifyRequest, type RouteOptions } from "fastify";
 import { z } from "zod";
+import { lockAccount, mfaResetAuditMetadata } from "./account-mfa.js";
+import { registerAdminRoutes } from "./admin/server.js";
 import {
   AuditCursorError,
   decodeAuditCursor,
@@ -182,6 +179,7 @@ import {
 } from "./domains.js";
 import { isEntitlementActive } from "./entitlements.js";
 import { readProductEventFeed } from "./event-feed.js";
+import { ApiFailure, paginateRows, parseInput, parsePageQuery, send, sendList } from "./http.js";
 import {
   accountPrincipal,
   clientPrincipal,
@@ -227,7 +225,6 @@ import { ManifestValidationError, registerPermissions } from "./permissions-regi
 import { registerRoleTemplates } from "./role-templates-registry.js";
 import { ROUTES, toFastifyPath, type RouteDefinition } from "./routes.js";
 import {
-  createSupportAccessEntry,
   createSupportAccessGrant,
   listSupportAccessGrants,
   loadSupportSnapshot,
@@ -235,7 +232,7 @@ import {
   SUPPORT_ACCESS_RESOURCE_TYPE,
   SupportAccessError,
 } from "./support-access.js";
-import type { MachineTokenVerifier, TokenVerifier } from "./tokens.js";
+import type { MachineTokenVerifier, OperatorTokenVerifier, TokenVerifier } from "./tokens.js";
 import {
   DEFAULT_STORAGE_LIMIT_BYTES,
   getOrganizationUsage,
@@ -244,21 +241,12 @@ import {
   type UsageLimits,
 } from "./usage.js";
 
-class ApiFailure extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: ErrorCode,
-    message: string,
-    readonly details: ApiErrorBody["details"] = [],
-  ) {
-    super(message);
-  }
-}
-
 export interface ServerOptions {
   db: PrismaClient;
   verifyToken: TokenVerifier;
   verifyMachineToken: MachineTokenVerifier;
+  /** Tokeny operatorów Monorise (ADR-0025). Bez tego wejście administracyjne `/core/admin/v1` nie istnieje. */
+  verifyOperatorToken?: OperatorTokenVerifier | undefined;
   logger?: boolean;
   /** Sekret HMAC-SHA256 do wyliczania rekordów DNS TXT domen (`CORE_DOMAIN_VERIFICATION_SECRET`). */
   domainVerificationSecret?: string | undefined;
@@ -373,68 +361,6 @@ const ListAppAccessFilter = z.object({
   product: ProductKey.optional(),
   includeRevoked: QueryBoolean,
 });
-const CursorUuid = z.uuid();
-const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
-
-function parseInput<T>(schema: z.ZodType<T>, input: unknown): T {
-  const result = schema.safeParse(input);
-  if (!result.success) {
-    const details: ApiErrorBody["details"] = result.error.issues.map((issue) => ({
-      ...(issue.path.length > 0 ? { field: issue.path.map(String).join(".") } : {}),
-      message: issue.message,
-    }));
-    throw new ApiFailure(422, "VALIDATION_FAILED", "Błędne dane wejściowe", details);
-  }
-  return result.data;
-}
-
-function encodeCursor(id: string): string {
-  return Buffer.from(id, "utf8").toString("base64url");
-}
-
-function decodeCursor(cursor: string): string {
-  if (!BASE64URL_RE.test(cursor)) {
-    throw new ApiFailure(422, "VALIDATION_FAILED", "Błędne dane wejściowe", [
-      { field: "cursor", message: "Nieprawidłowy kursor stronicowania" },
-    ]);
-  }
-  const decoded = Buffer.from(cursor, "base64url").toString("utf8");
-  if (!CursorUuid.safeParse(decoded).success || encodeCursor(decoded) !== cursor) {
-    throw new ApiFailure(422, "VALIDATION_FAILED", "Błędne dane wejściowe", [
-      { field: "cursor", message: "Nieprawidłowy kursor stronicowania" },
-    ]);
-  }
-  return decoded;
-}
-
-interface ParsedPage {
-  limit: number;
-  afterId?: string;
-}
-
-function parsePageQuery<T extends z.ZodRawShape = Record<never, never>>(
-  query: unknown,
-  extraFilter?: z.ZodObject<T>,
-): ParsedPage & z.infer<z.ZodObject<T>> {
-  const schema = extraFilter ? PageQuery.extend(extraFilter.shape) : PageQuery;
-  const parsed = parseInput(schema, query ?? {}) as { limit: number; cursor?: string } & z.infer<z.ZodObject<T>>;
-  const afterId = parsed.cursor !== undefined ? decodeCursor(parsed.cursor) : undefined;
-  return { ...parsed, limit: parsed.limit, ...(afterId ? { afterId } : {}) };
-}
-
-function paginateRows<T extends { id: string }>(
-  rows: readonly T[],
-  limit: number,
-): { items: T[]; nextCursor: string | null } {
-  const hasMore = rows.length > limit;
-  const items = hasMore ? rows.slice(0, limit) : [...rows];
-  const last = items[items.length - 1];
-  return {
-    items,
-    nextCursor: hasMore && last ? encodeCursor(last.id) : null,
-  };
-}
-
 /**
  * Serializuje zapisy w drzewie jednostek jednej firmy na czas transakcji (wspólny klucz z wyzwalaczem
  * `prevent_organization_unit_cycle`), żeby równoległe sprawdzenia archiwizacji, członków i cykli nie ścigały się.
@@ -446,11 +372,6 @@ async function lockOrganizationUnits(tx: Tx, organizationId: string): Promise<vo
 /** Serializuje zapisy na roli i przypisaniach tej roli (archiwizacja vs nowe przypisanie). */
 async function lockRole(tx: Tx, roleId: string): Promise<void> {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('role:' || ${roleId}::uuid::text, 0))`;
-}
-
-/** Serializuje zmiany stanu konta (np. wyłączenie i przywrócenie logowania) na czas transakcji. */
-async function lockAccount(tx: Tx, accountId: string): Promise<void> {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('account:' || ${accountId}::uuid::text, 0))`;
 }
 
 /** Serializuje zapisy tego samego służbowego adresu e-mail w jednej firmie na czas transakcji. */
@@ -1123,11 +1044,16 @@ export interface LoggableRequest {
   socket?: { remoteAddress?: string | undefined; remotePort?: number | undefined } | undefined;
 }
 
-/** Serializer żądań Pino w Core API: cenzuruje tokeny wypisania w `/core/v1/notifications/unsubscribe/<token>`. */
+/** Adres do logów: bez tokenów wypisania z powiadomień i bez tego, czego szukał operator (np. nazwiska). */
+function loggedUrl(url: string): string {
+  return url.startsWith(`${ADMIN_API_PREFIX}/`) ? url.split("?", 1)[0]! : redactUnsubscribeUrlTokens(url);
+}
+
+/** Serializer żądań Pino w Core API. */
 export function requestLogSerializer(request: LoggableRequest) {
   return {
     method: request.method,
-    url: typeof request.url === "string" ? redactUnsubscribeUrlTokens(request.url) : request.url,
+    url: typeof request.url === "string" ? loggedUrl(request.url) : request.url,
     host:
       request.host ??
       request.hostname ??
@@ -1142,6 +1068,7 @@ export function buildServer({
   db,
   verifyToken,
   verifyMachineToken,
+  verifyOperatorToken,
   logger = false,
   domainVerificationSecret = process.env.CORE_DOMAIN_VERIFICATION_SECRET,
   notificationsUnsubscribeSecret,
@@ -1204,18 +1131,6 @@ export function buildServer({
       requestId: request.id,
     };
   };
-
-  const send = <T>(request: FastifyRequest, data: T): ApiResponse<T> => ({
-    data,
-    meta: { requestId: request.id },
-    error: null,
-  });
-
-  const sendList = <T>(request: FastifyRequest, data: T[], nextCursor: string | null): ApiListResponse<T> => ({
-    data,
-    meta: { requestId: request.id, nextCursor },
-    error: null,
-  });
 
   app.setErrorHandler((error, request, reply) => {
     const statusCode = (error as { statusCode?: number }).statusCode;
@@ -2201,7 +2116,7 @@ export function buildServer({
       await withOrganization(db, who.organizationId, (tx) =>
         revokeSupportAccessGrant(
           tx,
-          { organizationId: who.organizationId, grantId, accountId: who.accountId, now: customNow?.() },
+          { organizationId: who.organizationId, grantId, by: { accountId: who.accountId }, now: customNow?.() },
           {
             audit: () =>
               writeAudit(tx, request, who, {
@@ -2214,28 +2129,6 @@ export function buildServer({
         ),
       );
       return reply.status(204).send();
-    },
-  });
-
-  app.route({
-    method: ROUTES.createSupportAccessEntry.method,
-    url: toFastifyPath(ROUTES.createSupportAccessEntry.path),
-    handler: async (request, reply) => {
-      const machine = await machineCaller(request, SUPPORT_ENTER_SCOPE);
-      // Zakres ma tylko klient MonoriseAdmin; drugie sprawdzenie chroni przed pomyłką w rejestrze klientów
-      if (machine.clientId !== ADMIN_CLIENT_ID) {
-        throw new ApiFailure(403, "PERMISSION_DENIED", "Ten klient nie może wprowadzać operatorów");
-      }
-      const { organizationId, grantId } = parseInput(
-        OrganizationIdParams.extend(SupportAccessGrantIdParams.shape),
-        request.params,
-      );
-      const body = parseInput(CreateSupportAccessEntry, request.body);
-      const entry = await withOrganization(db, organizationId, (tx) =>
-        createSupportAccessEntry(tx, { ...body, organizationId, grantId, requestId: request.id }),
-      );
-      mailOutboxWorker?.wake();
-      return reply.status(ROUTES.createSupportAccessEntry.successStatus).send(send(request, entry));
     },
   });
 
@@ -2492,15 +2385,7 @@ export function buildServer({
         action: "account.mfa.reset",
         resourceType: "account",
         resourceId: account.id,
-        metadata: {
-          employeeId: employee.id,
-          removedTotp: reset.removedTotp,
-          removedPasskeys: reset.removedPasskeys,
-          forgottenTrustedDevices: reset.forgottenTrustedDevices,
-          revokedSessions: reset.sessions,
-          revokedOAuthRefreshes: reset.refreshTokens,
-          revokedOAuthAccesses: reset.accessTokens,
-        },
+        metadata: { employeeId: employee.id, ...mfaResetAuditMetadata(reset) },
       });
       mfaResetMails.set(request, mfaResetMail(user.email, organization.name));
 
@@ -4944,6 +4829,10 @@ export function buildServer({
       }
     },
   });
+
+  if (verifyOperatorToken) {
+    registerAdminRoutes(app, { db, verifyOperatorToken, getNow, wakeMailWorker: () => mailOutboxWorker?.wake() });
+  }
 
   return app;
 }

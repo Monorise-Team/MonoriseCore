@@ -6,13 +6,24 @@ import {
   IDEMPOTENCY_REPLAYED_HEADER,
   NOTIFICATIONS_SEND_SCOPE,
 } from "@core/contracts";
+import { ADMIN_API_PREFIX } from "@core/contracts/admin";
 import type { PrismaClient } from "@core/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildAdminOpenApiDocument } from "../src/admin/openapi.js";
+import { ADMIN_ROUTE_LIST } from "../src/admin/routes.js";
 import { buildOpenApiDocument, serializeOpenApiDocument, type OpenApiSpec } from "../src/openapi.js";
 import { ROUTE_LIST, supportsIdempotencyKey, toOpenApiPath } from "../src/routes.js";
 import { buildServer } from "../src/server.js";
 
-const COMMITTED_OPENAPI_PATH = resolve(import.meta.dirname, "../../../openapi/core-api.json");
+const APIS = [
+  { name: "Core API", file: "core-api.json", routes: ROUTE_LIST, build: buildOpenApiDocument },
+  {
+    name: "wejście administracyjne",
+    file: "core-admin-api.json",
+    routes: ADMIN_ROUTE_LIST,
+    build: buildAdminOpenApiDocument,
+  },
+];
 
 const registeredRoutes: { method: string; path: string; idempotent: boolean }[] = [];
 let app: ReturnType<typeof buildServer>;
@@ -43,6 +54,9 @@ beforeAll(() => {
     verifyMachineToken: async () => {
       throw new Error("Stub verifyMachineToken nie powinien być wywołany w testach OpenAPI");
     },
+    verifyOperatorToken: async () => {
+      throw new Error("Stub verifyOperatorToken nie powinien być wywołany w testach OpenAPI");
+    },
     onRoute: (route) => {
       const methods = Array.isArray(route.method) ? route.method : [route.method];
       for (const method of methods) {
@@ -59,9 +73,16 @@ afterAll(async () => {
   await app?.close();
 });
 
-describe("OpenAPI Core API", () => {
+describe.each(APIS)("OpenAPI: $name", ({ file, routes, build }) => {
+  const document = build();
+
   it("pokrywa dokładnie wszystkie ścieżki zarejestrowane w Fastify (1:1)", () => {
-    const fastifySet = new Set(registeredRoutes.map((route) => `${route.method} ${route.path}`));
+    const isAdmin = (path: string) => path.startsWith(`${ADMIN_API_PREFIX}/`);
+    const fastifySet = new Set(
+      registeredRoutes
+        .filter(({ path }) => isAdmin(path) === (routes === ADMIN_ROUTE_LIST))
+        .map((route) => `${route.method} ${route.path}`),
+    );
     const openApiSet = new Set<string>();
     for (const [path, methods] of Object.entries(document.paths)) {
       for (const method of Object.keys(methods)) {
@@ -75,7 +96,7 @@ describe("OpenAPI Core API", () => {
   it("wymaga właściwego schematu bezpieczeństwa wyłącznie w chronionych operacjach", () => {
     expect("security" in document).toBe(false);
 
-    for (const route of ROUTE_LIST) {
+    for (const route of routes) {
       const operation = document.paths[route.path]?.[route.method.toLowerCase()];
       expect(operation, `Brak operacji ${route.method} ${route.path}`).toBeDefined();
 
@@ -123,7 +144,7 @@ describe("OpenAPI Core API", () => {
       }
     }
 
-    for (const paginatedRoute of ROUTE_LIST.filter((route) => route.paginated)) {
+    for (const paginatedRoute of routes.filter((route) => route.paginated)) {
       const operation = document.paths[paginatedRoute.path]?.[paginatedRoute.method.toLowerCase()];
       expect(operation?.parameters?.find((p) => p.in === "query" && p.name === "limit")).toBeDefined();
       expect(operation?.parameters?.find((p) => p.in === "query" && p.name === "cursor")).toBeDefined();
@@ -136,31 +157,20 @@ describe("OpenAPI Core API", () => {
     }
   });
 
-  it("jest zgodny z zakomitowanym plikiem openapi/core-api.json i deterministyczny", () => {
-    const rawCommitted = readFileSync(COMMITTED_OPENAPI_PATH, "utf8");
+  it("jest zgodny z zakomitowanym plikiem i deterministyczny", () => {
+    const rawCommitted = readFileSync(resolve(import.meta.dirname, "../../../openapi", file), "utf8");
     expect(JSON.parse(rawCommitted)).toEqual(document);
     expect(rawCommitted).toBe(serializeOpenApiDocument(document));
-    expect(serializeOpenApiDocument(buildOpenApiDocument())).toBe(rawCommitted);
-  });
-
-  it("udostępnia GET /core/v1/openapi.json bez tokenu jako czysty dokument OpenAPI z Cache-Control: no-store", async () => {
-    const response = await app.inject({ method: "GET", url: "/core/v1/openapi.json" });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.headers["cache-control"]).toBe("no-store");
-    expect(response.headers["content-type"]).toContain("application/json");
-    expect(response.json()).toEqual(document);
-    expect(response.json()).not.toHaveProperty("data");
-    expect(response.json()).not.toHaveProperty("error");
+    expect(serializeOpenApiDocument(build())).toBe(rawCommitted);
   });
 
   it("rejestruje każdą uwierzytelnioną trasę POST z idempotent=true i dokumentuje Idempotency-Key dokładnie dla nich", () => {
-    const idempotentRoutes = ROUTE_LIST.filter(supportsIdempotencyKey);
+    const idempotentRoutes = routes.filter(supportsIdempotencyKey);
     expect(idempotentRoutes.length).toBeGreaterThan(0);
 
     const registeredByKey = new Map(registeredRoutes.map((route) => [`${route.method} ${route.path}`, route]));
 
-    for (const route of ROUTE_LIST) {
+    for (const route of routes) {
       const expectedIdempotent = supportsIdempotencyKey(route);
       const registered = registeredByKey.get(`${route.method} ${route.path}`);
       expect(registered, `Brak zarejestrowanej trasy ${route.method} ${route.path}`).toBeDefined();
@@ -189,6 +199,19 @@ describe("OpenAPI Core API", () => {
         expect(successResponse?.headers?.[IDEMPOTENCY_REPLAYED_HEADER]).toBeUndefined();
       }
     }
+  });
+});
+
+describe("OpenAPI Core API", () => {
+  it("udostępnia GET /core/v1/openapi.json bez tokenu jako czysty dokument OpenAPI z Cache-Control: no-store", async () => {
+    const response = await app.inject({ method: "GET", url: "/core/v1/openapi.json" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    expect(response.headers["content-type"]).toContain("application/json");
+    expect(response.json()).toEqual(document);
+    expect(response.json()).not.toHaveProperty("data");
+    expect(response.json()).not.toHaveProperty("error");
   });
 
   it("dokumentuje GET /core/v1/audit-log w tagu Audit wraz z filtrami i schematami AuditLogEntry*", () => {
@@ -437,5 +460,22 @@ describe("OpenAPI Core API", () => {
       unknown
     >;
     expect(Object.keys(dirOrgProps).sort()).toEqual(["defaultWorkSchedule", "id", "name", "status", "timeZone"]);
+  });
+});
+
+describe("wejście administracyjne bez ustawionego logowania operatorów", () => {
+  it("nie istnieje", async () => {
+    const reject = async () => {
+      throw new Error("not used");
+    };
+    const plain = buildServer({ db: {} as PrismaClient, verifyToken: reject, verifyMachineToken: reject });
+    try {
+      for (const { method, path } of ADMIN_ROUTE_LIST) {
+        const url = path.replace(/\{[^}]+\}/g, "019b0000-0000-7000-8000-000000000000");
+        expect((await plain.inject({ method, url })).statusCode).toBe(404);
+      }
+    } finally {
+      await plain.close();
+    }
   });
 });
