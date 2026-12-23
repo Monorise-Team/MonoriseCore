@@ -59,7 +59,7 @@ Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie 
 | `CORE_OUTBOX_PUBLISH_INTERVAL_MS`       | nie                 | Odstęp wysyłki zdarzeń outbox w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                                                        |
 | `CORE_MAIL_OUTBOX_INTERVAL_MS`          | nie                 | Odstęp pracy workera transakcyjnej kolejki poczty (`mail_outbox`) w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                    |
 | `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`  | nie                 | Odstęp sprzątania wygasłych kluczy `Idempotency-Key` w ms (domyślnie 1 godzina, `0` wyłącza).                                                                                                                                              |
-| `CORE_DATA_EXPORTS_INTERVAL_MS`         | nie                 | Odstęp pracy w tle przy eksportach firmy i usuwaniu firm po końcu umowy w ms (domyślnie `30000`, `0` wyłącza).                                                                                                                             |
+| `CORE_DATA_EXPORTS_INTERVAL_MS`         | nie                 | Odstęp pracy w tle przy eksportach firmy, usuwaniu firm po końcu umowy i wygasaniu dostępu serwisowego w ms (domyślnie `30000`, `0` wyłącza).                                                                                              |
 | `CORE_S3_ENDPOINT`                      | nie                 | Adres S3 dla archiwów eksportu firmy (lokalnie `http://127.0.0.1:9042`; na produkcji wyłącznie `https://`).                                                                                                                                |
 | `CORE_S3_REGION`                        | nie                 | Region S3 dla eksportów firmy (domyślnie `eu-central-1`).                                                                                                                                                                                  |
 | `CORE_S3_BUCKET`                        | na prod. tak        | Zasobnik (bucket) na archiwa eksportu firmy (lokalnie `monorise-core-exports`).                                                                                                                                                            |
@@ -170,7 +170,7 @@ Dostępne endpointy Core API (`/core/v1`):
 - `GET /core/v1/units`, `POST /core/v1/units`, `PATCH /core/v1/units/{unitId}` — stronicowane drzewo jednostek (filtrowanie `?status=`, zmiana nazwy, przenoszenie z kontrolą cykli, archiwizacja bez aktywnych dzieci),
 - `GET /core/v1/units/{unitId}/members`, `PUT /core/v1/units/{unitId}/members/{employeeId}`, `DELETE /core/v1/units/{unitId}/members/{employeeId}` — stronicowani członkowie jednostek.
 
-Endpointy listowe (`/employees`, `/data-requests`, `/invitations`, `/units`, `/units/{unitId}/members`, `/permissions`, `/roles`, `/role-assignments`, `/entitlements`, `/app-access`, `/audit-log`) przyjmują parametry `?limit=` (1–100, domyślnie 50) i `?cursor=` oraz zwracają `meta.nextCursor` (`null` na ostatniej stronie). Odczyty (poza zaproszeniami, dziennikiem zdarzeń oraz filtrowaniem widoczności przypisań i dostępu do aplikacji) działają dla każdego aktywnego konta firmy; operacje zapisu wymagają odpowiednich uprawnień `core.*` w wymaganym zakresie albo roli Ownera.
+Endpointy listowe (`/employees`, `/data-requests`, `/invitations`, `/units`, `/units/{unitId}/members`, `/permissions`, `/roles`, `/role-assignments`, `/entitlements`, `/app-access`, `/support-access`, `/audit-log`) przyjmują parametry `?limit=` (1–100, domyślnie 50) i `?cursor=` oraz zwracają `meta.nextCursor` (`null` na ostatniej stronie). Odczyty (poza zaproszeniami, dziennikiem zdarzeń oraz filtrowaniem widoczności przypisań i dostępu do aplikacji) działają dla każdego aktywnego konta firmy; operacje zapisu wymagają odpowiednich uprawnień `core.*` w wymaganym zakresie albo roli Ownera.
 
 Operacje tworzące (`POST`) przyjmują opcjonalny nagłówek `Idempotency-Key` (1–255 drukowalnych znaków ASCII, ważny 24 godziny, izolowany per firma i wywołujący w tabeli `idempotency_keys` z RLS): powtórzone żądanie z tym samym kluczem i treścią zwraca zapisaną odpowiedź z nagłówkiem `Idempotency-Replayed: true` bez powtarzania zapisu ani efektów ubocznych (np. wysyłki e-maila), a użycie tego samego klucza z inną treścią zwraca `409 CONFLICT`; nieprawidłowy nagłówek zwraca `400 VALIDATION_FAILED`, a odpowiedzi błędów nie są zapisywane. Wygasłe klucze usuwa okresowo funkcja bazy `idempotency_keys_cleanup_expired` (`CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`, domyślnie co godzinę, `0` wyłącza).
 
@@ -265,6 +265,21 @@ pnpm organization:cancel-offboarding -- --organization acme.com
 - **Usunięcie w Core:** dopiero po wszystkich potwierdzeniach. Najpierw pliki eksportu, potem w jednej transakcji konta logowania i firma z całą resztą, także z dziennikiem. Zostaje wiersz `organization_deletions`: identyfikator i nazwa firmy, daty i produkty. `core_app` może go tylko dodać, czyta go właściciel tabel.
 - **Praca w tle:** `CORE_DATA_EXPORTS_INTERVAL_MS`, jak przy eksporcie. Funkcje `core_lookup`: `data_deletion_claim` i `organization_deletions_attention`.
 
+## Dostęp serwisowy zespołu Monorise (ADR-0040, ADR-0119)
+
+Zespół Monorise nie widzi treści w aplikacjach firmy. Gdy firma potrzebuje pomocy, Owner daje mu czasowy wgląd w wybrane aplikacje. Przykład: Annie z Acme zniknęły godziny, więc daje dostęp do TimoTime na 48 godzin z powodem „Zgłoszenie 123”.
+
+Na razie Core ma same zgody. Wejście operatora z tokenem wsparcia i strona w Portalu dojdą w następnych etapach.
+
+- **API (tylko Owner, także osoba z `core.organization.manage` dostaje `403`):**
+  - `POST /core/v1/support-access` (`Idempotency-Key`): `products`, `durationHours` od 1 do 168 (domyślnie 48) i opcjonalny `reason` do 500 znaków. Aplikacja bez aktywnego dostępu firmy daje `422`.
+  - `GET /core/v1/support-access`: stronicowana lista od najnowszych, także odwołanych i wygasłych.
+  - `DELETE /core/v1/support-access/{grantId}`: odwołuje działającą zgodę, a zakończona daje `409`.
+- **Kiedy zgoda działa:** tylko przy stanie `ACTIVE` i przed `expiresAt` według zegara bazy. API pokazuje `EXPIRED` od razu po terminie. Praca w tle (`CORE_DATA_EXPORTS_INTERVAL_MS`) dopisuje później stan i wpis w dzienniku, więc jej opóźnienie nie przedłuża dostępu.
+- **Dziennik:** `support_access.granted`, `support_access.revoked` i `support_access.expired` z polem `supportAccessGrantId`. Wpisy jednej zgody zwraca `GET /core/v1/audit-log?supportAccessGrantId=…`.
+- **E-mail do Ownera** (kategoria `security`) przy udzieleniu. Powód jest tylko przy zgodzie i w eksporcie danych firmy: nie ma go w dzienniku ani w e-mailu.
+- **Tabele z RLS (`ENABLE` + `FORCE`):** `support_access_grants` i `support_access_grant_products`. `core_app` może zgodę dodać i zmienić jej stan, ale nie termin, powód ani aplikacje, i nie może jej usunąć. Zakończonej zgody nie wznowi także właściciel tabel (wyzwalacz). Funkcja `core_lookup`: `support_access_expired` (tylko identyfikatory zgód po terminie).
+
 ## Limit miejsca na pliki firmy (ADR-0121)
 
 Firma ma jeden limit miejsca na pliki (`storage.bytes`) wspólny dla wszystkich produktów. Przykład: KivoTasks zgłasza 4 GB, HiraHR 3 GB, FynraFinance 1,2 GB, więc Acme wykorzystuje 8,2 z 10 GB.
@@ -354,7 +369,7 @@ Produkty deklarują swoje uprawnienia w kodzie za pomocą `definePermissions` z 
 - `core_app` ma na tabeli `audit_log` wyłącznie `SELECT` i `INSERT`, a wyzwalacz `BEFORE UPDATE` blokuje modyfikację wpisów nawet dla roli właściciela tabel (`core_owner`). Usunięcie firmy kaskadowo usuwa jej wpisy (ADR-0041).
 - RLS odcina firmy od cudzych wpisów i od wpisów platformy (`organizationId = null`); zapisy firmowe wymagają `withOrganization`, a platformowe (rejestracja uprawnień) działają bez kontekstu firmy.
 - Zapisy w Core API (`employee.created`, `employee.updated`, `account.deactivated`, `account.reactivated`, `unit.created`, `unit.updated`, `unit.member.set`, `unit.member.removed`) zapisują wpis w tej samej transakcji bez danych osobowych w `metadata`, a rejestracja uprawnień zapisuje wpis `product.permissions.registered` tylko wtedy, gdy manifest coś zmienił.
-- **Odczyt dziennika firmy (`GET /core/v1/audit-log`)**: wymaga roli Ownera albo uprawnienia `core.audit.read` w zakresie całej firmy (`ORGANIZATION`, domyślnie w `core.company_admin`). Zwraca wpisy od najnowszych (`createdAt DESC, id DESC`, złożony kursor) z oknem retencji 730 dni, filtrami (`actorAccountId`, `actorType`, `action`, `resourceType`, `resourceId`, `from`, `to`), rozwiązaną nazwą aktora (`actorDisplayName`), polską etykietą akcji (`actionLabel`) oraz oczyszczonym polem `metadata` (bez tokenów, sekretów, haseł i skrótów; `actorOperatorId` nigdy nie jest zwracany).
+- **Odczyt dziennika firmy (`GET /core/v1/audit-log`)**: wymaga roli Ownera albo uprawnienia `core.audit.read` w zakresie całej firmy (`ORGANIZATION`, domyślnie w `core.company_admin`). Zwraca wpisy od najnowszych (`createdAt DESC, id DESC`, złożony kursor) z oknem retencji 730 dni, filtrami (`actorAccountId`, `actorType`, `action`, `resourceType`, `resourceId`, `supportAccessGrantId`, `from`, `to`), rozwiązaną nazwą aktora (`actorDisplayName`), polską etykietą akcji (`actionLabel`) oraz oczyszczonym polem `metadata` (bez tokenów, sekretów, haseł i skrótów; `actorOperatorId` nigdy nie jest zwracany).
 
 ## Opis API (OpenAPI)
 

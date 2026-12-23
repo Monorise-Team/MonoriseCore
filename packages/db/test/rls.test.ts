@@ -2973,4 +2973,68 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
       await ownerDb.product.delete({ where: { id: productId } });
     }
   });
+
+  it("zgodę na dostęp serwisowy widzi tylko jej firma, a udzielonej nie da się przedłużyć ani wznowić (ADR-0119)", async () => {
+    const productId = uuidv7();
+    await ownerDb.product.create({
+      data: { id: productId, key: `support${productId.slice(-6)}`, name: "Wsparcie testowe" },
+    });
+    const startsAt = new Date();
+    const inHours = (hours: number) => new Date(startsAt.getTime() + hours * 60 * 60 * 1000);
+    const grant = (organization: { id: string; accountId: string }, hours = 48) => ({
+      id: uuidv7(),
+      organizationId: organization.id,
+      grantedByAccountId: organization.accountId,
+      startsAt,
+      expiresAt: inHours(hours),
+    });
+    const own = grant(acme);
+    const asAcme = (run: Parameters<typeof withOrganization>[2]) => withOrganization(db, acme.id, run);
+    try {
+      await asAcme(async (tx) => {
+        await tx.supportAccessGrant.create({ data: own });
+        await tx.supportAccessGrantProduct.create({ data: { organizationId: acme.id, grantId: own.id, productId } });
+      });
+
+      const counts = (client: Pick<typeof db, "supportAccessGrant" | "supportAccessGrantProduct">) =>
+        Promise.all([client.supportAccessGrant.count(), client.supportAccessGrantProduct.count()]);
+      expect(await withOrganization(db, acme.id, counts)).toEqual([1, 1]);
+      expect(await withOrganization(db, globex.id, counts)).toEqual([0, 0]);
+      expect(await counts(db)).toEqual([0, 0]);
+
+      await expect(asAcme((tx) => tx.supportAccessGrant.create({ data: grant(globex) }))).rejects.toThrow(
+        /row-level security/,
+      );
+      await expect(
+        withOrganization(db, globex.id, (tx) =>
+          tx.supportAccessGrantProduct.create({ data: { organizationId: globex.id, grantId: own.id, productId } }),
+        ),
+      ).rejects.toThrow(/foreign key/i);
+
+      for (const data of [grant(acme, 0.5), grant(acme, 7 * 24 + 1), { ...grant(acme), grantedByAccountId: null }]) {
+        await expect(asAcme((tx) => tx.supportAccessGrant.create({ data }))).rejects.toThrow(/check constraint/);
+      }
+
+      const where = { id: own.id };
+      for (const data of [{ expiresAt: inHours(100) }, { reason: "inny" }]) {
+        await expect(asAcme((tx) => tx.supportAccessGrant.updateMany({ where, data }))).rejects.toThrow(
+          /permission denied/,
+        );
+      }
+      await expect(asAcme((tx) => tx.supportAccessGrant.deleteMany({ where }))).rejects.toThrow(/permission denied/);
+      await expect(asAcme((tx) => tx.supportAccessGrantProduct.deleteMany({}))).rejects.toThrow(/permission denied/);
+
+      await asAcme((tx) => tx.supportAccessGrant.updateMany({ where, data: { status: "EXPIRED" } }));
+      for (const client of [db, ownerDb]) {
+        await expect(
+          withOrganization(client, acme.id, (tx) =>
+            tx.supportAccessGrant.updateMany({ where, data: { status: "ACTIVE" } }),
+          ),
+        ).rejects.toThrow(/nie można zmienić/);
+      }
+    } finally {
+      await withOrganization(ownerDb, acme.id, (tx) => tx.supportAccessGrant.deleteMany({}));
+      await ownerDb.product.delete({ where: { id: productId } });
+    }
+  });
 });

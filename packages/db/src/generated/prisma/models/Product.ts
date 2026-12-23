@@ -198,6 +198,7 @@ export type ProductWhereInput = {
   usageRecords?: Prisma.UsageRecordListRelationFilter
   dataRequestParts?: Prisma.DataRequestPartListRelationFilter
   dataExportParts?: Prisma.DataExportPartListRelationFilter
+  supportAccessGrants?: Prisma.SupportAccessGrantProductListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -215,6 +216,7 @@ export type ProductOrderByWithRelationInput = {
   usageRecords?: Prisma.UsageRecordOrderByRelationAggregateInput
   dataRequestParts?: Prisma.DataRequestPartOrderByRelationAggregateInput
   dataExportParts?: Prisma.DataExportPartOrderByRelationAggregateInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -235,6 +237,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   usageRecords?: Prisma.UsageRecordListRelationFilter
   dataRequestParts?: Prisma.DataRequestPartListRelationFilter
   dataExportParts?: Prisma.DataExportPartListRelationFilter
+  supportAccessGrants?: Prisma.SupportAccessGrantProductListRelationFilter
 }, "id" | "key" | "registrationClientId">
 
 export type ProductOrderByWithAggregationInput = {
@@ -276,6 +279,7 @@ export type ProductCreateInput = {
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -293,6 +297,7 @@ export type ProductUncheckedCreateInput = {
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -310,6 +315,7 @@ export type ProductUpdateInput = {
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -327,6 +333,7 @@ export type ProductUncheckedUpdateInput = {
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -513,6 +520,20 @@ export type ProductUpdateOneWithoutDataExportPartsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutDataExportPartsInput, Prisma.ProductUpdateWithoutDataExportPartsInput>, Prisma.ProductUncheckedUpdateWithoutDataExportPartsInput>
 }
 
+export type ProductCreateNestedOneWithoutSupportAccessGrantsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSupportAccessGrantsInput, Prisma.ProductUncheckedCreateWithoutSupportAccessGrantsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSupportAccessGrantsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutSupportAccessGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSupportAccessGrantsInput, Prisma.ProductUncheckedCreateWithoutSupportAccessGrantsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSupportAccessGrantsInput
+  upsert?: Prisma.ProductUpsertWithoutSupportAccessGrantsInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutSupportAccessGrantsInput, Prisma.ProductUpdateWithoutSupportAccessGrantsInput>, Prisma.ProductUncheckedUpdateWithoutSupportAccessGrantsInput>
+}
+
 export type ProductCreateWithoutPermissionsInput = {
   id: string
   key: string
@@ -527,6 +548,7 @@ export type ProductCreateWithoutPermissionsInput = {
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutPermissionsInput = {
@@ -543,6 +565,7 @@ export type ProductUncheckedCreateWithoutPermissionsInput = {
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutPermissionsInput = {
@@ -575,6 +598,7 @@ export type ProductUpdateWithoutPermissionsInput = {
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutPermissionsInput = {
@@ -591,6 +615,7 @@ export type ProductUncheckedUpdateWithoutPermissionsInput = {
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutRolesInput = {
@@ -607,6 +632,7 @@ export type ProductCreateWithoutRolesInput = {
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutRolesInput = {
@@ -623,6 +649,7 @@ export type ProductUncheckedCreateWithoutRolesInput = {
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutRolesInput = {
@@ -655,6 +682,7 @@ export type ProductUpdateWithoutRolesInput = {
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutRolesInput = {
@@ -671,6 +699,7 @@ export type ProductUncheckedUpdateWithoutRolesInput = {
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutAuditLogsInput = {
@@ -687,6 +716,7 @@ export type ProductCreateWithoutAuditLogsInput = {
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutAuditLogsInput = {
@@ -703,6 +733,7 @@ export type ProductUncheckedCreateWithoutAuditLogsInput = {
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutAuditLogsInput = {
@@ -735,6 +766,7 @@ export type ProductUpdateWithoutAuditLogsInput = {
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutAuditLogsInput = {
@@ -751,6 +783,7 @@ export type ProductUncheckedUpdateWithoutAuditLogsInput = {
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutEntitlementsInput = {
@@ -767,6 +800,7 @@ export type ProductCreateWithoutEntitlementsInput = {
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutEntitlementsInput = {
@@ -783,6 +817,7 @@ export type ProductUncheckedCreateWithoutEntitlementsInput = {
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutEntitlementsInput = {
@@ -815,6 +850,7 @@ export type ProductUpdateWithoutEntitlementsInput = {
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutEntitlementsInput = {
@@ -831,6 +867,7 @@ export type ProductUncheckedUpdateWithoutEntitlementsInput = {
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutAppAccessesInput = {
@@ -847,6 +884,7 @@ export type ProductCreateWithoutAppAccessesInput = {
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutAppAccessesInput = {
@@ -863,6 +901,7 @@ export type ProductUncheckedCreateWithoutAppAccessesInput = {
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutAppAccessesInput = {
@@ -895,6 +934,7 @@ export type ProductUpdateWithoutAppAccessesInput = {
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutAppAccessesInput = {
@@ -911,6 +951,7 @@ export type ProductUncheckedUpdateWithoutAppAccessesInput = {
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutUsageRecordsInput = {
@@ -927,6 +968,7 @@ export type ProductCreateWithoutUsageRecordsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutUsageRecordsInput = {
@@ -943,6 +985,7 @@ export type ProductUncheckedCreateWithoutUsageRecordsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutUsageRecordsInput = {
@@ -975,6 +1018,7 @@ export type ProductUpdateWithoutUsageRecordsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutUsageRecordsInput = {
@@ -991,6 +1035,7 @@ export type ProductUncheckedUpdateWithoutUsageRecordsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutDataRequestPartsInput = {
@@ -1007,6 +1052,7 @@ export type ProductCreateWithoutDataRequestPartsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutProductInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutDataRequestPartsInput = {
@@ -1023,6 +1069,7 @@ export type ProductUncheckedCreateWithoutDataRequestPartsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutProductInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutDataRequestPartsInput = {
@@ -1055,6 +1102,7 @@ export type ProductUpdateWithoutDataRequestPartsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutProductNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutDataRequestPartsInput = {
@@ -1071,6 +1119,7 @@ export type ProductUncheckedUpdateWithoutDataRequestPartsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutProductNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutDataExportPartsInput = {
@@ -1087,6 +1136,7 @@ export type ProductCreateWithoutDataExportPartsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutProductInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutDataExportPartsInput = {
@@ -1103,6 +1153,7 @@ export type ProductUncheckedCreateWithoutDataExportPartsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutProductInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutDataExportPartsInput = {
@@ -1135,6 +1186,7 @@ export type ProductUpdateWithoutDataExportPartsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutProductNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutDataExportPartsInput = {
@@ -1151,6 +1203,91 @@ export type ProductUncheckedUpdateWithoutDataExportPartsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutProductNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
   dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutSupportAccessGrantsInput = {
+  id: string
+  key: string
+  name: string
+  registrationClientId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  permissions?: Prisma.PermissionCreateNestedManyWithoutProductInput
+  roles?: Prisma.RoleCreateNestedManyWithoutProductInput
+  entitlements?: Prisma.EntitlementCreateNestedManyWithoutProductInput
+  appAccesses?: Prisma.AppAccessCreateNestedManyWithoutProductInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutProductInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutProductInput
+  dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutProductInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutSupportAccessGrantsInput = {
+  id: string
+  key: string
+  name: string
+  registrationClientId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutProductInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutProductInput
+  entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutProductInput
+  appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutProductInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutProductInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutProductInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutProductInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutSupportAccessGrantsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSupportAccessGrantsInput, Prisma.ProductUncheckedCreateWithoutSupportAccessGrantsInput>
+}
+
+export type ProductUpsertWithoutSupportAccessGrantsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutSupportAccessGrantsInput, Prisma.ProductUncheckedUpdateWithoutSupportAccessGrantsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSupportAccessGrantsInput, Prisma.ProductUncheckedCreateWithoutSupportAccessGrantsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutSupportAccessGrantsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutSupportAccessGrantsInput, Prisma.ProductUncheckedUpdateWithoutSupportAccessGrantsInput>
+}
+
+export type ProductUpdateWithoutSupportAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  permissions?: Prisma.PermissionUpdateManyWithoutProductNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutProductNestedInput
+  entitlements?: Prisma.EntitlementUpdateManyWithoutProductNestedInput
+  appAccesses?: Prisma.AppAccessUpdateManyWithoutProductNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutProductNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutProductNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutProductNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutSupportAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutProductNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutProductNestedInput
+  entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutProductNestedInput
+  appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutProductNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutProductNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutProductNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutProductNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutProductNestedInput
 }
 
 
@@ -1167,6 +1304,7 @@ export type ProductCountOutputType = {
   usageRecords: number
   dataRequestParts: number
   dataExportParts: number
+  supportAccessGrants: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1178,6 +1316,7 @@ export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   usageRecords?: boolean | ProductCountOutputTypeCountUsageRecordsArgs
   dataRequestParts?: boolean | ProductCountOutputTypeCountDataRequestPartsArgs
   dataExportParts?: boolean | ProductCountOutputTypeCountDataExportPartsArgs
+  supportAccessGrants?: boolean | ProductCountOutputTypeCountSupportAccessGrantsArgs
 }
 
 /**
@@ -1246,6 +1385,13 @@ export type ProductCountOutputTypeCountDataExportPartsArgs<ExtArgs extends runti
   where?: Prisma.DataExportPartWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountSupportAccessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportAccessGrantProductWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1262,6 +1408,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   usageRecords?: boolean | Prisma.Product$usageRecordsArgs<ExtArgs>
   dataRequestParts?: boolean | Prisma.Product$dataRequestPartsArgs<ExtArgs>
   dataExportParts?: boolean | Prisma.Product$dataExportPartsArgs<ExtArgs>
+  supportAccessGrants?: boolean | Prisma.Product$supportAccessGrantsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1302,6 +1449,7 @@ export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   usageRecords?: boolean | Prisma.Product$usageRecordsArgs<ExtArgs>
   dataRequestParts?: boolean | Prisma.Product$dataRequestPartsArgs<ExtArgs>
   dataExportParts?: boolean | Prisma.Product$dataExportPartsArgs<ExtArgs>
+  supportAccessGrants?: boolean | Prisma.Product$supportAccessGrantsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1318,6 +1466,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     usageRecords: Prisma.$UsageRecordPayload<ExtArgs>[]
     dataRequestParts: Prisma.$DataRequestPartPayload<ExtArgs>[]
     dataExportParts: Prisma.$DataExportPartPayload<ExtArgs>[]
+    supportAccessGrants: Prisma.$SupportAccessGrantProductPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1728,6 +1877,7 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   usageRecords<T extends Prisma.Product$usageRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$usageRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsageRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dataRequestParts<T extends Prisma.Product$dataRequestPartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$dataRequestPartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataRequestPartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dataExportParts<T extends Prisma.Product$dataExportPartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$dataExportPartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataExportPartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportAccessGrants<T extends Prisma.Product$supportAccessGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$supportAccessGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportAccessGrantProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2345,6 +2495,30 @@ export type Product$dataExportPartsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.DataExportPartScalarFieldEnum | Prisma.DataExportPartScalarFieldEnum[]
+}
+
+/**
+ * Product.supportAccessGrants
+ */
+export type Product$supportAccessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportAccessGrantProduct
+   */
+  select?: Prisma.SupportAccessGrantProductSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportAccessGrantProduct
+   */
+  omit?: Prisma.SupportAccessGrantProductOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportAccessGrantProductInclude<ExtArgs> | null
+  where?: Prisma.SupportAccessGrantProductWhereInput
+  orderBy?: Prisma.SupportAccessGrantProductOrderByWithRelationInput | Prisma.SupportAccessGrantProductOrderByWithRelationInput[]
+  cursor?: Prisma.SupportAccessGrantProductWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportAccessGrantProductScalarFieldEnum | Prisma.SupportAccessGrantProductScalarFieldEnum[]
 }
 
 /**

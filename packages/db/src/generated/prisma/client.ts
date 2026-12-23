@@ -252,6 +252,17 @@ export type DataExportPart = Prisma.DataExportPartModel
  */
 export type DataExportFile = Prisma.DataExportFileModel
 /**
+ * Model SupportAccessGrant
+ * Czasowa zgoda na wgląd zespołu Monorise w wybrane aplikacje firmy. Działa tylko przy `ACTIVE` i przed `expiresAt`;
+ * `EXPIRED` dopisuje później pętla w tle, więc samo `ACTIVE` nie wystarcza.
+ */
+export type SupportAccessGrant = Prisma.SupportAccessGrantModel
+/**
+ * Model SupportAccessGrantProduct
+ * 
+ */
+export type SupportAccessGrantProduct = Prisma.SupportAccessGrantProductModel
+/**
  * Model OutboxEvent
  * Zdarzenia domenowe zapisywane w tej samej transakcji co zmiana stanu (wzorzec outbox).
  * Osobny proces wysyłkowy (relay) odczytuje wiersze z publishedAt = NULL.

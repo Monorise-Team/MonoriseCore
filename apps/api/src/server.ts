@@ -10,6 +10,7 @@ import {
   CreateProductResourceRole,
   CreateRole,
   CreateRoleAssignment,
+  CreateSupportAccessGrant,
   CreateUnit,
   DeleteProductResourceRoleQuery,
   DeleteProductResourceRolesQuery,
@@ -219,6 +220,13 @@ import { hasActiveEntitlementForWrite, ProductEventsError, publishProductEvents 
 import { ManifestValidationError, registerPermissions } from "./permissions-registry.js";
 import { registerRoleTemplates } from "./role-templates-registry.js";
 import { ROUTES, toFastifyPath, type RouteDefinition } from "./routes.js";
+import {
+  createSupportAccessGrant,
+  listSupportAccessGrants,
+  revokeSupportAccessGrant,
+  SUPPORT_ACCESS_RESOURCE_TYPE,
+  SupportAccessError,
+} from "./support-access.js";
 import type { MachineTokenVerifier, TokenVerifier } from "./tokens.js";
 import {
   DEFAULT_STORAGE_LIMIT_BYTES,
@@ -289,6 +297,7 @@ const AppAccessIdParams = z.object({ appAccessId: z.uuid() });
 const InvitationIdParams = z.object({ invitationId: z.uuid() });
 const DomainIdParams = z.object({ domainId: z.uuid() });
 const DayOffIdParams = z.object({ dayOffId: z.uuid() });
+const SupportAccessGrantIdParams = z.object({ grantId: z.uuid() });
 const OrganizationIdParams = z.object({ organizationId: z.uuid() });
 const OrganizationProductParams = OrganizationIdParams.extend(ProductKeyParams.shape);
 const OrganizationProductAssignmentParams = OrganizationProductParams.extend(AssignmentIdParams.shape);
@@ -1216,7 +1225,7 @@ export function buildServer({
                     ? new ApiFailure(error.status, error.code, error.message)
                     : error instanceof DataRequestError
                       ? new ApiFailure(error.status, error.code, error.message, error.details)
-                      : error instanceof DataExportError
+                      : error instanceof DataExportError || error instanceof SupportAccessError
                         ? new ApiFailure(error.status, error.code, error.message, error.details)
                         : error instanceof PermissionError
                           ? new ApiFailure(403, "PERMISSION_DENIED", "Brak uprawnień do wykonania tej operacji")
@@ -2120,6 +2129,79 @@ export function buildServer({
         "Ten klient nie może pobierać zleceń wskazanego produktu",
       );
       return send(request, await claimDataDeletion(db, product.id));
+    },
+  });
+
+  registerPostRoute(
+    ROUTES.createSupportAccessGrant,
+    async ({ request, who, tx, now }) => {
+      requireOwner(who);
+      const body = parseInput(CreateSupportAccessGrant, request.body);
+      return createSupportAccessGrant(
+        tx,
+        {
+          ...body,
+          organizationId: who.organizationId,
+          accountId: who.accountId,
+          now: customNow ? now : undefined,
+        },
+        {
+          audit: ({ grantId, products, expiresAt }) =>
+            writeAudit(tx, request, who, {
+              action: "support_access.granted",
+              resourceType: SUPPORT_ACCESS_RESOURCE_TYPE,
+              resourceId: grantId,
+              metadata: { products, expiresAt },
+              supportAccessGrantId: grantId,
+            }),
+        },
+      );
+    },
+    { onCommit: () => mailOutboxWorker?.wake() },
+  );
+
+  app.route({
+    method: ROUTES.listSupportAccessGrants.method,
+    url: toFastifyPath(ROUTES.listSupportAccessGrants.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      requireOwner(who);
+      const page = parsePageQuery(request.query);
+      const { items, nextCursor } = await withOrganization(db, who.organizationId, async (tx) => {
+        const rows = await listSupportAccessGrants(tx, {
+          afterId: page.afterId,
+          take: page.limit + 1,
+          now: customNow?.(),
+        });
+        return paginateRows(rows, page.limit);
+      });
+      return sendList(request, items, nextCursor);
+    },
+  });
+
+  app.route({
+    method: ROUTES.revokeSupportAccessGrant.method,
+    url: toFastifyPath(ROUTES.revokeSupportAccessGrant.path),
+    handler: async (request, reply) => {
+      const who = await caller(request);
+      requireOwner(who);
+      const { grantId } = parseInput(SupportAccessGrantIdParams, request.params);
+      await withOrganization(db, who.organizationId, (tx) =>
+        revokeSupportAccessGrant(
+          tx,
+          { grantId, accountId: who.accountId, now: customNow?.() },
+          {
+            audit: () =>
+              writeAudit(tx, request, who, {
+                action: "support_access.revoked",
+                resourceType: SUPPORT_ACCESS_RESOURCE_TYPE,
+                resourceId: grantId,
+                supportAccessGrantId: grantId,
+              }),
+          },
+        ),
+      );
+      return reply.status(204).send();
     },
   });
 

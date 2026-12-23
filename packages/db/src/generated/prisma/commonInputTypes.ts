@@ -738,6 +738,40 @@ export type EnumDataExportStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDataExportStatusFilter<$PrismaModel>
 }
 
+export type EnumSupportAccessKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessKind | Prisma.EnumSupportAccessKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessKindFilter<$PrismaModel> | $Enums.SupportAccessKind
+}
+
+export type EnumSupportAccessStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessStatus | Prisma.EnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel> | $Enums.SupportAccessStatus
+}
+
+export type EnumSupportAccessKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessKind | Prisma.EnumSupportAccessKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessKindWithAggregatesFilter<$PrismaModel> | $Enums.SupportAccessKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSupportAccessKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSupportAccessKindFilter<$PrismaModel>
+}
+
+export type EnumSupportAccessStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessStatus | Prisma.EnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportAccessStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel>
+}
+
 export type BigIntNullableFilter<$PrismaModel = never> = {
   equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel> | null
   in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
@@ -1527,6 +1561,40 @@ export type NestedEnumDataExportStatusWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDataExportStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDataExportStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSupportAccessKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessKind | Prisma.EnumSupportAccessKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessKindFilter<$PrismaModel> | $Enums.SupportAccessKind
+}
+
+export type NestedEnumSupportAccessStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessStatus | Prisma.EnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel> | $Enums.SupportAccessStatus
+}
+
+export type NestedEnumSupportAccessKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessKind | Prisma.EnumSupportAccessKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessKind[] | Prisma.ListEnumSupportAccessKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessKindWithAggregatesFilter<$PrismaModel> | $Enums.SupportAccessKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSupportAccessKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSupportAccessKindFilter<$PrismaModel>
+}
+
+export type NestedEnumSupportAccessStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupportAccessStatus | Prisma.EnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupportAccessStatus[] | Prisma.ListEnumSupportAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupportAccessStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportAccessStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSupportAccessStatusFilter<$PrismaModel>
 }
 
 export type NestedBigIntNullableFilter<$PrismaModel = never> = {

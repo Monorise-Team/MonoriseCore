@@ -7,6 +7,7 @@ import {
   hasUnsafeUrlChars,
   NOTIFICATION_CATEGORIES,
   NotificationCategoryKey,
+  PORTAL_CLIENT_ID,
   type ApiErrorBody,
   type ErrorCode,
   type NotificationPreference,
@@ -465,6 +466,39 @@ export async function createPlatformNotification(
 ): Promise<CreateNotificationOutcome> {
   const { isManager } = await companyManager(tx, input.recipientAccountId, input.now);
   return storeNotification(tx, input, PLATFORM_SENDER, isManager);
+}
+
+/** E-mail Core do Ownera z linkiem do strony w Portalu; `false`, gdy nie ma komu go wysłać. */
+export async function queueOwnerNotification(
+  tx: Tx,
+  input: {
+    organizationId: string;
+    category: "account" | "security";
+    portalPath: string;
+    title: string;
+    body: string;
+    now: Date;
+  },
+): Promise<boolean> {
+  const organization = await tx.organization.findUnique({
+    where: { id: input.organizationId },
+    select: { status: true, ownerAccountId: true },
+  });
+  if (!organization?.ownerAccountId || isOrganizationBlockedForNotifications(organization.status)) return false;
+  const portal = await tx.authOAuthClient.findUnique({
+    where: { clientId: PORTAL_CLIENT_ID },
+    select: { uri: true },
+  });
+  const created = await createPlatformNotification(tx, {
+    organizationId: input.organizationId,
+    category: input.category,
+    recipientAccountId: organization.ownerAccountId,
+    title: input.title,
+    body: input.body,
+    actionUrl: portal?.uri ? new URL(input.portalPath, portal.uri).href : null,
+    now: input.now,
+  });
+  return created.queued;
 }
 
 export interface NotificationDelivery {

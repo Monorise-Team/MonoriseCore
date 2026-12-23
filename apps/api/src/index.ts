@@ -11,6 +11,7 @@ import { startOrganizationDeletionsWorker } from "./organization-deletion.js";
 import { registerCorePermissions } from "./permissions-registry.js";
 import { registerCoreRoleTemplates } from "./role-templates-registry.js";
 import { buildServer } from "./server.js";
+import { startSupportAccessWorker } from "./support-access.js";
 import { createMachineTokenVerifier, createTokenVerifier, remoteKeys } from "./tokens.js";
 import { parseStorageLimitBytes } from "./usage.js";
 
@@ -131,7 +132,7 @@ if (idempotencyCleanupIntervalMs > 0) {
 }
 
 // Terminy, wygasanie i część Core w eksportach danych firmy (MonoriseCore#212 i #214, ADR-0120) oraz usuwanie firm
-// po końcu umowy (MonoriseCore#216); 0 wyłącza
+// po końcu umowy (MonoriseCore#216) i zapis wygasłych zgód na dostęp serwisowy (MonoriseCore#220); 0 wyłącza
 if (dataExportsIntervalMs > 0) {
   const stopDataExportsWorker = startDataExportsWorker({
     db,
@@ -164,9 +165,16 @@ if (dataExportsIntervalMs > 0) {
       app.log.error({ err: error, organizationId }, "obsługa końca umowy firmy nie powiodła się");
     },
   });
+  const stopSupportAccessWorker = startSupportAccessWorker({
+    db,
+    intervalMs: dataExportsIntervalMs,
+    onError: (error, target) => {
+      app.log.error({ err: error, ...target }, "zapis wygaśnięcia dostępu serwisowego nie powiódł się");
+    },
+  });
   app.addHook("onClose", async () => {
     stopCoreDataExports();
-    await Promise.all([stopDataExportsWorker(), stopOrganizationDeletionsWorker()]);
+    await Promise.all([stopDataExportsWorker(), stopOrganizationDeletionsWorker(), stopSupportAccessWorker()]);
   });
 }
 

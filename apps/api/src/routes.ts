@@ -94,6 +94,7 @@ import {
   CompleteDataRequest,
   CompletedDataExportPart,
   CreateDataExportFile,
+  CreateSupportAccessGrant,
   DATA_REQUESTS_WRITE_SCOPE,
   DataExport,
   DataExportDownload,
@@ -101,6 +102,7 @@ import {
   DataRequest,
   OrganizationUsage,
   ReportUsage,
+  SupportAccessGrant,
   USAGE_REPORT_SCOPE,
   UsageStatus,
   VerifyOrganizationDomain,
@@ -250,6 +252,7 @@ export const AuditLogEntryList = z.array(AuditLogEntry);
 export const NotificationPreferenceList = z.array(NotificationPreference);
 export const DataRequestList = z.array(DataRequest);
 export const DataExportList = z.array(DataExport);
+export const SupportAccessGrantList = z.array(SupportAccessGrant);
 export const OrganizationUsageList = z.array(OrganizationUsage);
 
 const UuidParam = z.uuid();
@@ -360,6 +363,14 @@ const DOMAIN_ID_PARAM: ParameterDefinition = {
   in: "path",
   required: true,
   description: "Identyfikator domeny firmy (UUID v7).",
+  schema: UuidParam,
+};
+
+const SUPPORT_ACCESS_GRANT_ID_PARAM: ParameterDefinition = {
+  name: "grantId",
+  in: "path",
+  required: true,
+  description: "Identyfikator zgody na dostęp serwisowy (UUID v7).",
   schema: UuidParam,
 };
 
@@ -1154,6 +1165,84 @@ export const ROUTES = {
       401: ["UNAUTHENTICATED"],
       403: ["PERMISSION_DENIED"],
       404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createSupportAccessGrant: {
+    method: "POST",
+    path: `${API_PREFIX}/support-access`,
+    operationId: "createSupportAccessGrant",
+    tag: "Organization",
+    summary: "Udziel zespołowi Monorise dostępu serwisowego",
+    description:
+      "Daje zespołowi Monorise czasowy wgląd w wybrane aplikacje firmy, tylko do odczytu (ADR-0119). Dostępne " +
+      "wyłącznie dla Ownera firmy (`403` dla pozostałych, także z `core.organization.manage`). Dostęp trwa od " +
+      "1 do 168 godzin (domyślnie 48) i dotyczy tylko aplikacji, do których firma ma teraz dostęp. Zapisuje wpis " +
+      "`support_access.granted` w dzienniku i wysyła Ownerowi e-mail. Powodu nie ma w dzienniku ani w e-mailu.",
+    auth: "bearer",
+    successStatus: 201,
+    envelope: true,
+    requestBodySchemaName: "CreateSupportAccessGrant",
+    requestBodySchema: CreateSupportAccessGrant,
+    requestBodyDescription: "Klucze aplikacji, czas dostępu w pełnych godzinach i opcjonalny powód.",
+    dataSchemaName: "SupportAccessGrant",
+    dataSchema: SupportAccessGrant,
+    responseSchemaName: "SupportAccessGrantResponse",
+    responseDescription: "Udzielona zgoda na dostęp serwisowy.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  listSupportAccessGrants: {
+    method: "GET",
+    path: `${API_PREFIX}/support-access`,
+    operationId: "listSupportAccessGrants",
+    tag: "Organization",
+    summary: "Zgody na dostęp serwisowy",
+    description:
+      "Zwraca stronicowaną listę zgód na dostęp serwisowy zespołu Monorise od najnowszych, także odwołanych " +
+      "i wygasłych (ADR-0119). Dostępne wyłącznie dla Ownera firmy. Wpisy jednej zgody zwraca `GET /audit-log` " +
+      "z filtrem `supportAccessGrantId`.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    paginated: true,
+    parameters: [...PAGE_PARAMETERS],
+    dataSchemaName: "SupportAccessGrantList",
+    dataSchema: SupportAccessGrantList,
+    responseSchemaName: "SupportAccessGrantListResponse",
+    responseDescription: "Strona zgód na dostęp serwisowy.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  revokeSupportAccessGrant: {
+    method: "DELETE",
+    path: `${API_PREFIX}/support-access/{grantId}`,
+    operationId: "revokeSupportAccessGrant",
+    tag: "Organization",
+    summary: "Odwołaj dostęp serwisowy",
+    description:
+      "Odwołuje działającą zgodę na dostęp serwisowy (ADR-0119). Zgoda zostaje na liście ze stanem `REVOKED`, " +
+      "a w dzienniku powstaje wpis `support_access.revoked`. Dostępne wyłącznie dla Ownera firmy. Zgody odwołanej " +
+      "albo wygasłej nie da się odwołać (`409 CONFLICT`).",
+    auth: "bearer",
+    successStatus: 204,
+    envelope: false,
+    parameters: [SUPPORT_ACCESS_GRANT_ID_PARAM],
+    responseDescription: "Dostęp serwisowy został odwołany.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      409: ["CONFLICT"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },
@@ -2500,6 +2589,13 @@ export const ROUTES = {
         required: false,
         description: "Opcjonalny filtr po identyfikatorze zasobu.",
         schema: AuditResourceIdFilter,
+      },
+      {
+        name: "supportAccessGrantId",
+        in: "query",
+        required: false,
+        description: "Opcjonalny filtr po zgodzie na dostęp serwisowy (UUID v7, ADR-0119).",
+        schema: UuidParam,
       },
       {
         name: "from",

@@ -13,6 +13,8 @@ export interface AuditEntryInput {
   resourceType: string;
   resourceId: string;
   metadata?: Prisma.InputJsonValue;
+  /** Zgoda na dostęp serwisowy, której dotyczy wpis (ADR-0119). */
+  supportAccessGrantId?: string;
 }
 
 export interface AuditLogCursor {
@@ -86,6 +88,9 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "app_access.revoked": "Wyłączono dostęp do aplikacji",
   "entitlement.granted": "Przyznano firmie dostęp do produktu",
   "entitlement.ended": "Zakończono dostęp firmy do produktu",
+  "support_access.granted": "Udzielono dostępu serwisowego zespołowi Monorise",
+  "support_access.revoked": "Odwołano dostęp serwisowy zespołu Monorise",
+  "support_access.expired": "Dostęp serwisowy zespołu Monorise wygasł",
   "notification.preference_changed": "Zmieniono ustawienia powiadomień",
 };
 
@@ -204,6 +209,9 @@ export async function listAuditLogEntries(
   }
   if (query.resourceId !== undefined) {
     filters.push({ resourceId: query.resourceId });
+  }
+  if (query.supportAccessGrantId !== undefined) {
+    filters.push({ supportAccessGrantId: query.supportAccessGrantId });
   }
   if (cursor) {
     filters.push({
@@ -345,6 +353,7 @@ export async function writeAudit(
       ipAddress: request.ip || null,
       userAgent: extractUserAgent(request),
       requestId: request.id,
+      supportAccessGrantId: entry.supportAccessGrantId ?? null,
     },
   });
 }
