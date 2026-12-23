@@ -197,6 +197,7 @@ describe("Wysyłka push przez Expo (ADR-0124)", () => {
         data: { path: PUSH.path },
         sound: "default",
         priority: "high",
+        channelId: "default",
         ttl: 86_400,
         collapseId: result.id,
         tag: result.id,
