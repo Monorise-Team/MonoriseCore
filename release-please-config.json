@@ -26,6 +26,16 @@
         },
         {
           "type": "json",
+          "path": "packages/operator-db/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "apps/operator-auth/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
           "path": "packages/contracts/package.json",
           "jsonpath": "$.version"
         },

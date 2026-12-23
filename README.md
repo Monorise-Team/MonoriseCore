@@ -17,6 +17,7 @@ pnpm dev
 ```
 
 - logowanie i zakładanie firmy: http://localhost:3100,
+- logowanie operatorów Monorise: http://operators.localhost:3110 (`pnpm --filter @core/operator-auth dev`),
 - Core API: http://localhost:3200/core/v1/health,
 - maile (potwierdzenie adresu, zmiana hasła, zaproszenia): http://localhost:8125.
 
@@ -38,6 +39,17 @@ Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie 
 | `CORE_SMTP_URL`                   | nie                                | Transport poczty (`smtp://…` albo `memory`, domyślnie `memory`).                                                                                                                                                          |
 | `CORE_MAIL_FROM`                  | nie                                | Nadawca wiadomości e-mail (domyślnie `Monorise <no-reply@monorise.studio>`).                                                                                                                                              |
 | `CORE_DEV_TRUST_DOMAINS`          | nie                                | `1` wyłącznie gdy `NODE_ENV` ma wartość `development` lub `test` — włącza potwierdzanie głównej domeny bez DNS (`trustLocally: true`).                                                                                    |
+
+### `apps/operator-auth`
+
+| Zmienna                   | Wymagana | Opis                                                                                                                                           |
+| ------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPERATOR_AUTH_SECRET`    | tak      | Sekret sesji i ciasteczek logowania operatorów. Inny niż `BETTER_AUTH_SECRET`.                                                                 |
+| `OPERATOR_AUTH_URL`       | tak      | Adres logowania operatorów, a zarazem wystawca tokenów (`iss`). Klucze dostępu działają tylko pod jego hostem. Na produkcji wymaga `https://`. |
+| `OPERATORS_DATABASE_URL`  | tak      | Baza `monorise_operators`, rola `operators_app`.                                                                                               |
+| `OPERATOR_TOKEN_AUDIENCE` | tak      | Odbiorca tokenów (`aud`): administracyjne wejście Core API, lokalnie `http://localhost:3200/core/admin/v1`.                                    |
+
+Polecenia `pnpm operator` czytają z `packages/operator-db/.env` adres właściciela tabel (`DATABASE_URL`, rola `operators_owner`) oraz `OPERATOR_AUTH_URL`, `OPERATOR_ADMIN_WEB_URL` (adres MonoriseAdmin) i `OPERATOR_TOKEN_AUDIENCE`.
 
 ### `apps/api`
 
@@ -303,6 +315,34 @@ Dla aplikacji osoba wsparcia to `sub` z tokenu, czyli identyfikator wejścia. Ap
 
 - **Migawka** (`GET /core/v1/products/{productKey}/permission-snapshot?accountId=<sub>`): tylko uprawnienia tej aplikacji oznaczone w manifeście `support: true`, w zakresie całej firmy, z `validUntil` równym końcowi zgody. Przykład: operator w TimoTime dostaje odczyt wpisów, ale nie ich akceptację. Gdy zgoda już nie działa albo pyta inna aplikacja, migawka jest pusta.
 - **Dziennik** (`POST /core/v1/organizations/{organizationId}/audit-log` z `actorAccountId: <sub>`): Core zapisuje wpis operatora (`actorType = OPERATOR`) z jego nazwiskiem i numerem zgody, więc aplikacja nie podaje numeru sama. Przyjmuje go też tuż po końcu zgody, żeby wpis o ostatnim odczycie nie zginął.
+
+## Logowanie operatorów Monorise (ADR-0025)
+
+Zespół Monorise loguje się do MonoriseAdmin osobno od klientów: `apps/operator-auth` (lokalnie <http://operators.localhost:3110>) ma własną bazę `monorise_operators` (`packages/operator-db`), własne klucze podpisujące tokeny, ciasteczka i adres. Wyciek bazy klientów nie daje więc wejścia do panelu i odwrotnie: role Core nie mogą się nawet połączyć z bazą operatorów.
+
+Konta zakłada osoba z dostępem do bazy, w terminalu:
+
+```bash
+pnpm operator client                                                     # raz: rejestracja MonoriseAdmin (sekret w apps/operator-auth/.data/)
+pnpm operator invite --email anna@monorise.test --name "Anna Kowalska"   # jednorazowy link na 24 godziny
+pnpm operator invite --email anna@monorise.test                          # nowy link, gdy osoba zgubiła wszystkie klucze
+pnpm operator list
+pnpm operator disable --email anna@monorise.test                         # także enable
+```
+
+- **Tylko klucz dostępu** (odcisk palca, twarz, PIN urządzenia albo klucz sprzętowy), zawsze z potwierdzeniem osoby. Nie ma hasła, logowania linkiem ani odzyskiwania e-mailem. Tabela na hasła, której wymaga biblioteka, ma w bazie zakaz jakiegokolwiek wiersza.
+- **Pierwszy klucz z linku** (`/add-key`): token jest po znaku `#`, więc nie trafia do dzienników serwera, a w bazie jest tylko jego skrót. Link zużywa się w chwili dodania klucza. Nowy link dla istniejącego konta po użyciu usuwa wcześniejsze klucze i kończy sesje.
+- **Kolejne klucze** dodaje i usuwa zalogowana osoba (najwyżej 10, ostatniego nie usunie). Gdy od logowania minęło 10 minut, najpierw jeszcze raz używa klucza.
+- **Aplikacja nie zakłada kont.** Rola `operators_app` nie doda operatora, nie zmieni jego stanu, nie wystawi linku i nie zmieni klientów OAuth. Robią to tylko polecenia rolą `operators_owner`.
+- **Sesja trwa najwyżej 12 godzin** i używanie panelu jej nie wydłuża. Token dla MonoriseAdmin ma 5 minut, `sub` (identyfikator operatora) i `operator_name`, własnego wystawcę i odbiorcę `OPERATOR_TOKEN_AUDIENCE`. Odświeżenie działa tylko w trwającej sesji czynnego operatora, więc wylogowanie i `pnpm operator disable` kończą dostęp najpóźniej po 5 minutach.
+- **Zamknięte trasy:** z biblioteki logowania działają tylko trasy z `ALLOWED_PATHS` (`src/server/operator-rules.ts`), reszta odpowiada `404`.
+- **Dziennik** (`operator_events`): założenie konta, linki, klucze, logowania i odmowy, włączenie i wyłączenie. Wpisów nie zmieni nikt, a usunąć może je tylko właściciel tabel. Ostatnie wpisy widać na stronie kluczy.
+
+Baza lokalna założona przed tą zmianą potrzebuje jednorazowo ról i bazy operatorów:
+
+```bash
+docker exec -i monorise-core-database psql -U postgres -v ON_ERROR_STOP=1 < docker/operators-init.sql
+```
 
 ## Limit miejsca na pliki firmy (ADR-0121)
 
