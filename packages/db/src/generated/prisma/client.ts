@@ -310,3 +310,9 @@ export type Notification = Prisma.NotificationModel
  * Brak wiersza oznacza powiadomienia włączone (`enabled = true`).
  */
 export type NotificationPreference = Prisma.NotificationPreferenceModel
+/**
+ * Model PushDevice
+ * Telefon, na który Core może wysłać powiadomienie push (ADR-0124): jedna aplikacja na jednym telefonie.
+ * `token` to identyfikator Expo, unikalny w całej bazie; nie trafia do logów, dziennika ani eksportu firmy.
+ */
+export type PushDevice = Prisma.PushDeviceModel

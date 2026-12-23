@@ -206,7 +206,7 @@ describe("logowanie produktu przez Core (OAuth 2.1 z PKCE)", () => {
     // sid dokłada sam serwer OAuth; amr jest polem zastrzeżonym i na razie go nie ma (kontrakt przyjmuje [])
     expect(payload.sid).toEqual(expect.any(String));
     expect(payload.client_id).toBe(client.client_id);
-    expect(AccessTokenClaims.parse(payload).amr).toEqual([]);
+    expect(AccessTokenClaims.parse(payload)).toMatchObject({ amr: [], azp: client.client_id });
 
     // 4. Odświeżenie tokenu bez ponownego logowania
     const refresh = await call("/api/auth/oauth2/token", {
@@ -223,6 +223,15 @@ describe("logowanie produktu przez Core (OAuth 2.1 z PKCE)", () => {
     const refreshed = (await refresh.json()) as { access_token: string; refresh_token: string };
     const again = await jwtVerify(refreshed.access_token, jwks, { audience: RESOURCE });
     expect(again.payload.org_id).toBe(organizationId);
+    // Zapis telefonu wymaga logowania starszego niż token (ADR-0124), więc czas logowania zostaje po odświeżeniu
+    const { azp, iat } = AccessTokenClaims.parse(again.payload);
+    const signIns = await db.authOAuthRefreshToken.findMany({
+      where: { clientId: azp!, userId: again.payload.sub!, revoked: null },
+      select: { authTime: true, session: { select: { createdAt: true } } },
+    });
+    expect(signIns).toHaveLength(1);
+    expect(signIns[0]!.authTime).toEqual(signIns[0]!.session!.createdAt);
+    expect(signIns[0]!.authTime!.getTime()).toBeLessThan((iat + 1) * 1000);
 
     // 5. Token odświeżania jest jednorazowy: dostajemy nowy
     expect(refreshed.refresh_token).toBeTruthy();

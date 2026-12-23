@@ -377,6 +377,7 @@ model Organization {
   mailOutbox              MailOutbox[]
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
+  pushDevices             PushDevice[]
   daysOff                 OrganizationDayOff[]
   usageRecords            UsageRecord[]
   limits                  OrganizationLimit[]
@@ -516,6 +517,7 @@ model Account {
   roleAssignments         RoleAssignment[]
   appAccesses             AppAccess[]
   notificationPreferences NotificationPreference[]
+  pushDevices             PushDevice[]
 
   @@unique([organizationId, id])
   @@index([organizationId])
@@ -1379,5 +1381,34 @@ model NotificationPreference {
   @@unique([organizationId, accountId, category, channel], map: "notification_preferences_org_account_category_channel_key")
   @@index([organizationId])
   @@map("notification_preferences")
+  @@schema("public")
+}
+
+enum PushPlatform {
+  IOS
+  ANDROID
+
+  @@schema("public")
+}
+
+/// Telefon, na który Core może wysłać powiadomienie push (ADR-0124): jedna aplikacja na jednym telefonie.
+/// `token` to identyfikator Expo, unikalny w całej bazie; nie trafia do logów, dziennika ani eksportu firmy.
+model PushDevice {
+  id             String       @id @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accountId      String       @db.Uuid
+  account        Account      @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Cascade)
+  /// Aplikacja z pola `azp` tokenu, np. `kivotasks-mobile`.
+  clientId       String
+  platform       PushPlatform
+  token          String       @unique
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  /// Ostatnie otwarcie aplikacji; po 30 dniach bez otwarcia telefon znika.
+  lastSeenAt     DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, accountId, clientId])
+  @@index([lastSeenAt])
+  @@map("push_devices")
   @@schema("public")
 }

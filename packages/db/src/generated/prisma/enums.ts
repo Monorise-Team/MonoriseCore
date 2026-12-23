@@ -257,3 +257,11 @@ export const NotificationChannel = {
 } as const
 
 export type NotificationChannel = (typeof NotificationChannel)[keyof typeof NotificationChannel]
+
+
+export const PushPlatform = {
+  IOS: 'IOS',
+  ANDROID: 'ANDROID'
+} as const
+
+export type PushPlatform = (typeof PushPlatform)[keyof typeof PushPlatform]

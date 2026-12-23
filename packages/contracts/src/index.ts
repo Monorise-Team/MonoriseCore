@@ -51,6 +51,8 @@ export {
   type NotificationCategoryDefinition,
 } from "./notifications.js";
 
+export { PUSH_PLATFORMS, PUSH_TOKEN_REGEX, PushDevice, PushPlatform, RegisterPushDevice } from "./push-devices.js";
+
 export {
   CALENDAR_DAY_KINDS,
   CalendarDate,
@@ -353,6 +355,8 @@ export const AccessTokenClaims = z.object({
   amr: z.array(z.string()).default([]),
   /** Sesja przeszła drugi składnik: kod z aplikacji, kod zapasowy albo klucz dostępu (ADR-0117). */
   mfa: z.boolean().default(false),
+  /** Aplikacja, dla której Core wydał token, np. `kivotasks-mobile` (ADR-0124). */
+  azp: z.string().min(1).optional(),
   authz_rev: z.number().int().nonnegative(),
   iat: z.number(),
   exp: z.number(),

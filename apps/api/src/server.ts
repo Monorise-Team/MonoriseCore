@@ -52,6 +52,7 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   ProductKey,
   PutUnitMember,
+  RegisterPushDevice,
   ReportUsage,
   RESOURCE_ROLES_WRITE_SCOPE,
   SetOrganizationMfaRequirement,
@@ -222,6 +223,7 @@ import { claimDataDeletion } from "./organization-deletion.js";
 import { bumpAuthzRevisions, emitCoreEvent } from "./outbox.js";
 import { hasActiveEntitlementForWrite, ProductEventsError, publishProductEvents } from "./product-events.js";
 import { ManifestValidationError, registerPermissions } from "./permissions-registry.js";
+import { registerPushDevice, removePushDevice } from "./push-devices.js";
 import { registerRoleTemplates } from "./role-templates-registry.js";
 import { ROUTES, toFastifyPath, type RouteDefinition } from "./routes.js";
 import {
@@ -276,6 +278,9 @@ interface Caller {
   employeeId: string;
   isOwner: boolean;
   authzRevision: number;
+  /** Aplikacja z pola `azp` tokenu. */
+  clientId: string | null;
+  tokenIssuedAt: number;
 }
 
 interface MachineCaller {
@@ -288,6 +293,7 @@ const UnitIdParams = z.object({ unitId: z.uuid() });
 const UnitMemberParams = z.object({ unitId: z.uuid(), employeeId: z.uuid() });
 const ProductKeyParams = z.object({ productKey: ProductKey });
 const RoleIdParams = z.object({ roleId: z.uuid() });
+const PushDeviceIdParams = z.object({ deviceId: z.uuid() });
 const AssignmentIdParams = z.object({ assignmentId: z.uuid() });
 const AppAccessIdParams = z.object({ appAccessId: z.uuid() });
 const InvitationIdParams = z.object({ invitationId: z.uuid() });
@@ -1215,6 +1221,8 @@ export function buildServer({
       employeeId: claims.employee_id,
       isOwner: account.organization.ownerAccountId === claims.sub,
       authzRevision: account.authzRevision,
+      clientId: claims.azp ?? null,
+      tokenIssuedAt: claims.iat,
     };
   }
 
@@ -4759,6 +4767,21 @@ export function buildServer({
         }),
       );
       return send(request, updated);
+    },
+  });
+
+  registerPostRoute(ROUTES.registerMyPushDevice, async ({ request, who, tx }) =>
+    registerPushDevice(tx, who, parseInput(RegisterPushDevice, request.body)),
+  );
+
+  app.route({
+    method: ROUTES.removeMyPushDevice.method,
+    url: toFastifyPath(ROUTES.removeMyPushDevice.path),
+    handler: async (request, reply) => {
+      const who = await caller(request);
+      const { deviceId } = parseInput(PushDeviceIdParams, request.params);
+      await withOrganization(db, who.organizationId, (tx) => removePushDevice(tx, who, deviceId));
+      return reply.status(204).send();
     },
   });
 

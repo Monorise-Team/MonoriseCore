@@ -1,5 +1,5 @@
 import "server-only";
-import { accountApps, withOrganization } from "@core/db";
+import { accountApps, isPhoneOAuthClient, withOrganization } from "@core/db";
 import { monoriseAppSwitchUrl } from "@monorise-team/config/apps";
 import type { NextResponse } from "next/server";
 import { config } from "./config";
@@ -104,19 +104,13 @@ export async function findReturnClient(rawClientId: unknown): Promise<ReturnClie
 }
 
 /**
- * Czy logowanie zaczęła aplikacja na telefon (ADR-0124): klient publiczny z rejestru, który wraca własnym
- * adresem aplikacji (np. `kivotasks://oauth/callback`). Aplikacja na komputer wraca na 127.0.0.1, więc nią nie
- * jest. Identyfikator z adresu strony tylko chowa zakładanie firmy, niczego nie odblokowuje.
+ * Czy logowanie zaczęła aplikacja na telefon (ADR-0124). Identyfikator z adresu strony tylko chowa zakładanie
+ * firmy, niczego nie odblokowuje.
  */
 export async function isPhoneClient(rawClientId: unknown): Promise<boolean> {
   const clientId = parseClientId(rawClientId);
   if (!clientId) return false;
-  const client = await db.authOAuthClient.findUnique({
-    where: { clientId },
-    select: { applicationType: true, redirectUris: true, disabled: true },
-  });
-  if (!client || client.disabled || client.applicationType !== "native") return false;
-  return client.redirectUris.some((uri) => !/^https?:/i.test(uri));
+  return isPhoneOAuthClient(db, clientId);
 }
 
 /**

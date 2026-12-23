@@ -86,6 +86,7 @@ export const NOT_EXPORTED_MODELS: Readonly<Record<string, string>> = {
   OrganizationDeletion: "wpis platformy po usuniętej firmie, powstaje dopiero po usunięciu danych",
   OutboxEvent: "kolejka techniczna zdarzeń",
   Product: "dane platformy; nazwy aplikacji są w tabelach",
+  PushDevice: "identyfikatory telefonów do powiadomień, znikają po wylogowaniu",
 };
 
 const ORGANIZATION_STATUS: Record<OrganizationStatus, string> = {

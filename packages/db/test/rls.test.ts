@@ -4,6 +4,7 @@ import {
   claimMailOutboxJobs,
   cleanupExpiredIdempotencyKeys,
   cleanupMailOutbox,
+  cleanupUnusedPushDevices,
   createDb,
   domainOwner,
   hashToken,
@@ -12,6 +13,7 @@ import {
   listAdminOrganizations,
   listEmergencyAccessRequestRefs,
   releaseCompetingDomainClaims,
+  releasePushDevice,
   SUPPORT_ENTRY_MAX_MS,
   supportEntryClaims,
   uuidv7,
@@ -2977,6 +2979,58 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
       });
       await ownerDb.product.delete({ where: { id: productId } });
     }
+  });
+
+  it("telefon widzi tylko firma jego osoby, a na nową osobę przechodzi wyłącznie wąską funkcją (ADR-0124)", async () => {
+    const temp = await createCompany("TempPush");
+    const token = `ExponentPushToken[${uuidv7()}]`;
+    const device = (company: Company, value: string) => ({
+      id: uuidv7(),
+      organizationId: company.id,
+      accountId: company.accountId,
+      clientId: "acme-mobile",
+      platform: "IOS" as const,
+      token: value,
+    });
+    const countIn = (company: Company) => withOrganization(ownerDb, company.id, (tx) => tx.pushDevice.count());
+    const asAcme = (run: Parameters<typeof withOrganization>[2]) => withOrganization(db, acme.id, run);
+    try {
+      await withOrganization(db, temp.id, (tx) => tx.pushDevice.create({ data: device(temp, token) }));
+
+      expect(await asAcme((tx) => tx.pushDevice.count())).toBe(0);
+      expect(await db.pushDevice.count()).toBe(0);
+      expect(await asAcme((tx) => tx.pushDevice.deleteMany({}))).toEqual({ count: 0 });
+      await expect(
+        asAcme((tx) => tx.pushDevice.create({ data: device(temp, `ExponentPushToken[${uuidv7()}]`) })),
+      ).rejects.toThrow(/row-level security/);
+      // Osoba z innej firmy przy własnej firmie: odrzuca klucz złożony
+      await expect(
+        asAcme((tx) =>
+          tx.pushDevice.create({
+            data: { ...device(acme, `ExponentPushToken[${uuidv7()}]`), accountId: temp.accountId },
+          }),
+        ),
+      ).rejects.toThrow(/foreign key/i);
+      // Ten sam telefon nie może należeć do dwóch osób, a aplikacja nie przepisze go zwykłym zapisem
+      await expect(asAcme((tx) => tx.pushDevice.create({ data: device(acme, token) }))).rejects.toThrow(/unique/i);
+      await expect(
+        withOrganization(db, temp.id, (tx) => tx.pushDevice.updateMany({ data: { accountId: temp.accountId } })),
+      ).rejects.toThrow(/permission denied/);
+
+      expect(await withOrganization(db, temp.id, (tx) => releasePushDevice(tx, token, temp.accountId))).toBe(0);
+      expect(await countIn(temp)).toBe(1);
+      expect(await asAcme((tx) => releasePushDevice(tx, token, acme.accountId))).toBe(1);
+      expect(await countIn(temp)).toBe(0);
+
+      await expect(cleanupUnusedPushDevices(db, 0)).rejects.toThrow(/p_limit/i);
+      await expect(cleanupUnusedPushDevices(db, 10001)).rejects.toThrow(/p_limit/i);
+
+      await withOrganization(db, temp.id, (tx) => tx.pushDevice.create({ data: device(temp, token) }));
+    } finally {
+      await withOrganization(db, temp.id, (tx) => tx.organization.delete({ where: { id: temp.id } }));
+      await db.authUser.delete({ where: { id: temp.accountId } });
+    }
+    expect(await countIn(temp)).toBe(0);
   });
 
   it("zgodę na dostęp serwisowy widzi tylko jej firma, a udzielonej nie da się przedłużyć ani wznowić (ADR-0119)", async () => {

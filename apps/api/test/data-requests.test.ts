@@ -309,6 +309,16 @@ describe("usunięcie danych osoby (ADR-0120)", () => {
           acceptedAt: new Date(),
         },
       });
+      await tx.pushDevice.create({
+        data: {
+          id: uuidv7(),
+          organizationId: anna.organizationId,
+          accountId: jan.accountId,
+          clientId: "acme-mobile",
+          platform: "IOS",
+          token: `ExponentPushToken[${jan.accountId}]`,
+        },
+      });
       await tx.mailOutbox.create({
         data: {
           id: uuidv7(),
@@ -360,6 +370,7 @@ describe("usunięcie danych osoby (ADR-0120)", () => {
     expect(await tablesContaining(anna.organizationId, jan.lastName)).toEqual([]);
 
     await withOrganization(db, anna.organizationId, async (tx) => {
+      expect(await tx.pushDevice.count({ where: { accountId: jan.accountId } })).toBe(0);
       const employee = await tx.employee.findUniqueOrThrow({
         where: { id: jan.employeeId },
         include: { account: { include: { roleAssignments: true, appAccesses: true } }, unitMemberships: true },

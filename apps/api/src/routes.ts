@@ -67,10 +67,12 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   PermissionSnapshot,
   ProductKey,
+  PushDevice,
   ProductResourceRole,
   PutUnitMember,
   RegisterPermissionsRequest,
   RegisterPermissionsResult,
+  RegisterPushDevice,
   RegisterRoleTemplatesRequest,
   RegisterRoleTemplatesResult,
   RESOURCE_ROLES_WRITE_SCOPE,
@@ -403,6 +405,14 @@ export const ORGANIZATION_ID_PARAM: ParameterDefinition = {
   required: true,
   description: "Identyfikator firmy (UUID v7).",
   schema: UuidParam,
+};
+
+const PUSH_DEVICE_ID_PARAM: ParameterDefinition = {
+  name: "deviceId",
+  in: "path",
+  required: true,
+  description: "Identyfikator zapisanego telefonu z odpowiedzi na jego zapis (nie identyfikator z Expo).",
+  schema: z.uuid(),
 };
 
 const NOTIFICATION_CATEGORY_PARAM: ParameterDefinition = {
@@ -2923,6 +2933,57 @@ export const ROUTES = {
     responseDescription: "Zaktualizowane ustawienie kategorii powiadomień.",
     errors: {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  registerMyPushDevice: {
+    method: "POST",
+    path: `${API_PREFIX}/me/push-devices`,
+    operationId: "registerMyPushDevice",
+    tag: "Notifications",
+    summary: "Zapisz telefon do powiadomień push",
+    description:
+      "Zapisuje telefon zalogowanej osoby albo odświeża jego ostatnie użycie; aplikacja woła to przy każdym " +
+      "otwarciu. Osoba, firma i aplikacja pochodzą z tokenu, a zapisać telefon może tylko aplikacja na telefon " +
+      "(`403 PERMISSION_DENIED`) z trwającym logowaniem (`401 UNAUTHENTICATED`). Telefon zapisany wcześniej na " +
+      "inną osobę przechodzi na tę, która się na nim zalogowała. Znika po wylogowaniu, wyłączeniu konta, resecie " +
+      "hasła albo MFA i po 30 dniach bez otwarcia aplikacji (ADR-0124).",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    requestBodySchemaName: "RegisterPushDevice",
+    requestBodySchema: RegisterPushDevice,
+    requestBodyDescription: "Identyfikator telefonu z Expo i system telefonu.",
+    dataSchemaName: "PushDevice",
+    dataSchema: PushDevice,
+    responseSchemaName: "PushDeviceResponse",
+    responseDescription: "Zapisany telefon, bez identyfikatora z Expo.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      409: ["CONFLICT"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  removeMyPushDevice: {
+    method: "DELETE",
+    path: `${API_PREFIX}/me/push-devices/{deviceId}`,
+    operationId: "removeMyPushDevice",
+    tag: "Notifications",
+    summary: "Usuń telefon z powiadomień push",
+    description:
+      "Usuwa telefon zalogowanej osoby, np. przy wylogowaniu z aplikacji. Cudzy i nieistniejący telefon dają " +
+      "`404 NOT_FOUND` (ADR-0124).",
+    auth: "bearer",
+    successStatus: 204,
+    envelope: false,
+    parameters: [PUSH_DEVICE_ID_PARAM],
+    responseDescription: "Telefon został usunięty.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      404: ["NOT_FOUND"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },
