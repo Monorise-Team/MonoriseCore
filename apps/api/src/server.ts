@@ -216,6 +216,7 @@ import {
   unsubscribeNotificationByToken,
   updateNotificationPreferenceForAccount,
   validateActionUrlOrigin,
+  type CreateNotificationOutcome,
   type NotificationAuditMeta,
 } from "./notifications.js";
 import { buildOpenApiDocument } from "./openapi.js";
@@ -242,6 +243,7 @@ import {
   UsageError,
   type UsageLimits,
 } from "./usage.js";
+import type { WorkerLoop } from "./worker-loop.js";
 
 export interface ServerOptions {
   db: PrismaClient;
@@ -266,6 +268,8 @@ export interface ServerOptions {
   resolveTxt?: ResolveTxtFn | undefined;
   /** Opcjonalny worker kolejki poczty budzony po zatwierdzeniu tworzenia lub ponowienia zaproszenia. */
   mailOutboxWorker?: Pick<MailOutboxWorker, "wake"> | undefined;
+  /** Opcjonalny proces wysyłki push budzony po zleceniu powiadomienia na telefon. */
+  pushOutboxWorker?: Pick<WorkerLoop, "wake"> | undefined;
   /** Opcjonalna pętla części Core w eksporcie danych firmy, budzona po zleceniu eksportu. */
   coreDataExports?: Pick<DataExports, "wake"> | undefined;
   /** Nadpisanie bieżącego czasu (do deterministycznych testów wygasania zaproszeń). */
@@ -1086,6 +1090,7 @@ export function buildServer({
   exportStorage,
   resolveTxt,
   mailOutboxWorker,
+  pushOutboxWorker,
   coreDataExports,
   now: customNow,
   onRoute,
@@ -4697,17 +4702,20 @@ export function buildServer({
         });
       };
 
+      const wakeWorkers = ({ queued, pushQueued }: CreateNotificationOutcome) => {
+        if (queued) mailOutboxWorker?.wake();
+        if (pushQueued) pushOutboxWorker?.wake();
+      };
+
       if (idempotencyKey === null) {
         const created = await withOrganization(db, params.organizationId, (tx) => runSend(tx, getNow()));
-        if (created.queued) {
-          mailOutboxWorker?.wake();
-        }
+        wakeWorkers(created);
         return reply.status(ROUTES.sendNotification.successStatus).send(send(request, created.result));
       }
 
       const routeParams =
         request.params && typeof request.params === "object" ? (request.params as Record<string, unknown>) : undefined;
-      let queued = false;
+      let created = null as CreateNotificationOutcome | null;
       const outcome = await executeWithIdempotency({
         db,
         organizationId: params.organizationId,
@@ -4719,8 +4727,7 @@ export function buildServer({
         params: routeParams,
         getNow,
         run: async (tx, now) => {
-          const created = await runSend(tx, now);
-          queued = created.queued;
+          created = await runSend(tx, now);
           return {
             status: ROUTES.sendNotification.successStatus,
             body: send(request, created.result),
@@ -4730,8 +4737,8 @@ export function buildServer({
 
       if (outcome.replayed) {
         void reply.header(IDEMPOTENCY_REPLAYED_HEADER, "true");
-      } else if (queued) {
-        mailOutboxWorker?.wake();
+      } else if (created) {
+        wakeWorkers(created);
       }
       return reply.status(outcome.status).send(outcome.body);
     },

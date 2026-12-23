@@ -41,6 +41,7 @@ let anna: Person; // Owner Acme
 let jan: Person;
 let marek: Person; // bez dostępu do KivoTasks
 let productId: string;
+let pushWakes = 0;
 /** Wartości produktu sprzed testów albo `null`, gdy utworzył go ten plik. */
 let previousProduct: { registrationClientId: string | null; phoneClientId: string | null } | null = null;
 
@@ -87,12 +88,17 @@ const sign = (claims: Record<string, unknown>, subject: string) =>
     .setExpirationTime("5m")
     .sign(signingKey);
 
-async function send(person: Person, extra: Record<string, unknown> = { push: PUSH }, server = app) {
+async function send(
+  person: Person,
+  extra: Record<string, unknown> = { push: PUSH },
+  server = app,
+  headers: Record<string, string> = {},
+) {
   const token = await sign({ client_id: WEB_CLIENT, azp: WEB_CLIENT, scope: NOTIFICATIONS_SEND_SCOPE }, WEB_CLIENT);
   return server.inject({
     method: "POST",
     url: `/core/v1/organizations/${organizationId}/notifications`,
-    headers: { authorization: `Bearer ${token}` },
+    headers: { authorization: `Bearer ${token}`, ...headers },
     payload: {
       recipientAccountId: person.accountId,
       category: CATEGORY,
@@ -141,7 +147,7 @@ beforeAll(async () => {
     verifyToken: createTokenVerifier(tokenOptions),
     verifyMachineToken: createMachineTokenVerifier(tokenOptions),
   };
-  app = buildServer({ ...options, pushEnabled: true });
+  app = buildServer({ ...options, pushEnabled: true, pushOutboxWorker: { wake: () => (pushWakes += 1) } });
   appWithoutPush = buildServer(options);
 
   const clients = { registrationClientId: WEB_CLIENT, phoneClientId: PHONE_CLIENT };
@@ -196,6 +202,20 @@ afterAll(async () => {
 });
 
 describe("Kanał push (ADR-0124)", () => {
+  it("budzi wysyłkę push tylko wtedy, gdy zlecenie trafiło na telefon, a powtórka zlecenia jej nie budzi", async () => {
+    pushWakes = 0;
+    await send(jan); // bez telefonu
+    await addPhone(jan);
+    await send(jan, {}); // bez krótkiej treści
+    expect(pushWakes).toBe(0);
+    await send(jan);
+    expect(pushWakes).toBe(1);
+    const key = { "idempotency-key": uuidv7() };
+    const replies = [await send(jan, undefined, app, key), await send(jan, undefined, app, key)];
+    expect(replies.map(({ statusCode }) => statusCode)).toEqual([202, 202]);
+    expect(pushWakes).toBe(2);
+  });
+
   it("rozdziela jedno zlecenie na e-mail i każdy telefon odbiorcy z aplikacją produktu, według osobnych ustawień", async () => {
     const phones = [(await addPhone(jan)).id, (await addPhone(jan)).id].sort();
     // Telefon Jana z inną aplikacją i telefon Anny nie dostają push o zadaniu Jana

@@ -396,6 +396,53 @@ export async function cleanupUnusedPushDevices(db: PrismaClient | Tx, limit = 10
   return rows[0]?.deleted ?? 0;
 }
 
+export interface ClaimedPushJob {
+  id: string;
+  organizationId: string;
+  attempts: number;
+  /** Od zlecenia minęła godzina: takiego powiadomienia już nie wysyłamy. */
+  expired: boolean;
+}
+
+/**
+ * Rezerwuje porcję powiadomień push gotowych do wysłania (`public.push_outbox_claim`, `SECURITY DEFINER`), według
+ * zegara bazy. `organizationId` zawęża ją do jednej firmy; bez niego obejmuje wszystkie (proces w tle).
+ */
+export async function claimPushJobs(
+  db: PrismaClient | Tx,
+  options: { limit: number; leaseMs: number; organizationId?: string | undefined },
+): Promise<ClaimedPushJob[]> {
+  return db.$queryRaw<ClaimedPushJob[]>`
+    SELECT * FROM "public"."push_outbox_claim"(
+      ${options.limit}::integer, ${options.leaseMs}::integer, ${options.organizationId ?? null}::uuid)`;
+}
+
+export interface ClaimedPushReceipt {
+  id: string;
+  organizationId: string;
+  ticketId: string;
+}
+
+/**
+ * Rezerwuje wysłane powiadomienia, o których potwierdzenie trzeba zapytać Expo
+ * (`public.push_outbox_claim_receipts`, `SECURITY DEFINER`). Kolejne pytanie jest możliwe po `retryMs`.
+ */
+export async function claimPushReceipts(
+  db: PrismaClient | Tx,
+  options: { limit: number; retryMs: number; organizationId?: string | undefined },
+): Promise<ClaimedPushReceipt[]> {
+  return db.$queryRaw<ClaimedPushReceipt[]>`
+    SELECT * FROM "public"."push_outbox_claim_receipts"(
+      ${options.limit}::integer, ${options.retryMs}::integer, ${options.organizationId ?? null}::uuid)`;
+}
+
+/** Usuwa porcję wpisów kolejki push starszych niż 30 dni (`public.push_outbox_cleanup`, `SECURITY DEFINER`). */
+export async function cleanupPushOutbox(db: PrismaClient | Tx, limit = 1000): Promise<number> {
+  const rows = await db.$queryRaw<{ deleted: number }[]>`
+    SELECT "public"."push_outbox_cleanup"(${limit}::integer) AS deleted`;
+  return rows[0]?.deleted ?? 0;
+}
+
 /**
  * Czy to aplikacja na telefon (ADR-0124): klient publiczny z rejestru, który wraca własnym adresem aplikacji
  * (np. `kivotasks://oauth/callback`). Aplikacja na komputer wraca na 127.0.0.1, więc nią nie jest.

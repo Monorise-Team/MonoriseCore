@@ -926,6 +926,8 @@ export const PushOutboxScalarFieldEnum = {
   sentAt: 'sentAt',
   failedAt: 'failedAt',
   lastError: 'lastError',
+  ticketId: 'ticketId',
+  receiptCheckAt: 'receiptCheckAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
