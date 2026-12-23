@@ -867,6 +867,41 @@ describe("Core API", () => {
     ).rejects.toBeInstanceOf(ManifestValidationError);
   });
 
+  it("zapisuje z manifestu, które uprawnienia dostaje operator w trybie wsparcia, nigdy razem z MFA (ADR-0119)", async () => {
+    await registerCorePermissions(db);
+    expect(await db.permission.count({ where: { productId: null, supportAccess: true } })).toBe(0);
+
+    const productKey = `sup${uuidv7().replaceAll("-", "").slice(-6)}`;
+    const product = { id: uuidv7(), key: productKey };
+    await db.product.create({ data: { ...product, name: "Czas testowy" } });
+    const read = { key: `${productKey}.entries.read`, description: "Odczyt wpisów" };
+    const approve = { key: `${productKey}.entries.approve`, description: "Akceptacja wpisów" };
+    const register = (manifest: unknown) =>
+      registerPermissions({ db, product, actor: { type: "SYSTEM" }, manifest: manifest as (typeof read)[] });
+    const supported = async () =>
+      (await db.permission.findMany({ where: { productId: product.id, supportAccess: true } })).map((p) => p.key);
+
+    await register([{ ...read, support: true }, approve]);
+    expect(await supported()).toEqual([read.key]);
+
+    // Zdjęcie samego oznaczenia to aktualizacja i odbiera dostęp wsparciu
+    expect(await register([read, approve])).toMatchObject({ updated: [read.key], unchanged: 1 });
+    expect(await supported()).toEqual([]);
+
+    // Wycofane i przywrócone uprawnienie ma oznaczenie z nowego manifestu
+    await register([approve]);
+    expect(await register([{ ...read, support: true }, approve])).toMatchObject({ restored: [read.key] });
+    expect(await supported()).toEqual([read.key]);
+
+    await expect(register([{ ...read, support: true, mfa: true }, approve])).rejects.toBeInstanceOf(
+      ManifestValidationError,
+    );
+    // Tego samego pilnuje baza
+    await expect(db.permission.update({ where: { key: read.key }, data: { requiresMfa: true } })).rejects.toThrow(
+      /permissions_support_access_check/,
+    );
+  });
+
   it("rejestruje gotową rolę platformy core.company_admin przy starcie i działa idempotentnie", async () => {
     await registerCorePermissions(db);
     const first = await registerCoreRoleTemplates(db);
