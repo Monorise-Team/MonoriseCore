@@ -18,6 +18,7 @@ export function SignInForm({
   activated = false,
   passwordReset = false,
   clientId,
+  phone = false,
   returnTo,
   loginHint,
   addingAccount = false,
@@ -25,6 +26,8 @@ export function SignInForm({
   activated?: boolean;
   passwordReset?: boolean;
   clientId?: string;
+  /** Logowanie z aplikacji na telefon: bez zakładania firmy (ADR-0124). */
+  phone?: boolean;
   /** Aplikacja, do której osoba wraca po zalogowaniu, gdy właśnie aktywowała zaproszenie (ADR-0118). */
   returnTo?: { name: string; url: string };
   /** Adres wskazany przez aplikację (`login_hint`, ADR-0116). */
@@ -40,7 +43,7 @@ export function SignInForm({
   const [secondFactor, setSecondFactor] = useState<SecondFactor | null>(null);
   const [code, setCode] = useState("");
   const [trustDevice, setTrustDevice] = useState(false);
-  const signUpHref = clientId ? `/sign-up?${new URLSearchParams({ client_id: clientId }).toString()}` : "/sign-up";
+  const clientQuery = clientId ? `?${new URLSearchParams({ client_id: clientId }).toString()}` : "";
 
   /** Logowanie z produktu (OAuth): powrót do produktu z kodem; po aktywacji: aplikacja; inaczej: strona konta. */
   function finish(data: unknown) {
@@ -255,7 +258,10 @@ export function SignInForm({
           required
         />
         <div className="flex justify-end">
-          <Link className="text-sm text-accent underline-offset-2 hover:underline" href="/forgot-password">
+          <Link
+            className="text-sm text-accent underline-offset-2 hover:underline"
+            href={phone ? `/forgot-password${clientQuery}` : "/forgot-password"}
+          >
             Nie pamiętam hasła
           </Link>
         </div>
@@ -267,12 +273,14 @@ export function SignInForm({
       <Button variant="secondary" disabled={busy} onClick={signInWithPasskey}>
         Zaloguj kluczem dostępu
       </Button>
-      <p className="text-sm text-text-tertiary">
-        Nowa firma?{" "}
-        <Link className="text-accent underline-offset-2 hover:underline" href={signUpHref}>
-          Załóż konto firmy
-        </Link>
-      </p>
+      {phone ? null : (
+        <p className="text-sm text-text-tertiary">
+          Nowa firma?{" "}
+          <Link className="text-accent underline-offset-2 hover:underline" href={`/sign-up${clientQuery}`}>
+            Załóż konto firmy
+          </Link>
+        </p>
+      )}
     </Card>
   );
 }

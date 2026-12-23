@@ -5,7 +5,7 @@ import { GET as returnToProductRoute } from "@/app/api/return-to-product/route";
 import { POST as signUpRoute } from "@/app/api/signup/route";
 import { db } from "@/server/db";
 import { ensureFirstPartyClients } from "@/server/oauth-clients";
-import { RETURN_CLIENT_COOKIE, RETURN_CLIENT_MAX_AGE_SECONDS } from "@/server/return-to-product";
+import { isPhoneClient, RETURN_CLIENT_COOKIE, RETURN_CLIENT_MAX_AGE_SECONDS } from "@/server/return-to-product";
 
 const BASE = "http://localhost:3100";
 const PASSWORD = "bardzo-dlugie-haslo-32";
@@ -15,10 +15,11 @@ const REDIRECT = "http://timo-time.localhost:3300/api/auth/callback";
 const WEB_CLIENT_ID = `timotime-web-return-${SUFFIX}`;
 const NO_URI_CLIENT_ID = `timotime-mobile-return-${SUFFIX}`;
 const DISABLED_CLIENT_ID = `timotime-disabled-return-${SUFFIX}`;
+const DESKTOP_CLIENT_ID = `avenmail-desktop-return-${SUFFIX}`;
 const PRODUCT_URI = "http://timo-time.localhost:3300/app";
 
 const createdOrgs: { organizationId: string; email: string }[] = [];
-const createdClientIds = [WEB_CLIENT_ID, NO_URI_CLIENT_ID, DISABLED_CLIENT_ID];
+const createdClientIds = [WEB_CLIENT_ID, NO_URI_CLIENT_ID, DISABLED_CLIENT_ID, DESKTOP_CLIENT_ID];
 
 function uniqueEmail(label: string) {
   return `anna@${crypto.randomUUID().slice(0, 8)}-${label}.test`;
@@ -62,6 +63,13 @@ beforeAll(async () => {
         resources: [RESOURCE],
       },
       {
+        clientId: DESKTOP_CLIENT_ID,
+        name: "AvenMail na komputer",
+        redirectUris: ["http://127.0.0.1/oauth/callback"],
+        confidential: false,
+        resources: [RESOURCE],
+      },
+      {
         clientId: DISABLED_CLIENT_ID,
         name: "Wyłączony produkt",
         uri: "http://disabled.localhost:3300/",
@@ -85,6 +93,24 @@ afterAll(async () => {
   await db.authOAuthClient.deleteMany({ where: { clientId: { in: createdClientIds } } });
   await db.authOAuthResource.deleteMany({ where: { identifier: RESOURCE } });
   await db.$disconnect();
+});
+
+describe("logowanie z aplikacji na telefon (ADR-0124)", () => {
+  it("rozpoznaje tylko aktywną aplikację, która wraca własnym adresem", async () => {
+    expect(await isPhoneClient(NO_URI_CLIENT_ID)).toBe(true);
+    // Przeglądarka i aplikacja na komputer dalej pokazują zakładanie firmy
+    expect(await isPhoneClient(WEB_CLIENT_ID)).toBe(false);
+    expect(await isPhoneClient(DESKTOP_CLIENT_ID)).toBe(false);
+    for (const unknown of [undefined, "", "nieznany-klient", "../sign-up", [NO_URI_CLIENT_ID]]) {
+      expect(await isPhoneClient(unknown)).toBe(false);
+    }
+    await db.authOAuthClient.update({ where: { clientId: NO_URI_CLIENT_ID }, data: { disabled: true } });
+    try {
+      expect(await isPhoneClient(NO_URI_CLIENT_ID)).toBe(false);
+    } finally {
+      await db.authOAuthClient.update({ where: { clientId: NO_URI_CLIENT_ID }, data: { disabled: false } });
+    }
+  });
 });
 
 describe("powrót do produktu po założeniu firmy", () => {

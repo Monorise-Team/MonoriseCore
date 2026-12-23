@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { normalizeLoginHint } from "@/server/account-chooser";
 import { listBrowserAccounts } from "@/server/browser-accounts";
-import { findSignInReturn, parseClientId } from "@/server/return-to-product";
+import { findSignInReturn, isPhoneClient, parseClientId } from "@/server/return-to-product";
 import { SignInForm } from "./SignInForm";
 
 export const dynamic = "force-dynamic";
@@ -26,11 +26,13 @@ export default async function SignInPage({
   const browserAccounts = await listBrowserAccounts(await headers());
   // Po aktywacji zaproszenia powrót do aplikacji (ADR-0118); adres wyłącznie z rejestru klientów OAuth
   const returnTo = activated ? await findSignInReturn(clientId) : null;
+  const phone = await isPhoneClient(clientId);
   return (
     <SignInForm
       activated={activated}
       passwordReset={passwordReset}
       clientId={clientId}
+      phone={phone}
       returnTo={returnTo ?? undefined}
       loginHint={loginHint}
       addingAccount={browserAccounts.length > 0}

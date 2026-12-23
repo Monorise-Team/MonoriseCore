@@ -102,7 +102,7 @@ const secrets = await ensureFirstPartyClients({
       resources: [TIME_API, CORE_API],
     },
     {
-      // KivoTasks (ADR-0103): tylko przeglądarka, BFF jak TimoTime, z tokenami serwerowymi do Core
+      // KivoTasks (ADR-0103): przeglądarka, BFF jak TimoTime, z tokenami serwerowymi do Core
       clientId: "kivotasks-web",
       name: "KivoTasks",
       uri: `${KIVO_WEB}/`,
@@ -119,6 +119,14 @@ const secrets = await ensureFirstPartyClients({
         // Tylko produkty, które trzymają pliki firmy (ADR-0121)
         USAGE_REPORT_SCOPE,
       ],
+    },
+    {
+      // Aplikacja na telefon (ADR-0124); bez tokenów serwerowych, jak każdy klient publiczny
+      clientId: "kivotasks-mobile",
+      name: "KivoTasks na telefon",
+      redirectUris: ["kivotasks://oauth/callback", EXPO_GO],
+      confidential: false,
+      resources: [KIVO_API, CORE_API],
     },
     {
       // HiraHR (ADR-0104): tylko przeglądarka, BFF jak KivoTasks; e-maile o urlopach (`hirahr.leave`, etap 2b)
