@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -152,6 +153,21 @@ async function createCompany(name: string, ownerName: string): Promise<Company> 
       },
     });
     await tx.supportAccessGrantProduct.create({ data: { organizationId: id, grantId, productId } });
+    const enteredAt = new Date("2026-12-20T11:00:00.000Z");
+    await tx.supportAccessEntry.create({
+      data: {
+        id: uuidv7(),
+        organizationId: id,
+        grantId,
+        productId,
+        operatorId: uuidv7(),
+        operatorName: `Operator ${name}`,
+        ticketHash: createHash("sha256").update(`bilet ${id}`).digest("hex"),
+        ticketExpiresAt: new Date(enteredAt.getTime() + 60_000),
+        enteredAt,
+        createdAt: enteredAt,
+      },
+    });
     // Kilka wpisów w tej samej milisekundzie, żeby strony dziennika dzieliły się także w środku jednego czasu
     const createdAt = new Date("2026-12-22T10:00:00.000Z");
     for (let index = 0; index < AUDIT_ENTRIES; index++) {
@@ -282,6 +298,10 @@ describe("część Core w eksporcie danych firmy", () => {
     expect(tables.get("dostep-serwisowy")).toMatchObject([
       { application: "KivoTasks", kind: "Zgoda Ownera", reason: "Zgłoszenie Acme", grantedBy: "Anna Acme" },
     ]);
+    const [entry, ...otherEntries] = tables.get("wejscia-serwisowe")!;
+    expect(otherEntries).toEqual([]);
+    expect(entry).toMatchObject({ application: "KivoTasks", operator: "Operator Acme" });
+    expect(Object.keys(entry!)).not.toContain("ticketHash");
 
     const text = asText(tables);
     expect(text).not.toContain("Beta");

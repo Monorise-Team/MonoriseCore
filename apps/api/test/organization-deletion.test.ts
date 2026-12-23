@@ -1,5 +1,12 @@
 import { DATA_REQUESTS_WRITE_SCOPE, DIRECTORY_READ_SCOPE } from "@core/contracts";
-import { createDb, listAttentionOrganizationDeletions, uuidv7, withOrganization } from "@core/db";
+import {
+  createDb,
+  createSupportTicket,
+  listAttentionOrganizationDeletions,
+  redeemSupportTicket,
+  uuidv7,
+  withOrganization,
+} from "@core/db";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { grantEntitlement } from "../src/entitlements.js";
@@ -445,12 +452,46 @@ describe("koniec umowy firmy", () => {
   });
 });
 
+/** Operator Monorise w aplikacji firmy (ADR-0119): zgoda, użyty bilet i osoba wsparcia. */
+async function enterAsSupport({ id: organizationId, accountId }: { id: string; accountId: string }): Promise<string> {
+  const { id: productId } = await db.product.findUniqueOrThrow({ where: { key: tasks.key }, select: { id: true } });
+  const { ticket, ticketHash } = createSupportTicket();
+  const [grantId, startsAt] = [uuidv7(), new Date()];
+  await withOrganization(db, organizationId, async (tx) => {
+    await tx.supportAccessGrant.create({
+      data: {
+        id: grantId,
+        organizationId,
+        grantedByAccountId: accountId,
+        startsAt,
+        expiresAt: new Date(startsAt.getTime() + DAY),
+      },
+    });
+    await tx.supportAccessGrantProduct.create({ data: { organizationId, grantId, productId } });
+    await tx.supportAccessEntry.create({
+      data: {
+        id: uuidv7(),
+        organizationId,
+        grantId,
+        productId,
+        operatorId: uuidv7(),
+        operatorName: "Ola Operator",
+        ticketHash,
+        ticketExpiresAt: new Date(startsAt.getTime() + 60_000),
+        createdAt: startsAt,
+      },
+    });
+  });
+  return (await redeemSupportTicket(db, ticket))!.userId;
+}
+
 describe("usunięcie danych firmy", () => {
   it("przypomina, zleca usunięcie, czeka na wszystkie aplikacje i usuwa firmę bez śladu", async () => {
     const acme = await createCompany("Acme");
     const beta = await createCompany("Beta");
     const betaBefore = await traces(beta);
     const now = new Date();
+    const supportUserId = await enterAsSupport(acme);
     await startOffboarding(db, { organization: acme.id, confirmName: acme.name, now });
 
     // Przypomnienie 7 dni przed terminem, tylko raz
@@ -525,6 +566,8 @@ describe("usunięcie danych firmy", () => {
     expect(step).toBe("deleted");
     expect(deleted).toEqual([acme.id]);
     expect(await traces(acme)).toEqual({ "public.organization_deletions": 1 });
+    // Osoba wsparcia nie ma konta w firmie, więc baza nie usunęłaby jej razem z firmą
+    expect(await db.authUser.count({ where: { id: supportUserId } })).toBe(0);
     expect(await rowsContaining(acme.id, [acme.accountId, acme.employeeId, acme.email])).toEqual({});
     expect(await storage.size(acme.exportFileKey)).toBeNull();
     expect(await ownerDb.organizationDeletion.findUnique({ where: { organizationId: acme.id } })).toMatchObject({

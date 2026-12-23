@@ -198,6 +198,7 @@ function createInMemoryAuditServer(rows: StoredAuditRow[], now: Date) {
             }));
           },
         },
+        supportAccessEntry: { findMany: async () => [] },
         auditLog: {
           findMany: async ({
             where,

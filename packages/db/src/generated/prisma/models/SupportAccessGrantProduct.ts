@@ -168,6 +168,7 @@ export type SupportAccessGrantProductWhereInput = {
   productId?: Prisma.UuidFilter<"SupportAccessGrantProduct"> | string
   grant?: Prisma.XOR<Prisma.SupportAccessGrantScalarRelationFilter, Prisma.SupportAccessGrantWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  entries?: Prisma.SupportAccessEntryListRelationFilter
 }
 
 export type SupportAccessGrantProductOrderByWithRelationInput = {
@@ -176,6 +177,7 @@ export type SupportAccessGrantProductOrderByWithRelationInput = {
   productId?: Prisma.SortOrder
   grant?: Prisma.SupportAccessGrantOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  entries?: Prisma.SupportAccessEntryOrderByRelationAggregateInput
 }
 
 export type SupportAccessGrantProductWhereUniqueInput = Prisma.AtLeast<{
@@ -188,6 +190,7 @@ export type SupportAccessGrantProductWhereUniqueInput = Prisma.AtLeast<{
   productId?: Prisma.UuidFilter<"SupportAccessGrantProduct"> | string
   grant?: Prisma.XOR<Prisma.SupportAccessGrantScalarRelationFilter, Prisma.SupportAccessGrantWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  entries?: Prisma.SupportAccessEntryListRelationFilter
 }, "organizationId_grantId_productId">
 
 export type SupportAccessGrantProductOrderByWithAggregationInput = {
@@ -211,23 +214,27 @@ export type SupportAccessGrantProductScalarWhereWithAggregatesInput = {
 export type SupportAccessGrantProductCreateInput = {
   grant: Prisma.SupportAccessGrantCreateNestedOneWithoutProductsInput
   product: Prisma.ProductCreateNestedOneWithoutSupportAccessGrantsInput
+  entries?: Prisma.SupportAccessEntryCreateNestedManyWithoutGrantProductInput
 }
 
 export type SupportAccessGrantProductUncheckedCreateInput = {
   organizationId: string
   grantId: string
   productId: string
+  entries?: Prisma.SupportAccessEntryUncheckedCreateNestedManyWithoutGrantProductInput
 }
 
 export type SupportAccessGrantProductUpdateInput = {
   grant?: Prisma.SupportAccessGrantUpdateOneRequiredWithoutProductsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutSupportAccessGrantsNestedInput
+  entries?: Prisma.SupportAccessEntryUpdateManyWithoutGrantProductNestedInput
 }
 
 export type SupportAccessGrantProductUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   grantId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  entries?: Prisma.SupportAccessEntryUncheckedUpdateManyWithoutGrantProductNestedInput
 }
 
 export type SupportAccessGrantProductCreateManyInput = {
@@ -278,6 +285,11 @@ export type SupportAccessGrantProductMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   grantId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+}
+
+export type SupportAccessGrantProductScalarRelationFilter = {
+  is?: Prisma.SupportAccessGrantProductWhereInput
+  isNot?: Prisma.SupportAccessGrantProductWhereInput
 }
 
 export type SupportAccessGrantProductCreateNestedManyWithoutProductInput = {
@@ -364,13 +376,29 @@ export type SupportAccessGrantProductUncheckedUpdateManyWithoutGrantNestedInput 
   deleteMany?: Prisma.SupportAccessGrantProductScalarWhereInput | Prisma.SupportAccessGrantProductScalarWhereInput[]
 }
 
+export type SupportAccessGrantProductCreateNestedOneWithoutEntriesInput = {
+  create?: Prisma.XOR<Prisma.SupportAccessGrantProductCreateWithoutEntriesInput, Prisma.SupportAccessGrantProductUncheckedCreateWithoutEntriesInput>
+  connectOrCreate?: Prisma.SupportAccessGrantProductCreateOrConnectWithoutEntriesInput
+  connect?: Prisma.SupportAccessGrantProductWhereUniqueInput
+}
+
+export type SupportAccessGrantProductUpdateOneRequiredWithoutEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportAccessGrantProductCreateWithoutEntriesInput, Prisma.SupportAccessGrantProductUncheckedCreateWithoutEntriesInput>
+  connectOrCreate?: Prisma.SupportAccessGrantProductCreateOrConnectWithoutEntriesInput
+  upsert?: Prisma.SupportAccessGrantProductUpsertWithoutEntriesInput
+  connect?: Prisma.SupportAccessGrantProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SupportAccessGrantProductUpdateToOneWithWhereWithoutEntriesInput, Prisma.SupportAccessGrantProductUpdateWithoutEntriesInput>, Prisma.SupportAccessGrantProductUncheckedUpdateWithoutEntriesInput>
+}
+
 export type SupportAccessGrantProductCreateWithoutProductInput = {
   grant: Prisma.SupportAccessGrantCreateNestedOneWithoutProductsInput
+  entries?: Prisma.SupportAccessEntryCreateNestedManyWithoutGrantProductInput
 }
 
 export type SupportAccessGrantProductUncheckedCreateWithoutProductInput = {
   organizationId: string
   grantId: string
+  entries?: Prisma.SupportAccessEntryUncheckedCreateNestedManyWithoutGrantProductInput
 }
 
 export type SupportAccessGrantProductCreateOrConnectWithoutProductInput = {
@@ -410,10 +438,12 @@ export type SupportAccessGrantProductScalarWhereInput = {
 
 export type SupportAccessGrantProductCreateWithoutGrantInput = {
   product: Prisma.ProductCreateNestedOneWithoutSupportAccessGrantsInput
+  entries?: Prisma.SupportAccessEntryCreateNestedManyWithoutGrantProductInput
 }
 
 export type SupportAccessGrantProductUncheckedCreateWithoutGrantInput = {
   productId: string
+  entries?: Prisma.SupportAccessEntryUncheckedCreateNestedManyWithoutGrantProductInput
 }
 
 export type SupportAccessGrantProductCreateOrConnectWithoutGrantInput = {
@@ -442,6 +472,44 @@ export type SupportAccessGrantProductUpdateManyWithWhereWithoutGrantInput = {
   data: Prisma.XOR<Prisma.SupportAccessGrantProductUpdateManyMutationInput, Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutGrantInput>
 }
 
+export type SupportAccessGrantProductCreateWithoutEntriesInput = {
+  grant: Prisma.SupportAccessGrantCreateNestedOneWithoutProductsInput
+  product: Prisma.ProductCreateNestedOneWithoutSupportAccessGrantsInput
+}
+
+export type SupportAccessGrantProductUncheckedCreateWithoutEntriesInput = {
+  organizationId: string
+  grantId: string
+  productId: string
+}
+
+export type SupportAccessGrantProductCreateOrConnectWithoutEntriesInput = {
+  where: Prisma.SupportAccessGrantProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.SupportAccessGrantProductCreateWithoutEntriesInput, Prisma.SupportAccessGrantProductUncheckedCreateWithoutEntriesInput>
+}
+
+export type SupportAccessGrantProductUpsertWithoutEntriesInput = {
+  update: Prisma.XOR<Prisma.SupportAccessGrantProductUpdateWithoutEntriesInput, Prisma.SupportAccessGrantProductUncheckedUpdateWithoutEntriesInput>
+  create: Prisma.XOR<Prisma.SupportAccessGrantProductCreateWithoutEntriesInput, Prisma.SupportAccessGrantProductUncheckedCreateWithoutEntriesInput>
+  where?: Prisma.SupportAccessGrantProductWhereInput
+}
+
+export type SupportAccessGrantProductUpdateToOneWithWhereWithoutEntriesInput = {
+  where?: Prisma.SupportAccessGrantProductWhereInput
+  data: Prisma.XOR<Prisma.SupportAccessGrantProductUpdateWithoutEntriesInput, Prisma.SupportAccessGrantProductUncheckedUpdateWithoutEntriesInput>
+}
+
+export type SupportAccessGrantProductUpdateWithoutEntriesInput = {
+  grant?: Prisma.SupportAccessGrantUpdateOneRequiredWithoutProductsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutSupportAccessGrantsNestedInput
+}
+
+export type SupportAccessGrantProductUncheckedUpdateWithoutEntriesInput = {
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  grantId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
 export type SupportAccessGrantProductCreateManyProductInput = {
   organizationId: string
   grantId: string
@@ -449,11 +517,13 @@ export type SupportAccessGrantProductCreateManyProductInput = {
 
 export type SupportAccessGrantProductUpdateWithoutProductInput = {
   grant?: Prisma.SupportAccessGrantUpdateOneRequiredWithoutProductsNestedInput
+  entries?: Prisma.SupportAccessEntryUpdateManyWithoutGrantProductNestedInput
 }
 
 export type SupportAccessGrantProductUncheckedUpdateWithoutProductInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   grantId?: Prisma.StringFieldUpdateOperationsInput | string
+  entries?: Prisma.SupportAccessEntryUncheckedUpdateManyWithoutGrantProductNestedInput
 }
 
 export type SupportAccessGrantProductUncheckedUpdateManyWithoutProductInput = {
@@ -467,16 +537,47 @@ export type SupportAccessGrantProductCreateManyGrantInput = {
 
 export type SupportAccessGrantProductUpdateWithoutGrantInput = {
   product?: Prisma.ProductUpdateOneRequiredWithoutSupportAccessGrantsNestedInput
+  entries?: Prisma.SupportAccessEntryUpdateManyWithoutGrantProductNestedInput
 }
 
 export type SupportAccessGrantProductUncheckedUpdateWithoutGrantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  entries?: Prisma.SupportAccessEntryUncheckedUpdateManyWithoutGrantProductNestedInput
 }
 
 export type SupportAccessGrantProductUncheckedUpdateManyWithoutGrantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
+
+/**
+ * Count Type SupportAccessGrantProductCountOutputType
+ */
+
+export type SupportAccessGrantProductCountOutputType = {
+  entries: number
+}
+
+export type SupportAccessGrantProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  entries?: boolean | SupportAccessGrantProductCountOutputTypeCountEntriesArgs
+}
+
+/**
+ * SupportAccessGrantProductCountOutputType without action
+ */
+export type SupportAccessGrantProductCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportAccessGrantProductCountOutputType
+   */
+  select?: Prisma.SupportAccessGrantProductCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SupportAccessGrantProductCountOutputType without action
+ */
+export type SupportAccessGrantProductCountOutputTypeCountEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportAccessEntryWhereInput
+}
 
 
 export type SupportAccessGrantProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -485,6 +586,8 @@ export type SupportAccessGrantProductSelect<ExtArgs extends runtime.Types.Extens
   productId?: boolean
   grant?: boolean | Prisma.SupportAccessGrantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  entries?: boolean | Prisma.SupportAccessGrantProduct$entriesArgs<ExtArgs>
+  _count?: boolean | Prisma.SupportAccessGrantProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportAccessGrantProduct"]>
 
 export type SupportAccessGrantProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -513,6 +616,8 @@ export type SupportAccessGrantProductOmit<ExtArgs extends runtime.Types.Extensio
 export type SupportAccessGrantProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grant?: boolean | Prisma.SupportAccessGrantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  entries?: boolean | Prisma.SupportAccessGrantProduct$entriesArgs<ExtArgs>
+  _count?: boolean | Prisma.SupportAccessGrantProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SupportAccessGrantProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grant?: boolean | Prisma.SupportAccessGrantDefaultArgs<ExtArgs>
@@ -528,6 +633,7 @@ export type $SupportAccessGrantProductPayload<ExtArgs extends runtime.Types.Exte
   objects: {
     grant: Prisma.$SupportAccessGrantPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    entries: Prisma.$SupportAccessEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     organizationId: string
@@ -929,6 +1035,7 @@ export interface Prisma__SupportAccessGrantProductClient<T, Null = never, ExtArg
   readonly [Symbol.toStringTag]: "PrismaPromise"
   grant<T extends Prisma.SupportAccessGrantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportAccessGrantDefaultArgs<ExtArgs>>): Prisma.Prisma__SupportAccessGrantClient<runtime.Types.Result.GetResult<Prisma.$SupportAccessGrantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  entries<T extends Prisma.SupportAccessGrantProduct$entriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportAccessGrantProduct$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportAccessEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1359,6 +1466,30 @@ export type SupportAccessGrantProductDeleteManyArgs<ExtArgs extends runtime.Type
    * Limit how many SupportAccessGrantProducts to delete.
    */
   limit?: number
+}
+
+/**
+ * SupportAccessGrantProduct.entries
+ */
+export type SupportAccessGrantProduct$entriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportAccessEntry
+   */
+  select?: Prisma.SupportAccessEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportAccessEntry
+   */
+  omit?: Prisma.SupportAccessEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportAccessEntryInclude<ExtArgs> | null
+  where?: Prisma.SupportAccessEntryWhereInput
+  orderBy?: Prisma.SupportAccessEntryOrderByWithRelationInput | Prisma.SupportAccessEntryOrderByWithRelationInput[]
+  cursor?: Prisma.SupportAccessEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportAccessEntryScalarFieldEnum | Prisma.SupportAccessEntryScalarFieldEnum[]
 }
 
 /**

@@ -51,6 +51,7 @@ export const EXPORTED_MODELS = [
   "Role",
   "RoleAssignment",
   "RolePermission",
+  "SupportAccessEntry",
   "SupportAccessGrant",
   "SupportAccessGrantProduct",
   "UnitMembership",
@@ -572,6 +573,20 @@ export async function collectCoreData(
       ["expiresAt", "Do", ({ grant }) => grant.expiresAt],
       ["revokedBy", "Kto odwołał", ({ grant }) => account(grant.revokedByAccountId)],
       ["revokedAt", "Data odwołania", ({ grant }) => grant.revokedAt],
+    ],
+  );
+
+  await table(
+    "wejscia-serwisowe",
+    "Wejścia zespołu Monorise do aplikacji firmy w trybie wsparcia",
+    pages<Prisma.SupportAccessEntryModel>((tx, after) => tx.supportAccessEntry.findMany(byId(after))),
+    [
+      ["id", "Identyfikator", (row) => row.id],
+      ["grantId", "Identyfikator zgody", (row) => row.grantId],
+      ["application", "Aplikacja", (row) => product(row.productId)],
+      ["operator", "Kto z Monorise", (row) => row.operatorName],
+      ["createdAt", "Kiedy", (row) => row.createdAt],
+      ["enteredAt", "Kiedy otwarto aplikację", (row) => row.enteredAt],
     ],
   );
 

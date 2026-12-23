@@ -3024,6 +3024,44 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
       await expect(asAcme((tx) => tx.supportAccessGrant.deleteMany({ where }))).rejects.toThrow(/permission denied/);
       await expect(asAcme((tx) => tx.supportAccessGrantProduct.deleteMany({}))).rejects.toThrow(/permission denied/);
 
+      // Wejście operatora: tylko do aplikacji ze zgody, bilet na minutę i do jednego użycia
+      const createdAt = new Date();
+      const entry = (id = uuidv7()) => ({
+        id,
+        organizationId: acme.id,
+        grantId: own.id,
+        productId,
+        operatorId: uuidv7(),
+        operatorName: "Ola Operator",
+        ticketHash: hashToken(id),
+        ticketExpiresAt: new Date(createdAt.getTime() + 60_000),
+        createdAt,
+      });
+      const entered = entry();
+      const addEntry = (data: ReturnType<typeof entry>) => asAcme((tx) => tx.supportAccessEntry.create({ data }));
+      await addEntry(entered);
+      expect(await withOrganization(db, globex.id, (tx) => tx.supportAccessEntry.count())).toBe(0);
+      expect(await db.supportAccessEntry.count()).toBe(0);
+      await expect(addEntry({ ...entry(), organizationId: globex.id })).rejects.toThrow(/row-level security/);
+      await expect(addEntry({ ...entry(), productId: uuidv7() })).rejects.toThrow(/foreign key/i);
+      for (const data of [
+        { ...entry(), ticketExpiresAt: new Date(createdAt.getTime() + 61_000) },
+        { ...entry(), ticketHash: "bilet jawnym tekstem" },
+        { ...entry(), enteredAt: new Date(createdAt.getTime() + 60_000) },
+      ]) {
+        await expect(addEntry(data)).rejects.toThrow(/check constraint/);
+      }
+      const use = (client: typeof db, enteredAt: Date | null) =>
+        withOrganization(client, acme.id, (tx) =>
+          tx.supportAccessEntry.updateMany({ where: { id: entered.id }, data: { enteredAt } }),
+        );
+      await use(db, new Date(createdAt.getTime() + 1000));
+      for (const client of [db, ownerDb]) await expect(use(client, null)).rejects.toThrow(/jednorazowy/);
+      for (const data of [{ operatorName: "Ktoś inny" }, { ticketExpiresAt: createdAt }]) {
+        await expect(asAcme((tx) => tx.supportAccessEntry.updateMany({ data }))).rejects.toThrow(/permission denied/);
+      }
+      await expect(asAcme((tx) => tx.supportAccessEntry.deleteMany({}))).rejects.toThrow(/permission denied/);
+
       await asAcme((tx) => tx.supportAccessGrant.updateMany({ where, data: { status: "EXPIRED" } }));
       for (const client of [db, ownerDb]) {
         await expect(

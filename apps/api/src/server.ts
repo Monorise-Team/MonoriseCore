@@ -10,6 +10,7 @@ import {
   CreateProductResourceRole,
   CreateRole,
   CreateRoleAssignment,
+  CreateSupportAccessEntry,
   CreateSupportAccessGrant,
   CreateUnit,
   DeleteProductResourceRoleQuery,
@@ -19,6 +20,7 @@ import {
   emailDomain,
   EVENTS_READ_SCOPE,
   EVENTS_PUBLISH_SCOPE,
+  ADMIN_CLIENT_ID,
   AUDIT_WRITE_SCOPE,
   EMPLOYEES_SYNC_SCOPE,
   HrCreateEmployee,
@@ -55,6 +57,7 @@ import {
   PutUnitMember,
   ReportUsage,
   RESOURCE_ROLES_WRITE_SCOPE,
+  SUPPORT_ENTER_SCOPE,
   SetOrganizationMfaRequirement,
   TransferOrganizationOwner,
   UnitStatus,
@@ -221,6 +224,7 @@ import { ManifestValidationError, registerPermissions } from "./permissions-regi
 import { registerRoleTemplates } from "./role-templates-registry.js";
 import { ROUTES, toFastifyPath, type RouteDefinition } from "./routes.js";
 import {
+  createSupportAccessEntry,
   createSupportAccessGrant,
   listSupportAccessGrants,
   revokeSupportAccessGrant,
@@ -2189,7 +2193,7 @@ export function buildServer({
       await withOrganization(db, who.organizationId, (tx) =>
         revokeSupportAccessGrant(
           tx,
-          { grantId, accountId: who.accountId, now: customNow?.() },
+          { organizationId: who.organizationId, grantId, accountId: who.accountId, now: customNow?.() },
           {
             audit: () =>
               writeAudit(tx, request, who, {
@@ -2202,6 +2206,28 @@ export function buildServer({
         ),
       );
       return reply.status(204).send();
+    },
+  });
+
+  app.route({
+    method: ROUTES.createSupportAccessEntry.method,
+    url: toFastifyPath(ROUTES.createSupportAccessEntry.path),
+    handler: async (request, reply) => {
+      const machine = await machineCaller(request, SUPPORT_ENTER_SCOPE);
+      // Zakres ma tylko klient MonoriseAdmin; drugie sprawdzenie chroni przed pomyłką w rejestrze klientów
+      if (machine.clientId !== ADMIN_CLIENT_ID) {
+        throw new ApiFailure(403, "PERMISSION_DENIED", "Ten klient nie może wprowadzać operatorów");
+      }
+      const { organizationId, grantId } = parseInput(
+        OrganizationIdParams.extend(SupportAccessGrantIdParams.shape),
+        request.params,
+      );
+      const body = parseInput(CreateSupportAccessEntry, request.body);
+      const entry = await withOrganization(db, organizationId, (tx) =>
+        createSupportAccessEntry(tx, { ...body, organizationId, grantId, requestId: request.id }),
+      );
+      mailOutboxWorker?.wake();
+      return reply.status(ROUTES.createSupportAccessEntry.successStatus).send(send(request, entry));
     },
   });
 

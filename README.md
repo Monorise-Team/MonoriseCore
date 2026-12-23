@@ -134,22 +134,23 @@ Produkty logują użytkowników przez Core w OAuth 2.1 (kod autoryzacji z PKCE).
 Lokalnie aplikacje Monorise rejestruje polecenie:
 
 ```bash
-pnpm oauth:seed     # klienci OAuth AvenMail, TimoTime, KivoTasks, HiraHR i FynraFinance, ich API oraz wpisy w rejestrze produktów
+pnpm oauth:seed     # klienci OAuth AvenMail, TimoTime, KivoTasks, HiraHR, FynraFinance i MonoriseAdmin, ich API oraz wpisy w rejestrze produktów
 ```
 
-Sekrety nowych klientów poufnych (serwery AvenMail, TimoTime, KivoTasks, HiraHR, FynraFinance i MonorisePortal) trafiają do `apps/auth/.data/oauth-clients.json`, poza repozytorium; w bazie zostaje tylko ich skrót. Ponowne uruchomienie niczego nie psuje i nie zmienia istniejących sekretów.
+Sekrety nowych klientów poufnych (serwery AvenMail, TimoTime, KivoTasks, HiraHR, FynraFinance, MonorisePortal i MonoriseAdmin) trafiają do `apps/auth/.data/oauth-clients.json`, poza repozytorium; w bazie zostaje tylko ich skrót. Ponowne uruchomienie niczego nie psuje i nie zmienia istniejących sekretów.
 
-| Klient             | Rodzaj                       | Powrót po zalogowaniu                                                                            |
-| ------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------ |
-| `avenmail-web`     | poufny (serwer AvenMail)     | `http://aven-mail.localhost:3000/api/auth/callback`                                              |
-| `avenmail-desktop` | publiczny (Tauri)            | `http://127.0.0.1/oauth/callback` (dowolny port, RFC 8252)                                       |
-| `avenmail-mobile`  | publiczny (Expo)             | `avenmail://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)     |
-| `timotime-web`     | poufny (serwer TimoTime)     | `http://timo-time.localhost:3300/api/auth/callback`                                              |
-| `kivotasks-web`    | poufny (serwer KivoTasks)    | `http://kivotasks.localhost:3500/api/auth/callback`                                              |
-| `hirahr-web`       | poufny (serwer HiraHR)       | `http://hirahr.localhost:3600/api/auth/callback`                                                 |
-| `fynrafinance-web` | poufny (serwer FynraFinance) | `http://fynrafinance.localhost:3700/api/auth/callback`                                           |
-| `timotime-mobile`  | publiczny (Expo)             | `timotime://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)     |
-| `monorise-portal`  | poufny (serwer Portalu)      | `http://portal.localhost:3400/api/auth/callback` (zmienna `CORE_PORTAL_WEB_URL`); tylko Core API |
+| Klient             | Rodzaj                       | Powrót po zalogowaniu                                                                                 |
+| ------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `avenmail-web`     | poufny (serwer AvenMail)     | `http://aven-mail.localhost:3000/api/auth/callback`                                                   |
+| `avenmail-desktop` | publiczny (Tauri)            | `http://127.0.0.1/oauth/callback` (dowolny port, RFC 8252)                                            |
+| `avenmail-mobile`  | publiczny (Expo)             | `avenmail://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)          |
+| `timotime-web`     | poufny (serwer TimoTime)     | `http://timo-time.localhost:3300/api/auth/callback`                                                   |
+| `kivotasks-web`    | poufny (serwer KivoTasks)    | `http://kivotasks.localhost:3500/api/auth/callback`                                                   |
+| `hirahr-web`       | poufny (serwer HiraHR)       | `http://hirahr.localhost:3600/api/auth/callback`                                                      |
+| `fynrafinance-web` | poufny (serwer FynraFinance) | `http://fynrafinance.localhost:3700/api/auth/callback`                                                |
+| `timotime-mobile`  | publiczny (Expo)             | `timotime://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)          |
+| `monorise-portal`  | poufny (serwer Portalu)      | `http://portal.localhost:3400/api/auth/callback` (zmienna `CORE_PORTAL_WEB_URL`); tylko Core API      |
+| `monorise-admin`   | poufny, tylko maszynowy      | brak logowania osób; bilety wsparcia przyjmuje z `http://admin.localhost:3800` (`CORE_ADMIN_WEB_URL`) |
 
 Token dostępu jest ważny 5 minut, a token odświeżania (zakres `offline_access`) 30 dni. Token odświeżania jest jednorazowy: przez 20 sekund po użyciu ten sam stary token dostaje tę samą odpowiedź (dwa żądania przeglądarki naraz), a później jego ponowne użycie unieważnia wszystkie tokeny tej osoby w tej aplikacji. Nieaktywne konto albo wstrzymana firma dostaje przy odświeżaniu odmowę `invalid_grant`, więc aplikacja kończy sesję. Rejestrowanie aplikacji przez HTTP jest wyłączone. Poufni klienci produktów (`avenmail-web`, `timotime-web`, `kivotasks-web`, `hirahr-web`, `fynrafinance-web`) mogą dodatkowo pobierać 5-minutowy token maszynowy (`grant_type=client_credentials`) z zakresami `core:permissions.register`, `core:permissions.read`, `core:directory.read` oraz `core:events.read` dla zasobu Core API, a klienci produktów korzystających z modułu powiadomień (`timotime-web`, `kivotasks-web`) dodatkowo z zakresem `core:notifications.send`; klienci publiczni nigdy nie dostają tego grantu, a przepływ użytkownika w przeglądarce nie przyjmuje tych zakresów.
 
@@ -269,7 +270,9 @@ pnpm organization:cancel-offboarding -- --organization acme.com
 
 Zespół Monorise nie widzi treści w aplikacjach firmy. Gdy firma potrzebuje pomocy, Owner daje mu czasowy wgląd w wybrane aplikacje. Przykład: Annie z Acme zniknęły godziny, więc daje dostęp do TimoTime na 48 godzin z powodem „Zgłoszenie 123”.
 
-Na razie Core ma same zgody. Wejście operatora z tokenem wsparcia i strona w Portalu dojdą w następnych etapach.
+Core ma zgody i wejście operatora z tokenem wsparcia. Uprawnienia wsparcia w migawce, obsługa w produktach i MonoriseAdmin dojdą w następnych etapach; do tego czasu produkty odrzucają taki token.
+
+### Zgody
 
 - **API (tylko Owner, także osoba z `core.organization.manage` dostaje `403`):**
   - `POST /core/v1/support-access` (`Idempotency-Key`): `products`, `durationHours` od 1 do 168 (domyślnie 48) i opcjonalny `reason` do 500 znaków. Aplikacja bez aktywnego dostępu firmy daje `422`.
@@ -279,6 +282,20 @@ Na razie Core ma same zgody. Wejście operatora z tokenem wsparcia i strona w Po
 - **Dziennik:** `support_access.granted`, `support_access.revoked` i `support_access.expired` z polem `supportAccessGrantId`. Wpisy jednej zgody zwraca `GET /core/v1/audit-log?supportAccessGrantId=…`.
 - **E-mail do Ownera** (kategoria `security`) przy udzieleniu. Powód jest tylko przy zgodzie i w eksporcie danych firmy: nie ma go w dzienniku ani w e-mailu.
 - **Tabele z RLS (`ENABLE` + `FORCE`):** `support_access_grants` i `support_access_grant_products`. `core_app` może zgodę dodać i zmienić jej stan, ale nie termin, powód ani aplikacje, i nie może jej usunąć. Zakończonej zgody nie wznowi także właściciel tabel (wyzwalacz). Funkcja `core_lookup`: `support_access_expired` (tylko identyfikatory zgód po terminie).
+
+### Wejście operatora
+
+Operator klika w MonoriseAdmin „Otwórz TimoTime w trybie wsparcia” i po chwili jest w TimoTime firmy Acme. Nie ma w niej konta ani hasła.
+
+1. Serwer MonoriseAdmin (klient `monorise-admin`, zakres `core:support.enter`) wywołuje `POST /core/v1/organizations/{organizationId}/support-access/{grantId}/entries` z aplikacją i operatorem. Dostaje jednorazowy bilet ważny 60 sekund. W tej samej transakcji powstaje wpis `support_access.entered` w dzienniku, a przy pierwszym wejściu przy danej zgodzie e-mail do Ownera. Endpoint nie przyjmuje `Idempotency-Key`, bo Core zapisałby wtedy odpowiedź z biletem.
+2. Przeglądarka operatora wysyła bilet formularzem `POST` (pole `ticket`) pod `/support/enter` serwera logowania. Formularz musi przyjść z adresu klienta `monorise-admin` (nagłówek `Origin`), a biletu nie ma w adresie strony.
+3. Core zamienia bilet na osobę wsparcia w `auth.users` („Zespół Monorise”, bez hasła, adres w domenie `.invalid`) i jej sesję na 5 minut, najdłużej do końca zgody. Potem przeglądarka przechodzi przez zwykłe logowanie aplikacji. Nieważny bilet prowadzi na `/support/expired`.
+4. Token dostaje tylko aplikacja, dla której wydano bilet. Zamiast `employee_id` ma `support_grant_id`, `support_exp` (koniec zgody), `act.sub` (operator) i `mfa: true` (`SupportTokenClaims` w `@core/contracts`), więc Core API i produkt bez trybu wsparcia go nie przyjmą.
+
+- **Koniec dostępu:** zgodę, stan firmy i dostęp do aplikacji Core sprawdza przy każdym wydaniu i odświeżeniu tokenu. Odmowa to `invalid_grant` / `support_access_ended`, więc po odwołaniu dostęp gaśnie najpóźniej po 5 minutach (tyle żyje token). Odwołanie, wygaśnięcie i usunięcie firmy kasują też osoby wsparcia razem z sesjami i tokenami odświeżania.
+- **Każde wejście ma wpis:** kod logowania da się wymienić na token tylko przez 5 minut od użycia biletu, także z przedłużoną sesją. Osoba wsparcia nie zaloguje się inaczej i nie doda sobie klucza dostępu.
+- **Tabela `support_access_entries`** (RLS `ENABLE` + `FORCE`): kto z Monorise, kiedy i do której aplikacji; z biletu tylko skrót SHA-256. Baza sama pilnuje, że aplikacja jest na liście zgody, bilet żyje najwyżej 60 sekund i działa raz. Wejścia są w eksporcie danych firmy (bez skrótu biletu).
+- **Funkcje `core_lookup`:** `support_access_entry_by_ticket` (firma i wejście dla ważnego, nieużytego biletu) i `support_access_entry_claims` (dane do tokenu, tylko przy działającej zgodzie).
 
 ## Limit miejsca na pliki firmy (ADR-0121)
 

@@ -9,6 +9,7 @@
 import { organizationDataDeletionRequested, type ClaimDataDeletionResult } from "@core/contracts";
 import {
   claimDataDeletionPart,
+  deleteSupportUsers,
   listAttentionOrganizationDeletions,
   uuidv7,
   withOrganization,
@@ -361,6 +362,7 @@ async function deleteOrganization(db: PrismaClient, storage: ExportStorage, orga
       await tx.organization.update({ where: { id: organizationId }, data: { ownerAccountId: null } });
       await tx.roleAssignment.deleteMany({ where: { organizationId } });
       await tx.authUser.deleteMany({ where: { account: { organizationId } } });
+      await deleteSupportUsers(tx, { organizationId });
       await tx.organization.delete({ where: { id: organizationId } });
       return true;
     },
