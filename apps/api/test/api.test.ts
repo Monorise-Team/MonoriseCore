@@ -2333,6 +2333,7 @@ describe("Core API", () => {
 
       // 1. Odmowy uwierzytelniania i uprawnień: user token -> 401, zły zakres -> 403, inny produkt -> 403, nieznana firma -> 404, brak Entitlement -> 403
       for (const path of [
+        `/core/v1/products/${productKey}/directory/units`,
         `/core/v1/products/${productKey}/directory/unit-members`,
         `/core/v1/products/${productKey}/directory/employees`,
         `/core/v1/products/${productKey}/directory/organization`,
@@ -2434,6 +2435,22 @@ describe("Core API", () => {
           )
         ).statusCode,
       ).toBe(422);
+
+      // directory/units: jednostki tylko tej firmy, z filtrem statusu i stronicowaniem, bez dat i osób
+      const unitsUrl = `/core/v1/products/${productKey}/directory/units?organizationId=${company.id}`;
+      const expectedUnits = [krakow, warszawa]
+        .map(({ id, name, type }) => ({ id, parentId: null, name, type, status: "ACTIVE" }))
+        .sort((a, b) => (a.id < b.id ? -1 : 1));
+      const allUnits = await get(unitsUrl, dirToken);
+      expect(allUnits.statusCode).toBe(200);
+      expect(allUnits.json().data).toEqual(expectedUnits);
+      expect((await get(`${unitsUrl}&status=ARCHIVED`, dirToken)).json().data).toEqual([]);
+      const firstUnit = (await get(`${unitsUrl}&status=ACTIVE&limit=1`, dirToken)).json();
+      expect(firstUnit.data).toEqual(expectedUnits.slice(0, 1));
+      const secondUnit = (await get(`${unitsUrl}&limit=1&cursor=${firstUnit.meta.nextCursor}`, dirToken)).json();
+      expect(secondUnit.data).toEqual(expectedUnits.slice(1));
+      expect(secondUnit.meta.nextCursor).toBeNull();
+      expect((await get(`${unitsUrl}&status=GONE`, dirToken)).statusCode).toBe(422);
 
       // 4. directory/employees: minimalne pola + workSchedule i effectiveWorkSchedule (bez workEmail i jobTitle), powtarzalny employeeId, stronicowanie, RLS
       const allEmpsRes = await get(

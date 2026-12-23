@@ -105,7 +105,20 @@ const AuditCursorPayload = z
   })
   .strict();
 
-export function getAuditActionLabel(action: string): string {
+/** Wpis produktu o widoku, który operator obejrzał w trybie wsparcia (ADR-0119), np. `timotime.support.viewed`. */
+const SUPPORT_VIEWED_ACTION_RE = /^[a-z][a-z0-9]*\.support\.viewed$/;
+
+/**
+ * Opis zdarzenia dla ludzi. Akcje produktów Core zwraca bez opisu, poza widokiem obejrzanym w trybie wsparcia,
+ * którego nazwę produkt podaje w `metadata.view`.
+ */
+export function getAuditActionLabel(action: string, metadata?: unknown): string {
+  if (SUPPORT_VIEWED_ACTION_RE.test(action)) {
+    const view = metadata !== null && typeof metadata === "object" && "view" in metadata ? metadata.view : undefined;
+    return typeof view === "string" && view.trim()
+      ? `Obejrzano w trybie wsparcia: ${view.trim()}`
+      : "Obejrzano widok w trybie wsparcia";
+  }
   return Object.hasOwn(AUDIT_ACTION_LABELS, action) ? AUDIT_ACTION_LABELS[action]! : action;
 }
 
@@ -295,7 +308,7 @@ export async function listAuditLogEntries(
     product: row.product?.key ?? null,
     productName: row.product?.name ?? null,
     action: row.action,
-    actionLabel: getAuditActionLabel(row.action),
+    actionLabel: getAuditActionLabel(row.action, row.metadata),
     resourceType: row.resourceType,
     resourceId: row.resourceId,
     metadata: sanitizeAuditMetadata(row.metadata),

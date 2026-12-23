@@ -50,6 +50,7 @@ import {
   DirectoryCalendar,
   DirectoryEmployee,
   DirectoryOrganization,
+  DirectoryUnit,
   DirectoryUnitMember,
   DomainName,
   DomainStatus,
@@ -337,6 +338,7 @@ function buildSchemaRegistry(routes: readonly RouteDefinition[]) {
   register("PermissionGrant", PermissionGrant);
   register("SnapshotUnit", SnapshotUnit);
   register("PermissionSnapshot", PermissionSnapshot);
+  register("DirectoryUnit", DirectoryUnit);
   register("DirectoryUnitMember", DirectoryUnitMember);
   register("DirectoryEmployee", DirectoryEmployee);
   register("DirectoryOrganization", DirectoryOrganization);

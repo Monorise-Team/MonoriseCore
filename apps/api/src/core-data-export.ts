@@ -628,7 +628,7 @@ export async function collectCoreData(
       ["actor", "Kto", (row) => account(row.actorAccountId)],
       ["actorAccountId", "Identyfikator konta", (row) => row.actorAccountId],
       ["application", "Aplikacja", (row) => row.productId && product(row.productId)],
-      ["action", "Zdarzenie", (row) => getAuditActionLabel(row.action)],
+      ["action", "Zdarzenie", (row) => getAuditActionLabel(row.action, row.metadata)],
       ["actionKey", "Kod zdarzenia", (row) => row.action],
       ["resourceType", "Rodzaj zasobu", (row) => row.resourceType],
       ["resourceId", "Identyfikator zasobu", (row) => row.resourceId],
