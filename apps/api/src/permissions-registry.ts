@@ -84,6 +84,8 @@ export async function registerPermissions({
       const current = existingByKey.get(entry.key);
       // Uprawnienie, które wymaga MFA (ADR-0117); bez pola `mfa` w manifeście: nie wymaga
       const requiresMfa = entry.mfa === true;
+      // Dostępne dla operatora w trybie wsparcia (ADR-0119); bez pola `support`: niedostępne
+      const supportAccess = entry.support === true;
       if (!current) {
         await tx.permission.create({
           data: {
@@ -92,6 +94,7 @@ export async function registerPermissions({
             productId,
             description: entry.description,
             requiresMfa,
+            supportAccess,
             deprecatedAt: null,
           },
         });
@@ -99,13 +102,17 @@ export async function registerPermissions({
       } else if (current.deprecatedAt !== null) {
         await tx.permission.update({
           where: { id: current.id },
-          data: { description: entry.description, requiresMfa, deprecatedAt: null },
+          data: { description: entry.description, requiresMfa, supportAccess, deprecatedAt: null },
         });
         restored.push(entry.key);
-      } else if (current.description !== entry.description || current.requiresMfa !== requiresMfa) {
+      } else if (
+        current.description !== entry.description ||
+        current.requiresMfa !== requiresMfa ||
+        current.supportAccess !== supportAccess
+      ) {
         await tx.permission.update({
           where: { id: current.id },
-          data: { description: entry.description, requiresMfa },
+          data: { description: entry.description, requiresMfa, supportAccess },
         });
         updated.push(entry.key);
       } else {

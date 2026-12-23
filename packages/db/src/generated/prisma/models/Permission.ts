@@ -31,6 +31,7 @@ export type PermissionMinAggregateOutputType = {
   productId: string | null
   description: string | null
   requiresMfa: boolean | null
+  supportAccess: boolean | null
   deprecatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -42,6 +43,7 @@ export type PermissionMaxAggregateOutputType = {
   productId: string | null
   description: string | null
   requiresMfa: boolean | null
+  supportAccess: boolean | null
   deprecatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -53,6 +55,7 @@ export type PermissionCountAggregateOutputType = {
   productId: number
   description: number
   requiresMfa: number
+  supportAccess: number
   deprecatedAt: number
   createdAt: number
   updatedAt: number
@@ -66,6 +69,7 @@ export type PermissionMinAggregateInputType = {
   productId?: true
   description?: true
   requiresMfa?: true
+  supportAccess?: true
   deprecatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -77,6 +81,7 @@ export type PermissionMaxAggregateInputType = {
   productId?: true
   description?: true
   requiresMfa?: true
+  supportAccess?: true
   deprecatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -88,6 +93,7 @@ export type PermissionCountAggregateInputType = {
   productId?: true
   description?: true
   requiresMfa?: true
+  supportAccess?: true
   deprecatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -172,6 +178,7 @@ export type PermissionGroupByOutputType = {
   productId: string | null
   description: string
   requiresMfa: boolean
+  supportAccess: boolean
   deprecatedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -204,6 +211,7 @@ export type PermissionWhereInput = {
   productId?: Prisma.UuidNullableFilter<"Permission"> | string | null
   description?: Prisma.StringFilter<"Permission"> | string
   requiresMfa?: Prisma.BoolFilter<"Permission"> | boolean
+  supportAccess?: Prisma.BoolFilter<"Permission"> | boolean
   deprecatedAt?: Prisma.DateTimeNullableFilter<"Permission"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
@@ -217,6 +225,7 @@ export type PermissionOrderByWithRelationInput = {
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   requiresMfa?: Prisma.SortOrder
+  supportAccess?: Prisma.SortOrder
   deprecatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -233,6 +242,7 @@ export type PermissionWhereUniqueInput = Prisma.AtLeast<{
   productId?: Prisma.UuidNullableFilter<"Permission"> | string | null
   description?: Prisma.StringFilter<"Permission"> | string
   requiresMfa?: Prisma.BoolFilter<"Permission"> | boolean
+  supportAccess?: Prisma.BoolFilter<"Permission"> | boolean
   deprecatedAt?: Prisma.DateTimeNullableFilter<"Permission"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
@@ -246,6 +256,7 @@ export type PermissionOrderByWithAggregationInput = {
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   requiresMfa?: Prisma.SortOrder
+  supportAccess?: Prisma.SortOrder
   deprecatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -263,6 +274,7 @@ export type PermissionScalarWhereWithAggregatesInput = {
   productId?: Prisma.UuidNullableWithAggregatesFilter<"Permission"> | string | null
   description?: Prisma.StringWithAggregatesFilter<"Permission"> | string
   requiresMfa?: Prisma.BoolWithAggregatesFilter<"Permission"> | boolean
+  supportAccess?: Prisma.BoolWithAggregatesFilter<"Permission"> | boolean
   deprecatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Permission"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Permission"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Permission"> | Date | string
@@ -273,6 +285,7 @@ export type PermissionCreateInput = {
   key: string
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -286,6 +299,7 @@ export type PermissionUncheckedCreateInput = {
   productId?: string | null
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -297,6 +311,7 @@ export type PermissionUpdateInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -310,6 +325,7 @@ export type PermissionUncheckedUpdateInput = {
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -322,6 +338,7 @@ export type PermissionCreateManyInput = {
   productId?: string | null
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -332,6 +349,7 @@ export type PermissionUpdateManyMutationInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -343,6 +361,7 @@ export type PermissionUncheckedUpdateManyInput = {
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -364,6 +383,7 @@ export type PermissionCountOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   description?: Prisma.SortOrder
   requiresMfa?: Prisma.SortOrder
+  supportAccess?: Prisma.SortOrder
   deprecatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -375,6 +395,7 @@ export type PermissionMaxOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   description?: Prisma.SortOrder
   requiresMfa?: Prisma.SortOrder
+  supportAccess?: Prisma.SortOrder
   deprecatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -386,6 +407,7 @@ export type PermissionMinOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   description?: Prisma.SortOrder
   requiresMfa?: Prisma.SortOrder
+  supportAccess?: Prisma.SortOrder
   deprecatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -457,6 +479,7 @@ export type PermissionCreateWithoutProductInput = {
   key: string
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -468,6 +491,7 @@ export type PermissionUncheckedCreateWithoutProductInput = {
   key: string
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -509,6 +533,7 @@ export type PermissionScalarWhereInput = {
   productId?: Prisma.UuidNullableFilter<"Permission"> | string | null
   description?: Prisma.StringFilter<"Permission"> | string
   requiresMfa?: Prisma.BoolFilter<"Permission"> | boolean
+  supportAccess?: Prisma.BoolFilter<"Permission"> | boolean
   deprecatedAt?: Prisma.DateTimeNullableFilter<"Permission"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
@@ -519,6 +544,7 @@ export type PermissionCreateWithoutRolePermissionsInput = {
   key: string
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -531,6 +557,7 @@ export type PermissionUncheckedCreateWithoutRolePermissionsInput = {
   productId?: string | null
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -557,6 +584,7 @@ export type PermissionUpdateWithoutRolePermissionsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -569,6 +597,7 @@ export type PermissionUncheckedUpdateWithoutRolePermissionsInput = {
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -579,6 +608,7 @@ export type PermissionCreateManyProductInput = {
   key: string
   description: string
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -589,6 +619,7 @@ export type PermissionUpdateWithoutProductInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -600,6 +631,7 @@ export type PermissionUncheckedUpdateWithoutProductInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -611,6 +643,7 @@ export type PermissionUncheckedUpdateManyWithoutProductInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiresMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deprecatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -653,6 +686,7 @@ export type PermissionSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   productId?: boolean
   description?: boolean
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -667,6 +701,7 @@ export type PermissionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   productId?: boolean
   description?: boolean
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -679,6 +714,7 @@ export type PermissionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   productId?: boolean
   description?: boolean
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -691,12 +727,13 @@ export type PermissionSelectScalar = {
   productId?: boolean
   description?: boolean
   requiresMfa?: boolean
+  supportAccess?: boolean
   deprecatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PermissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "productId" | "description" | "requiresMfa" | "deprecatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["permission"]>
+export type PermissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "productId" | "description" | "requiresMfa" | "supportAccess" | "deprecatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["permission"]>
 export type PermissionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.Permission$productArgs<ExtArgs>
   rolePermissions?: boolean | Prisma.Permission$rolePermissionsArgs<ExtArgs>
@@ -725,6 +762,10 @@ export type $PermissionPayload<ExtArgs extends runtime.Types.Extensions.Internal
      * produktów oznaczone w manifeście `mfa: true`.
      */
     requiresMfa: boolean
+    /**
+     * Operator Monorise dostaje je w trybie wsparcia (ADR-0119): tylko odczyt, bez danych wrażliwych.
+     */
+    supportAccess: boolean
     deprecatedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1158,6 +1199,7 @@ export interface PermissionFieldRefs {
   readonly productId: Prisma.FieldRef<"Permission", 'String'>
   readonly description: Prisma.FieldRef<"Permission", 'String'>
   readonly requiresMfa: Prisma.FieldRef<"Permission", 'Boolean'>
+  readonly supportAccess: Prisma.FieldRef<"Permission", 'Boolean'>
   readonly deprecatedAt: Prisma.FieldRef<"Permission", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Permission", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Permission", 'DateTime'>

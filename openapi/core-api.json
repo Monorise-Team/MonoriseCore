@@ -12014,6 +12014,10 @@
           "mfa": {
             "description": "Osoba z tym uprawnieniem (w dowolnym zakresie) musi mieć MFA (ADR-0117). Domyślnie `false`.",
             "type": "boolean"
+          },
+          "support": {
+            "description": "Operator Monorise dostaje to uprawnienie w trybie wsparcia (ADR-0119). Tylko odczyt danych, które nie są wrażliwe, więc nie łączy się z `mfa`. Domyślnie `false`.",
+            "type": "boolean"
           }
         },
         "required": [

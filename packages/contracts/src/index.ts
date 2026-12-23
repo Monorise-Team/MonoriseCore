@@ -658,6 +658,13 @@ export const PermissionManifestEntry = permissionManifestEntrySchema.extend({
     .boolean()
     .optional()
     .describe("Osoba z tym uprawnieniem (w dowolnym zakresie) musi mieć MFA (ADR-0117). Domyślnie `false`."),
+  support: z
+    .boolean()
+    .optional()
+    .describe(
+      "Operator Monorise dostaje to uprawnienie w trybie wsparcia (ADR-0119). Tylko odczyt danych, które nie są " +
+        "wrażliwe, więc nie łączy się z `mfa`. Domyślnie `false`.",
+    ),
 });
 export type PermissionManifestEntry = z.infer<typeof PermissionManifestEntry>;
 
@@ -670,6 +677,11 @@ export const RegisterPermissionsRequest = z
   )
   .superRefine((entries, ctx) => {
     if (entries.length === 0) return;
+    entries.forEach(({ key, mfa, support }, index) => {
+      if (!mfa || !support) return;
+      const message = `Uprawnienie "${key}" nie może mieć naraz oznaczeń mfa i support`;
+      ctx.addIssue({ code: "custom", path: [index, "support"], message });
+    });
     // Te same reguły co manifest z `@monorise-team/permissions`: unikalne klucze i jeden prefiks produktu
     const base = permissionManifestSchema.safeParse(entries.map(({ key, description }) => ({ key, description })));
     if (base.success) return;

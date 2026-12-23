@@ -510,6 +510,7 @@ export const PermissionScalarFieldEnum = {
   productId: 'productId',
   description: 'description',
   requiresMfa: 'requiresMfa',
+  supportAccess: 'supportAccess',
   deprecatedAt: 'deprecatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
