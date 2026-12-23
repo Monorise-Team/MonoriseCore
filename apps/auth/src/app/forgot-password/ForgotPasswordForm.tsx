@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 
-export function ForgotPasswordForm() {
+/**
+ * Na telefonie (ADR-0124) logowanie zaczyna aplikacja, więc zamiast odnośnika do logowania, które do niej nie
+ * wróci, strona podpowiada powrót do aplikacji.
+ */
+export function ForgotPasswordForm({ phone = false }: { phone?: boolean }) {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +51,13 @@ export function ForgotPasswordForm() {
           </p>
         </div>
         <p className="text-sm text-text-tertiary">
-          <Link className="text-accent underline-offset-2 hover:underline" href="/sign-in">
-            Wróć do logowania
-          </Link>
+          {phone ? (
+            "Gdy ustawisz nowe hasło, zamknij tę stronę i zaloguj się w aplikacji jeszcze raz."
+          ) : (
+            <Link className="text-accent underline-offset-2 hover:underline" href="/sign-in">
+              Wróć do logowania
+            </Link>
+          )}
         </p>
       </Card>
     );
@@ -77,12 +85,14 @@ export function ForgotPasswordForm() {
           {busy ? "Wysyłanie…" : "Wyślij link do zmiany hasła"}
         </Button>
       </form>
-      <p className="text-sm text-text-tertiary">
-        Pamiętasz hasło?{" "}
-        <Link className="text-accent underline-offset-2 hover:underline" href="/sign-in">
-          Zaloguj się
-        </Link>
-      </p>
+      {phone ? null : (
+        <p className="text-sm text-text-tertiary">
+          Pamiętasz hasło?{" "}
+          <Link className="text-accent underline-offset-2 hover:underline" href="/sign-in">
+            Zaloguj się
+          </Link>
+        </p>
+      )}
     </Card>
   );
 }

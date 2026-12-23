@@ -104,6 +104,22 @@ export async function findReturnClient(rawClientId: unknown): Promise<ReturnClie
 }
 
 /**
+ * Czy logowanie zaczęła aplikacja na telefon (ADR-0124): klient publiczny z rejestru, który wraca własnym
+ * adresem aplikacji (np. `kivotasks://oauth/callback`). Aplikacja na komputer wraca na 127.0.0.1, więc nią nie
+ * jest. Identyfikator z adresu strony tylko chowa zakładanie firmy, niczego nie odblokowuje.
+ */
+export async function isPhoneClient(rawClientId: unknown): Promise<boolean> {
+  const clientId = parseClientId(rawClientId);
+  if (!clientId) return false;
+  const client = await db.authOAuthClient.findUnique({
+    where: { clientId },
+    select: { applicationType: true, redirectUris: true, disabled: true },
+  });
+  if (!client || client.disabled || client.applicationType !== "native") return false;
+  return client.redirectUris.some((uri) => !/^https?:/i.test(uri));
+}
+
+/**
  * Aplikacja, do której osoba wraca po aktywacji zaproszenia i zalogowaniu (ADR-0118): ta, z której przyszła
  * się zalogować, jeśli ma do niej dostęp. W innym przypadku `null`, a Core pokazuje „Twoje aplikacje”.
  */
