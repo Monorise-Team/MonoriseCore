@@ -21,6 +21,8 @@ export interface ExpoPushMessage {
   data: { path: string };
   sound: "default";
   priority: "high";
+  /** Kanał Androida, który tworzy aplikacja (`PUSH_CHANNEL_ID` w `@monorise-team/mobile/push`); iPhone go pomija. */
+  channelId: "default";
   /** Po ilu sekundach system nie pokaże już powiadomienia na telefonie, który był wyłączony. */
   ttl: number;
   /** Ten sam klucz w ponowieniu zastępuje powiadomienie, zamiast pokazać je drugi raz (iPhone i Android). */

@@ -205,6 +205,7 @@ async function preparePushJobs(
         data: { path: pushPath },
         sound: "default",
         priority: "high",
+        channelId: "default",
         ttl: PUSH_TTL_SECONDS,
         collapseId: notification.id,
         tag: notification.id,
