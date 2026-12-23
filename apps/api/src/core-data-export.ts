@@ -76,6 +76,9 @@ export const NOT_EXPORTED_MODELS: Readonly<Record<string, string>> = {
   AuthVerification: "jednorazowe kody",
   DataExportFile: "adresy plików w magazynie, znikają po 7 dniach",
   DataExportPart: "stan techniczny przygotowania eksportu",
+  EmergencyAccessRequest:
+    "prośby zespołu Monorise o dostęp awaryjny; udzielony dostęp jest w „dostep-serwisowy”, a decyzje w dzienniku",
+  EmergencyAccessRequestProduct: "aplikacje z prośby o dostęp awaryjny; udzielone są w „dostep-serwisowy”",
   IdempotencyKey: "stan techniczny API",
   LimitAlert: "stan techniczny ostrzeżeń",
   MailOutbox: "kolejka techniczna poczty",
@@ -571,7 +574,7 @@ export async function collectCoreData(
       ["grantedBy", "Kto udzielił", ({ grant }) => account(grant.grantedByAccountId)],
       ["startsAt", "Od", ({ grant }) => grant.startsAt],
       ["expiresAt", "Do", ({ grant }) => grant.expiresAt],
-      ["revokedBy", "Kto odwołał", ({ grant }) => account(grant.revokedByAccountId)],
+      ["revokedBy", "Kto odwołał", ({ grant }) => grant.revokedByOperatorName ?? account(grant.revokedByAccountId)],
       ["revokedAt", "Data odwołania", ({ grant }) => grant.revokedAt],
     ],
   );
@@ -625,7 +628,7 @@ export async function collectCoreData(
       ["id", "Identyfikator", (row) => row.id],
       ["createdAt", "Czas", (row) => row.createdAt],
       ["actorType", "Rodzaj sprawcy", (row) => ACTOR_TYPE[row.actorType]],
-      ["actor", "Kto", (row) => account(row.actorAccountId)],
+      ["actor", "Kto", (row) => row.actorOperatorName ?? account(row.actorAccountId)],
       ["actorAccountId", "Identyfikator konta", (row) => row.actorAccountId],
       ["application", "Aplikacja", (row) => row.productId && product(row.productId)],
       ["action", "Zdarzenie", (row) => getAuditActionLabel(row.action, row.metadata)],

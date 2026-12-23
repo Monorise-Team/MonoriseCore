@@ -32,10 +32,13 @@ export type SupportAccessGrantMinAggregateOutputType = {
   status: $Enums.SupportAccessStatus | null
   reason: string | null
   grantedByAccountId: string | null
+  emergencyRequestId: string | null
   startsAt: Date | null
   expiresAt: Date | null
   revokedAt: Date | null
   revokedByAccountId: string | null
+  revokedByOperatorId: string | null
+  revokedByOperatorName: string | null
   createdAt: Date | null
 }
 
@@ -46,10 +49,13 @@ export type SupportAccessGrantMaxAggregateOutputType = {
   status: $Enums.SupportAccessStatus | null
   reason: string | null
   grantedByAccountId: string | null
+  emergencyRequestId: string | null
   startsAt: Date | null
   expiresAt: Date | null
   revokedAt: Date | null
   revokedByAccountId: string | null
+  revokedByOperatorId: string | null
+  revokedByOperatorName: string | null
   createdAt: Date | null
 }
 
@@ -60,10 +66,13 @@ export type SupportAccessGrantCountAggregateOutputType = {
   status: number
   reason: number
   grantedByAccountId: number
+  emergencyRequestId: number
   startsAt: number
   expiresAt: number
   revokedAt: number
   revokedByAccountId: number
+  revokedByOperatorId: number
+  revokedByOperatorName: number
   createdAt: number
   _all: number
 }
@@ -76,10 +85,13 @@ export type SupportAccessGrantMinAggregateInputType = {
   status?: true
   reason?: true
   grantedByAccountId?: true
+  emergencyRequestId?: true
   startsAt?: true
   expiresAt?: true
   revokedAt?: true
   revokedByAccountId?: true
+  revokedByOperatorId?: true
+  revokedByOperatorName?: true
   createdAt?: true
 }
 
@@ -90,10 +102,13 @@ export type SupportAccessGrantMaxAggregateInputType = {
   status?: true
   reason?: true
   grantedByAccountId?: true
+  emergencyRequestId?: true
   startsAt?: true
   expiresAt?: true
   revokedAt?: true
   revokedByAccountId?: true
+  revokedByOperatorId?: true
+  revokedByOperatorName?: true
   createdAt?: true
 }
 
@@ -104,10 +119,13 @@ export type SupportAccessGrantCountAggregateInputType = {
   status?: true
   reason?: true
   grantedByAccountId?: true
+  emergencyRequestId?: true
   startsAt?: true
   expiresAt?: true
   revokedAt?: true
   revokedByAccountId?: true
+  revokedByOperatorId?: true
+  revokedByOperatorName?: true
   createdAt?: true
   _all?: true
 }
@@ -191,10 +209,13 @@ export type SupportAccessGrantGroupByOutputType = {
   status: $Enums.SupportAccessStatus
   reason: string | null
   grantedByAccountId: string | null
+  emergencyRequestId: string | null
   startsAt: Date
   expiresAt: Date
   revokedAt: Date | null
   revokedByAccountId: string | null
+  revokedByOperatorId: string | null
+  revokedByOperatorName: string | null
   createdAt: Date
   _count: SupportAccessGrantCountAggregateOutputType | null
   _min: SupportAccessGrantMinAggregateOutputType | null
@@ -226,12 +247,16 @@ export type SupportAccessGrantWhereInput = {
   status?: Prisma.EnumSupportAccessStatusFilter<"SupportAccessGrant"> | $Enums.SupportAccessStatus
   reason?: Prisma.StringNullableFilter<"SupportAccessGrant"> | string | null
   grantedByAccountId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  emergencyRequestId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
   startsAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"SupportAccessGrant"> | Date | string | null
   revokedByAccountId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorName?: Prisma.StringNullableFilter<"SupportAccessGrant"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  emergencyRequest?: Prisma.XOR<Prisma.EmergencyAccessRequestNullableScalarRelationFilter, Prisma.EmergencyAccessRequestWhereInput> | null
   products?: Prisma.SupportAccessGrantProductListRelationFilter
 }
 
@@ -242,18 +267,23 @@ export type SupportAccessGrantOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   grantedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokedByOperatorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokedByOperatorName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  emergencyRequest?: Prisma.EmergencyAccessRequestOrderByWithRelationInput
   products?: Prisma.SupportAccessGrantProductOrderByRelationAggregateInput
 }
 
 export type SupportAccessGrantWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   organizationId_id?: Prisma.SupportAccessGrantOrganizationIdIdCompoundUniqueInput
+  organizationId_emergencyRequestId?: Prisma.SupportAccessGrantOrganizationIdEmergencyRequestIdCompoundUniqueInput
   AND?: Prisma.SupportAccessGrantWhereInput | Prisma.SupportAccessGrantWhereInput[]
   OR?: Prisma.SupportAccessGrantWhereInput[]
   NOT?: Prisma.SupportAccessGrantWhereInput | Prisma.SupportAccessGrantWhereInput[]
@@ -262,14 +292,18 @@ export type SupportAccessGrantWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumSupportAccessStatusFilter<"SupportAccessGrant"> | $Enums.SupportAccessStatus
   reason?: Prisma.StringNullableFilter<"SupportAccessGrant"> | string | null
   grantedByAccountId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  emergencyRequestId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
   startsAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"SupportAccessGrant"> | Date | string | null
   revokedByAccountId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorName?: Prisma.StringNullableFilter<"SupportAccessGrant"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  emergencyRequest?: Prisma.XOR<Prisma.EmergencyAccessRequestNullableScalarRelationFilter, Prisma.EmergencyAccessRequestWhereInput> | null
   products?: Prisma.SupportAccessGrantProductListRelationFilter
-}, "id" | "organizationId_id">
+}, "id" | "organizationId_id" | "organizationId_emergencyRequestId">
 
 export type SupportAccessGrantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -278,10 +312,13 @@ export type SupportAccessGrantOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   grantedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokedByOperatorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokedByOperatorName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SupportAccessGrantCountOrderByAggregateInput
   _max?: Prisma.SupportAccessGrantMaxOrderByAggregateInput
@@ -298,10 +335,13 @@ export type SupportAccessGrantScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumSupportAccessStatusWithAggregatesFilter<"SupportAccessGrant"> | $Enums.SupportAccessStatus
   reason?: Prisma.StringNullableWithAggregatesFilter<"SupportAccessGrant"> | string | null
   grantedByAccountId?: Prisma.UuidNullableWithAggregatesFilter<"SupportAccessGrant"> | string | null
+  emergencyRequestId?: Prisma.UuidNullableWithAggregatesFilter<"SupportAccessGrant"> | string | null
   startsAt?: Prisma.DateTimeWithAggregatesFilter<"SupportAccessGrant"> | Date | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"SupportAccessGrant"> | Date | string
   revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SupportAccessGrant"> | Date | string | null
   revokedByAccountId?: Prisma.UuidNullableWithAggregatesFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorId?: Prisma.UuidNullableWithAggregatesFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorName?: Prisma.StringNullableWithAggregatesFilter<"SupportAccessGrant"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SupportAccessGrant"> | Date | string
 }
 
@@ -315,8 +355,11 @@ export type SupportAccessGrantCreateInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportAccessGrantsInput
+  emergencyRequest?: Prisma.EmergencyAccessRequestCreateNestedOneWithoutGrantInput
   products?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutGrantInput
 }
 
@@ -327,10 +370,13 @@ export type SupportAccessGrantUncheckedCreateInput = {
   status?: $Enums.SupportAccessStatus
   reason?: string | null
   grantedByAccountId?: string | null
+  emergencyRequestId?: string | null
   startsAt: Date | string
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
   products?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutGrantInput
 }
@@ -345,8 +391,11 @@ export type SupportAccessGrantUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportAccessGrantsNestedInput
+  emergencyRequest?: Prisma.EmergencyAccessRequestUpdateOneWithoutGrantNestedInput
   products?: Prisma.SupportAccessGrantProductUpdateManyWithoutGrantNestedInput
 }
 
@@ -357,10 +406,13 @@ export type SupportAccessGrantUncheckedUpdateInput = {
   status?: Prisma.EnumSupportAccessStatusFieldUpdateOperationsInput | $Enums.SupportAccessStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grantedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutGrantNestedInput
 }
@@ -372,10 +424,13 @@ export type SupportAccessGrantCreateManyInput = {
   status?: $Enums.SupportAccessStatus
   reason?: string | null
   grantedByAccountId?: string | null
+  emergencyRequestId?: string | null
   startsAt: Date | string
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
 }
 
@@ -389,6 +444,8 @@ export type SupportAccessGrantUpdateManyMutationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -399,10 +456,13 @@ export type SupportAccessGrantUncheckedUpdateManyInput = {
   status?: Prisma.EnumSupportAccessStatusFieldUpdateOperationsInput | $Enums.SupportAccessStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grantedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -421,6 +481,11 @@ export type SupportAccessGrantOrganizationIdIdCompoundUniqueInput = {
   id: string
 }
 
+export type SupportAccessGrantOrganizationIdEmergencyRequestIdCompoundUniqueInput = {
+  organizationId: string
+  emergencyRequestId: string
+}
+
 export type SupportAccessGrantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
@@ -428,10 +493,13 @@ export type SupportAccessGrantCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   grantedByAccountId?: Prisma.SortOrder
+  emergencyRequestId?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedByAccountId?: Prisma.SortOrder
+  revokedByOperatorId?: Prisma.SortOrder
+  revokedByOperatorName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -442,10 +510,13 @@ export type SupportAccessGrantMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   grantedByAccountId?: Prisma.SortOrder
+  emergencyRequestId?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedByAccountId?: Prisma.SortOrder
+  revokedByOperatorId?: Prisma.SortOrder
+  revokedByOperatorName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -456,16 +527,24 @@ export type SupportAccessGrantMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   grantedByAccountId?: Prisma.SortOrder
+  emergencyRequestId?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedByAccountId?: Prisma.SortOrder
+  revokedByOperatorId?: Prisma.SortOrder
+  revokedByOperatorName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type SupportAccessGrantScalarRelationFilter = {
   is?: Prisma.SupportAccessGrantWhereInput
   isNot?: Prisma.SupportAccessGrantWhereInput
+}
+
+export type SupportAccessGrantNullableScalarRelationFilter = {
+  is?: Prisma.SupportAccessGrantWhereInput | null
+  isNot?: Prisma.SupportAccessGrantWhereInput | null
 }
 
 export type SupportAccessGrantCreateNestedManyWithoutOrganizationInput = {
@@ -532,6 +611,38 @@ export type SupportAccessGrantUpdateOneRequiredWithoutProductsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SupportAccessGrantUpdateToOneWithWhereWithoutProductsInput, Prisma.SupportAccessGrantUpdateWithoutProductsInput>, Prisma.SupportAccessGrantUncheckedUpdateWithoutProductsInput>
 }
 
+export type SupportAccessGrantCreateNestedOneWithoutEmergencyRequestInput = {
+  create?: Prisma.XOR<Prisma.SupportAccessGrantCreateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedCreateWithoutEmergencyRequestInput>
+  connectOrCreate?: Prisma.SupportAccessGrantCreateOrConnectWithoutEmergencyRequestInput
+  connect?: Prisma.SupportAccessGrantWhereUniqueInput
+}
+
+export type SupportAccessGrantUncheckedCreateNestedOneWithoutEmergencyRequestInput = {
+  create?: Prisma.XOR<Prisma.SupportAccessGrantCreateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedCreateWithoutEmergencyRequestInput>
+  connectOrCreate?: Prisma.SupportAccessGrantCreateOrConnectWithoutEmergencyRequestInput
+  connect?: Prisma.SupportAccessGrantWhereUniqueInput
+}
+
+export type SupportAccessGrantUpdateOneWithoutEmergencyRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportAccessGrantCreateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedCreateWithoutEmergencyRequestInput>
+  connectOrCreate?: Prisma.SupportAccessGrantCreateOrConnectWithoutEmergencyRequestInput
+  upsert?: Prisma.SupportAccessGrantUpsertWithoutEmergencyRequestInput
+  disconnect?: Prisma.SupportAccessGrantWhereInput | boolean
+  delete?: Prisma.SupportAccessGrantWhereInput | boolean
+  connect?: Prisma.SupportAccessGrantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SupportAccessGrantUpdateToOneWithWhereWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUpdateWithoutEmergencyRequestInput>, Prisma.SupportAccessGrantUncheckedUpdateWithoutEmergencyRequestInput>
+}
+
+export type SupportAccessGrantUncheckedUpdateOneWithoutEmergencyRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportAccessGrantCreateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedCreateWithoutEmergencyRequestInput>
+  connectOrCreate?: Prisma.SupportAccessGrantCreateOrConnectWithoutEmergencyRequestInput
+  upsert?: Prisma.SupportAccessGrantUpsertWithoutEmergencyRequestInput
+  disconnect?: Prisma.SupportAccessGrantWhereInput | boolean
+  delete?: Prisma.SupportAccessGrantWhereInput | boolean
+  connect?: Prisma.SupportAccessGrantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SupportAccessGrantUpdateToOneWithWhereWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUpdateWithoutEmergencyRequestInput>, Prisma.SupportAccessGrantUncheckedUpdateWithoutEmergencyRequestInput>
+}
+
 export type SupportAccessGrantCreateWithoutOrganizationInput = {
   id: string
   kind?: $Enums.SupportAccessKind
@@ -542,7 +653,10 @@ export type SupportAccessGrantCreateWithoutOrganizationInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
+  emergencyRequest?: Prisma.EmergencyAccessRequestCreateNestedOneWithoutGrantInput
   products?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutGrantInput
 }
 
@@ -552,10 +666,13 @@ export type SupportAccessGrantUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.SupportAccessStatus
   reason?: string | null
   grantedByAccountId?: string | null
+  emergencyRequestId?: string | null
   startsAt: Date | string
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
   products?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutGrantInput
 }
@@ -596,10 +713,13 @@ export type SupportAccessGrantScalarWhereInput = {
   status?: Prisma.EnumSupportAccessStatusFilter<"SupportAccessGrant"> | $Enums.SupportAccessStatus
   reason?: Prisma.StringNullableFilter<"SupportAccessGrant"> | string | null
   grantedByAccountId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  emergencyRequestId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
   startsAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"SupportAccessGrant"> | Date | string | null
   revokedByAccountId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorId?: Prisma.UuidNullableFilter<"SupportAccessGrant"> | string | null
+  revokedByOperatorName?: Prisma.StringNullableFilter<"SupportAccessGrant"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportAccessGrant"> | Date | string
 }
 
@@ -613,8 +733,11 @@ export type SupportAccessGrantCreateWithoutProductsInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportAccessGrantsInput
+  emergencyRequest?: Prisma.EmergencyAccessRequestCreateNestedOneWithoutGrantInput
 }
 
 export type SupportAccessGrantUncheckedCreateWithoutProductsInput = {
@@ -624,10 +747,13 @@ export type SupportAccessGrantUncheckedCreateWithoutProductsInput = {
   status?: $Enums.SupportAccessStatus
   reason?: string | null
   grantedByAccountId?: string | null
+  emergencyRequestId?: string | null
   startsAt: Date | string
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
 }
 
@@ -657,8 +783,11 @@ export type SupportAccessGrantUpdateWithoutProductsInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportAccessGrantsNestedInput
+  emergencyRequest?: Prisma.EmergencyAccessRequestUpdateOneWithoutGrantNestedInput
 }
 
 export type SupportAccessGrantUncheckedUpdateWithoutProductsInput = {
@@ -668,14 +797,17 @@ export type SupportAccessGrantUncheckedUpdateWithoutProductsInput = {
   status?: Prisma.EnumSupportAccessStatusFieldUpdateOperationsInput | $Enums.SupportAccessStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grantedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type SupportAccessGrantCreateManyOrganizationInput = {
+export type SupportAccessGrantCreateWithoutEmergencyRequestInput = {
   id: string
   kind?: $Enums.SupportAccessKind
   status?: $Enums.SupportAccessStatus
@@ -685,6 +817,91 @@ export type SupportAccessGrantCreateManyOrganizationInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
+  createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSupportAccessGrantsInput
+  products?: Prisma.SupportAccessGrantProductCreateNestedManyWithoutGrantInput
+}
+
+export type SupportAccessGrantUncheckedCreateWithoutEmergencyRequestInput = {
+  id: string
+  kind?: $Enums.SupportAccessKind
+  status?: $Enums.SupportAccessStatus
+  reason?: string | null
+  grantedByAccountId?: string | null
+  startsAt: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
+  createdAt?: Date | string
+  products?: Prisma.SupportAccessGrantProductUncheckedCreateNestedManyWithoutGrantInput
+}
+
+export type SupportAccessGrantCreateOrConnectWithoutEmergencyRequestInput = {
+  where: Prisma.SupportAccessGrantWhereUniqueInput
+  create: Prisma.XOR<Prisma.SupportAccessGrantCreateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedCreateWithoutEmergencyRequestInput>
+}
+
+export type SupportAccessGrantUpsertWithoutEmergencyRequestInput = {
+  update: Prisma.XOR<Prisma.SupportAccessGrantUpdateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedUpdateWithoutEmergencyRequestInput>
+  create: Prisma.XOR<Prisma.SupportAccessGrantCreateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedCreateWithoutEmergencyRequestInput>
+  where?: Prisma.SupportAccessGrantWhereInput
+}
+
+export type SupportAccessGrantUpdateToOneWithWhereWithoutEmergencyRequestInput = {
+  where?: Prisma.SupportAccessGrantWhereInput
+  data: Prisma.XOR<Prisma.SupportAccessGrantUpdateWithoutEmergencyRequestInput, Prisma.SupportAccessGrantUncheckedUpdateWithoutEmergencyRequestInput>
+}
+
+export type SupportAccessGrantUpdateWithoutEmergencyRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSupportAccessKindFieldUpdateOperationsInput | $Enums.SupportAccessKind
+  status?: Prisma.EnumSupportAccessStatusFieldUpdateOperationsInput | $Enums.SupportAccessStatus
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grantedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportAccessGrantsNestedInput
+  products?: Prisma.SupportAccessGrantProductUpdateManyWithoutGrantNestedInput
+}
+
+export type SupportAccessGrantUncheckedUpdateWithoutEmergencyRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSupportAccessKindFieldUpdateOperationsInput | $Enums.SupportAccessKind
+  status?: Prisma.EnumSupportAccessStatusFieldUpdateOperationsInput | $Enums.SupportAccessStatus
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grantedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutGrantNestedInput
+}
+
+export type SupportAccessGrantCreateManyOrganizationInput = {
+  id: string
+  kind?: $Enums.SupportAccessKind
+  status?: $Enums.SupportAccessStatus
+  reason?: string | null
+  grantedByAccountId?: string | null
+  emergencyRequestId?: string | null
+  startsAt: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  revokedByAccountId?: string | null
+  revokedByOperatorId?: string | null
+  revokedByOperatorName?: string | null
   createdAt?: Date | string
 }
 
@@ -698,7 +915,10 @@ export type SupportAccessGrantUpdateWithoutOrganizationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emergencyRequest?: Prisma.EmergencyAccessRequestUpdateOneWithoutGrantNestedInput
   products?: Prisma.SupportAccessGrantProductUpdateManyWithoutGrantNestedInput
 }
 
@@ -708,10 +928,13 @@ export type SupportAccessGrantUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumSupportAccessStatusFieldUpdateOperationsInput | $Enums.SupportAccessStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grantedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.SupportAccessGrantProductUncheckedUpdateManyWithoutGrantNestedInput
 }
@@ -722,10 +945,13 @@ export type SupportAccessGrantUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.EnumSupportAccessStatusFieldUpdateOperationsInput | $Enums.SupportAccessStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grantedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedByOperatorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -767,12 +993,16 @@ export type SupportAccessGrantSelect<ExtArgs extends runtime.Types.Extensions.In
   status?: boolean
   reason?: boolean
   grantedByAccountId?: boolean
+  emergencyRequestId?: boolean
   startsAt?: boolean
   expiresAt?: boolean
   revokedAt?: boolean
   revokedByAccountId?: boolean
+  revokedByOperatorId?: boolean
+  revokedByOperatorName?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  emergencyRequest?: boolean | Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs>
   products?: boolean | Prisma.SupportAccessGrant$productsArgs<ExtArgs>
   _count?: boolean | Prisma.SupportAccessGrantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportAccessGrant"]>
@@ -784,12 +1014,16 @@ export type SupportAccessGrantSelectCreateManyAndReturn<ExtArgs extends runtime.
   status?: boolean
   reason?: boolean
   grantedByAccountId?: boolean
+  emergencyRequestId?: boolean
   startsAt?: boolean
   expiresAt?: boolean
   revokedAt?: boolean
   revokedByAccountId?: boolean
+  revokedByOperatorId?: boolean
+  revokedByOperatorName?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  emergencyRequest?: boolean | Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs>
 }, ExtArgs["result"]["supportAccessGrant"]>
 
 export type SupportAccessGrantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -799,12 +1033,16 @@ export type SupportAccessGrantSelectUpdateManyAndReturn<ExtArgs extends runtime.
   status?: boolean
   reason?: boolean
   grantedByAccountId?: boolean
+  emergencyRequestId?: boolean
   startsAt?: boolean
   expiresAt?: boolean
   revokedAt?: boolean
   revokedByAccountId?: boolean
+  revokedByOperatorId?: boolean
+  revokedByOperatorName?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  emergencyRequest?: boolean | Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs>
 }, ExtArgs["result"]["supportAccessGrant"]>
 
 export type SupportAccessGrantSelectScalar = {
@@ -814,30 +1052,37 @@ export type SupportAccessGrantSelectScalar = {
   status?: boolean
   reason?: boolean
   grantedByAccountId?: boolean
+  emergencyRequestId?: boolean
   startsAt?: boolean
   expiresAt?: boolean
   revokedAt?: boolean
   revokedByAccountId?: boolean
+  revokedByOperatorId?: boolean
+  revokedByOperatorName?: boolean
   createdAt?: boolean
 }
 
-export type SupportAccessGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "status" | "reason" | "grantedByAccountId" | "startsAt" | "expiresAt" | "revokedAt" | "revokedByAccountId" | "createdAt", ExtArgs["result"]["supportAccessGrant"]>
+export type SupportAccessGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "status" | "reason" | "grantedByAccountId" | "emergencyRequestId" | "startsAt" | "expiresAt" | "revokedAt" | "revokedByAccountId" | "revokedByOperatorId" | "revokedByOperatorName" | "createdAt", ExtArgs["result"]["supportAccessGrant"]>
 export type SupportAccessGrantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  emergencyRequest?: boolean | Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs>
   products?: boolean | Prisma.SupportAccessGrant$productsArgs<ExtArgs>
   _count?: boolean | Prisma.SupportAccessGrantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SupportAccessGrantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  emergencyRequest?: boolean | Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs>
 }
 export type SupportAccessGrantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  emergencyRequest?: boolean | Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs>
 }
 
 export type $SupportAccessGrantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SupportAccessGrant"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    emergencyRequest: Prisma.$EmergencyAccessRequestPayload<ExtArgs> | null
     products: Prisma.$SupportAccessGrantProductPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -846,14 +1091,24 @@ export type $SupportAccessGrantPayload<ExtArgs extends runtime.Types.Extensions.
     kind: $Enums.SupportAccessKind
     status: $Enums.SupportAccessStatus
     /**
-     * Tekst Ownera, np. numer zgłoszenia; nie trafia do dziennika ani do e-maila
+     * Tekst Ownera, np. numer zgłoszenia; nie trafia do dziennika ani do e-maila. Przy dostępie awaryjnym powód
+     * z prośby operatora: Owner widzi go w e-mailu i w dzienniku
      */
     reason: string | null
     grantedByAccountId: string | null
+    /**
+     * Zatwierdzona prośba, tylko i zawsze przy `EMERGENCY`
+     */
+    emergencyRequestId: string | null
     startsAt: Date
     expiresAt: Date
     revokedAt: Date | null
     revokedByAccountId: string | null
+    /**
+     * Operator, który zakończył dostęp przed terminem
+     */
+    revokedByOperatorId: string | null
+    revokedByOperatorName: string | null
     createdAt: Date
   }, ExtArgs["result"]["supportAccessGrant"]>
   composites: {}
@@ -1250,6 +1505,7 @@ readonly fields: SupportAccessGrantFieldRefs;
 export interface Prisma__SupportAccessGrantClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  emergencyRequest<T extends Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportAccessGrant$emergencyRequestArgs<ExtArgs>>): Prisma.Prisma__EmergencyAccessRequestClient<runtime.Types.Result.GetResult<Prisma.$EmergencyAccessRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   products<T extends Prisma.SupportAccessGrant$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportAccessGrant$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportAccessGrantProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1286,10 +1542,13 @@ export interface SupportAccessGrantFieldRefs {
   readonly status: Prisma.FieldRef<"SupportAccessGrant", 'SupportAccessStatus'>
   readonly reason: Prisma.FieldRef<"SupportAccessGrant", 'String'>
   readonly grantedByAccountId: Prisma.FieldRef<"SupportAccessGrant", 'String'>
+  readonly emergencyRequestId: Prisma.FieldRef<"SupportAccessGrant", 'String'>
   readonly startsAt: Prisma.FieldRef<"SupportAccessGrant", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"SupportAccessGrant", 'DateTime'>
   readonly revokedAt: Prisma.FieldRef<"SupportAccessGrant", 'DateTime'>
   readonly revokedByAccountId: Prisma.FieldRef<"SupportAccessGrant", 'String'>
+  readonly revokedByOperatorId: Prisma.FieldRef<"SupportAccessGrant", 'String'>
+  readonly revokedByOperatorName: Prisma.FieldRef<"SupportAccessGrant", 'String'>
   readonly createdAt: Prisma.FieldRef<"SupportAccessGrant", 'DateTime'>
 }
     
@@ -1689,6 +1948,25 @@ export type SupportAccessGrantDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many SupportAccessGrants to delete.
    */
   limit?: number
+}
+
+/**
+ * SupportAccessGrant.emergencyRequest
+ */
+export type SupportAccessGrant$emergencyRequestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmergencyAccessRequest
+   */
+  select?: Prisma.EmergencyAccessRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmergencyAccessRequest
+   */
+  omit?: Prisma.EmergencyAccessRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmergencyAccessRequestInclude<ExtArgs> | null
+  where?: Prisma.EmergencyAccessRequestWhereInput
 }
 
 /**

@@ -1,17 +1,17 @@
 import {
-  ADMIN_CLIENT_ID,
   AUDIT_WRITE_SCOPE,
   CORE_PERMISSIONS,
   PERMISSIONS_READ_SCOPE,
-  SUPPORT_ENTER_SCOPE,
   type AuditLogEntry,
   type SupportAccessEntry,
   type SupportAccessGrant,
 } from "@core/contracts";
+import { ADMIN_API_PREFIX, ADMIN_CLIENT_ID } from "@core/contracts/admin";
 import {
   createDb,
   listExpiredSupportAccess,
   redeemSupportTicket,
+  SUPPORT_ENTRY_MAX_MS,
   supportEntryClaims,
   uuidv7,
   withOrganization,
@@ -21,12 +21,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { registerCorePermissions } from "../src/permissions-registry.js";
 import { buildServer } from "../src/server.js";
 import { expireSupportAccessGrant, expireSupportAccessGrants } from "../src/support-access.js";
-import { createMachineTokenVerifier, createTokenVerifier } from "../src/tokens.js";
+import { createMachineTokenVerifier, createOperatorTokenVerifier, createTokenVerifier } from "../src/tokens.js";
 
 /** Zgody na dostęp serwisowy zespołu Monorise (ADR-0119, MonoriseCore#220). */
 
 const ISSUER = "http://localhost:3100";
 const AUDIENCE = "http://localhost:3200";
+const OPERATOR_ISSUER = "http://operators.localhost:3110";
+const OPERATOR_AUDIENCE = `${AUDIENCE}${ADMIN_API_PREFIX}`;
 const HOUR = 60 * 60 * 1000;
 const REASON = "Zgłoszenie 123: zniknęły godziny Jana";
 const OPERATOR = { id: uuidv7(), name: "Ola Operator" };
@@ -131,7 +133,7 @@ async function call(
   });
 }
 
-/** Żądanie serwera (token `client_credentials`), np. MonoriseAdmin albo produktu. */
+/** Żądanie serwera produktu (token `client_credentials`). */
 async function machine(
   { clientId, scope }: { clientId: string; scope: string },
   method: "GET" | "POST",
@@ -154,19 +156,23 @@ async function machine(
   });
 }
 
-/** Wejście operatora z serwera MonoriseAdmin. */
-const enter = (
-  person: Person,
-  grantId: string,
-  payload: Record<string, unknown> = { product: time.key, operator: OPERATOR },
-  { clientId = ADMIN_CLIENT_ID, scope = SUPPORT_ENTER_SCOPE }: { clientId?: string; scope?: string } = {},
-) =>
-  machine(
-    { clientId, scope },
-    "POST",
-    `/organizations/${person.organizationId}/support-access/${grantId}/entries`,
+/** Wejście operatora z MonoriseAdmin (`/core/admin/v1`). */
+async function enter(person: Person, grantId: string, payload: Record<string, unknown> = { product: time.key }) {
+  const token = await new SignJWT({ azp: ADMIN_CLIENT_ID, operator_name: OPERATOR.name })
+    .setProtectedHeader({ alg: "EdDSA" })
+    .setIssuer(OPERATOR_ISSUER)
+    .setAudience(OPERATOR_AUDIENCE)
+    .setSubject(OPERATOR.id)
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(signingKey);
+  return app.inject({
+    method: "POST",
+    url: `${ADMIN_API_PREFIX}/organizations/${person.organizationId}/support-access/${grantId}/entries`,
+    headers: { authorization: `Bearer ${token}` },
     payload,
-  );
+  });
+}
 
 /** Operator w aplikacji: użyty bilet. Zwraca `sub` jego tokenów. */
 async function enterApp(person: Person, grantId: string): Promise<string> {
@@ -213,6 +219,11 @@ beforeAll(async () => {
     db,
     verifyToken: createTokenVerifier(tokenOptions),
     verifyMachineToken: createMachineTokenVerifier(tokenOptions),
+    verifyOperatorToken: createOperatorTokenVerifier({
+      ...tokenOptions,
+      issuer: OPERATOR_ISSUER,
+      audience: OPERATOR_AUDIENCE,
+    }),
   });
   for (const { id, key, name } of [time, tasks, files]) {
     await db.product.create({ data: { id, key, name, registrationClientId: `${key}-web` } });
@@ -402,13 +413,14 @@ describe("zgody na dostęp serwisowy (ADR-0119)", () => {
 describe("wejście operatora (ADR-0119)", () => {
   it("wydaje bilet, zapisuje każde wejście w dzienniku i wysyła Ownerowi jeden e-mail na zgodę", async () => {
     const created = await grant(anna, { products: [time.key, tasks.key], durationHours: 24 });
-    const responses = await Promise.all([
-      enter(anna, created.id),
-      enter(anna, created.id, { product: tasks.key, operator: OPERATOR }),
-    ]);
+    const responses = await Promise.all([enter(anna, created.id), enter(anna, created.id, { product: tasks.key })]);
     expect(responses.map(({ statusCode }) => statusCode)).toEqual([201, 201]);
     const [first, second] = responses.map((response) => response.json().data as SupportAccessEntry);
-    expect(first!.accessExpiresAt).toBe(created.expiresAt);
+    // Zgoda trwa dobę, a jedno wejście najwyżej 12 godzin
+    const { createdAt } = await withOrganization(db, anna.organizationId, (tx) =>
+      tx.supportAccessEntry.findUniqueOrThrow({ where: { id: first!.id }, select: { createdAt: true } }),
+    );
+    expect(first!.accessExpiresAt).toBe(new Date(createdAt.getTime() + SUPPORT_ENTRY_MAX_MS).toISOString());
     expect(first!.ticket).not.toBe(second!.ticket);
     expect(responses[0]!.headers["cache-control"]).toBe("no-store");
 
@@ -433,25 +445,16 @@ describe("wejście operatora (ADR-0119)", () => {
     expect(stored).not.toContain(first!.ticket);
   });
 
-  it("odmawia innemu klientowi, bez zakresu, cudzej lub zakończonej zgodzie i aplikacji spoza zgody", async () => {
+  it("odmawia przy cudzej lub zakończonej zgodzie i aplikacji spoza zgody", async () => {
     const created = await grant(anna);
     const before = (await auditOf(anna, created.id)).length;
-    expect((await enter(anna, created.id, undefined, { clientId: `${time.key}-web` })).statusCode).toBe(403);
-    expect((await enter(anna, created.id, undefined, { scope: "core:audit.write" })).statusCode).toBe(403);
-    expect(
-      (
-        await call(anna, "POST", `/organizations/${anna.organizationId}/support-access/${created.id}/entries`, {
-          product: time.key,
-          operator: OPERATOR,
-        })
-      ).statusCode,
-    ).toBe(401);
     expect((await enter(olga, created.id)).statusCode).toBe(404);
     for (const payload of [
-      { product: tasks.key, operator: OPERATOR },
-      { product: time.key },
-      { product: time.key, operator: { ...OPERATOR, name: " " } },
-      { product: time.key, operator: OPERATOR, organizationId: olga.organizationId },
+      { product: tasks.key },
+      {},
+      // Operator jest zawsze z tokenu, a firma ze ścieżki
+      { product: time.key, operator: { id: uuidv7(), name: "Ktoś Inny" } },
+      { product: time.key, organizationId: olga.organizationId },
     ]) {
       expect((await enter(anna, created.id, payload)).statusCode).toBe(422);
     }
@@ -569,7 +572,7 @@ describe("uprawnienia i dziennik w trybie wsparcia (ADR-0119)", () => {
   });
 
   it("migawka ma tylko odczyty oznaczone dla wsparcia, w całej firmie i do końca zgody", async () => {
-    const created = await grant(anna, { products: [time.key, tasks.key], durationHours: 24 });
+    const created = await grant(anna, { products: [time.key, tasks.key], durationHours: 3 });
     const entryId = await enterApp(anna, created.id);
 
     const response = await snapshotOf(anna, entryId);

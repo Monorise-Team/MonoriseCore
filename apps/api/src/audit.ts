@@ -69,6 +69,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "account.mfa.backup_codes_regenerated": "Utworzono nowe kody zapasowe",
   "account.mfa.disabled": "Wyłączono MFA",
   "account.mfa.reset": "Zresetowano MFA pracownika",
+  "account.mfa.owner_reset": "Zespół Monorise zresetował MFA Ownera",
   "invitation.created": "Wysłano zaproszenie pracownika",
   "invitation.resent": "Ponownie wysłano zaproszenie pracownika",
   "invitation.revoked": "Cofnięto zaproszenie pracownika",
@@ -91,6 +92,9 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "support_access.granted": "Udzielono dostępu serwisowego zespołowi Monorise",
   "support_access.entered": "Operator Monorise wszedł do aplikacji w trybie wsparcia",
   "support_access.revoked": "Odwołano dostęp serwisowy zespołu Monorise",
+  "support_access.emergency_requested": "Zespół Monorise poprosił o dostęp awaryjny",
+  "support_access.emergency_rejected": "Zespół Monorise odrzucił prośbę o dostęp awaryjny",
+  "support_access.emergency_granted": "Zespół Monorise uruchomił dostęp awaryjny bez zgody Ownera",
   "support_access.expired": "Dostęp serwisowy zespołu Monorise wygasł",
   "notification.preference_changed": "Zmieniono ustawienia powiadomień",
 };
@@ -239,7 +243,7 @@ export async function listAuditLogEntries(
       id: true,
       actorType: true,
       actorAccountId: true,
-      actorOperatorId: true,
+      actorOperatorName: true,
       product: { select: { key: true, name: true } },
       action: true,
       resourceType: true,
@@ -281,30 +285,13 @@ export async function listAuditLogEntries(
     }
   }
 
-  // Operator Monorise nie ma konta w firmie: jego imię i nazwisko jest przy wejściu w trybie wsparcia (ADR-0119)
-  const operatorIds = [...new Set(pageRows.map((row) => row.actorOperatorId).filter((id) => id !== null))];
-  const operatorNames = new Map(
-    operatorIds.length === 0
-      ? []
-      : (
-          await tx.supportAccessEntry.findMany({
-            where: { organizationId, operatorId: { in: operatorIds } },
-            distinct: ["operatorId"],
-            orderBy: [{ operatorId: "asc" }, { createdAt: "desc" }],
-            select: { operatorId: true, operatorName: true },
-          })
-        ).map(({ operatorId, operatorName }) => [operatorId, operatorName] as const),
-  );
-  const actorName = (row: { actorAccountId: string | null; actorOperatorId: string | null }): string | null =>
-    (row.actorAccountId && displayNameByAccountId.get(row.actorAccountId)) ||
-    (row.actorOperatorId && operatorNames.get(row.actorOperatorId)) ||
-    null;
-
   const items: AuditLogEntry[] = pageRows.map((row) => ({
     id: row.id,
     actorType: row.actorType,
     actorAccountId: row.actorAccountId,
-    actorDisplayName: actorName(row),
+    // Operator Monorise nie ma konta w firmie, więc jego imię i nazwisko jest przy samym wpisie (ADR-0119)
+    actorDisplayName:
+      row.actorOperatorName ?? (row.actorAccountId && displayNameByAccountId.get(row.actorAccountId)) ?? null,
     product: row.product?.key ?? null,
     productName: row.product?.name ?? null,
     action: row.action,
@@ -330,6 +317,7 @@ function extractUserAgent(request: FastifyRequest): string | null {
 /** Operator w trybie wsparcia (ADR-0119): produkt podaje tylko `sub` z tokenu, a resztę ustala Core. */
 export interface ProductAuditSupportActor {
   operatorId: string;
+  operatorName: string;
   grantId: string;
 }
 
@@ -343,7 +331,7 @@ export async function findSupportActor(
 ): Promise<ProductAuditSupportActor | null> {
   return tx.supportAccessEntry.findFirst({
     where: { id: entryId, productId, enteredAt: { not: null } },
-    select: { operatorId: true, grantId: true },
+    select: { operatorId: true, operatorName: true, grantId: true },
   });
 }
 
@@ -371,6 +359,7 @@ export async function writeProductAudit(
     ? ({
         actorType: "OPERATOR",
         actorOperatorId: input.support.operatorId,
+        actorOperatorName: input.support.operatorName,
         supportAccessGrantId: input.support.grantId,
       } as const)
     : ({ actorType: "PRODUCT", actorAccountId: input.actorAccountId } as const);
@@ -389,6 +378,35 @@ export async function writeProductAudit(
       requestId: input.requestId,
     },
     select: { id: true, createdAt: true },
+  });
+}
+
+/** Operator Monorise z tokenu wejścia administracyjnego (ADR-0025). */
+export interface Operator {
+  id: string;
+  name: string;
+}
+
+/** Wpis o czynności operatora Monorise w dzienniku firmy, której ona dotyczy (ADR-0025, ADR-0119). */
+export async function writeOperatorAudit(
+  tx: Tx,
+  by: { organizationId: string; operator: Operator; requestId: string },
+  entry: AuditEntryInput,
+): Promise<void> {
+  await tx.auditLog.create({
+    data: {
+      id: uuidv7(),
+      organizationId: by.organizationId,
+      actorType: "OPERATOR",
+      actorOperatorId: by.operator.id,
+      actorOperatorName: by.operator.name,
+      action: entry.action,
+      resourceType: entry.resourceType,
+      resourceId: entry.resourceId,
+      metadata: entry.metadata ?? {},
+      requestId: by.requestId,
+      supportAccessGrantId: entry.supportAccessGrantId ?? null,
+    },
   });
 }
 

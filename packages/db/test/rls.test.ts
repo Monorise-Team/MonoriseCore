@@ -8,7 +8,12 @@ import {
   domainOwner,
   hashToken,
   invitationByTokenHash,
+  listActiveSupportAccess,
+  listAdminOrganizations,
+  listEmergencyAccessRequestRefs,
   releaseCompetingDomainClaims,
+  SUPPORT_ENTRY_MAX_MS,
+  supportEntryClaims,
   uuidv7,
   withOrganization,
 } from "../src/index.js";
@@ -3074,5 +3079,256 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
       await withOrganization(ownerDb, acme.id, (tx) => tx.supportAccessGrant.deleteMany({}));
       await ownerDb.product.delete({ where: { id: productId } });
     }
+  });
+
+  it("dostęp awaryjny wymaga prośby zatwierdzonej przez drugą osobę, także z pominięciem kodu (ADR-0119)", async () => {
+    const [productId, otherProductId] = [uuidv7(), uuidv7()];
+    for (const id of [productId, otherProductId]) {
+      await ownerDb.product.create({ data: { id, key: `awaria${id.slice(-6)}`, name: "Awaria testowa" } });
+    }
+    const [ola, piotr] = [uuidv7(), uuidv7()];
+    const now = new Date();
+    const inHours = (hours: number, from = now) => new Date(from.getTime() + hours * 60 * 60 * 1000);
+    const request = (organizationId = acme.id) => ({
+      id: uuidv7(),
+      organizationId,
+      reason: "Awaria z utratą danych",
+      durationHours: 4,
+      requestedByOperatorId: ola,
+      requestedByOperatorName: "Ola Operator",
+      expiresAt: inHours(24),
+      createdAt: now,
+    });
+    const asAcme = <T>(run: Parameters<typeof withOrganization<T>>[2]) => withOrganization(db, acme.id, run);
+    const addRequest = (data: ReturnType<typeof request>) =>
+      asAcme(async (tx) => {
+        await tx.emergencyAccessRequest.create({ data });
+        await tx.emergencyAccessRequestProduct.create({
+          data: { organizationId: data.organizationId, requestId: data.id, productId },
+        });
+      });
+    const decidedAt = new Date(now.getTime() + 1000);
+    const decide = (id: string, data: Record<string, unknown>, client = db) =>
+      withOrganization(client, acme.id, (tx) =>
+        tx.emergencyAccessRequest.updateMany({
+          where: { id },
+          data: {
+            status: "APPROVED",
+            decidedAt,
+            decidedByOperatorId: piotr,
+            decidedByOperatorName: "Piotr Operator",
+            ...data,
+          },
+        }),
+      );
+    const grant = (emergencyRequestId: string | null) => ({
+      id: uuidv7(),
+      organizationId: acme.id,
+      kind: "EMERGENCY" as const,
+      reason: "Awaria z utratą danych",
+      emergencyRequestId,
+      startsAt: decidedAt,
+      expiresAt: inHours(4, decidedAt),
+    });
+    const addGrant = (data: Record<string, unknown> & ReturnType<typeof grant>, client = db) =>
+      withOrganization(client, acme.id, (tx) => tx.supportAccessGrant.create({ data }));
+    try {
+      const own = request();
+      await addRequest(own);
+      const counts = (client: Pick<typeof db, "emergencyAccessRequest" | "emergencyAccessRequestProduct">) =>
+        Promise.all([client.emergencyAccessRequest.count(), client.emergencyAccessRequestProduct.count()]);
+      expect(await asAcme(counts)).toEqual([1, 1]);
+      expect(await withOrganization(db, globex.id, counts)).toEqual([0, 0]);
+      expect(await counts(db)).toEqual([0, 0]);
+      await expect(addRequest(request(globex.id))).rejects.toThrow(/row-level security/);
+      for (const data of [
+        { ...request(), durationHours: 25 },
+        { ...request(), reason: "awaria    " },
+        { ...request(), expiresAt: inHours(25) },
+      ]) {
+        await expect(addRequest(data)).rejects.toThrow(/check constraint/);
+      }
+
+      // Bez zatwierdzenia przez inną osobę nie ma dostępu
+      await expect(
+        asAcme((tx) =>
+          tx.emergencyAccessRequest.create({
+            data: {
+              ...request(),
+              status: "APPROVED",
+              decidedAt,
+              decidedByOperatorId: piotr,
+              decidedByOperatorName: "Piotr Operator",
+            },
+          }),
+        ),
+      ).rejects.toThrow(/czekać na decyzję/);
+      await expect(addGrant(grant(own.id))).rejects.toThrow(/zatwierdzonej przez drugiego operatora/);
+      await expect(addGrant(grant(null))).rejects.toThrow(/zatwierdzonej przez drugiego operatora/);
+      await expect(addGrant({ ...grant(null), kind: "CONSENT" as never })).rejects.toThrow(/check constraint/);
+      for (const data of [
+        { decidedByOperatorId: ola },
+        { decidedAt: own.expiresAt },
+        { decidedByOperatorName: null },
+      ]) {
+        await expect(decide(own.id, data)).rejects.toThrow(/check constraint/);
+      }
+      for (const data of [{ reason: "Inny powód awarii" }, { durationHours: 24 }]) {
+        await expect(asAcme((tx) => tx.emergencyAccessRequest.updateMany({ data }))).rejects.toThrow(
+          /permission denied/,
+        );
+      }
+
+      await decide(own.id, {});
+      for (const client of [db, ownerDb]) {
+        await expect(decide(own.id, { status: "REJECTED" }, client)).rejects.toThrow(/nie można zmienić/);
+        await expect(
+          withOrganization(client, acme.id, (tx) =>
+            tx.emergencyAccessRequestProduct.create({
+              data: { organizationId: acme.id, requestId: own.id, productId: otherProductId },
+            }),
+          ),
+        ).rejects.toThrow(/nie można zmienić/);
+      }
+
+      // Czas, powód i aplikacje dostępu są dokładnie z prośby, a jedna prośba daje jeden dostęp
+      const approved = grant(own.id);
+      for (const data of [
+        { ...approved, expiresAt: inHours(5, decidedAt) },
+        { ...approved, startsAt: now, expiresAt: inHours(4) },
+        { ...approved, reason: "Zupełnie inny powód" },
+      ]) {
+        for (const client of [db, ownerDb]) {
+          await expect(addGrant(data, client)).rejects.toThrow(/zatwierdzonej przez drugiego operatora/);
+        }
+      }
+      await expect(addGrant({ ...approved, grantedByAccountId: acme.accountId })).rejects.toThrow(/check constraint/);
+      await addGrant(approved);
+      await expect(addGrant(grant(own.id))).rejects.toThrow(/unique/i);
+      const addProduct = (id: string) =>
+        asAcme((tx) =>
+          tx.supportAccessGrantProduct.create({
+            data: { organizationId: acme.id, grantId: approved.id, productId: id },
+          }),
+        );
+      await addProduct(productId);
+      await expect(addProduct(otherProductId)).rejects.toThrow(/nie obejmuje tej aplikacji/);
+
+      // Zgodę kończy osoba z firmy albo operator, nigdy obie strony naraz
+      const end = (data: Record<string, unknown>) =>
+        asAcme((tx) =>
+          tx.supportAccessGrant.updateMany({
+            where: { id: approved.id },
+            data: { status: "REVOKED", revokedAt: new Date(), revokedByOperatorId: piotr, ...data },
+          }),
+        );
+      await expect(end({})).rejects.toThrow(/check constraint/);
+      await expect(
+        end({ revokedByOperatorName: "Piotr Operator", revokedByAccountId: acme.accountId }),
+      ).rejects.toThrow(/check constraint/);
+      await end({ revokedByOperatorName: "Piotr Operator" });
+    } finally {
+      await withOrganization(ownerDb, acme.id, async (tx) => {
+        await tx.supportAccessGrant.deleteMany({});
+        await tx.emergencyAccessRequest.deleteMany({});
+      });
+      await ownerDb.product.deleteMany({ where: { id: { in: [productId, otherProductId] } } });
+    }
+  });
+
+  it("wejście w trybie wsparcia gaśnie po 12 godzinach, nawet przy dłuższej zgodzie (ADR-0119)", async () => {
+    const productId = uuidv7();
+    const key = `wejscie${productId.slice(-6)}`;
+    await ownerDb.product.create({ data: { id: productId, key, name: "Wejście", registrationClientId: `${key}-web` } });
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+    const grantId = uuidv7();
+    const enteredHoursAgo = async (hours: number) => {
+      const id = uuidv7();
+      const createdAt = hoursAgo(hours);
+      const enteredAt = new Date(createdAt.getTime() + 1000);
+      await withOrganization(db, acme.id, (tx) =>
+        tx.supportAccessEntry.create({
+          data: {
+            id,
+            organizationId: acme.id,
+            grantId,
+            productId,
+            operatorId: uuidv7(),
+            operatorName: "Ola Operator",
+            ticketHash: hashToken(id),
+            ticketExpiresAt: new Date(createdAt.getTime() + 60_000),
+            enteredAt,
+            createdAt,
+          },
+        }),
+      );
+      return { id, enteredAt };
+    };
+    try {
+      await withOrganization(db, acme.id, async (tx) => {
+        await tx.$executeRaw`SELECT set_config('app.entitlement_write', 'on', true)`;
+        await tx.entitlement.create({
+          data: {
+            id: uuidv7(),
+            organizationId: acme.id,
+            productId,
+            sourceType: "MANUAL",
+            status: "ACTIVE",
+            startsAt: hoursAgo(48),
+          },
+        });
+        await tx.supportAccessGrant.create({
+          data: {
+            id: grantId,
+            organizationId: acme.id,
+            grantedByAccountId: acme.accountId,
+            startsAt: hoursAgo(24),
+            expiresAt: hoursAgo(-24),
+          },
+        });
+        await tx.supportAccessGrantProduct.create({ data: { organizationId: acme.id, grantId, productId } });
+      });
+      const working = await enteredHoursAgo(11);
+      const ended = await enteredHoursAgo(13);
+      expect((await supportEntryClaims(db, working.id))?.expiresAt).toEqual(
+        new Date(working.enteredAt.getTime() + SUPPORT_ENTRY_MAX_MS),
+      );
+      expect(await supportEntryClaims(db, ended.id)).toBeNull();
+    } finally {
+      await withOrganization(ownerDb, acme.id, async (tx) => {
+        await tx.supportAccessGrant.deleteMany({});
+        await tx.$executeRaw`SELECT set_config('app.entitlement_write', 'on', true)`;
+        await tx.entitlement.deleteMany({ where: { productId } });
+      });
+      await ownerDb.product.delete({ where: { id: productId } });
+    }
+  });
+
+  it("listy dla operatorów mają limit, a dziennik zapisuje nazwisko tylko przy operatorze (ADR-0040)", async () => {
+    for (const take of [0, 202]) {
+      await expect(listAdminOrganizations(db, { take })).rejects.toThrow(/1\.\.201/);
+      await expect(listActiveSupportAccess(db, { take })).rejects.toThrow(/1\.\.201/);
+      await expect(listEmergencyAccessRequestRefs(db, { pending: false, take })).rejects.toThrow(/1\.\.201/);
+    }
+    expect(await listAdminOrganizations(db, { search: acme.domain.toUpperCase(), take: 10 })).toMatchObject([
+      { id: acme.id, name: "Acme", primaryDomain: acme.domain, activeAccounts: 1, products: [] },
+    ]);
+    await expect(
+      withOrganization(db, acme.id, (tx) =>
+        tx.auditLog.create({
+          data: {
+            id: uuidv7(),
+            organizationId: acme.id,
+            actorType: "ACCOUNT",
+            actorAccountId: acme.accountId,
+            actorOperatorName: "Ola Operator",
+            action: "test.operator_name",
+            resourceType: "account",
+            resourceId: acme.accountId,
+            metadata: {},
+          },
+        }),
+      ),
+    ).rejects.toThrow(/check constraint/);
   });
 });

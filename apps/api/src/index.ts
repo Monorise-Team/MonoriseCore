@@ -12,7 +12,13 @@ import { registerCorePermissions } from "./permissions-registry.js";
 import { registerCoreRoleTemplates } from "./role-templates-registry.js";
 import { buildServer } from "./server.js";
 import { startSupportAccessWorker } from "./support-access.js";
-import { createMachineTokenVerifier, createTokenVerifier, remoteKeys } from "./tokens.js";
+import {
+  createMachineTokenVerifier,
+  createOperatorTokenVerifier,
+  createTokenVerifier,
+  remoteKeys,
+  resolveOperatorAuthConfig,
+} from "./tokens.js";
 import { parseStorageLimitBytes } from "./usage.js";
 
 function required(name: string): string {
@@ -35,6 +41,9 @@ const tokenOptions = {
   issuer: authIssuer,
   audience: apiAudience,
 };
+
+// Wejście administracyjne dla MonoriseAdmin (ADR-0025, ADR-0119): tokeny z osobnego logowania operatorów
+const operatorAuth = resolveOperatorAuthConfig(process.env);
 
 const domainVerificationSecret = resolveDomainVerificationSecret({ env: process.env });
 const notificationsUnsubscribeSecret = resolveNotificationsUnsubscribeSecret({
@@ -73,6 +82,14 @@ const app = buildServer({
   db,
   verifyToken: createTokenVerifier(tokenOptions),
   verifyMachineToken: createMachineTokenVerifier(tokenOptions),
+  verifyOperatorToken:
+    operatorAuth === null
+      ? undefined
+      : createOperatorTokenVerifier({
+          keys: remoteKeys(operatorAuth.jwksUrl),
+          issuer: operatorAuth.issuer,
+          audience: operatorAuth.audience,
+        }),
   domainVerificationSecret,
   notificationsUnsubscribeSecret,
   devTrustDomains: isDevTrustDomainsEnabled(process.env),

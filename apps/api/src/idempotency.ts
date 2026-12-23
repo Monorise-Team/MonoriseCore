@@ -38,6 +38,11 @@ export function clientPrincipal(clientId: string): string {
   return `client:${clientId}`;
 }
 
+/** Identyfikator wywołującego dla tokenu operatora Monorise (przestrzeń nazw `operator:<uuid>`). */
+export function operatorPrincipal(operatorId: string): string {
+  return `operator:${operatorId}`;
+}
+
 /**
  * Waliduje zmienną `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS` przy starcie procesu.
  * Brak zmiennej oznacza wartość domyślną (1 h), `0` wyłącza sprzątanie, a błędna wartość przerywa start.
@@ -168,7 +173,7 @@ export interface IdempotentExecutionResult {
 export interface ExecuteWithIdempotencyInput {
   db: PrismaClient;
   organizationId: string;
-  /** Identyfikator wywołującego w przestrzeni nazw: `account:<uuid>` albo `client:<clientId>`. */
+  /** Identyfikator wywołującego w przestrzeni nazw: `account:<uuid>`, `client:<clientId>` albo `operator:<uuid>`. */
   principal: string;
   key: string;
   method: string;

@@ -438,6 +438,8 @@ export const ModelName = {
   DataExportFile: 'DataExportFile',
   SupportAccessGrant: 'SupportAccessGrant',
   SupportAccessGrantProduct: 'SupportAccessGrantProduct',
+  EmergencyAccessRequest: 'EmergencyAccessRequest',
+  EmergencyAccessRequestProduct: 'EmergencyAccessRequestProduct',
   SupportAccessEntry: 'SupportAccessEntry',
   OutboxEvent: 'OutboxEvent',
   IdempotencyKey: 'IdempotencyKey',
@@ -459,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3497,6 +3499,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EmergencyAccessRequest: {
+      payload: Prisma.$EmergencyAccessRequestPayload<ExtArgs>
+      fields: Prisma.EmergencyAccessRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmergencyAccessRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmergencyAccessRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.EmergencyAccessRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmergencyAccessRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>
+        }
+        findMany: {
+          args: Prisma.EmergencyAccessRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>[]
+        }
+        create: {
+          args: Prisma.EmergencyAccessRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>
+        }
+        createMany: {
+          args: Prisma.EmergencyAccessRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmergencyAccessRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.EmergencyAccessRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>
+        }
+        update: {
+          args: Prisma.EmergencyAccessRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmergencyAccessRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmergencyAccessRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmergencyAccessRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmergencyAccessRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.EmergencyAccessRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmergencyAccessRequest>
+        }
+        groupBy: {
+          args: Prisma.EmergencyAccessRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmergencyAccessRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmergencyAccessRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmergencyAccessRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmergencyAccessRequestProduct: {
+      payload: Prisma.$EmergencyAccessRequestProductPayload<ExtArgs>
+      fields: Prisma.EmergencyAccessRequestProductFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmergencyAccessRequestProductFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmergencyAccessRequestProductFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>
+        }
+        findFirst: {
+          args: Prisma.EmergencyAccessRequestProductFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmergencyAccessRequestProductFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>
+        }
+        findMany: {
+          args: Prisma.EmergencyAccessRequestProductFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>[]
+        }
+        create: {
+          args: Prisma.EmergencyAccessRequestProductCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>
+        }
+        createMany: {
+          args: Prisma.EmergencyAccessRequestProductCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmergencyAccessRequestProductCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>[]
+        }
+        delete: {
+          args: Prisma.EmergencyAccessRequestProductDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>
+        }
+        update: {
+          args: Prisma.EmergencyAccessRequestProductUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmergencyAccessRequestProductDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmergencyAccessRequestProductUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmergencyAccessRequestProductUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmergencyAccessRequestProductUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmergencyAccessRequestProductPayload>
+        }
+        aggregate: {
+          args: Prisma.EmergencyAccessRequestProductAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmergencyAccessRequestProduct>
+        }
+        groupBy: {
+          args: Prisma.EmergencyAccessRequestProductGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmergencyAccessRequestProductGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmergencyAccessRequestProductCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmergencyAccessRequestProductCountAggregateOutputType> | number
+        }
+      }
+    }
     SupportAccessEntry: {
       payload: Prisma.$SupportAccessEntryPayload<ExtArgs>
       fields: Prisma.SupportAccessEntryFieldRefs
@@ -4431,6 +4581,7 @@ export const AuditLogScalarFieldEnum = {
   actorType: 'actorType',
   actorAccountId: 'actorAccountId',
   actorOperatorId: 'actorOperatorId',
+  actorOperatorName: 'actorOperatorName',
   productId: 'productId',
   action: 'action',
   resourceType: 'resourceType',
@@ -4603,10 +4754,13 @@ export const SupportAccessGrantScalarFieldEnum = {
   status: 'status',
   reason: 'reason',
   grantedByAccountId: 'grantedByAccountId',
+  emergencyRequestId: 'emergencyRequestId',
   startsAt: 'startsAt',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
   revokedByAccountId: 'revokedByAccountId',
+  revokedByOperatorId: 'revokedByOperatorId',
+  revokedByOperatorName: 'revokedByOperatorName',
   createdAt: 'createdAt'
 } as const
 
@@ -4620,6 +4774,33 @@ export const SupportAccessGrantProductScalarFieldEnum = {
 } as const
 
 export type SupportAccessGrantProductScalarFieldEnum = (typeof SupportAccessGrantProductScalarFieldEnum)[keyof typeof SupportAccessGrantProductScalarFieldEnum]
+
+
+export const EmergencyAccessRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  status: 'status',
+  reason: 'reason',
+  durationHours: 'durationHours',
+  requestedByOperatorId: 'requestedByOperatorId',
+  requestedByOperatorName: 'requestedByOperatorName',
+  decidedByOperatorId: 'decidedByOperatorId',
+  decidedByOperatorName: 'decidedByOperatorName',
+  decidedAt: 'decidedAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmergencyAccessRequestScalarFieldEnum = (typeof EmergencyAccessRequestScalarFieldEnum)[keyof typeof EmergencyAccessRequestScalarFieldEnum]
+
+
+export const EmergencyAccessRequestProductScalarFieldEnum = {
+  organizationId: 'organizationId',
+  requestId: 'requestId',
+  productId: 'productId'
+} as const
+
+export type EmergencyAccessRequestProductScalarFieldEnum = (typeof EmergencyAccessRequestProductScalarFieldEnum)[keyof typeof EmergencyAccessRequestProductScalarFieldEnum]
 
 
 export const SupportAccessEntryScalarFieldEnum = {
@@ -5165,6 +5346,20 @@ export type ListEnumSupportAccessStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'EmergencyAccessStatus'
+ */
+export type EnumEmergencyAccessStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmergencyAccessStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'EmergencyAccessStatus[]'
+ */
+export type ListEnumEmergencyAccessStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmergencyAccessStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'MailKind'
  */
 export type EnumMailKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailKind'>
@@ -5439,6 +5634,8 @@ export type GlobalOmitConfig = {
   dataExportFile?: Prisma.DataExportFileOmit
   supportAccessGrant?: Prisma.SupportAccessGrantOmit
   supportAccessGrantProduct?: Prisma.SupportAccessGrantProductOmit
+  emergencyAccessRequest?: Prisma.EmergencyAccessRequestOmit
+  emergencyAccessRequestProduct?: Prisma.EmergencyAccessRequestProductOmit
   supportAccessEntry?: Prisma.SupportAccessEntryOmit
   outboxEvent?: Prisma.OutboxEventOmit
   idempotencyKey?: Prisma.IdempotencyKeyOmit

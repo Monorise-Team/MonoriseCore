@@ -4,6 +4,8 @@ extends:
 apis:
   core:
     root: ./openapi/core-api.json
+  core-admin:
+    root: ./openapi/core-admin-api.json
 
 rules:
   # Publiczne endpointy (/v1/health, /v1/openapi.json) celowo nie mają pola security; test openapi.test.ts pilnuje chronionych tras.

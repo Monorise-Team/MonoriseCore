@@ -147,7 +147,6 @@ export {
 } from "./data-exports.js";
 
 export {
-  CreateSupportAccessEntry,
   CreateSupportAccessGrant,
   SUPPORT_ACCESS_DEFAULT_HOURS,
   SUPPORT_ACCESS_KINDS,
@@ -207,10 +206,6 @@ export const AUDIT_WRITE_SCOPE = "core:audit.write";
 export const EMPLOYEES_SYNC_SCOPE = "core:employees.sync";
 /** Nadawanie i odbieranie gotowych ról produktu w zakresie zasobu (RESOURCE) w imieniu osoby (tylko KivoTasks, ADR-0109). */
 export const RESOURCE_ROLES_WRITE_SCOPE = "core:resource_roles.write";
-/** Klient OAuth panelu operatorów. MonoriseAdmin nie jest produktem, więc nie ma wpisu w `products`. */
-export const ADMIN_CLIENT_ID = "monorise-admin";
-/** Bilety wejścia operatorów w trybie wsparcia (tylko MonoriseAdmin, ADR-0119). */
-export const SUPPORT_ENTER_SCOPE = "core:support.enter";
 export const MAX_PRODUCT_RESOURCE_ROLES_PER_RESOURCE = 50;
 export const RESOURCE_ROLE_ID_MAX_LENGTH = 200;
 export const MAX_EVENT_FEED_LIMIT = 500;

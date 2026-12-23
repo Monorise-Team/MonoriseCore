@@ -5,9 +5,9 @@
  */
 import type {
   ApiErrorBody,
-  CreateSupportAccessEntry,
   CreateSupportAccessGrant,
   ErrorCode,
+  OrganizationStatus,
   SupportAccessEntry,
   SupportAccessGrant,
   SupportAccessPerson,
@@ -17,6 +17,7 @@ import {
   createSupportTicket,
   deleteSupportUsers,
   listExpiredSupportAccess,
+  SUPPORT_ENTRY_MAX_MS,
   SUPPORT_TICKET_TTL_MS,
   supportEntryClaims,
   uuidv7,
@@ -26,21 +27,22 @@ import {
   type Tx,
 } from "@core/db";
 import { permissionSnapshotSchema, type PermissionSnapshot } from "@monorise-team/permissions";
+import { writeOperatorAudit, type Operator } from "./audit.js";
 import type { ProductSnapshotTarget } from "./authorization.js";
 import { formatWarsawDateTime, polishList, readDbNow } from "./data-exports.js";
 import { queueOwnerNotification } from "./notifications.js";
 import { startWorkerLoop } from "./worker-loop.js";
 
-const HOUR_MS = 60 * 60 * 1000;
+export const HOUR_MS = 60 * 60 * 1000;
 
 /** Strona „Dostęp serwisowy” w Portalu. */
-const PORTAL_SUPPORT_ACCESS_PATH = "/settings/support-access";
+export const PORTAL_SUPPORT_ACCESS_PATH = "/settings/support-access";
 
 export const SUPPORT_ACCESS_RESOURCE_TYPE = "support_access_grant";
 
 export class SupportAccessError extends Error {
   constructor(
-    readonly status: 404 | 409 | 422,
+    readonly status: 403 | 404 | 409 | 422,
     readonly code: ErrorCode,
     message: string,
     readonly details: ApiErrorBody["details"] = [],
@@ -51,6 +53,7 @@ export class SupportAccessError extends Error {
 
 const GRANT_INCLUDE = {
   products: { include: { product: { select: { key: true, name: true } } } },
+  emergencyRequest: { select: { requestedByOperatorName: true, decidedByOperatorName: true } },
 } satisfies Prisma.SupportAccessGrantInclude;
 
 type GrantRow = Prisma.SupportAccessGrantGetPayload<{ include: typeof GRANT_INCLUDE }>;
@@ -90,11 +93,16 @@ async function serializeGrants(tx: Tx, rows: readonly GrantRow[], now: Date): Pr
     grantedBy: person(row.grantedByAccountId),
     revokedAt: row.revokedAt?.toISOString() ?? null,
     revokedBy: person(row.revokedByAccountId),
+    revokedByOperator: row.revokedByOperatorName,
+    emergency: row.emergencyRequest && {
+      requestedBy: row.emergencyRequest.requestedByOperatorName,
+      approvedBy: row.emergencyRequest.decidedByOperatorName ?? "",
+    },
   }));
 }
 
 /** Dostęp firmy do aplikacji, który działa w chwili `now`. */
-const activeEntitlement = (organizationId: string, now: Date) =>
+export const activeEntitlement = (organizationId: string, now: Date) =>
   ({
     organizationId,
     status: "ACTIVE",
@@ -103,7 +111,7 @@ const activeEntitlement = (organizationId: string, now: Date) =>
   }) satisfies Prisma.EntitlementWhereInput;
 
 /** Aplikacje z listy, do których firma ma teraz dostęp; pozostałe kończą się błędem z nazwą pola. */
-async function entitledProducts(
+export async function entitledProducts(
   tx: Tx,
   organizationId: string,
   keys: readonly string[],
@@ -172,13 +180,20 @@ export async function createSupportAccessGrant(
   return (await serializeGrants(tx, [row], now))[0]!;
 }
 
+/** Operatorzy nie wchodzą do firmy wstrzymanej ani usuniętej. */
+export function assertSupportableOrganization(organization: { status: OrganizationStatus }): void {
+  if (organization.status === "SUSPENDED" || organization.status === "DELETED") {
+    throw new SupportAccessError(409, "CONFLICT", "Firma jest wstrzymana albo usunięta");
+  }
+}
+
 /**
  * Wejście operatora do jednej aplikacji ze zgody: jednorazowy bilet dla MonoriseAdmin. W tej samej transakcji
  * powstaje wpis w dzienniku firmy, a przy pierwszym wejściu e-mail do Ownera, więc nikt nie wejdzie bez śladu.
  */
 export async function createSupportAccessEntry(
   tx: Tx,
-  input: CreateSupportAccessEntry & { organizationId: string; grantId: string; requestId: string },
+  input: { organizationId: string; grantId: string; product: string; operator: Operator; requestId: string },
 ): Promise<SupportAccessEntry> {
   const { organizationId, grantId, operator } = input;
   // Blokada zgody: odwołanie czeka na zapis wejścia, a dwa wejścia naraz wyślą jeden e-mail
@@ -192,9 +207,7 @@ export async function createSupportAccessEntry(
   if (effectiveSupportAccessStatus(grant, now) !== "ACTIVE") {
     throw new SupportAccessError(409, "CONFLICT", "Ta zgoda już nie działa");
   }
-  if (grant.organization.status === "SUSPENDED" || grant.organization.status === "DELETED") {
-    throw new SupportAccessError(409, "CONFLICT", "Firma jest wstrzymana albo usunięta");
-  }
+  assertSupportableOrganization(grant.organization);
   const granted = grant.products.find(({ product }) => product.key === input.product);
   const usable =
     granted &&
@@ -224,19 +237,12 @@ export async function createSupportAccessEntry(
       createdAt: now,
     },
   });
-  await tx.auditLog.create({
-    data: {
-      id: uuidv7(),
-      organizationId,
-      actorType: "OPERATOR",
-      actorOperatorId: operator.id,
-      action: "support_access.entered",
-      resourceType: SUPPORT_ACCESS_RESOURCE_TYPE,
-      resourceId: grantId,
-      metadata: { product: input.product, entryId: id },
-      requestId: input.requestId,
-      supportAccessGrantId: grantId,
-    },
+  await writeOperatorAudit(tx, input, {
+    action: "support_access.entered",
+    resourceType: SUPPORT_ACCESS_RESOURCE_TYPE,
+    resourceId: grantId,
+    metadata: { product: input.product, entryId: id },
+    supportAccessGrantId: grantId,
   });
   if (isFirst) {
     const application = granted.product.name;
@@ -246,10 +252,11 @@ export async function createSupportAccessEntry(
       portalPath: PORTAL_SUPPORT_ACCESS_PATH,
       title: `Zespół Monorise wszedł do ${application}`,
       body:
-        `${operator.name} z zespołu Monorise korzysta z dostępu serwisowego i ogląda dane Twojej firmy w ` +
+        `${operator.name} z zespołu Monorise korzysta z dostępu ` +
+        `${grant.kind === "EMERGENCY" ? "awaryjnego" : "serwisowego"} i ogląda dane Twojej firmy w ` +
         `${application}. Nie może niczego zmienić, a dostęp kończy się ${formatWarsawDateTime(grant.expiresAt)}.\n\n` +
-        "O kolejnych wejściach nie wysyłamy e-maili: wszystkie są w dzienniku firmy. Dostęp możesz odwołać " +
-        "w każdej chwili w Panelu firmy.",
+        "O kolejnych wejściach nie wysyłamy e-maili: wszystkie są w dzienniku firmy." +
+        (grant.kind === "EMERGENCY" ? "" : " Dostęp możesz odwołać w każdej chwili w Panelu firmy."),
       now,
     });
   }
@@ -257,7 +264,7 @@ export async function createSupportAccessEntry(
     id,
     ticket,
     ticketExpiresAt: ticketExpiresAt.toISOString(),
-    accessExpiresAt: grant.expiresAt.toISOString(),
+    accessExpiresAt: new Date(Math.min(grant.expiresAt.getTime(), now.getTime() + SUPPORT_ENTRY_MAX_MS)).toISOString(),
   };
 }
 
@@ -293,6 +300,16 @@ export async function loadSupportSnapshot(
   });
 }
 
+/** Wskazane zgody firmy od najnowszych. */
+export async function getSupportAccessGrants(tx: Tx, ids: readonly string[]): Promise<SupportAccessGrant[]> {
+  const rows = await tx.supportAccessGrant.findMany({
+    where: { id: { in: [...ids] } },
+    include: GRANT_INCLUDE,
+    orderBy: { id: "desc" },
+  });
+  return serializeGrants(tx, rows, await readDbNow(tx));
+}
+
 /** Zgody firmy od najnowszych. */
 export async function listSupportAccessGrants(
   tx: Tx,
@@ -307,25 +324,50 @@ export async function listSupportAccessGrants(
   return serializeGrants(tx, rows, query.now ?? (await readDbNow(tx)));
 }
 
-/** Odwołuje działającą zgodę. Jedna zmiana warunkowa rozstrzyga wyścig z wygaśnięciem i drugim odwołaniem. */
+/**
+ * Kończy działającą zgodę przed terminem: Owner odwołuje swoją, a operator także dostęp awaryjny. Jedna zmiana
+ * warunkowa rozstrzyga wyścig z wygaśnięciem i drugim odwołaniem.
+ */
 export async function revokeSupportAccessGrant(
   tx: Tx,
-  input: { organizationId: string; grantId: string; accountId: string; now?: Date | undefined },
+  input: {
+    organizationId: string;
+    grantId: string;
+    by: { accountId: string } | { operator: Operator };
+    now?: Date | undefined;
+  },
   hooks: { audit: () => Promise<void> },
 ): Promise<void> {
+  const { by } = input;
   const now = input.now ?? (await readDbNow(tx));
   const { count } = await tx.supportAccessGrant.updateMany({
-    where: { id: input.grantId, status: "ACTIVE", expiresAt: { gt: now } },
-    data: { status: "REVOKED", revokedAt: now, revokedByAccountId: input.accountId },
+    where: {
+      id: input.grantId,
+      status: "ACTIVE",
+      expiresAt: { gt: now },
+      ...("accountId" in by ? { kind: "CONSENT" as const } : {}),
+    },
+    data: {
+      status: "REVOKED",
+      revokedAt: now,
+      ...("accountId" in by
+        ? { revokedByAccountId: by.accountId }
+        : { revokedByOperatorId: by.operator.id, revokedByOperatorName: by.operator.name }),
+    },
   });
   if (count === 1) {
     await deleteSupportUsers(tx, { organizationId: input.organizationId, grantId: input.grantId });
     return hooks.audit();
   }
-  const exists = await tx.supportAccessGrant.count({ where: { id: input.grantId } });
-  throw exists === 0
-    ? new SupportAccessError(404, "NOT_FOUND", "Nie znaleziono zgody na dostęp serwisowy")
-    : new SupportAccessError(409, "CONFLICT", "Ta zgoda już nie działa");
+  const grant = await tx.supportAccessGrant.findUnique({ where: { id: input.grantId } });
+  if (!grant) throw new SupportAccessError(404, "NOT_FOUND", "Nie znaleziono zgody na dostęp serwisowy");
+  throw new SupportAccessError(
+    409,
+    "CONFLICT",
+    effectiveSupportAccessStatus(grant, now) === "ACTIVE"
+      ? "Dostępu awaryjnego nie można odwołać. Skończy się sam."
+      : "Ta zgoda już nie działa",
+  );
 }
 
 /** Zapisuje wygaśnięcie zgody i wpis w dzienniku; `false`, gdy ktoś zrobił to wcześniej albo zgoda jeszcze trwa. */

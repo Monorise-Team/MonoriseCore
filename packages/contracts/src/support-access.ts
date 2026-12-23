@@ -39,16 +39,22 @@ export const SupportAccessGrant = z.object({
   grantedBy: SupportAccessPerson.nullable(),
   revokedAt: z.iso.datetime().nullable(),
   revokedBy: SupportAccessPerson.nullable(),
+  /** Kto z zespołu Monorise zakończył dostęp przed terminem. */
+  revokedByOperator: z.string().nullable(),
+  /** Przy dostępie awaryjnym: kto z zespołu Monorise o niego poprosił i kto go zatwierdził. */
+  emergency: z.object({ requestedBy: z.string(), approvedBy: z.string() }).nullable(),
 });
 export type SupportAccessGrant = z.infer<typeof SupportAccessGrant>;
 
+export const SupportAccessProducts = z
+  .array(productNameSchema)
+  .min(1, "Wybierz co najmniej jedną aplikację")
+  .max(SUPPORT_ACCESS_MAX_PRODUCTS)
+  .refine((products) => new Set(products).size === products.length, "Aplikacja powtarza się na liście");
+
 export const CreateSupportAccessGrant = z
   .object({
-    products: z
-      .array(productNameSchema)
-      .min(1, "Wybierz co najmniej jedną aplikację")
-      .max(SUPPORT_ACCESS_MAX_PRODUCTS)
-      .refine((products) => new Set(products).size === products.length, "Aplikacja powtarza się na liście"),
+    products: SupportAccessProducts,
     durationHours: z
       .number()
       .int("Podaj pełne godziny")
@@ -65,27 +71,12 @@ export const CreateSupportAccessGrant = z
   .strict();
 export type CreateSupportAccessGrant = z.infer<typeof CreateSupportAccessGrant>;
 
-/** Prośba MonoriseAdmin o wejście operatora do jednej aplikacji ze zgody. */
-export const CreateSupportAccessEntry = z
-  .object({
-    product: productNameSchema,
-    operator: z
-      .object({
-        id: z.uuid(),
-        /** Widzi je Owner w dzienniku i w e-mailu. */
-        name: z.string().trim().min(1, "Podaj imię i nazwisko operatora").max(120),
-      })
-      .strict(),
-  })
-  .strict();
-export type CreateSupportAccessEntry = z.infer<typeof CreateSupportAccessEntry>;
-
 export const SupportAccessEntry = z.object({
   id: z.uuid(),
   /** Jednorazowy: MonoriseAdmin od razu przekazuje go formularzem do serwera logowania i nigdzie nie zapisuje. */
   ticket: z.string(),
   ticketExpiresAt: z.iso.datetime(),
-  /** Koniec zgody, a więc i dostępu. */
+  /** Koniec dostępu: razem ze zgodą, a najpóźniej 12 godzin po wejściu. */
   accessExpiresAt: z.iso.datetime(),
 });
 export type SupportAccessEntry = z.infer<typeof SupportAccessEntry>;

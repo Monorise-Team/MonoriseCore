@@ -319,6 +319,7 @@ export type OrganizationWhereInput = {
   dataExportParts?: Prisma.DataExportPartListRelationFilter
   dataExportFiles?: Prisma.DataExportFileListRelationFilter
   supportAccessGrants?: Prisma.SupportAccessGrantListRelationFilter
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -364,6 +365,7 @@ export type OrganizationOrderByWithRelationInput = {
   dataExportParts?: Prisma.DataExportPartOrderByRelationAggregateInput
   dataExportFiles?: Prisma.DataExportFileOrderByRelationAggregateInput
   supportAccessGrants?: Prisma.SupportAccessGrantOrderByRelationAggregateInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -412,6 +414,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   dataExportParts?: Prisma.DataExportPartListRelationFilter
   dataExportFiles?: Prisma.DataExportFileListRelationFilter
   supportAccessGrants?: Prisma.SupportAccessGrantListRelationFilter
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestListRelationFilter
 }, "id" | "ownerAccountId">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -500,6 +503,7 @@ export type OrganizationCreateInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -544,6 +548,7 @@ export type OrganizationUncheckedCreateInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -588,6 +593,7 @@ export type OrganizationUpdateInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -632,6 +638,7 @@ export type OrganizationUncheckedUpdateInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -1095,6 +1102,20 @@ export type OrganizationUpdateOneRequiredWithoutSupportAccessGrantsNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSupportAccessGrantsInput, Prisma.OrganizationUpdateWithoutSupportAccessGrantsInput>, Prisma.OrganizationUncheckedUpdateWithoutSupportAccessGrantsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutEmergencyAccessRequestsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEmergencyAccessRequestsInput, Prisma.OrganizationUncheckedCreateWithoutEmergencyAccessRequestsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEmergencyAccessRequestsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutEmergencyAccessRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEmergencyAccessRequestsInput, Prisma.OrganizationUncheckedCreateWithoutEmergencyAccessRequestsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEmergencyAccessRequestsInput
+  upsert?: Prisma.OrganizationUpsertWithoutEmergencyAccessRequestsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEmergencyAccessRequestsInput, Prisma.OrganizationUpdateWithoutEmergencyAccessRequestsInput>, Prisma.OrganizationUncheckedUpdateWithoutEmergencyAccessRequestsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutOutboxEventsInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutOutboxEventsInput, Prisma.OrganizationUncheckedCreateWithoutOutboxEventsInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutOutboxEventsInput
@@ -1208,6 +1229,7 @@ export type OrganizationCreateWithoutDomainsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDomainsInput = {
@@ -1251,6 +1273,7 @@ export type OrganizationUncheckedCreateWithoutDomainsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDomainsInput = {
@@ -1310,6 +1333,7 @@ export type OrganizationUpdateWithoutDomainsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDomainsInput = {
@@ -1353,6 +1377,7 @@ export type OrganizationUncheckedUpdateWithoutDomainsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDaysOffInput = {
@@ -1396,6 +1421,7 @@ export type OrganizationCreateWithoutDaysOffInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDaysOffInput = {
@@ -1439,6 +1465,7 @@ export type OrganizationUncheckedCreateWithoutDaysOffInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDaysOffInput = {
@@ -1498,6 +1525,7 @@ export type OrganizationUpdateWithoutDaysOffInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDaysOffInput = {
@@ -1541,6 +1569,7 @@ export type OrganizationUncheckedUpdateWithoutDaysOffInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeesInput = {
@@ -1584,6 +1613,7 @@ export type OrganizationCreateWithoutEmployeesInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeesInput = {
@@ -1627,6 +1657,7 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeesInput = {
@@ -1686,6 +1717,7 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
@@ -1729,6 +1761,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAccountsInput = {
@@ -1772,6 +1805,7 @@ export type OrganizationCreateWithoutAccountsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAccountsInput = {
@@ -1815,6 +1849,7 @@ export type OrganizationUncheckedCreateWithoutAccountsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAccountsInput = {
@@ -1863,6 +1898,7 @@ export type OrganizationCreateWithoutOwnerAccountInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOwnerAccountInput = {
@@ -1906,6 +1942,7 @@ export type OrganizationUncheckedCreateWithoutOwnerAccountInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOwnerAccountInput = {
@@ -1965,6 +2002,7 @@ export type OrganizationUpdateWithoutAccountsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAccountsInput = {
@@ -2008,6 +2046,7 @@ export type OrganizationUncheckedUpdateWithoutAccountsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUpsertWithoutOwnerAccountInput = {
@@ -2062,6 +2101,7 @@ export type OrganizationUpdateWithoutOwnerAccountInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOwnerAccountInput = {
@@ -2105,6 +2145,7 @@ export type OrganizationUncheckedUpdateWithoutOwnerAccountInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -2148,6 +2189,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -2191,6 +2233,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -2250,6 +2293,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -2293,6 +2337,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUnitsInput = {
@@ -2336,6 +2381,7 @@ export type OrganizationCreateWithoutUnitsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUnitsInput = {
@@ -2379,6 +2425,7 @@ export type OrganizationUncheckedCreateWithoutUnitsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUnitsInput = {
@@ -2438,6 +2485,7 @@ export type OrganizationUpdateWithoutUnitsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUnitsInput = {
@@ -2481,6 +2529,7 @@ export type OrganizationUncheckedUpdateWithoutUnitsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUnitMembershipsInput = {
@@ -2524,6 +2573,7 @@ export type OrganizationCreateWithoutUnitMembershipsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUnitMembershipsInput = {
@@ -2567,6 +2617,7 @@ export type OrganizationUncheckedCreateWithoutUnitMembershipsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUnitMembershipsInput = {
@@ -2626,6 +2677,7 @@ export type OrganizationUpdateWithoutUnitMembershipsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUnitMembershipsInput = {
@@ -2669,6 +2721,7 @@ export type OrganizationUncheckedUpdateWithoutUnitMembershipsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRolesInput = {
@@ -2712,6 +2765,7 @@ export type OrganizationCreateWithoutRolesInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRolesInput = {
@@ -2755,6 +2809,7 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRolesInput = {
@@ -2814,6 +2869,7 @@ export type OrganizationUpdateWithoutRolesInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRolesInput = {
@@ -2857,6 +2913,7 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRoleAssignmentsInput = {
@@ -2900,6 +2957,7 @@ export type OrganizationCreateWithoutRoleAssignmentsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRoleAssignmentsInput = {
@@ -2943,6 +3001,7 @@ export type OrganizationUncheckedCreateWithoutRoleAssignmentsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRoleAssignmentsInput = {
@@ -3002,6 +3061,7 @@ export type OrganizationUpdateWithoutRoleAssignmentsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRoleAssignmentsInput = {
@@ -3045,6 +3105,7 @@ export type OrganizationUncheckedUpdateWithoutRoleAssignmentsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -3088,6 +3149,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -3131,6 +3193,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -3190,6 +3253,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -3233,6 +3297,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEntitlementsInput = {
@@ -3276,6 +3341,7 @@ export type OrganizationCreateWithoutEntitlementsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
@@ -3319,6 +3385,7 @@ export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEntitlementsInput = {
@@ -3378,6 +3445,7 @@ export type OrganizationUpdateWithoutEntitlementsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
@@ -3421,6 +3489,7 @@ export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAppAccessesInput = {
@@ -3464,6 +3533,7 @@ export type OrganizationCreateWithoutAppAccessesInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAppAccessesInput = {
@@ -3507,6 +3577,7 @@ export type OrganizationUncheckedCreateWithoutAppAccessesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAppAccessesInput = {
@@ -3566,6 +3637,7 @@ export type OrganizationUpdateWithoutAppAccessesInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAppAccessesInput = {
@@ -3609,6 +3681,7 @@ export type OrganizationUncheckedUpdateWithoutAppAccessesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUsageRecordsInput = {
@@ -3652,6 +3725,7 @@ export type OrganizationCreateWithoutUsageRecordsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
@@ -3695,6 +3769,7 @@ export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsageRecordsInput = {
@@ -3754,6 +3829,7 @@ export type OrganizationUpdateWithoutUsageRecordsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
@@ -3797,6 +3873,7 @@ export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLimitsInput = {
@@ -3840,6 +3917,7 @@ export type OrganizationCreateWithoutLimitsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLimitsInput = {
@@ -3883,6 +3961,7 @@ export type OrganizationUncheckedCreateWithoutLimitsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLimitsInput = {
@@ -3942,6 +4021,7 @@ export type OrganizationUpdateWithoutLimitsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLimitsInput = {
@@ -3985,6 +4065,7 @@ export type OrganizationUncheckedUpdateWithoutLimitsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLimitAlertsInput = {
@@ -4028,6 +4109,7 @@ export type OrganizationCreateWithoutLimitAlertsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLimitAlertsInput = {
@@ -4071,6 +4153,7 @@ export type OrganizationUncheckedCreateWithoutLimitAlertsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLimitAlertsInput = {
@@ -4130,6 +4213,7 @@ export type OrganizationUpdateWithoutLimitAlertsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLimitAlertsInput = {
@@ -4173,6 +4257,7 @@ export type OrganizationUncheckedUpdateWithoutLimitAlertsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDataRequestsInput = {
@@ -4216,6 +4301,7 @@ export type OrganizationCreateWithoutDataRequestsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDataRequestsInput = {
@@ -4259,6 +4345,7 @@ export type OrganizationUncheckedCreateWithoutDataRequestsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDataRequestsInput = {
@@ -4318,6 +4405,7 @@ export type OrganizationUpdateWithoutDataRequestsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDataRequestsInput = {
@@ -4361,6 +4449,7 @@ export type OrganizationUncheckedUpdateWithoutDataRequestsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDataRequestPartsInput = {
@@ -4404,6 +4493,7 @@ export type OrganizationCreateWithoutDataRequestPartsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDataRequestPartsInput = {
@@ -4447,6 +4537,7 @@ export type OrganizationUncheckedCreateWithoutDataRequestPartsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDataRequestPartsInput = {
@@ -4506,6 +4597,7 @@ export type OrganizationUpdateWithoutDataRequestPartsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDataRequestPartsInput = {
@@ -4549,6 +4641,7 @@ export type OrganizationUncheckedUpdateWithoutDataRequestPartsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDataExportsInput = {
@@ -4592,6 +4685,7 @@ export type OrganizationCreateWithoutDataExportsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDataExportsInput = {
@@ -4635,6 +4729,7 @@ export type OrganizationUncheckedCreateWithoutDataExportsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDataExportsInput = {
@@ -4694,6 +4789,7 @@ export type OrganizationUpdateWithoutDataExportsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDataExportsInput = {
@@ -4737,6 +4833,7 @@ export type OrganizationUncheckedUpdateWithoutDataExportsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDataExportPartsInput = {
@@ -4780,6 +4877,7 @@ export type OrganizationCreateWithoutDataExportPartsInput = {
   dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDataExportPartsInput = {
@@ -4823,6 +4921,7 @@ export type OrganizationUncheckedCreateWithoutDataExportPartsInput = {
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDataExportPartsInput = {
@@ -4882,6 +4981,7 @@ export type OrganizationUpdateWithoutDataExportPartsInput = {
   dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDataExportPartsInput = {
@@ -4925,6 +5025,7 @@ export type OrganizationUncheckedUpdateWithoutDataExportPartsInput = {
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDataExportFilesInput = {
@@ -4968,6 +5069,7 @@ export type OrganizationCreateWithoutDataExportFilesInput = {
   dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDataExportFilesInput = {
@@ -5011,6 +5113,7 @@ export type OrganizationUncheckedCreateWithoutDataExportFilesInput = {
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDataExportFilesInput = {
@@ -5070,6 +5173,7 @@ export type OrganizationUpdateWithoutDataExportFilesInput = {
   dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDataExportFilesInput = {
@@ -5113,6 +5217,7 @@ export type OrganizationUncheckedUpdateWithoutDataExportFilesInput = {
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSupportAccessGrantsInput = {
@@ -5156,6 +5261,7 @@ export type OrganizationCreateWithoutSupportAccessGrantsInput = {
   dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSupportAccessGrantsInput = {
@@ -5199,6 +5305,7 @@ export type OrganizationUncheckedCreateWithoutSupportAccessGrantsInput = {
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSupportAccessGrantsInput = {
@@ -5258,6 +5365,7 @@ export type OrganizationUpdateWithoutSupportAccessGrantsInput = {
   dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSupportAccessGrantsInput = {
@@ -5301,6 +5409,199 @@ export type OrganizationUncheckedUpdateWithoutSupportAccessGrantsInput = {
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutEmergencyAccessRequestsInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  ownerAccount?: Prisma.AccountCreateNestedOneWithoutOwnedOrganizationInput
+  domains?: Prisma.OrganizationDomainCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
+  supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutEmergencyAccessRequestsInput = {
+  id: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  timeZone?: string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia: $Enums.OrganizationCreatedVia
+  ownerAccountId?: string | null
+  mfaRequiredForAll?: boolean
+  suspendedAt?: Date | string | null
+  offboardingStartedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  deletionRemindedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  version?: number
+  domains?: Prisma.OrganizationDomainUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  units?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+  appAccesses?: Prisma.AppAccessUncheckedCreateNestedManyWithoutOrganizationInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  mailOutbox?: Prisma.MailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutOrganizationInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  limits?: Prisma.OrganizationLimitUncheckedCreateNestedManyWithoutOrganizationInput
+  limitAlerts?: Prisma.LimitAlertUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequests?: Prisma.DataRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutEmergencyAccessRequestsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEmergencyAccessRequestsInput, Prisma.OrganizationUncheckedCreateWithoutEmergencyAccessRequestsInput>
+}
+
+export type OrganizationUpsertWithoutEmergencyAccessRequestsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutEmergencyAccessRequestsInput, Prisma.OrganizationUncheckedUpdateWithoutEmergencyAccessRequestsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEmergencyAccessRequestsInput, Prisma.OrganizationUncheckedCreateWithoutEmergencyAccessRequestsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutEmergencyAccessRequestsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutEmergencyAccessRequestsInput, Prisma.OrganizationUncheckedUpdateWithoutEmergencyAccessRequestsInput>
+}
+
+export type OrganizationUpdateWithoutEmergencyAccessRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerAccount?: Prisma.AccountUpdateOneWithoutOwnedOrganizationNestedInput
+  domains?: Prisma.OrganizationDomainUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutEmergencyAccessRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdVia?: Prisma.EnumOrganizationCreatedViaFieldUpdateOperationsInput | $Enums.OrganizationCreatedVia
+  ownerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaRequiredForAll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offboardingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  domains?: Prisma.OrganizationDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  units?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  unitMemberships?: Prisma.UnitMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  roleAssignments?: Prisma.RoleAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  appAccesses?: Prisma.AppAccessUncheckedUpdateManyWithoutOrganizationNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  idempotencyKeys?: Prisma.IdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  mailOutbox?: Prisma.MailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  daysOff?: Prisma.OrganizationDayOffUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  limits?: Prisma.OrganizationLimitUncheckedUpdateManyWithoutOrganizationNestedInput
+  limitAlerts?: Prisma.LimitAlertUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequests?: Prisma.DataRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataRequestParts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
+  dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOutboxEventsInput = {
@@ -5344,6 +5645,7 @@ export type OrganizationCreateWithoutOutboxEventsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOutboxEventsInput = {
@@ -5387,6 +5689,7 @@ export type OrganizationUncheckedCreateWithoutOutboxEventsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOutboxEventsInput = {
@@ -5446,6 +5749,7 @@ export type OrganizationUpdateWithoutOutboxEventsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOutboxEventsInput = {
@@ -5489,6 +5793,7 @@ export type OrganizationUncheckedUpdateWithoutOutboxEventsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutIdempotencyKeysInput = {
@@ -5532,6 +5837,7 @@ export type OrganizationCreateWithoutIdempotencyKeysInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutIdempotencyKeysInput = {
@@ -5575,6 +5881,7 @@ export type OrganizationUncheckedCreateWithoutIdempotencyKeysInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutIdempotencyKeysInput = {
@@ -5634,6 +5941,7 @@ export type OrganizationUpdateWithoutIdempotencyKeysInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutIdempotencyKeysInput = {
@@ -5677,6 +5985,7 @@ export type OrganizationUncheckedUpdateWithoutIdempotencyKeysInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMailOutboxInput = {
@@ -5720,6 +6029,7 @@ export type OrganizationCreateWithoutMailOutboxInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMailOutboxInput = {
@@ -5763,6 +6073,7 @@ export type OrganizationUncheckedCreateWithoutMailOutboxInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMailOutboxInput = {
@@ -5822,6 +6133,7 @@ export type OrganizationUpdateWithoutMailOutboxInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMailOutboxInput = {
@@ -5865,6 +6177,7 @@ export type OrganizationUncheckedUpdateWithoutMailOutboxInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationsInput = {
@@ -5908,6 +6221,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -5951,6 +6265,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -6010,6 +6325,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -6053,6 +6369,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationPreferencesInput = {
@@ -6096,6 +6413,7 @@ export type OrganizationCreateWithoutNotificationPreferencesInput = {
   dataExportParts?: Prisma.DataExportPartCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationPreferencesInput = {
@@ -6139,6 +6457,7 @@ export type OrganizationUncheckedCreateWithoutNotificationPreferencesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedCreateNestedManyWithoutOrganizationInput
   dataExportFiles?: Prisma.DataExportFileUncheckedCreateNestedManyWithoutOrganizationInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationPreferencesInput = {
@@ -6198,6 +6517,7 @@ export type OrganizationUpdateWithoutNotificationPreferencesInput = {
   dataExportParts?: Prisma.DataExportPartUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationPreferencesInput = {
@@ -6241,6 +6561,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationPreferencesInput = {
   dataExportParts?: Prisma.DataExportPartUncheckedUpdateManyWithoutOrganizationNestedInput
   dataExportFiles?: Prisma.DataExportFileUncheckedUpdateManyWithoutOrganizationNestedInput
   supportAccessGrants?: Prisma.SupportAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  emergencyAccessRequests?: Prisma.EmergencyAccessRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -6275,6 +6596,7 @@ export type OrganizationCountOutputType = {
   dataExportParts: number
   dataExportFiles: number
   supportAccessGrants: number
+  emergencyAccessRequests: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6304,6 +6626,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   dataExportParts?: boolean | OrganizationCountOutputTypeCountDataExportPartsArgs
   dataExportFiles?: boolean | OrganizationCountOutputTypeCountDataExportFilesArgs
   supportAccessGrants?: boolean | OrganizationCountOutputTypeCountSupportAccessGrantsArgs
+  emergencyAccessRequests?: boolean | OrganizationCountOutputTypeCountEmergencyAccessRequestsArgs
 }
 
 /**
@@ -6498,6 +6821,13 @@ export type OrganizationCountOutputTypeCountSupportAccessGrantsArgs<ExtArgs exte
   where?: Prisma.SupportAccessGrantWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountEmergencyAccessRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmergencyAccessRequestWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -6542,6 +6872,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   dataExportParts?: boolean | Prisma.Organization$dataExportPartsArgs<ExtArgs>
   dataExportFiles?: boolean | Prisma.Organization$dataExportFilesArgs<ExtArgs>
   supportAccessGrants?: boolean | Prisma.Organization$supportAccessGrantsArgs<ExtArgs>
+  emergencyAccessRequests?: boolean | Prisma.Organization$emergencyAccessRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -6630,6 +6961,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   dataExportParts?: boolean | Prisma.Organization$dataExportPartsArgs<ExtArgs>
   dataExportFiles?: boolean | Prisma.Organization$dataExportFilesArgs<ExtArgs>
   supportAccessGrants?: boolean | Prisma.Organization$supportAccessGrantsArgs<ExtArgs>
+  emergencyAccessRequests?: boolean | Prisma.Organization$emergencyAccessRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6669,6 +7001,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     dataExportParts: Prisma.$DataExportPartPayload<ExtArgs>[]
     dataExportFiles: Prisma.$DataExportFilePayload<ExtArgs>[]
     supportAccessGrants: Prisma.$SupportAccessGrantPayload<ExtArgs>[]
+    emergencyAccessRequests: Prisma.$EmergencyAccessRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7113,6 +7446,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   dataExportParts<T extends Prisma.Organization$dataExportPartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$dataExportPartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataExportPartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dataExportFiles<T extends Prisma.Organization$dataExportFilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$dataExportFilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataExportFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportAccessGrants<T extends Prisma.Organization$supportAccessGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$supportAccessGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emergencyAccessRequests<T extends Prisma.Organization$emergencyAccessRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$emergencyAccessRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmergencyAccessRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8198,6 +8532,30 @@ export type Organization$supportAccessGrantsArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.SupportAccessGrantScalarFieldEnum | Prisma.SupportAccessGrantScalarFieldEnum[]
+}
+
+/**
+ * Organization.emergencyAccessRequests
+ */
+export type Organization$emergencyAccessRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmergencyAccessRequest
+   */
+  select?: Prisma.EmergencyAccessRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmergencyAccessRequest
+   */
+  omit?: Prisma.EmergencyAccessRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmergencyAccessRequestInclude<ExtArgs> | null
+  where?: Prisma.EmergencyAccessRequestWhereInput
+  orderBy?: Prisma.EmergencyAccessRequestOrderByWithRelationInput | Prisma.EmergencyAccessRequestOrderByWithRelationInput[]
+  cursor?: Prisma.EmergencyAccessRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmergencyAccessRequestScalarFieldEnum | Prisma.EmergencyAccessRequestScalarFieldEnum[]
 }
 
 /**

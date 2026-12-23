@@ -38,6 +38,7 @@ Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie 
 | `CORE_TOKEN_AUDIENCE`             | nie                                | Odbiorcy tokenów JWT rozdzieleni przecinkami (domyślnie `http://localhost:3200`).                                                                                                                                         |
 | `CORE_SMTP_URL`                   | nie                                | Transport poczty (`smtp://…` albo `memory`, domyślnie `memory`).                                                                                                                                                          |
 | `CORE_MAIL_FROM`                  | nie                                | Nadawca wiadomości e-mail (domyślnie `Monorise <no-reply@monorise.studio>`).                                                                                                                                              |
+| `CORE_ADMIN_WEB_URL`              | na prod. do trybu wsparcia         | Adres MonoriseAdmin, z którego `/support/enter` przyjmuje bilety (lokalnie `http://admin.localhost:3800`). Na produkcji bez tej zmiennej nikt nie wejdzie w trybie wsparcia (ADR-0119).                                   |
 | `CORE_DEV_TRUST_DOMAINS`          | nie                                | `1` wyłącznie gdy `NODE_ENV` ma wartość `development` lub `test` — włącza potwierdzanie głównej domeny bez DNS (`trustLocally: true`).                                                                                    |
 
 ### `apps/operator-auth`
@@ -61,6 +62,9 @@ Polecenia `pnpm operator` czytają z `packages/operator-db/.env` adres właścic
 | `CORE_AUTH_JWKS_URL`                    | tak                 | Adres kluczy publicznych JWKS serwera logowania.                                                                                                                                                                                           |
 | `CORE_AUTH_URL`                         | nie                 | Adres serwera logowania do linków zaproszeń (domyślnie `CORE_AUTH_ISSUER`).                                                                                                                                                                |
 | `CORE_API_AUDIENCE`                     | tak                 | Oczekiwany odbiorca tokenów JWT (`aud`, np. `http://localhost:3200`).                                                                                                                                                                      |
+| `CORE_OPERATOR_AUTH_ISSUER`             | do MonoriseAdmin    | Wystawca tokenów operatorów (`OPERATOR_AUTH_URL`). Trzy zmienne operatorów ustawia się razem; bez żadnej z nich `/core/admin/v1` nie istnieje (`404`), a niepełny zestaw zatrzymuje start.                                                 |
+| `CORE_OPERATOR_AUTH_JWKS_URL`           | do MonoriseAdmin    | Klucze publiczne logowania operatorów (lokalnie `http://operators.localhost:3110/api/auth/jwks`).                                                                                                                                          |
+| `CORE_ADMIN_API_AUDIENCE`               | do MonoriseAdmin    | Odbiorca tokenów operatorów, ten sam co `OPERATOR_TOKEN_AUDIENCE`.                                                                                                                                                                         |
 | `CORE_API_URL`                          | na prod. `https://` | Publiczny adres Core API używany do budowania linków wypisania RFC 8058 (domyślnie `CORE_API_AUDIENCE`); na produkcji wymagany jako poprawny adres `https://` bez danych logowania i parametrów zapytania.                                 |
 | `CORE_SMTP_URL`                         | nie                 | Transport poczty kanału logowania dla zaproszeń (`smtp://…` albo `memory`).                                                                                                                                                                |
 | `CORE_MAIL_FROM`                        | nie                 | Nadawca wiadomości kanału logowania (domyślnie `Monorise <no-reply@monorise.studio>`).                                                                                                                                                     |
@@ -134,7 +138,7 @@ Jak to działa:
 ### Administracja MFA w Core API
 
 - **„Wymagaj MFA od wszystkich”**: `PUT /core/v1/organization/mfa-requirement` z `{ "requiredForAll": true }` zmienia tylko Owner (nawet `core.organization.manage` nie wystarcza). Stan widać w `GET /core/v1/organization` (`mfaRequiredForAll`), a zmiana trafia do dziennika (`organization.mfa_requirement.changed`). Działa od razu: najbliższe odświeżenie tokenu produktu osoby bez MFA w sesji dostaje `mfa_required`.
-- **Reset MFA osoby**: Jan zgubił telefon i kody zapasowe, więc Anna wywołuje `POST /core/v1/employees/{employeeId}/mfa/reset` (`Idempotency-Key`). Core usuwa aplikację z kodami, kody zapasowe, klucze dostępu i zaufane urządzenia, wyłącza drugi krok logowania, kończy sesje i cofa tokeny OAuth (`resetAccountMfa` w `@core/db`), zapisuje `account.mfa.reset` w dzienniku i po zatwierdzeniu transakcji wysyła Janowi e-mail z kategorii `security`. Wymaga Ownera albo `core.employees.manage` w zakresie tej osoby (jej jednostka, przodek albo cała firma); nie da się zresetować MFA sobie ani Ownerowi (to robi zespół Monorise, ADR-0119).
+- **Reset MFA osoby**: Jan zgubił telefon i kody zapasowe, więc Anna wywołuje `POST /core/v1/employees/{employeeId}/mfa/reset` (`Idempotency-Key`). Core usuwa aplikację z kodami, kody zapasowe, klucze dostępu i zaufane urządzenia, wyłącza drugi krok logowania, kończy sesje i cofa tokeny OAuth (`resetAccountMfa` w `@core/db`), zapisuje `account.mfa.reset` w dzienniku i po zatwierdzeniu transakcji wysyła Janowi e-mail z kategorii `security`. Wymaga Ownera albo `core.employees.manage` w zakresie tej osoby (jej jednostka, przodek albo cała firma); nie da się zresetować MFA sobie ani Ownerowi (to robi zespół Monorise, patrz „Wejście administracyjne”).
 - **Stan MFA na liście pracowników**: `GET /core/v1/employees` zwraca `mfa: { enabled, required }` tylko dla pracowników, którymi wywołujący może zarządzać (te same zasady co przy resecie); dla pozostałych i dla pracowników bez konta `mfa: null`. `required` liczy jedno zapytanie na stronę (`mfaRequiredAccountIds`).
 
 Ekrany w Portalu (przełącznik, kolumna „MFA”, „Zresetuj MFA”) i oznaczenia `mfa: true` w produktach to kolejne kroki ADR-0117.
@@ -146,23 +150,22 @@ Produkty logują użytkowników przez Core w OAuth 2.1 (kod autoryzacji z PKCE).
 Lokalnie aplikacje Monorise rejestruje polecenie:
 
 ```bash
-pnpm oauth:seed     # klienci OAuth AvenMail, TimoTime, KivoTasks, HiraHR, FynraFinance i MonoriseAdmin, ich API oraz wpisy w rejestrze produktów
+pnpm oauth:seed     # klienci OAuth AvenMail, TimoTime, KivoTasks, HiraHR, FynraFinance i MonorisePortal, ich API oraz wpisy w rejestrze produktów
 ```
 
-Sekrety nowych klientów poufnych (serwery AvenMail, TimoTime, KivoTasks, HiraHR, FynraFinance, MonorisePortal i MonoriseAdmin) trafiają do `apps/auth/.data/oauth-clients.json`, poza repozytorium; w bazie zostaje tylko ich skrót. Ponowne uruchomienie niczego nie psuje i nie zmienia istniejących sekretów.
+Sekrety nowych klientów poufnych (serwery AvenMail, TimoTime, KivoTasks, HiraHR, FynraFinance i MonorisePortal) trafiają do `apps/auth/.data/oauth-clients.json`, poza repozytorium; w bazie zostaje tylko ich skrót. Ponowne uruchomienie niczego nie psuje i nie zmienia istniejących sekretów.
 
-| Klient             | Rodzaj                       | Powrót po zalogowaniu                                                                                 |
-| ------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `avenmail-web`     | poufny (serwer AvenMail)     | `http://aven-mail.localhost:3000/api/auth/callback`                                                   |
-| `avenmail-desktop` | publiczny (Tauri)            | `http://127.0.0.1/oauth/callback` (dowolny port, RFC 8252)                                            |
-| `avenmail-mobile`  | publiczny (Expo)             | `avenmail://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)          |
-| `timotime-web`     | poufny (serwer TimoTime)     | `http://timo-time.localhost:3300/api/auth/callback`                                                   |
-| `kivotasks-web`    | poufny (serwer KivoTasks)    | `http://kivotasks.localhost:3500/api/auth/callback`                                                   |
-| `hirahr-web`       | poufny (serwer HiraHR)       | `http://hirahr.localhost:3600/api/auth/callback`                                                      |
-| `fynrafinance-web` | poufny (serwer FynraFinance) | `http://fynrafinance.localhost:3700/api/auth/callback`                                                |
-| `timotime-mobile`  | publiczny (Expo)             | `timotime://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)          |
-| `monorise-portal`  | poufny (serwer Portalu)      | `http://portal.localhost:3400/api/auth/callback` (zmienna `CORE_PORTAL_WEB_URL`); tylko Core API      |
-| `monorise-admin`   | poufny, tylko maszynowy      | brak logowania osób; bilety wsparcia przyjmuje z `http://admin.localhost:3800` (`CORE_ADMIN_WEB_URL`) |
+| Klient             | Rodzaj                       | Powrót po zalogowaniu                                                                            |
+| ------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `avenmail-web`     | poufny (serwer AvenMail)     | `http://aven-mail.localhost:3000/api/auth/callback`                                              |
+| `avenmail-desktop` | publiczny (Tauri)            | `http://127.0.0.1/oauth/callback` (dowolny port, RFC 8252)                                       |
+| `avenmail-mobile`  | publiczny (Expo)             | `avenmail://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)     |
+| `timotime-web`     | poufny (serwer TimoTime)     | `http://timo-time.localhost:3300/api/auth/callback`                                              |
+| `kivotasks-web`    | poufny (serwer KivoTasks)    | `http://kivotasks.localhost:3500/api/auth/callback`                                              |
+| `hirahr-web`       | poufny (serwer HiraHR)       | `http://hirahr.localhost:3600/api/auth/callback`                                                 |
+| `fynrafinance-web` | poufny (serwer FynraFinance) | `http://fynrafinance.localhost:3700/api/auth/callback`                                           |
+| `timotime-mobile`  | publiczny (Expo)             | `timotime://oauth/callback`, lokalnie też `exp://127.0.0.1:8081/--/oauth/callback` (Expo Go)     |
+| `monorise-portal`  | poufny (serwer Portalu)      | `http://portal.localhost:3400/api/auth/callback` (zmienna `CORE_PORTAL_WEB_URL`); tylko Core API |
 
 Token dostępu jest ważny 5 minut, a token odświeżania (zakres `offline_access`) 30 dni. Token odświeżania jest jednorazowy: przez 20 sekund po użyciu ten sam stary token dostaje tę samą odpowiedź (dwa żądania przeglądarki naraz), a później jego ponowne użycie unieważnia wszystkie tokeny tej osoby w tej aplikacji. Nieaktywne konto albo wstrzymana firma dostaje przy odświeżaniu odmowę `invalid_grant`, więc aplikacja kończy sesję. Rejestrowanie aplikacji przez HTTP jest wyłączone. Poufni klienci produktów (`avenmail-web`, `timotime-web`, `kivotasks-web`, `hirahr-web`, `fynrafinance-web`) mogą dodatkowo pobierać 5-minutowy token maszynowy (`grant_type=client_credentials`) z zakresami `core:permissions.register`, `core:permissions.read`, `core:directory.read` oraz `core:events.read` dla zasobu Core API, a klienci produktów korzystających z modułu powiadomień (`timotime-web`, `kivotasks-web`) dodatkowo z zakresem `core:notifications.send`; klienci publiczni nigdy nie dostają tego grantu, a przepływ użytkownika w przeglądarce nie przyjmuje tych zakresów.
 
@@ -282,7 +285,7 @@ pnpm organization:cancel-offboarding -- --organization acme.com
 
 Zespół Monorise nie widzi treści w aplikacjach firmy. Gdy firma potrzebuje pomocy, Owner daje mu czasowy wgląd w wybrane aplikacje. Przykład: Annie z Acme zniknęły godziny, więc daje dostęp do TimoTime na 48 godzin z powodem „Zgłoszenie 123”.
 
-Core ma zgody, wejście operatora z tokenem wsparcia, migawkę uprawnień i dziennik. Obsługa w produktach i MonoriseAdmin dojdą w następnych etapach; do tego czasu produkty odrzucają token wsparcia.
+Produkty przyjmują token wsparcia (tylko podgląd), a operatorzy pracują przez wejście administracyjne Core API. Panel MonoriseAdmin powstaje w następnym etapie.
 
 ### Zgody
 
@@ -299,22 +302,53 @@ Core ma zgody, wejście operatora z tokenem wsparcia, migawkę uprawnień i dzie
 
 Operator klika w MonoriseAdmin „Otwórz TimoTime w trybie wsparcia” i po chwili jest w TimoTime firmy Acme. Nie ma w niej konta ani hasła.
 
-1. Serwer MonoriseAdmin (klient `monorise-admin`, zakres `core:support.enter`) wywołuje `POST /core/v1/organizations/{organizationId}/support-access/{grantId}/entries` z aplikacją i operatorem. Dostaje jednorazowy bilet ważny 60 sekund. W tej samej transakcji powstaje wpis `support_access.entered` w dzienniku, a przy pierwszym wejściu przy danej zgodzie e-mail do Ownera. Endpoint nie przyjmuje `Idempotency-Key`, bo Core zapisałby wtedy odpowiedź z biletem.
-2. Przeglądarka operatora wysyła bilet formularzem `POST` (pole `ticket`) pod `/support/enter` serwera logowania. Formularz musi przyjść z adresu klienta `monorise-admin` (nagłówek `Origin`), a biletu nie ma w adresie strony.
+1. MonoriseAdmin wywołuje z tokenem operatora `POST /core/admin/v1/organizations/{organizationId}/support-access/{grantId}/entries` z aplikacją. Dostaje jednorazowy bilet ważny 60 sekund. W tej samej transakcji powstaje wpis `support_access.entered` w dzienniku, a przy pierwszym wejściu przy danej zgodzie e-mail do Ownera. Endpoint nie przyjmuje `Idempotency-Key`, bo Core zapisałby wtedy odpowiedź z biletem.
+2. Przeglądarka operatora wysyła bilet formularzem `POST` (pole `ticket`) pod `/support/enter` serwera logowania. Formularz musi przyjść z adresu `CORE_ADMIN_WEB_URL` (nagłówek `Origin`), a biletu nie ma w adresie strony.
 3. Core zamienia bilet na osobę wsparcia w `auth.users` („Zespół Monorise”, bez hasła, adres w domenie `.invalid`) i jej sesję na 5 minut, najdłużej do końca zgody. Potem przeglądarka przechodzi przez zwykłe logowanie aplikacji. Nieważny bilet prowadzi na `/support/expired`.
-4. Token dostaje tylko aplikacja, dla której wydano bilet. Zamiast `employee_id` ma `support_grant_id`, `support_exp` (koniec zgody), `act.sub` (operator) i `mfa: true` (`SupportTokenClaims` w `@core/contracts`), więc Core API i produkt bez trybu wsparcia go nie przyjmą.
+4. Token dostaje tylko aplikacja, dla której wydano bilet. Zamiast `employee_id` ma `support_grant_id`, `support_exp` (koniec dostępu), `act.sub` (operator) i `mfa: true` (`SupportTokenClaims` w `@core/contracts`), więc Core API i produkt bez trybu wsparcia go nie przyjmą.
 
+- **Jedno wejście trwa najwyżej 12 godzin**, nawet przy zgodzie na 7 dni. Osoba, której wyłączono konto operatora, nie zostaje więc w aplikacji do końca zgody.
 - **Koniec dostępu:** zgodę, stan firmy i dostęp do aplikacji Core sprawdza przy każdym wydaniu i odświeżeniu tokenu. Odmowa to `invalid_grant` / `support_access_ended`, więc po odwołaniu dostęp gaśnie najpóźniej po 5 minutach (tyle żyje token). Odwołanie, wygaśnięcie i usunięcie firmy kasują też osoby wsparcia razem z sesjami i tokenami odświeżania.
 - **Każde wejście ma wpis:** kod logowania da się wymienić na token tylko przez 5 minut od użycia biletu, także z przedłużoną sesją. Osoba wsparcia nie zaloguje się inaczej i nie doda sobie klucza dostępu.
 - **Tabela `support_access_entries`** (RLS `ENABLE` + `FORCE`): kto z Monorise, kiedy i do której aplikacji; z biletu tylko skrót SHA-256. Baza sama pilnuje, że aplikacja jest na liście zgody, bilet żyje najwyżej 60 sekund i działa raz. Wejścia są w eksporcie danych firmy (bez skrótu biletu).
-- **Funkcje `core_lookup`:** `support_access_entry_by_ticket` (firma i wejście dla ważnego, nieużytego biletu) i `support_access_entry_claims` (dane do tokenu, tylko przy działającej zgodzie).
+- **Funkcje `core_lookup`:** `support_access_entry_by_ticket` (firma i wejście dla ważnego, nieużytego biletu) i `support_access_entry_claims` (dane do tokenu, tylko przy działającej zgodzie i do 12 godzin od wejścia).
+
+### Dostęp awaryjny bez zgody Ownera
+
+Tylko atak, awaria z utratą danych albo nakaz organu. Przykład: w nocy psuje się baza TimoTime i giną dane Acme, a Anna śpi. Ola z zespołu Monorise prosi o dostęp na 4 godziny i podaje powód, Piotr sprawdza prośbę i ją zatwierdza. Anna od razu dostaje e-mail.
+
+- **Dwie osoby:** prośba (`emergency_access_requests`) sama nic nie daje i czeka na drugiego operatora najwyżej 24 godziny. Własnej prośby nie da się zatwierdzić, odrzucić może ją każdy operator. Z jednym operatorem dostępu awaryjnego nie ma.
+- **Najwyżej 24 godziny**, z powodem (10–500 znaków) i tylko do aplikacji z prośby. Potem działa jak zgoda: ten sam podgląd, wejścia i dziennik, `kind: "EMERGENCY"` i pole `emergency` z nazwiskami obu osób.
+- **Owner nie może go odwołać** (`409`), bo wtedy osoba, która atakuje z konta Ownera, wyłączyłaby pomoc. Kończy się sam albo wcześniej, gdy operator skończy pracę.
+- **Powód widzi firma:** w e-mailu do Ownera (kategoria `security`), przy zgodzie, w eksporcie i w dzienniku (`support_access.emergency_requested`, `support_access.emergency_granted`, `support_access.emergency_rejected`).
+- **Baza pilnuje tego sama**, także przed właścicielem tabel: dostęp awaryjny wymaga prośby zatwierdzonej przez inną osobę, a czas, powód i aplikacje muszą być dokładnie z niej. Rozstrzygniętej prośby nie da się zmienić.
 
 ### Uprawnienia i dziennik w aplikacji
 
 Dla aplikacji osoba wsparcia to `sub` z tokenu, czyli identyfikator wejścia. Aplikacja używa go tam, gdzie zwykle podaje konto, a resztę ustala Core.
 
-- **Migawka** (`GET /core/v1/products/{productKey}/permission-snapshot?accountId=<sub>`): tylko uprawnienia tej aplikacji oznaczone w manifeście `support: true`, w zakresie całej firmy, z `validUntil` równym końcowi zgody. Przykład: operator w TimoTime dostaje odczyt wpisów, ale nie ich akceptację. Gdy zgoda już nie działa albo pyta inna aplikacja, migawka jest pusta.
+- **Migawka** (`GET /core/v1/products/{productKey}/permission-snapshot?accountId=<sub>`): tylko uprawnienia tej aplikacji oznaczone w manifeście `support: true`, w zakresie całej firmy, z `validUntil` równym końcowi dostępu. Przykład: operator w TimoTime dostaje odczyt wpisów, ale nie ich akceptację. Gdy zgoda już nie działa albo pyta inna aplikacja, migawka jest pusta.
 - **Dziennik** (`POST /core/v1/organizations/{organizationId}/audit-log` z `actorAccountId: <sub>`): Core zapisuje wpis operatora (`actorType = OPERATOR`) z jego nazwiskiem i numerem zgody, więc aplikacja nie podaje numeru sama. Przyjmuje go też tuż po końcu zgody, żeby wpis o ostatnim odczycie nie zginął.
+
+## Wejście administracyjne (`/core/admin/v1`, ADR-0025, ADR-0040)
+
+Osobne trasy Core API dla MonoriseAdmin, z własnym opisem [openapi/core-admin-api.json](openapi/core-admin-api.json). Przyjmują tylko token z logowania operatorów (inne klucze, wystawca i odbiorca niż u klientów), a zwykłe Core API takiego tokenu nie przyjmie. Firma jest jawnie w adresie, operator zawsze z tokenu.
+
+| Trasa                                                           | Co robi                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET /organizations?search=`, `GET /organizations/{id}`         | firmy: stan, domeny, liczba kont, aplikacje i Owner (e-mail, ostatnie logowanie, MFA) |
+| `GET /support-access`, `GET /organizations/{id}/support-access` | działające zgody we wszystkich firmach i historia jednej firmy                        |
+| `POST …/support-access/{grantId}/entries`                       | bilet do jednej aplikacji, patrz „Wejście operatora”                                  |
+| `DELETE …/support-access/{grantId}`                             | koniec dostępu przed terminem, także awaryjnego                                       |
+| `GET /emergency-access?pending=`, `POST …/emergency-access`     | lista próśb i nowa prośba                                                             |
+| `POST …/emergency-access/{requestId}/approve` albo `/reject`    | decyzja, patrz „Dostęp awaryjny”                                                      |
+| `POST /organizations/{id}/owner/mfa-reset`                      | reset MFA Ownera po sprawdzeniu tożsamości                                            |
+
+- **Bez treści z aplikacji:** operator nie widzi listy pracowników, godzin, zadań ani dokumentów (ADR-0040).
+- **Każda zmiana ma wpis** w dzienniku tej firmy w tej samej transakcji, z imieniem i nazwiskiem operatora (`audit_log.actorOperatorName`). Każde żądanie, także odczyt, zostawia w logach serwera identyfikator operatora i nazwę operacji, bez wyszukiwanych słów.
+- **Reset MFA Ownera:** Anna, Owner Acme, traci telefon i kody. Operator sprawdza jej tożsamość i podaje konto oraz sposób sprawdzenia (`identityCheck`, widzi go firma, więc bez numerów dokumentów). Core usuwa drugi składnik, kończy sesje, zapisuje `account.mfa.owner_reset` i wysyła Annie e-mail. Gdy Ownerem jest już ktoś inny albo firma jest wstrzymana, nic się nie zmienia (`409`).
+- **`Idempotency-Key`** działa przy każdym `POST` oprócz biletu; klucz należy do operatora (`operator:<id>`).
+- **Funkcje `core_lookup`:** `admin_organizations` (lista firm), `admin_support_access_active` i `admin_emergency_access_requests` (tylko identyfikatory). Szczegóły Core czyta potem jak zwykle przez `withOrganization`.
 
 ## Logowanie operatorów Monorise (ADR-0025)
 
@@ -438,14 +472,14 @@ Produkty deklarują swoje uprawnienia w kodzie za pomocą `definePermissions` z 
 
 ## Opis API (OpenAPI)
 
-Opis Core API w standardzie OpenAPI 3.1 znajduje się w [openapi/core-api.json](openapi/core-api.json) i jest serwowany na żywo pod `GET /core/v1/openapi.json` (bez tokenu, jako czysty dokument JSON — wyjątek od koperty `{ data, meta, error }`). Plik powstaje automatycznie z katalogu ścieżek (`apps/api/src/routes.ts`) oraz schematów Zod (`@core/contracts`) i stanowi jedyne źródło prawdy do generowania typowanego klienta `@monorise-team/sdk`.
+Opis Core API w standardzie OpenAPI 3.1 znajduje się w [openapi/core-api.json](openapi/core-api.json) i jest serwowany na żywo pod `GET /core/v1/openapi.json` (bez tokenu, jako czysty dokument JSON — wyjątek od koperty `{ data, meta, error }`). Plik powstaje automatycznie z katalogu ścieżek (`apps/api/src/routes.ts`) oraz schematów Zod (`@core/contracts`) i stanowi jedyne źródło prawdy do generowania typowanego klienta `@monorise-team/sdk`. Trasy operatorów mają osobny plik [openapi/core-admin-api.json](openapi/core-admin-api.json) (z `apps/api/src/admin/routes.ts`), którego serwer nie udostępnia.
 
-Po każdej zmianie ścieżek lub schematów Core API odśwież i sprawdź plik:
+Po każdej zmianie ścieżek lub schematów Core API odśwież i sprawdź pliki:
 
 ```bash
-pnpm openapi                                 # generuje openapi/core-api.json z kodu
-pnpm openapi:check                           # sprawdza, czy plik w repo jest aktualny
-pnpm exec redocly lint openapi/core-api.json # walidacja składni i reguł OpenAPI
+pnpm openapi            # generuje oba pliki w openapi/ z kodu
+pnpm openapi:check      # sprawdza, czy pliki w repo są aktualne
+pnpm exec redocly lint  # walidacja składni i reguł OpenAPI
 ```
 
 Kontrole `pnpm openapi:check` oraz `redocly lint` są częścią `pnpm check` (i CI).
