@@ -1153,7 +1153,7 @@ enum EmergencyAccessStatus {
 }
 
 /// Prośba operatora Monorise o dostęp awaryjny bez zgody Ownera (ADR-0119): atak, awaria z utratą danych albo nakaz
-/// organu. Zatwierdza ją inny operator; dopiero wtedy powstaje `SupportAccessGrant` rodzaju `EMERGENCY`.
+/// sądu. Zatwierdza ją inny operator; dopiero wtedy powstaje `SupportAccessGrant` rodzaju `EMERGENCY`.
 model EmergencyAccessRequest {
   id                      String                          @id @db.Uuid
   organizationId          String                          @db.Uuid

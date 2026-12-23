@@ -141,7 +141,7 @@ Jak to działa:
 - **Reset MFA osoby**: Jan zgubił telefon i kody zapasowe, więc Anna wywołuje `POST /core/v1/employees/{employeeId}/mfa/reset` (`Idempotency-Key`). Core usuwa aplikację z kodami, kody zapasowe, klucze dostępu i zaufane urządzenia, wyłącza drugi krok logowania, kończy sesje i cofa tokeny OAuth (`resetAccountMfa` w `@core/db`), zapisuje `account.mfa.reset` w dzienniku i po zatwierdzeniu transakcji wysyła Janowi e-mail z kategorii `security`. Wymaga Ownera albo `core.employees.manage` w zakresie tej osoby (jej jednostka, przodek albo cała firma); nie da się zresetować MFA sobie ani Ownerowi (to robi zespół Monorise, patrz „Wejście administracyjne”).
 - **Stan MFA na liście pracowników**: `GET /core/v1/employees` zwraca `mfa: { enabled, required }` tylko dla pracowników, którymi wywołujący może zarządzać (te same zasady co przy resecie); dla pozostałych i dla pracowników bez konta `mfa: null`. `required` liczy jedno zapytanie na stronę (`mfaRequiredAccountIds`).
 
-Ekrany w Portalu (przełącznik, kolumna „MFA”, „Zresetuj MFA”) i oznaczenia `mfa: true` w produktach to kolejne kroki ADR-0117.
+Ekrany są w Portalu (przełącznik, kolumna „MFA”, „Zresetuj MFA”), a produkty oznaczają wrażliwe uprawnienia `mfa: true` (ADR-0117).
 
 ## Logowanie produktów przez Core
 
@@ -264,7 +264,7 @@ Owner firmy może zlecić eksport wszystkich danych firmy (najwyżej raz na 24 g
 
 Przykład: Acme kończy umowę 1 marca. Aplikacje wyłączają się od razu, a Anna (Owner) do 31 marca loguje się do Portalu i pobiera dane. Potem Core zleca usunięcie, aplikacje je potwierdzają, a na końcu Core usuwa firmę u siebie.
 
-Do czasu powstania MonoriseAdmin umowę kończy zespół Monorise poleceniem. `--confirm-name` to nazwa firmy, bo aplikacje wyłączają się w tej samej chwili:
+MonoriseAdmin nie ma jeszcze tego ekranu, więc umowę kończy zespół Monorise poleceniem. `--confirm-name` to nazwa firmy, bo aplikacje wyłączają się w tej samej chwili:
 
 ```bash
 pnpm organization:offboard           -- --organization acme.com --confirm-name "Acme"
@@ -285,7 +285,7 @@ pnpm organization:cancel-offboarding -- --organization acme.com
 
 Zespół Monorise nie widzi treści w aplikacjach firmy. Gdy firma potrzebuje pomocy, Owner daje mu czasowy wgląd w wybrane aplikacje. Przykład: Annie z Acme zniknęły godziny, więc daje dostęp do TimoTime na 48 godzin z powodem „Zgłoszenie 123”.
 
-Produkty przyjmują token wsparcia (tylko podgląd), a operatorzy pracują przez wejście administracyjne Core API. Panel MonoriseAdmin powstaje w następnym etapie.
+Produkty przyjmują token wsparcia (tylko podgląd), a operatorzy pracują przez wejście administracyjne Core API. Panel operatorów to [MonoriseAdmin](https://github.com/Monorise-Team/MonoriseAdmin#readme).
 
 ### Zgody
 
@@ -315,7 +315,7 @@ Operator klika w MonoriseAdmin „Otwórz TimoTime w trybie wsparcia” i po chw
 
 ### Dostęp awaryjny bez zgody Ownera
 
-Tylko atak, awaria z utratą danych albo nakaz organu. Przykład: w nocy psuje się baza TimoTime i giną dane Acme, a Anna śpi. Ola z zespołu Monorise prosi o dostęp na 4 godziny i podaje powód, Piotr sprawdza prośbę i ją zatwierdza. Anna od razu dostaje e-mail.
+Tylko atak, awaria z utratą danych albo nakaz sądu. Przykład: w nocy psuje się baza TimoTime i giną dane Acme, a Anna śpi. Ola z zespołu Monorise prosi o dostęp na 4 godziny i podaje powód, Piotr sprawdza prośbę i ją zatwierdza. Anna od razu dostaje e-mail.
 
 - **Dwie osoby:** prośba (`emergency_access_requests`) sama nic nie daje i czeka na drugiego operatora najwyżej 24 godziny. Własnej prośby nie da się zatwierdzić, odrzucić może ją każdy operator. Z jednym operatorem dostępu awaryjnego nie ma.
 - **Najwyżej 24 godziny**, z powodem (10–500 znaków) i tylko do aplikacji z prośby. Potem działa jak zgoda: ten sam podgląd, wejścia i dziennik, `kind: "EMERGENCY"` i pole `emergency` z nazwiskami obu osób.
@@ -397,7 +397,7 @@ pnpm limit:reset -- --organization acme.com
 
 Dostęp pracownika do produktu działa dwustopniowo (ADR-0035, ADR-0051, ADR-0052):
 
-- **Dostęp firmy do produktu (`Entitlement`)**: tabela `entitlements` (ścisła izolacja odczytu RLS: firma czyta wyłącznie własne wpisy przez `GET /core/v1/entitlements`, a bez kontekstu firmy `core_app` nie widzi żadnych wierszy; zapis wymaga kontekstu firmy i transakcyjnej flagi operatora Core). Aktywny dostęp oznacza `status = ACTIVE` oraz `startsAt <= teraz` i brak albo przyszłe `endsAt`. Do czasu powstania MonoriseAdmin dostępy przyznaje i kończy CLI Core (audyt z aktorem `SYSTEM` i `metadata.source = "cli"`):
+- **Dostęp firmy do produktu (`Entitlement`)**: tabela `entitlements` (ścisła izolacja odczytu RLS: firma czyta wyłącznie własne wpisy przez `GET /core/v1/entitlements`, a bez kontekstu firmy `core_app` nie widzi żadnych wierszy; zapis wymaga kontekstu firmy i transakcyjnej flagi operatora Core). Aktywny dostęp oznacza `status = ACTIVE` oraz `startsAt <= teraz` i brak albo przyszłe `endsAt`. MonoriseAdmin nie ma jeszcze tego ekranu, więc dostępy przyznaje i kończy CLI Core (audyt z aktorem `SYSTEM` i `metadata.source = "cli"`):
 
 ```bash
 pnpm entitlement:grant -- --organization acme.com --product timotime --ends-at 2027-12-31T23:59:59Z
