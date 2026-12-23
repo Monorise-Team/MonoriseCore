@@ -8,6 +8,8 @@ CHANGELOG.md
 LICENSE
 packages/db/src/generated/
 packages/db/prisma/migrations/
+packages/operator-db/src/generated/
+packages/operator-db/prisma/migrations/
 .github/ISSUE_TEMPLATE/
 .github/pull_request_template.md
 openapi/core-api.json

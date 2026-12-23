@@ -1,0 +1,41 @@
+{
+  "name": "@core/operator-db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Baza monorise_operators: konta operatorów Monorise, klucze dostępu, sesje i dziennik logowania",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:deploy:test": "DATABASE_URL=${OPERATORS_TEST_DATABASE_URL:-postgresql://operators_owner:operators_owner@localhost:5433/monorise_operators_test} prisma migrate deploy",
+    "operator": "tsx --env-file-if-exists=.env scripts/operator.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@monorise-team/config": "0.0.1-dev.60",
+    "@types/node": "^24.10.0",
+    "@types/pg": "^8.15.0",
+    "eslint": "^10.15.0",
+    "prisma": "7.10.1",
+    "tsx": "^4.20.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

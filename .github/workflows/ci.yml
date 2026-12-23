@@ -36,6 +36,8 @@ jobs:
       GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CORE_TEST_DATABASE_URL: postgresql://core_owner:core_owner@localhost:5433/monorise_core
       CORE_TEST_APP_DATABASE_URL: postgresql://core_app:core_app@localhost:5433/monorise_core
+      OPERATORS_TEST_DATABASE_URL: postgresql://operators_owner:operators_owner@localhost:5433/monorise_operators
+      OPERATORS_TEST_APP_DATABASE_URL: postgresql://operators_app:operators_app@localhost:5433/monorise_operators
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -44,10 +46,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - name: Database roles
-        run: psql "postgresql://postgres:postgres@localhost:5433/postgres" -v ON_ERROR_STOP=1 -f docker/postgres-init.sql
+        run: psql "postgresql://postgres:postgres@localhost:5433/postgres" -v ON_ERROR_STOP=1 -f docker/postgres-init.sql -f docker/operators-init.sql
       - run: pnpm install --frozen-lockfile
       - name: Migrations
         run: pnpm --filter @core/db exec prisma migrate deploy
         env:
           DATABASE_URL: postgresql://core_owner:core_owner@localhost:5433/monorise_core
+      - name: Operator migrations
+        run: pnpm --filter @core/operator-db exec prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://operators_owner:operators_owner@localhost:5433/monorise_operators
       - run: pnpm check

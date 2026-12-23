@@ -1,0 +1,325 @@
+// Baza monorise_operators (ADR-0025): konta operatorów Monorise, osobno od kont klientów w monorise_core.
+// Nie ma tu haseł: logowanie działa tylko kluczem dostępu, a baza odrzuca każdy zapis do OperatorCredential.
+// Aplikacja logowania łączy się rolą operators_app, która nie doda operatora, nie zmieni jego stanu i nie
+// wystawi zaproszenia. Robią to polecenia w terminalu rolą właściciela tabel (pnpm operator).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OperatorStatus {
+  ACTIVE
+  DISABLED
+}
+
+/// Kto zrobił to, co opisuje wpis: osoba w przeglądarce czy polecenie w terminalu.
+enum OperatorEventSource {
+  BROWSER
+  TERMINAL
+}
+
+/// Operator Monorise. `id` to `sub` w tokenie i `actorOperatorId` w dzienniku firm w Core.
+model Operator {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  email         String               @unique @db.Citext
+  displayName   String
+  status        OperatorStatus       @default(ACTIVE)
+  /// Pola wymagane przez bibliotekę logowania; e-mail nie służy tu do logowania ani odzyskiwania.
+  emailVerified Boolean              @default(true)
+  image         String?
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime             @updatedAt @db.Timestamptz(3)
+  invitations   OperatorInvitation[]
+  passkeys      OperatorPasskey[]
+  sessions      OperatorSession[]
+  events        OperatorEvent[]
+  oauthClients  OAuthClient[]
+  oauthRefresh  OAuthRefreshToken[]
+  oauthAccess   OAuthAccessToken[]
+  oauthConsents OAuthConsent[]
+
+  @@map("operators")
+}
+
+/// Jednorazowy link do dodania pierwszego klucza albo nowego po zgubieniu wszystkich. Tylko skrót tokenu.
+model OperatorInvitation {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  operatorId String    @db.Uuid
+  operator   Operator  @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiresAt  DateTime  @db.Timestamptz(3)
+  usedAt     DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([operatorId])
+  @@map("operator_invitations")
+}
+
+/// Klucz dostępu (WebAuthn): tylko klucz publiczny.
+model OperatorPasskey {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  name         String?
+  publicKey    String
+  userId       String    @db.Uuid
+  user         Operator  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String    @unique
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  aaguid       String?
+  createdAt    DateTime? @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("operator_passkeys")
+}
+
+model OperatorSession {
+  id           String              @id @default(uuid(7)) @db.Uuid
+  expiresAt    DateTime            @db.Timestamptz(3)
+  token        String              @unique
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+  ipAddress    String?
+  userAgent    String?
+  userId       String              @db.Uuid
+  user         Operator            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oauthRefresh OAuthRefreshToken[]
+  oauthAccess  OAuthAccessToken[]
+
+  @@index([userId])
+  @@map("operator_sessions")
+}
+
+/// Zawsze pusta. Biblioteka logowania wymaga tabeli na hasła i konta z innych serwisów, ale operator ma tylko
+/// klucze dostępu, więc migracja zakazuje tu każdego wiersza (CHECK false), a aplikacja nie ma do niej praw.
+model OperatorCredential {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  accountId             String
+  providerId            String
+  userId                String    @db.Uuid
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@map("operator_credentials")
+}
+
+/// Krótkie wartości biblioteki logowania: wyzwania WebAuthn i kody OAuth.
+model OperatorVerification {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("operator_verifications")
+}
+
+/// Dziennik kont operatorów: logowania, klucze, zaproszenia i zmiany stanu. Tylko do dopisywania. Działania
+/// operatora w firmie zapisuje dziennik tej firmy w Core (ADR-0039).
+model OperatorEvent {
+  id         String              @id @default(uuid(7)) @db.Uuid
+  operatorId String              @db.Uuid
+  operator   Operator            @relation(fields: [operatorId], references: [id], onDelete: Restrict)
+  source     OperatorEventSource
+  type       String
+  detail     String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime            @default(now()) @db.Timestamptz(3)
+
+  @@index([operatorId, createdAt(sort: Desc)])
+  @@map("operator_events")
+}
+
+// ── Logowanie MonoriseAdmin: serwer OAuth 2.1 (Better Auth, wtyczka oauth-provider) ─────────────
+// Te same tabele co w monorise_core; listy to tablice PostgreSQL, a pola JSON biblioteka zapisuje jako tekst.
+
+model Jwks {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  publicKey  String
+  privateKey String
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime? @db.Timestamptz(3)
+  alg        String?
+  crv        String?
+
+  @@map("jwks")
+}
+
+model OAuthClient {
+  id                               String                @id @default(uuid(7)) @db.Uuid
+  clientId                         String                @unique
+  clientSecret                     String?
+  clientDiscoveryId                String?
+  disabled                         Boolean?              @default(false)
+  skipConsent                      Boolean?
+  enableEndSession                 Boolean?
+  subjectType                      String?
+  scopes                           String[]              @default([])
+  clientCredentialsScopes          String[]              @default([])
+  userId                           String?               @db.Uuid
+  user                             Operator?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt                        DateTime?             @default(now()) @db.Timestamptz(3)
+  updatedAt                        DateTime?             @updatedAt @db.Timestamptz(3)
+  name                             String?
+  uri                              String?
+  icon                             String?
+  contacts                         String[]              @default([])
+  tos                              String?
+  policy                           String?
+  softwareId                       String?
+  softwareVersion                  String?
+  softwareStatement                String?
+  redirectUris                     String[]
+  postLogoutRedirectUris           String[]              @default([])
+  backchannelLogoutUri             String?
+  backchannelLogoutSessionRequired Boolean?
+  tokenEndpointAuthMethod          String?
+  applicationType                  String?
+  jwks                             String?
+  jwksUri                          String?
+  grantTypes                       String[]              @default([])
+  responseTypes                    String[]              @default([])
+  requirePKCE                      Boolean?
+  dpopBoundAccessTokens            Boolean?              @default(false)
+  referenceId                      String?
+  metadata                         String?
+  resources                        OAuthClientResource[]
+  refreshTokens                    OAuthRefreshToken[]
+  accessTokens                     OAuthAccessToken[]
+  consents                         OAuthConsent[]
+
+  @@map("oauth_clients")
+}
+
+model OAuthResource {
+  id                            String                @id @default(uuid(7)) @db.Uuid
+  identifier                    String                @unique
+  name                          String
+  accessTokenTtl                Int?
+  refreshTokenTtl               Int?
+  signingAlgorithm              String?
+  signingKeyId                  String?
+  allowedScopes                 String[]              @default([])
+  customClaims                  String?
+  dpopBoundAccessTokensRequired Boolean?              @default(false)
+  disabled                      Boolean?              @default(false)
+  createdAt                     DateTime?             @default(now()) @db.Timestamptz(3)
+  updatedAt                     DateTime?             @updatedAt @db.Timestamptz(3)
+  policyVersion                 Int?                  @default(1)
+  metadata                      String?
+  clients                       OAuthClientResource[]
+
+  @@map("oauth_resources")
+}
+
+model OAuthClientResource {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  clientId   String
+  client     OAuthClient   @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  resourceId String
+  resource   OAuthResource @relation(fields: [resourceId], references: [identifier], onDelete: Cascade)
+  metadata   String?
+  createdAt  DateTime?     @default(now()) @db.Timestamptz(3)
+
+  @@index([clientId])
+  @@index([resourceId])
+  @@map("oauth_client_resources")
+}
+
+model OAuthRefreshToken {
+  id                      String             @id @default(uuid(7)) @db.Uuid
+  token                   String             @unique
+  clientId                String
+  client                  OAuthClient        @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  sessionId               String?            @db.Uuid
+  session                 OperatorSession?   @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  userId                  String             @db.Uuid
+  user                    Operator           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referenceId             String?
+  authorizationCodeId     String?
+  resources               String[]           @default([])
+  requestedUserInfoClaims String[]           @default([])
+  expiresAt               DateTime           @db.Timestamptz(3)
+  createdAt               DateTime           @default(now()) @db.Timestamptz(3)
+  revoked                 DateTime?          @db.Timestamptz(3)
+  rotatedAt               DateTime?          @db.Timestamptz(3)
+  rotationReplayResponse  String?
+  rotationReplayExpiresAt DateTime?          @db.Timestamptz(3)
+  authTime                DateTime?          @db.Timestamptz(3)
+  confirmation            String?
+  scopes                  String[]
+  accessTokens            OAuthAccessToken[]
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("oauth_refresh_tokens")
+}
+
+model OAuthAccessToken {
+  id                      String             @id @default(uuid(7)) @db.Uuid
+  token                   String             @unique
+  clientId                String
+  client                  OAuthClient        @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  sessionId               String?            @db.Uuid
+  session                 OperatorSession?   @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  userId                  String?            @db.Uuid
+  user                    Operator?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referenceId             String?
+  authorizationCodeId     String?
+  resources               String[]           @default([])
+  requestedUserInfoClaims String[]           @default([])
+  refreshId               String?            @db.Uuid
+  refresh                 OAuthRefreshToken? @relation(fields: [refreshId], references: [id], onDelete: Cascade)
+  expiresAt               DateTime           @db.Timestamptz(3)
+  createdAt               DateTime           @default(now()) @db.Timestamptz(3)
+  revoked                 DateTime?          @db.Timestamptz(3)
+  confirmation            String?
+  scopes                  String[]
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("oauth_access_tokens")
+}
+
+model OAuthConsent {
+  id                      String      @id @default(uuid(7)) @db.Uuid
+  clientId                String
+  client                  OAuthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  userId                  String?     @db.Uuid
+  user                    Operator?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referenceId             String?
+  resources               String[]    @default([])
+  requestedUserInfoClaims String[]    @default([])
+  scopes                  String[]
+  createdAt               DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("oauth_consents")
+}
+
+model OAuthClientAssertion {
+  id        String   @id
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@map("oauth_client_assertions")
+}

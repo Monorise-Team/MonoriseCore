@@ -13,6 +13,7 @@ services:
       - "5433:5432"
     volumes:
       - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./docker/operators-init.sql:/docker-entrypoint-initdb.d/operators.sql:ro
       - core-postgres:/var/lib/postgresql/data
   mail-catcher:
     container_name: monorise-core-mail-catcher

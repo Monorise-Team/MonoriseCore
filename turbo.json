@@ -1,6 +1,11 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalEnv": ["CORE_TEST_DATABASE_URL", "CORE_TEST_APP_DATABASE_URL"],
+  "globalEnv": [
+    "CORE_TEST_DATABASE_URL",
+    "CORE_TEST_APP_DATABASE_URL",
+    "OPERATORS_TEST_DATABASE_URL",
+    "OPERATORS_TEST_APP_DATABASE_URL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -24,6 +29,12 @@
       "dependsOn": ["^build", "build"]
     },
     "@core/db#lint": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@core/operator-db#typecheck": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@core/operator-db#lint": {
       "dependsOn": ["^build", "build"]
     }
   }

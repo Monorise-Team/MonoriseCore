@@ -11,6 +11,8 @@ import { join } from "node:path";
 const root = join(import.meta.dirname, "..");
 const appUrl = "postgresql://core_app:core_app@localhost:5433/monorise_core";
 const domainVerificationSecret = randomBytes(32).toString("base64");
+// Logowanie operatorów (ADR-0025): osobna baza, osobne role i osobny sekret
+const operatorAudience = "http://localhost:3200/core/admin/v1";
 const files = {
   "packages/db/.env": [`DATABASE_URL=postgresql://core_owner:core_owner@localhost:5433/monorise_core`],
   "apps/auth/.env.local": [
@@ -22,6 +24,18 @@ const files = {
     "CORE_MAIL_FROM=Monorise <no-reply@monorise.studio>",
     "CORE_TOKEN_AUDIENCE=http://localhost:3200",
     "CORE_DEV_TRUST_DOMAINS=1",
+  ],
+  "packages/operator-db/.env": [
+    "DATABASE_URL=postgresql://operators_owner:operators_owner@localhost:5433/monorise_operators",
+    "OPERATOR_AUTH_URL=http://operators.localhost:3110",
+    "OPERATOR_ADMIN_WEB_URL=http://admin.localhost:3800",
+    `OPERATOR_TOKEN_AUDIENCE=${operatorAudience}`,
+  ],
+  "apps/operator-auth/.env.local": [
+    `OPERATOR_AUTH_SECRET=${randomBytes(32).toString("base64")}`,
+    "OPERATOR_AUTH_URL=http://operators.localhost:3110",
+    "OPERATORS_DATABASE_URL=postgresql://operators_app:operators_app@localhost:5433/monorise_operators",
+    `OPERATOR_TOKEN_AUDIENCE=${operatorAudience}`,
   ],
   "apps/api/.env.local": [
     `CORE_DATABASE_URL=${appUrl}`,
