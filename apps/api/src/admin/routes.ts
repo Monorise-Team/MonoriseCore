@@ -255,7 +255,7 @@ export const ADMIN_ROUTES = {
     tag: "EmergencyAccess",
     summary: "Poproś o dostęp awaryjny",
     description:
-      "Tylko atak, awaria z utratą danych albo nakaz organu. Sama prośba nie daje dostępu: przez " +
+      "Tylko atak, awaria z utratą danych albo nakaz sądu. Sama prośba nie daje dostępu: przez " +
       `${EMERGENCY_ACCESS_REQUEST_TTL_HOURS} godziny czeka na innego operatora. Dostęp trwa najwyżej ` +
       `${EMERGENCY_ACCESS_MAX_HOURS} godziny. Powód (do ${SUPPORT_ACCESS_REASON_MAX_LENGTH} znaków) zobaczy firma w ` +
       "dzienniku (`support_access.emergency_requested`), a po zatwierdzeniu także Owner w e-mailu.",

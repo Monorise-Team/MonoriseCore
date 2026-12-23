@@ -1,5 +1,5 @@
 /**
- * Dostęp awaryjny zespołu Monorise bez zgody Ownera (ADR-0119): tylko atak, awaria z utratą danych albo nakaz organu.
+ * Dostęp awaryjny zespołu Monorise bez zgody Ownera (ADR-0119): tylko atak, awaria z utratą danych albo nakaz sądu.
  * Jeden operator prosi i podaje powód, inny zatwierdza, a Owner od razu dostaje e-mail. Zasady dwóch osób, 24 godzin
  * i zakresu z prośby pilnuje też baza.
  */
@@ -214,7 +214,7 @@ export async function approveEmergencyAccessRequest(
     title: `Zespół Monorise uruchomił dostęp awaryjny do ${names}`,
     body:
       `Do ${formatWarsawDateTime(expiresAt)} zespół Monorise może oglądać dane Twojej firmy w ${names} bez Twojej ` +
-      "zgody. Robimy to tylko przy ataku, awarii z utratą danych albo nakazie organu.\n\n" +
+      "zgody. Robimy to tylko przy ataku, awarii z utratą danych albo nakazie sądu.\n\n" +
       `Powód: ${row.reason}\n\n` +
       `Prośba: ${row.requestedByOperatorName}. Zatwierdzenie: ${operator.name}.\n\n` +
       "Zespół Monorise nie może niczego zmienić, każde wejście zapisujemy w dzienniku firmy, a dostęp skończy się sam.",
