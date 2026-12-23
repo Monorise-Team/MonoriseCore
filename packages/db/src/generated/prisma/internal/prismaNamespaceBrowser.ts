@@ -86,6 +86,7 @@ export const ModelName = {
   LimitAlert: 'LimitAlert',
   DataRequest: 'DataRequest',
   DataRequestPart: 'DataRequestPart',
+  OrganizationDeletion: 'OrganizationDeletion',
   DataExport: 'DataExport',
   DataExportPart: 'DataExportPart',
   DataExportFile: 'DataExportFile',
@@ -369,6 +370,8 @@ export const OrganizationScalarFieldEnum = {
   mfaRequiredForAll: 'mfaRequiredForAll',
   suspendedAt: 'suspendedAt',
   offboardingStartedAt: 'offboardingStartedAt',
+  deletionScheduledAt: 'deletionScheduledAt',
+  deletionRemindedAt: 'deletionRemindedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   version: 'version'
@@ -650,7 +653,8 @@ export const DataRequestScalarFieldEnum = {
   status: 'status',
   employeeId: 'employeeId',
   createdAt: 'createdAt',
-  completedAt: 'completedAt'
+  completedAt: 'completedAt',
+  overdueAlertedAt: 'overdueAlertedAt'
 } as const
 
 export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
@@ -664,10 +668,24 @@ export const DataRequestPartScalarFieldEnum = {
   status: 'status',
   completedAt: 'completedAt',
   retentionReason: 'retentionReason',
-  retainedUntil: 'retainedUntil'
+  retainedUntil: 'retainedUntil',
+  attempt: 'attempt',
+  leaseUntil: 'leaseUntil'
 } as const
 
 export type DataRequestPartScalarFieldEnum = (typeof DataRequestPartScalarFieldEnum)[keyof typeof DataRequestPartScalarFieldEnum]
+
+
+export const OrganizationDeletionScalarFieldEnum = {
+  organizationId: 'organizationId',
+  name: 'name',
+  offboardingStartedAt: 'offboardingStartedAt',
+  requestedAt: 'requestedAt',
+  deletedAt: 'deletedAt',
+  products: 'products'
+} as const
+
+export type OrganizationDeletionScalarFieldEnum = (typeof OrganizationDeletionScalarFieldEnum)[keyof typeof OrganizationDeletionScalarFieldEnum]
 
 
 export const DataExportScalarFieldEnum = {

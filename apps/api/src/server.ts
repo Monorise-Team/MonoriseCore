@@ -213,6 +213,7 @@ import {
   type NotificationAuditMeta,
 } from "./notifications.js";
 import { buildOpenApiDocument } from "./openapi.js";
+import { claimDataDeletion } from "./organization-deletion.js";
 import { bumpAuthzRevisions, emitCoreEvent } from "./outbox.js";
 import { hasActiveEntitlementForWrite, ProductEventsError, publishProductEvents } from "./product-events.js";
 import { ManifestValidationError, registerPermissions } from "./permissions-registry.js";
@@ -1262,11 +1263,12 @@ export function buildServer({
           status: true,
           employeeId: true,
           authzRevision: true,
-          organization: { select: { ownerAccountId: true } },
+          organization: { select: { ownerAccountId: true, status: true } },
         },
       }),
     );
-    if (!account || account.employeeId !== claims.employee_id) {
+    // Po zleceniu usunięcia firmy token wydany chwilę wcześniej już nie działa (ADR-0120)
+    if (!account || account.employeeId !== claims.employee_id || account.organization.status === "DELETED") {
       throw new ApiFailure(401, "UNAUTHENTICATED", "Token jest nieważny albo wygasł");
     }
     if (account.status === "DEACTIVATED") throw new ApiFailure(401, "ACCOUNT_DEACTIVATED", "Konto jest wyłączone");
@@ -2080,16 +2082,19 @@ export function buildServer({
           tx,
           { requestId: params.requestId, productId: product.id, body, now: getNow() },
           {
-            audit: async ({ employeeId, body: { retention } }) => {
+            audit: async ({ kind, employeeId, body: { retention } }) => {
               await writeProductAudit(tx, {
                 organizationId: params.organizationId,
                 productId: product.id,
                 actorAccountId: null,
-                action: "data_request.product_completed",
+                action:
+                  kind === "ORGANIZATION_DELETION"
+                    ? "organization.data_deletion.product_completed"
+                    : "data_request.product_completed",
                 resourceType: "data_request",
                 resourceId: params.requestId,
                 metadata: {
-                  employeeId,
+                  ...(employeeId ? { employeeId } : {}),
                   ...(retention ? { retentionReason: retention.reason, retainedUntil: retention.until } : {}),
                 },
                 requestId: request.id,
@@ -2099,6 +2104,22 @@ export function buildServer({
         ),
       );
       return send(request, completed);
+    },
+  });
+
+  // Bez registerPostRoute: operacja rezerwuje kolejne otwarte zlecenie ponad granicą firm.
+  app.route({
+    method: ROUTES.claimProductDataDeletion.method,
+    url: toFastifyPath(ROUTES.claimProductDataDeletion.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, DATA_REQUESTS_WRITE_SCOPE);
+      const params = parseInput(ProductKeyParams, request.params);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może pobierać zleceń wskazanego produktu",
+      );
+      return send(request, await claimDataDeletion(db, product.id));
     },
   });
 
@@ -3467,7 +3488,7 @@ export function buildServer({
     return product;
   }
 
-  async function assertOrganizationHasActiveEntitlement(tx: Tx, organizationId: string, productId: string) {
+  async function assertProductReadsDirectory(tx: Tx, organizationId: string, productId: string) {
     const org = await tx.organization.findUnique({
       where: { id: organizationId },
       select: { id: true, defaultWorkSchedule: true },
@@ -3485,7 +3506,15 @@ export function buildServer({
       },
       select: { id: true },
     });
-    if (!entitlement) {
+    // Po końcu dostępu produkt czyta katalog tylko wtedy, gdy właśnie przygotowuje swoją część eksportu firmy.
+    // Inaczej archiwa z ostatnich 30 dni umowy miałyby identyfikatory zamiast nazwisk (ADR-0120).
+    const allowed =
+      entitlement ??
+      (await tx.dataExportPart.findFirst({
+        where: { productId, completedAt: null, leaseUntil: { gt: now } },
+        select: { id: true },
+      }));
+    if (!allowed) {
       throw new ApiFailure(403, "PERMISSION_DENIED", "Firma nie ma aktywnego dostępu do tego produktu");
     }
     return org;
@@ -3506,7 +3535,7 @@ export function buildServer({
 
       const unitIds = page.unitId ? [...new Set(page.unitId)] : undefined;
       const { rows, orgDefaultSchedule } = await withOrganization(db, page.organizationId, async (tx) => {
-        const org = await assertOrganizationHasActiveEntitlement(tx, page.organizationId, product.id);
+        const org = await assertProductReadsDirectory(tx, page.organizationId, product.id);
         const rows = await tx.unitMembership.findMany({
           where: {
             ...(unitIds ? { unitId: { in: unitIds } } : {}),
@@ -4276,7 +4305,7 @@ export function buildServer({
 
       const employeeIds = page.employeeId ? [...new Set(page.employeeId)] : undefined;
       const { rows, orgDefaultSchedule } = await withOrganization(db, page.organizationId, async (tx) => {
-        const org = await assertOrganizationHasActiveEntitlement(tx, page.organizationId, product.id);
+        const org = await assertProductReadsDirectory(tx, page.organizationId, product.id);
         const rows = await tx.employee.findMany({
           where: {
             ...(employeeIds ? { id: { in: employeeIds } } : {}),
@@ -4330,7 +4359,7 @@ export function buildServer({
       );
 
       const organization = await withOrganization(db, query.organizationId, async (tx) => {
-        await assertOrganizationHasActiveEntitlement(tx, query.organizationId, product.id);
+        await assertProductReadsDirectory(tx, query.organizationId, product.id);
         return tx.organization.findUniqueOrThrow({
           where: { id: query.organizationId },
           select: { id: true, name: true, status: true, timeZone: true, defaultWorkSchedule: true },
@@ -4361,7 +4390,7 @@ export function buildServer({
       );
 
       const calendar = await withOrganization(db, query.organizationId, async (tx) => {
-        await assertOrganizationHasActiveEntitlement(tx, query.organizationId, product.id);
+        await assertProductReadsDirectory(tx, query.organizationId, product.id);
         return getDirectoryCalendar(tx, query.organizationId, query.year);
       });
 

@@ -33,6 +33,7 @@ export type DataRequestMinAggregateOutputType = {
   employeeId: string | null
   createdAt: Date | null
   completedAt: Date | null
+  overdueAlertedAt: Date | null
 }
 
 export type DataRequestMaxAggregateOutputType = {
@@ -43,6 +44,7 @@ export type DataRequestMaxAggregateOutputType = {
   employeeId: string | null
   createdAt: Date | null
   completedAt: Date | null
+  overdueAlertedAt: Date | null
 }
 
 export type DataRequestCountAggregateOutputType = {
@@ -53,6 +55,7 @@ export type DataRequestCountAggregateOutputType = {
   employeeId: number
   createdAt: number
   completedAt: number
+  overdueAlertedAt: number
   _all: number
 }
 
@@ -65,6 +68,7 @@ export type DataRequestMinAggregateInputType = {
   employeeId?: true
   createdAt?: true
   completedAt?: true
+  overdueAlertedAt?: true
 }
 
 export type DataRequestMaxAggregateInputType = {
@@ -75,6 +79,7 @@ export type DataRequestMaxAggregateInputType = {
   employeeId?: true
   createdAt?: true
   completedAt?: true
+  overdueAlertedAt?: true
 }
 
 export type DataRequestCountAggregateInputType = {
@@ -85,6 +90,7 @@ export type DataRequestCountAggregateInputType = {
   employeeId?: true
   createdAt?: true
   completedAt?: true
+  overdueAlertedAt?: true
   _all?: true
 }
 
@@ -168,6 +174,7 @@ export type DataRequestGroupByOutputType = {
   employeeId: string | null
   createdAt: Date
   completedAt: Date | null
+  overdueAlertedAt: Date | null
   _count: DataRequestCountAggregateOutputType | null
   _min: DataRequestMinAggregateOutputType | null
   _max: DataRequestMaxAggregateOutputType | null
@@ -199,6 +206,7 @@ export type DataRequestWhereInput = {
   employeeId?: Prisma.UuidNullableFilter<"DataRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
+  overdueAlertedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
   parts?: Prisma.DataRequestPartListRelationFilter
@@ -212,6 +220,7 @@ export type DataRequestOrderByWithRelationInput = {
   employeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  overdueAlertedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
   parts?: Prisma.DataRequestPartOrderByRelationAggregateInput
@@ -229,6 +238,7 @@ export type DataRequestWhereUniqueInput = Prisma.AtLeast<{
   employeeId?: Prisma.UuidNullableFilter<"DataRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
+  overdueAlertedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
   parts?: Prisma.DataRequestPartListRelationFilter
@@ -242,6 +252,7 @@ export type DataRequestOrderByWithAggregationInput = {
   employeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  overdueAlertedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DataRequestCountOrderByAggregateInput
   _max?: Prisma.DataRequestMaxOrderByAggregateInput
   _min?: Prisma.DataRequestMinOrderByAggregateInput
@@ -258,6 +269,7 @@ export type DataRequestScalarWhereWithAggregatesInput = {
   employeeId?: Prisma.UuidNullableWithAggregatesFilter<"DataRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DataRequest"> | Date | string | null
+  overdueAlertedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DataRequest"> | Date | string | null
 }
 
 export type DataRequestCreateInput = {
@@ -266,6 +278,7 @@ export type DataRequestCreateInput = {
   status?: $Enums.DataRequestStatus
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutDataRequestsInput
   employee?: Prisma.EmployeeCreateNestedOneWithoutDataRequestsInput
   parts?: Prisma.DataRequestPartCreateNestedManyWithoutRequestInput
@@ -279,6 +292,7 @@ export type DataRequestUncheckedCreateInput = {
   employeeId?: string | null
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
   parts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutRequestInput
 }
 
@@ -288,6 +302,7 @@ export type DataRequestUpdateInput = {
   status?: Prisma.EnumDataRequestStatusFieldUpdateOperationsInput | $Enums.DataRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDataRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneWithoutDataRequestsNestedInput
   parts?: Prisma.DataRequestPartUpdateManyWithoutRequestNestedInput
@@ -301,6 +316,7 @@ export type DataRequestUncheckedUpdateInput = {
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutRequestNestedInput
 }
 
@@ -312,6 +328,7 @@ export type DataRequestCreateManyInput = {
   employeeId?: string | null
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
 }
 
 export type DataRequestUpdateManyMutationInput = {
@@ -320,6 +337,7 @@ export type DataRequestUpdateManyMutationInput = {
   status?: Prisma.EnumDataRequestStatusFieldUpdateOperationsInput | $Enums.DataRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestUncheckedUpdateManyInput = {
@@ -330,6 +348,7 @@ export type DataRequestUncheckedUpdateManyInput = {
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestListRelationFilter = {
@@ -355,6 +374,7 @@ export type DataRequestCountOrderByAggregateInput = {
   employeeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  overdueAlertedAt?: Prisma.SortOrder
 }
 
 export type DataRequestMaxOrderByAggregateInput = {
@@ -365,6 +385,7 @@ export type DataRequestMaxOrderByAggregateInput = {
   employeeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  overdueAlertedAt?: Prisma.SortOrder
 }
 
 export type DataRequestMinOrderByAggregateInput = {
@@ -375,6 +396,7 @@ export type DataRequestMinOrderByAggregateInput = {
   employeeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  overdueAlertedAt?: Prisma.SortOrder
 }
 
 export type DataRequestScalarRelationFilter = {
@@ -494,6 +516,7 @@ export type DataRequestCreateWithoutOrganizationInput = {
   status?: $Enums.DataRequestStatus
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
   employee?: Prisma.EmployeeCreateNestedOneWithoutDataRequestsInput
   parts?: Prisma.DataRequestPartCreateNestedManyWithoutRequestInput
 }
@@ -505,6 +528,7 @@ export type DataRequestUncheckedCreateWithoutOrganizationInput = {
   employeeId?: string | null
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
   parts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutRequestInput
 }
 
@@ -545,6 +569,7 @@ export type DataRequestScalarWhereInput = {
   employeeId?: Prisma.UuidNullableFilter<"DataRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
+  overdueAlertedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
 }
 
 export type DataRequestCreateWithoutEmployeeInput = {
@@ -553,6 +578,7 @@ export type DataRequestCreateWithoutEmployeeInput = {
   status?: $Enums.DataRequestStatus
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutDataRequestsInput
   parts?: Prisma.DataRequestPartCreateNestedManyWithoutRequestInput
 }
@@ -563,6 +589,7 @@ export type DataRequestUncheckedCreateWithoutEmployeeInput = {
   status?: $Enums.DataRequestStatus
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
   parts?: Prisma.DataRequestPartUncheckedCreateNestedManyWithoutRequestInput
 }
 
@@ -598,6 +625,7 @@ export type DataRequestCreateWithoutPartsInput = {
   status?: $Enums.DataRequestStatus
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutDataRequestsInput
   employee?: Prisma.EmployeeCreateNestedOneWithoutDataRequestsInput
 }
@@ -610,6 +638,7 @@ export type DataRequestUncheckedCreateWithoutPartsInput = {
   employeeId?: string | null
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
 }
 
 export type DataRequestCreateOrConnectWithoutPartsInput = {
@@ -634,6 +663,7 @@ export type DataRequestUpdateWithoutPartsInput = {
   status?: Prisma.EnumDataRequestStatusFieldUpdateOperationsInput | $Enums.DataRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDataRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneWithoutDataRequestsNestedInput
 }
@@ -646,6 +676,7 @@ export type DataRequestUncheckedUpdateWithoutPartsInput = {
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestCreateManyOrganizationInput = {
@@ -655,6 +686,7 @@ export type DataRequestCreateManyOrganizationInput = {
   employeeId?: string | null
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
 }
 
 export type DataRequestUpdateWithoutOrganizationInput = {
@@ -663,6 +695,7 @@ export type DataRequestUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumDataRequestStatusFieldUpdateOperationsInput | $Enums.DataRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employee?: Prisma.EmployeeUpdateOneWithoutDataRequestsNestedInput
   parts?: Prisma.DataRequestPartUpdateManyWithoutRequestNestedInput
 }
@@ -674,6 +707,7 @@ export type DataRequestUncheckedUpdateWithoutOrganizationInput = {
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutRequestNestedInput
 }
 
@@ -684,6 +718,7 @@ export type DataRequestUncheckedUpdateManyWithoutOrganizationInput = {
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DataRequestCreateManyEmployeeInput = {
@@ -692,6 +727,7 @@ export type DataRequestCreateManyEmployeeInput = {
   status?: $Enums.DataRequestStatus
   createdAt?: Date | string
   completedAt?: Date | string | null
+  overdueAlertedAt?: Date | string | null
 }
 
 export type DataRequestUpdateWithoutEmployeeInput = {
@@ -700,6 +736,7 @@ export type DataRequestUpdateWithoutEmployeeInput = {
   status?: Prisma.EnumDataRequestStatusFieldUpdateOperationsInput | $Enums.DataRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDataRequestsNestedInput
   parts?: Prisma.DataRequestPartUpdateManyWithoutRequestNestedInput
 }
@@ -710,6 +747,7 @@ export type DataRequestUncheckedUpdateWithoutEmployeeInput = {
   status?: Prisma.EnumDataRequestStatusFieldUpdateOperationsInput | $Enums.DataRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parts?: Prisma.DataRequestPartUncheckedUpdateManyWithoutRequestNestedInput
 }
 
@@ -719,6 +757,7 @@ export type DataRequestUncheckedUpdateManyWithoutEmployeeInput = {
   status?: Prisma.EnumDataRequestStatusFieldUpdateOperationsInput | $Enums.DataRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  overdueAlertedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -760,6 +799,7 @@ export type DataRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   employeeId?: boolean
   createdAt?: boolean
   completedAt?: boolean
+  overdueAlertedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.DataRequest$employeeArgs<ExtArgs>
   parts?: boolean | Prisma.DataRequest$partsArgs<ExtArgs>
@@ -774,6 +814,7 @@ export type DataRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   employeeId?: boolean
   createdAt?: boolean
   completedAt?: boolean
+  overdueAlertedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.DataRequest$employeeArgs<ExtArgs>
 }, ExtArgs["result"]["dataRequest"]>
@@ -786,6 +827,7 @@ export type DataRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   employeeId?: boolean
   createdAt?: boolean
   completedAt?: boolean
+  overdueAlertedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.DataRequest$employeeArgs<ExtArgs>
 }, ExtArgs["result"]["dataRequest"]>
@@ -798,9 +840,10 @@ export type DataRequestSelectScalar = {
   employeeId?: boolean
   createdAt?: boolean
   completedAt?: boolean
+  overdueAlertedAt?: boolean
 }
 
-export type DataRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "status" | "employeeId" | "createdAt" | "completedAt", ExtArgs["result"]["dataRequest"]>
+export type DataRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "status" | "employeeId" | "createdAt" | "completedAt" | "overdueAlertedAt", ExtArgs["result"]["dataRequest"]>
 export type DataRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.DataRequest$employeeArgs<ExtArgs>
@@ -831,6 +874,10 @@ export type $DataRequestPayload<ExtArgs extends runtime.Types.Extensions.Interna
     employeeId: string | null
     createdAt: Date
     completedAt: Date | null
+    /**
+     * Ostatni alert o produktach, które po 7 dniach nie usunęły danych firmy
+     */
+    overdueAlertedAt: Date | null
   }, ExtArgs["result"]["dataRequest"]>
   composites: {}
 }
@@ -1264,6 +1311,7 @@ export interface DataRequestFieldRefs {
   readonly employeeId: Prisma.FieldRef<"DataRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"DataRequest", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"DataRequest", 'DateTime'>
+  readonly overdueAlertedAt: Prisma.FieldRef<"DataRequest", 'DateTime'>
 }
     
 

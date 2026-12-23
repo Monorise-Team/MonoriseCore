@@ -4253,7 +4253,7 @@
         ],
         "operationId": "completeProductDataRequest",
         "summary": "Potwierdzenie zlecenia danych z produktu",
-        "description": "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem `core:data_requests.write`, ADR-0120). Produkt potwierdza, że usunął u siebie dane osoby ze zdarzenia `organization.employee.anonymized`. `retention` podaje powód i ostatni dzień przechowywania danych, które firma musi trzymać z mocy prawa, albo `null`. Potwierdzenie można powtórzyć; po usunięciu zatrzymanych danych produkt wysyła je jeszcze raz z `null`. Klient musi należeć do produktu `productKey` (`403`), a produkt musi mieć część w tym zleceniu (`404`).",
+        "description": "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem `core:data_requests.write`, ADR-0120). Produkt potwierdza, że usunął u siebie dane osoby ze zdarzenia `organization.employee.anonymized` albo dane całej firmy ze zlecenia `claimProductDataDeletion` (wtedy `retention` musi być `null`). `retention` podaje powód i ostatni dzień przechowywania danych, które firma musi trzymać z mocy prawa, albo `null`. Potwierdzenie można powtórzyć; po usunięciu zatrzymanych danych produkt wysyła je jeszcze raz z `null`. Klient musi należeć do produktu `productKey` (`403`), a produkt musi mieć część w tym zleceniu (`404`).",
         "security": [
           {
             "productOAuth": [
@@ -5349,6 +5349,96 @@
           },
           "401": {
             "description": "Brak albo nieważny token dostępu albo wyłączone konto (UNAUTHENTICATED, ACCOUNT_DEACTIVATED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Błędne dane wejściowe (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Wewnętrzny błąd serwera (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/products/{productKey}/data-deletions/claim": {
+      "post": {
+        "tags": [
+          "Organization"
+        ],
+        "operationId": "claimProductDataDeletion",
+        "summary": "Pobierz zlecenie usunięcia danych firmy",
+        "description": "Endpoint maszynowy dla serwerów produktów (zakres `core:data_requests.write`, ADR-0120). Po końcu umowy i czasie na pobranie danych atomowo rezerwuje dla produktu `productKey` na 30 minut najstarsze niepotwierdzone zlecenie usunięcia firmy. Produkt usuwa wszystkie dane i pliki tej firmy, a potem potwierdza je przez `completeProductDataRequest` z `retention: null`. Gdy nie ma pracy, zwraca `data: null`. Operacja nie używa `Idempotency-Key`, ponieważ za każdym razem rezerwuje kolejne wolne zlecenie.",
+        "security": [
+          {
+            "productOAuth": [
+              "core:data_requests.write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "productKey",
+            "in": "path",
+            "required": true,
+            "description": "Klucz produktu zgodny z prefiksem kluczy uprawnień (np. `timotime`).",
+            "schema": {
+              "$ref": "#/components/schemas/ProductKey"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Zarezerwowane zlecenie usunięcia albo `null`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimDataDeletionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Brak albo nieważny token dostępu albo wyłączone konto (UNAUTHENTICATED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Brak uprawnień (PERMISSION_DENIED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nie znaleziono zasobu (NOT_FOUND).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8537,6 +8627,65 @@
         "minimum": 2000,
         "maximum": 2100
       },
+      "ClaimDataDeletionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ClaimDataDeletionResult"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ApiMeta"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ClaimDataDeletionResult": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "organizationId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "requestId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "attempt": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "leaseUntil": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "organizationId",
+              "requestId",
+              "attempt",
+              "leaseUntil"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "ClaimDataExportResponse": {
         "type": "object",
         "properties": {
@@ -9471,7 +9620,8 @@
           "kind": {
             "type": "string",
             "enum": [
-              "PERSON_ANONYMIZATION"
+              "PERSON_ANONYMIZATION",
+              "ORGANIZATION_DELETION"
             ]
           },
           "status": {
@@ -11039,6 +11189,18 @@
           "mfaRequiredForAll": {
             "type": "boolean"
           },
+          "deletionScheduledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "domains": {
             "type": "array",
             "items": {
@@ -11056,6 +11218,7 @@
           "timeZone",
           "defaultWorkSchedule",
           "mfaRequiredForAll",
+          "deletionScheduledAt",
           "domains",
           "createdAt"
         ],

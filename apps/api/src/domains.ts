@@ -82,6 +82,7 @@ export interface SerializableOrganizationRow {
   timeZone: string;
   defaultWorkSchedule?: unknown;
   mfaRequiredForAll: boolean;
+  deletionScheduledAt: Date | null;
   createdAt: Date;
   domains: readonly SerializableOrganizationDomainRow[];
 }
@@ -208,6 +209,7 @@ export function serializeOrganization(
     timeZone: org.timeZone,
     defaultWorkSchedule: serializeWorkSchedule(org.defaultWorkSchedule),
     mfaRequiredForAll: org.mfaRequiredForAll,
+    deletionScheduledAt: org.deletionScheduledAt?.toISOString() ?? null,
     createdAt: org.createdAt.toISOString(),
     domains: org.domains.map((domain) =>
       serializeOrganizationDomain(domain, {

@@ -21,6 +21,7 @@ import {
   CreateDataExportFile,
   DATA_EXPORT_MAX_FILE_BYTES,
   DataExport,
+  organizationDataDeletionRequested,
   organizationDataExportRequested,
   CORE_PERMISSIONS,
   CORE_ROLE_TEMPLATES,
@@ -796,6 +797,7 @@ describe("kontrakty", () => {
       timeZone: "Europe/Warsaw",
       defaultWorkSchedule: { "1": 480, "2": 480, "3": 480, "4": 480, "5": 480 },
       mfaRequiredForAll: true,
+      deletionScheduledAt: null,
       domains: [parsedDomain],
       createdAt: "2026-11-26T10:00:00.000Z",
     });
@@ -1486,7 +1488,7 @@ describe("kontrakty", () => {
     expect(EVENTS_READ_SCOPE).toBe("core:events.read");
     expect(EVENTS_PUBLISH_SCOPE).toBe("core:events.publish");
     expect(AUDIT_WRITE_SCOPE).toBe("core:audit.write");
-    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(18);
+    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(19);
 
     const occurredAt = new Date("2026-12-01T10:00:00.000Z");
     const samples = [
@@ -1633,6 +1635,14 @@ describe("kontrakty", () => {
         resourceVersion: 5,
         occurredAt,
         data: { productKey: "timotime", authzRevision: 5 },
+      }),
+      organizationDataDeletionRequested.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "data_request",
+        resourceId: UUID_2,
+        resourceVersion: 1,
+        data: { requestId: UUID_2 },
       }),
       organizationDataExportRequested.create({
         source: "core",

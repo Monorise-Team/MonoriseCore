@@ -140,11 +140,12 @@ export async function withOrganization<T>(
   db: PrismaClient,
   organizationId: string,
   fn: (tx: Tx) => Promise<T>,
+  options: { timeout?: number } = {},
 ): Promise<T> {
   return db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT set_config('app.organization_id', ${organizationId}, true)`;
     return fn(tx);
-  });
+  }, options);
 }
 
 export interface AccountClaims {
@@ -443,6 +444,36 @@ export interface AttentionDataExport {
 export async function listAttentionDataExports(db: PrismaClient | Tx, limit = 100): Promise<AttentionDataExport[]> {
   return db.$queryRaw<AttentionDataExport[]>`
     SELECT * FROM "public"."data_exports_attention"(${limit}::integer)`;
+}
+
+export interface ClaimedDataDeletionPart {
+  organizationId: string;
+  requestId: string;
+  attempt: number;
+  leaseUntil: Date;
+}
+
+/**
+ * Atomowo rezerwuje dla produktu najstarsze niepotwierdzone zlecenie usunięcia firmy
+ * (`public.data_deletion_claim`, `SECURITY DEFINER`, `core_lookup`, według zegara bazy `now()`).
+ */
+export async function claimDataDeletionPart(
+  db: PrismaClient | Tx,
+  options: { productId: string; leaseMs: number },
+): Promise<ClaimedDataDeletionPart | null> {
+  const rows = await db.$queryRaw<ClaimedDataDeletionPart[]>`
+    SELECT * FROM "public"."data_deletion_claim"(${options.productId}::uuid, ${options.leaseMs}::integer)`;
+  return rows[0] ?? null;
+}
+
+/**
+ * Firmy po końcu umowy, którymi musi zająć się worker: przypomnienie, zlecenie usunięcia, ponaglenie albo usunięcie
+ * z Core (`public.organization_deletions_attention`, `SECURITY DEFINER`, `core_lookup`).
+ */
+export async function listAttentionOrganizationDeletions(db: PrismaClient | Tx, limit = 100): Promise<string[]> {
+  const rows = await db.$queryRaw<{ organizationId: string }[]>`
+    SELECT * FROM "public"."organization_deletions_attention"(${limit}::integer)`;
+  return rows.map(({ organizationId }) => organizationId);
 }
 
 export interface RevokedUserAuthTokens {

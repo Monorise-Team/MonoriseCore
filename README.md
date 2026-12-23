@@ -59,7 +59,7 @@ Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie 
 | `CORE_OUTBOX_PUBLISH_INTERVAL_MS`       | nie                 | Odstęp wysyłki zdarzeń outbox w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                                                        |
 | `CORE_MAIL_OUTBOX_INTERVAL_MS`          | nie                 | Odstęp pracy workera transakcyjnej kolejki poczty (`mail_outbox`) w ms (domyślnie `1000`, `0` wyłącza).                                                                                                                                    |
 | `CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`  | nie                 | Odstęp sprzątania wygasłych kluczy `Idempotency-Key` w ms (domyślnie 1 godzina, `0` wyłącza).                                                                                                                                              |
-| `CORE_DATA_EXPORTS_INTERVAL_MS`         | nie                 | Odstęp pracy w tle przy eksportach firmy w ms: część Core, terminy i wygasanie (domyślnie `30000`, `0` wyłącza).                                                                                                                           |
+| `CORE_DATA_EXPORTS_INTERVAL_MS`         | nie                 | Odstęp pracy w tle przy eksportach firmy i usuwaniu firm po końcu umowy w ms (domyślnie `30000`, `0` wyłącza).                                                                                                                             |
 | `CORE_S3_ENDPOINT`                      | nie                 | Adres S3 dla archiwów eksportu firmy (lokalnie `http://127.0.0.1:9042`; na produkcji wyłącznie `https://`).                                                                                                                                |
 | `CORE_S3_REGION`                        | nie                 | Region S3 dla eksportów firmy (domyślnie `eu-central-1`).                                                                                                                                                                                  |
 | `CORE_S3_BUCKET`                        | na prod. tak        | Zasobnik (bucket) na archiwa eksportu firmy (lokalnie `monorise-core-exports`).                                                                                                                                                            |
@@ -229,7 +229,7 @@ Firma może usunąć dane osoby, która już nie pracuje, we wszystkich aplikacj
 
 ## Eksport danych firmy (ADR-0120)
 
-Owner firmy może zlecić eksport wszystkich danych firmy (najwyżej raz na 24 godziny). Core zakłada część dla siebie oraz po jednej części dla każdego produktu firmy (dostęp aktywny albo zakończony w ostatnich 90 dniach), emituje `organization.data_export.requested`, wystawia jednorazowe adresy wysyłki i krótkotrwałe linki pobrania oraz usuwa pliki po 7 dniach.
+Owner firmy może zlecić eksport wszystkich danych firmy (najwyżej raz na 24 godziny). Core zakłada część dla siebie oraz po jednej części dla każdego produktu firmy (dostęp aktywny albo zakończony w ostatnich 90 dniach, a po końcu umowy każdy, z którego korzystała), emituje `organization.data_export.requested`, wystawia jednorazowe adresy wysyłki i krótkotrwałe linki pobrania oraz usuwa pliki po 7 dniach.
 
 - **Endpointy Ownera** (tylko Owner, dla pozostałych `403 PERMISSION_DENIED`):
   - `POST /core/v1/data-exports`: tworzy zlecenie eksportu (`Idempotency-Key`, pusta treść, `409` przed upływem 24 godzin z datą w strefie `Europe/Warsaw`),
@@ -243,6 +243,27 @@ Owner firmy może zlecić eksport wszystkich danych firmy (najwyżej raz na 24 g
 - **Część Core „Firma i pracownicy”** (`core-data-export.ts`, `core-data-export-loop.ts`): ta sama pętla co w produktach (`createDataExports` z `@monorise-team/sdk/exports`), bez HTTP do samego siebie. Rusza zaraz po zleceniu i co `CORE_DATA_EXPORTS_INTERVAL_MS`. Każda tabela jest w CSV i JSON: firma, domeny, dni wolne, jednostki i ich członkowie, pracownicy, konta, zaproszenia, role z uprawnieniami i przypisaniami, aplikacje i dostęp do nich, miejsce na pliki, usunięcia danych, eksporty, ustawienia powiadomień i dziennik. Dane czytane są stronami po 500 wierszy w transakcjach tylko do odczytu. Haseł, sekretów MFA, tokenów, skrótów i kolejek technicznych w niej nie ma (`NOT_EXPORTED_MODELS` podaje powody), a szczegóły dziennika przechodzą to samo czyszczenie co w API.
 - **Tabele z RLS (`ENABLE` + `FORCE`):** `data_exports`, `data_export_parts` (bez `DELETE` dla `core_app`) oraz `data_export_files`. Funkcje `core_lookup`: `data_export_claim` i `data_exports_attention`.
 - **Magazyn lokalny i produkcja:** lokalnie `pnpm storage:up` uruchamia MinIO (`127.0.0.1:9042`, konsola `127.0.0.1:9043`) i tworzy zasobnik `monorise-core-exports`. Na produkcji wymagany jest prywatny zasobnik S3 z szyfrowaniem spoczynkowym, dostęp wyłącznie po HTTPS oraz reguła cyklu życia (lifecycle rule) usuwająca prefiks `exports/` po 14 dniach jako zabezpieczenie awaryjne.
+
+## Koniec umowy i usunięcie firmy (ADR-0041, ADR-0120)
+
+Przykład: Acme kończy umowę 1 marca. Aplikacje wyłączają się od razu, a Anna (Owner) do 31 marca loguje się do Portalu i pobiera dane. Potem Core zleca usunięcie, aplikacje je potwierdzają, a na końcu Core usuwa firmę u siebie.
+
+Do czasu powstania MonoriseAdmin umowę kończy zespół Monorise poleceniem. `--confirm-name` to nazwa firmy, bo aplikacje wyłączają się w tej samej chwili:
+
+```bash
+pnpm organization:offboard           -- --organization acme.com --confirm-name "Acme"
+pnpm organization:extend             -- --organization acme.com --days 30
+pnpm organization:cancel-offboarding -- --organization acme.com
+```
+
+- **Po końcu umowy (`OFFBOARDING`, 30 dni):** otwarte dostępy kończą się, nowych nie da się przyznać, a firma ma `deletionScheduledAt` (`GET /core/v1/organization`). Logowanie do Core i Portalu działa. Eksport obejmuje wszystkie produkty, z których firma kiedykolwiek korzystała, a produkt z zarezerwowaną częścią eksportu może do końca tej próby czytać katalog firmy.
+- **E-maile do Ownera** (kategoria `account`): koniec umowy, przesunięcie terminu, wycofanie i przypomnienie 7 dni przed usunięciem.
+- **Wycofanie** działa do chwili zlecenia usunięcia. Aplikacje przyznaje się potem osobno (`entitlement:grant`), polecenie wypisuje ich listę.
+- **Zlecenie usunięcia (`DELETED`):** po terminie worker unieważnia sesje i tokeny firmy, kończy ważność eksportów, zakłada zlecenie `ORGANIZATION_DELETION` z częścią dla każdego produktu, z którego firma kiedykolwiek korzystała, i emituje `organization.data_deletion.requested` (kanał zdarzeń doręcza je bez limitu 90 dni).
+- **Endpointy maszynowe** (zakres `core:data_requests.write`): `POST /core/v1/products/{productKey}/data-deletions/claim` rezerwuje zlecenie na 30 minut, a `PUT /core/v1/organizations/{organizationId}/data-requests/{requestId}/products/{productKey}` z `retention: null` je potwierdza. Danych zatrzymanych z mocy prawa tu nie ma: obowiązek ma firma, a ona dostała eksport.
+- **Alert:** bez wszystkich potwierdzeń po 7 dniach Core zapisuje raz na dobę wpis `error` z brakującymi produktami, a produkty próbują dalej.
+- **Usunięcie w Core:** dopiero po wszystkich potwierdzeniach. Najpierw pliki eksportu, potem w jednej transakcji konta logowania i firma z całą resztą, także z dziennikiem. Zostaje wiersz `organization_deletions`: identyfikator i nazwa firmy, daty i produkty. `core_app` może go tylko dodać, czyta go właściciel tabel.
+- **Praca w tle:** `CORE_DATA_EXPORTS_INTERVAL_MS`, jak przy eksporcie. Funkcje `core_lookup`: `data_deletion_claim` i `organization_deletions_attention`.
 
 ## Limit miejsca na pliki firmy (ADR-0121)
 

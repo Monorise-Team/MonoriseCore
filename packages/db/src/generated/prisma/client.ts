@@ -231,6 +231,11 @@ export type DataRequest = Prisma.DataRequestModel
  */
 export type DataRequestPart = Prisma.DataRequestPartModel
 /**
+ * Model OrganizationDeletion
+ * Wpis po usuniętej firmie (ADR-0120): dowód, że firma istniała i kiedy zniknęły jej dane. Bez danych osób.
+ */
+export type OrganizationDeletion = Prisma.OrganizationDeletionModel
+/**
  * Model DataExport
  * Zlecenie eksportu wszystkich danych firmy przez Ownera (ADR-0120).
  */

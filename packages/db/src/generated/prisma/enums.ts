@@ -155,7 +155,8 @@ export type AppAccessStatus = (typeof AppAccessStatus)[keyof typeof AppAccessSta
 
 
 export const DataRequestKind = {
-  PERSON_ANONYMIZATION: 'PERSON_ANONYMIZATION'
+  PERSON_ANONYMIZATION: 'PERSON_ANONYMIZATION',
+  ORGANIZATION_DELETION: 'ORGANIZATION_DELETION'
 } as const
 
 export type DataRequestKind = (typeof DataRequestKind)[keyof typeof DataRequestKind]
