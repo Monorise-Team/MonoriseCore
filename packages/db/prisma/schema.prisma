@@ -386,6 +386,7 @@ model Organization {
   dataExports             DataExport[]
   dataExportParts         DataExportPart[]
   dataExportFiles         DataExportFile[]
+  supportAccessGrants     SupportAccessGrant[]
 
   @@map("organizations")
   @@schema("public")
@@ -630,12 +631,12 @@ model UnitMembership {
 
 /// Produkt platformy Monorise (np. timotime, avenmail). Dane platformy, bez organizationId i bez RLS.
 model Product {
-  id                   String            @id @db.Uuid
-  key                  String            @unique
+  id                   String                      @id @db.Uuid
+  key                  String                      @unique
   name                 String
-  registrationClientId String?           @unique
-  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime          @updatedAt @db.Timestamptz(3)
+  registrationClientId String?                     @unique
+  createdAt            DateTime                    @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime                    @updatedAt @db.Timestamptz(3)
   permissions          Permission[]
   roles                Role[]
   entitlements         Entitlement[]
@@ -644,6 +645,7 @@ model Product {
   usageRecords         UsageRecord[]
   dataRequestParts     DataRequestPart[]
   dataExportParts      DataExportPart[]
+  supportAccessGrants  SupportAccessGrantProduct[]
 
   @@map("products")
   @@schema("public")
@@ -1069,6 +1071,61 @@ model DataExportFile {
   @@unique([partId, attempt, number])
   @@index([organizationId, partId])
   @@map("data_export_files")
+  @@schema("public")
+}
+
+// ── Dostęp serwisowy zespołu Monorise za zgodą Ownera (ADR-0040, ADR-0119) ────────────────────────
+
+enum SupportAccessKind {
+  /// Zgoda Ownera
+  CONSENT
+  /// Atak, awaria z utratą danych albo nakaz sądu, po zatwierdzeniu przez drugiego operatora
+  EMERGENCY
+
+  @@schema("public")
+}
+
+enum SupportAccessStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+
+  @@schema("public")
+}
+
+/// Czasowa zgoda na wgląd zespołu Monorise w wybrane aplikacje firmy. Działa tylko przy `ACTIVE` i przed `expiresAt`;
+/// `EXPIRED` dopisuje później pętla w tle, więc samo `ACTIVE` nie wystarcza.
+model SupportAccessGrant {
+  id                 String                      @id @db.Uuid
+  organizationId     String                      @db.Uuid
+  organization       Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind               SupportAccessKind           @default(CONSENT)
+  status             SupportAccessStatus         @default(ACTIVE)
+  /// Tekst Ownera, np. numer zgłoszenia; nie trafia do dziennika ani do e-maila
+  reason             String?
+  grantedByAccountId String?                     @db.Uuid
+  startsAt           DateTime                    @db.Timestamptz(3)
+  expiresAt          DateTime                    @db.Timestamptz(3)
+  revokedAt          DateTime?                   @db.Timestamptz(3)
+  revokedByAccountId String?                     @db.Uuid
+  createdAt          DateTime                    @default(now()) @db.Timestamptz(3)
+  products           SupportAccessGrantProduct[]
+
+  @@unique([organizationId, id])
+  @@map("support_access_grants")
+  @@schema("public")
+}
+
+model SupportAccessGrantProduct {
+  organizationId String             @db.Uuid
+  grantId        String             @db.Uuid
+  grant          SupportAccessGrant @relation(fields: [organizationId, grantId], references: [organizationId, id], onDelete: Cascade)
+  productId      String             @db.Uuid
+  product        Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, grantId, productId])
+  @@index([productId])
+  @@map("support_access_grant_products")
   @@schema("public")
 }
 

@@ -147,6 +147,20 @@ export {
 } from "./data-exports.js";
 
 export {
+  CreateSupportAccessGrant,
+  SUPPORT_ACCESS_DEFAULT_HOURS,
+  SUPPORT_ACCESS_KINDS,
+  SUPPORT_ACCESS_MAX_HOURS,
+  SUPPORT_ACCESS_MIN_HOURS,
+  SUPPORT_ACCESS_REASON_MAX_LENGTH,
+  SUPPORT_ACCESS_STATUSES,
+  SupportAccessGrant,
+  SupportAccessKind,
+  SupportAccessPerson,
+  SupportAccessStatus,
+} from "./support-access.js";
+
+export {
   OrganizationUsage,
   ProductUsage,
   ReportUsage,
@@ -1343,6 +1357,7 @@ export const ListAuditLogQuery = PageQuery.extend({
   action: AuditActionFilter.optional(),
   resourceType: AuditResourceTypeFilter.optional(),
   resourceId: AuditResourceIdFilter.optional(),
+  supportAccessGrantId: z.uuid().optional(),
   from: IsoDatetime.optional(),
   to: IsoDatetime.optional(),
 }).superRefine((data, ctx) => {

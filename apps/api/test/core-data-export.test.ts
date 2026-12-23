@@ -140,6 +140,18 @@ async function createCompany(name: string, ownerName: string): Promise<Company> 
         measuredAt: new Date(),
       },
     });
+    const grantId = uuidv7();
+    await tx.supportAccessGrant.create({
+      data: {
+        id: grantId,
+        organizationId: id,
+        reason: `Zgłoszenie ${name}`,
+        grantedByAccountId: owner.accountId,
+        startsAt: new Date("2026-12-20T10:00:00.000Z"),
+        expiresAt: new Date("2026-12-22T10:00:00.000Z"),
+      },
+    });
+    await tx.supportAccessGrantProduct.create({ data: { organizationId: id, grantId, productId } });
     // Kilka wpisów w tej samej milisekundzie, żeby strony dziennika dzieliły się także w środku jednego czasu
     const createdAt = new Date("2026-12-22T10:00:00.000Z");
     for (let index = 0; index < AUDIT_ENTRIES; index++) {
@@ -267,6 +279,9 @@ describe("część Core w eksporcie danych firmy", () => {
       ]),
     );
     expect(tables.get("miejsce-na-pliki")).toMatchObject([{ application: "KivoTasks", used: 4096n, limit: 10_000 }]);
+    expect(tables.get("dostep-serwisowy")).toMatchObject([
+      { application: "KivoTasks", kind: "Zgoda Ownera", reason: "Zgłoszenie Acme", grantedBy: "Anna Acme" },
+    ]);
 
     const text = asText(tables);
     expect(text).not.toContain("Beta");

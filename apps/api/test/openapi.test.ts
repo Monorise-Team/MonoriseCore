@@ -210,7 +210,18 @@ describe("OpenAPI Core API", () => {
       .map((param) => param.name)
       .sort();
     expect(queryParamNames).toEqual(
-      ["action", "actorAccountId", "actorType", "cursor", "from", "limit", "resourceId", "resourceType", "to"].sort(),
+      [
+        "action",
+        "actorAccountId",
+        "actorType",
+        "cursor",
+        "from",
+        "limit",
+        "resourceId",
+        "resourceType",
+        "supportAccessGrantId",
+        "to",
+      ].sort(),
     );
 
     expect(document.components.schemas.AuditActorType).toBeDefined();

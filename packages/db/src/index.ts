@@ -476,6 +476,20 @@ export async function listAttentionOrganizationDeletions(db: PrismaClient | Tx, 
   return rows.map(({ organizationId }) => organizationId);
 }
 
+export interface ExpiredSupportAccess {
+  organizationId: string;
+  grantId: string;
+}
+
+/**
+ * Zgody na dostęp serwisowy, którym minął termin, a mają jeszcze stan `ACTIVE`
+ * (`public.support_access_expired`, `SECURITY DEFINER`, `core_lookup`, według zegara bazy `now()`).
+ */
+export async function listExpiredSupportAccess(db: PrismaClient | Tx, limit = 100): Promise<ExpiredSupportAccess[]> {
+  return db.$queryRaw<ExpiredSupportAccess[]>`
+    SELECT * FROM "public"."support_access_expired"(${limit}::integer)`;
+}
+
 export interface RevokedUserAuthTokens {
   accessTokens: number;
   refreshTokens: number;

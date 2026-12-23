@@ -20,6 +20,8 @@ import {
   type Prisma,
   type PrismaClient,
   type ScopeType,
+  type SupportAccessKind,
+  type SupportAccessStatus,
   type Tx,
   type UnitMembershipRole,
   type UnitStatus,
@@ -49,6 +51,8 @@ export const EXPORTED_MODELS = [
   "Role",
   "RoleAssignment",
   "RolePermission",
+  "SupportAccessGrant",
+  "SupportAccessGrantProduct",
   "UnitMembership",
   "UsageRecord",
 ] as const;
@@ -141,6 +145,12 @@ const DATA_EXPORT_STATUS: Record<DataExportStatus, string> = {
   PREPARING: "Przygotowywany",
   PARTIAL: "Niepełny",
   READY: "Gotowy",
+  EXPIRED: "Wygasł",
+};
+const SUPPORT_ACCESS_KIND: Record<SupportAccessKind, string> = { CONSENT: "Zgoda Ownera", EMERGENCY: "Awaryjny" };
+const SUPPORT_ACCESS_STATUS: Record<SupportAccessStatus, string> = {
+  ACTIVE: "Udzielony",
+  REVOKED: "Odwołany",
   EXPIRED: "Wygasł",
 };
 const ACTOR_TYPE: Record<AuditActorType, string> = {
@@ -541,6 +551,30 @@ export async function collectCoreData(
     ],
   );
 
+  const supportAccess = async function* () {
+    const grants = pages<Prisma.SupportAccessGrantGetPayload<{ include: { products: true } }>>((tx, after) =>
+      tx.supportAccessGrant.findMany({ ...byId(after), include: { products: true } }),
+    );
+    for await (const grant of grants) yield* grant.products.map(({ productId }) => ({ grant, productId }));
+  };
+  await table(
+    "dostep-serwisowy",
+    "Zgody na wgląd zespołu Monorise w aplikacje firmy, osobny wiersz na aplikację",
+    supportAccess(),
+    [
+      ["id", "Identyfikator zgody", ({ grant }) => grant.id],
+      ["application", "Aplikacja", ({ productId }) => product(productId)],
+      ["kind", "Rodzaj", ({ grant }) => SUPPORT_ACCESS_KIND[grant.kind]],
+      ["status", "Stan", ({ grant }) => SUPPORT_ACCESS_STATUS[grant.status]],
+      ["reason", "Powód", ({ grant }) => grant.reason],
+      ["grantedBy", "Kto udzielił", ({ grant }) => account(grant.grantedByAccountId)],
+      ["startsAt", "Od", ({ grant }) => grant.startsAt],
+      ["expiresAt", "Do", ({ grant }) => grant.expiresAt],
+      ["revokedBy", "Kto odwołał", ({ grant }) => account(grant.revokedByAccountId)],
+      ["revokedAt", "Data odwołania", ({ grant }) => grant.revokedAt],
+    ],
+  );
+
   await table(
     "powiadomienia",
     "Zmienione ustawienia powiadomień; bez wpisu powiadomienie jest włączone",
@@ -586,6 +620,7 @@ export async function collectCoreData(
       ["details", "Szczegóły", (row) => JSON.stringify(sanitizeAuditMetadata(row.metadata))],
       ["ipAddress", "Adres IP", (row) => row.ipAddress],
       ["userAgent", "Przeglądarka", (row) => row.userAgent],
+      ["supportAccessGrantId", "Identyfikator zgody serwisowej", (row) => row.supportAccessGrantId],
     ],
   );
 }

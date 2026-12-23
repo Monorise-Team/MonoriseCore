@@ -7,7 +7,6 @@ import {
   DATA_EXPORT_CORE_PART_NAME,
   DATA_EXPORT_MAX_FILES_PER_ATTEMPT,
   organizationDataExportRequested,
-  PORTAL_CLIENT_ID,
   type ApiErrorBody,
   type ClaimedDataExport,
   type CompletedDataExportPart,
@@ -27,7 +26,7 @@ import {
 } from "@core/db";
 import { productsEverUsed, productsToNotify } from "./data-requests.js";
 import { exportStorageKey, type ExportStorage } from "./export-storage.js";
-import { createPlatformNotification, isOrganizationBlockedForNotifications } from "./notifications.js";
+import { queueOwnerNotification } from "./notifications.js";
 import { emitCoreEvent } from "./outbox.js";
 import { startWorkerLoop } from "./worker-loop.js";
 
@@ -101,7 +100,7 @@ export function formatWarsawDateTime(date: Date): string {
   return WARSAW_DATE_TIME_FORMAT.format(date);
 }
 
-function polishList(names: readonly string[]): string {
+export function polishList(names: readonly string[]): string {
   if (names.length <= 1) return names.join("");
   return `${names.slice(0, -1).join(", ")} i ${names[names.length - 1]}`;
 }
@@ -462,37 +461,11 @@ export async function addDataExportPartFile(
 }
 
 /** E-mail do Ownera o danych firmy z linkiem do eksportu w Portalu; `false`, gdy nie ma komu go wysłać. */
-export async function queueOwnerDataNotification(
+export function queueOwnerDataNotification(
   tx: Tx,
-  input: {
-    organizationId: string;
-    title: string;
-    body: string;
-    now: Date;
-  },
+  input: { organizationId: string; title: string; body: string; now: Date },
 ): Promise<boolean> {
-  const organization = await tx.organization.findUnique({
-    where: { id: input.organizationId },
-    select: { name: true, status: true, ownerAccountId: true },
-  });
-  if (!organization || !organization.ownerAccountId || isOrganizationBlockedForNotifications(organization.status)) {
-    return false;
-  }
-  const portal = await tx.authOAuthClient.findUnique({
-    where: { clientId: PORTAL_CLIENT_ID },
-    select: { uri: true },
-  });
-  const actionUrl = portal?.uri ? new URL(PORTAL_DATA_EXPORT_PATH, portal.uri).href : null;
-  const created = await createPlatformNotification(tx, {
-    organizationId: input.organizationId,
-    category: "account",
-    recipientAccountId: organization.ownerAccountId,
-    title: input.title,
-    body: input.body,
-    actionUrl,
-    now: input.now,
-  });
-  return created.queued;
+  return queueOwnerNotification(tx, { ...input, category: "account", portalPath: PORTAL_DATA_EXPORT_PATH });
 }
 
 function readyExportMail(input: { organizationName: string; partNames: readonly string[]; expiresAt: Date }): {

@@ -189,6 +189,23 @@ export const DataExportStatus = {
 export type DataExportStatus = (typeof DataExportStatus)[keyof typeof DataExportStatus]
 
 
+export const SupportAccessKind = {
+  CONSENT: 'CONSENT',
+  EMERGENCY: 'EMERGENCY'
+} as const
+
+export type SupportAccessKind = (typeof SupportAccessKind)[keyof typeof SupportAccessKind]
+
+
+export const SupportAccessStatus = {
+  ACTIVE: 'ACTIVE',
+  REVOKED: 'REVOKED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type SupportAccessStatus = (typeof SupportAccessStatus)[keyof typeof SupportAccessStatus]
+
+
 export const MailKind = {
   INVITATION: 'INVITATION',
   NOTIFICATION: 'NOTIFICATION'
