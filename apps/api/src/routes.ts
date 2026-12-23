@@ -36,6 +36,7 @@ import {
   MAX_EVENT_FEED_LIMIT,
   DEFAULT_EVENT_FEED_LIMIT,
   ProductEvent,
+  DirectoryUnit,
   DirectoryUnitMember,
   Employee,
   Entitlement,
@@ -249,6 +250,7 @@ export const RoleAssignmentList = z.array(RoleAssignment);
 export const ProductResourceRoleList = z.array(ProductResourceRole);
 export const EntitlementList = z.array(Entitlement);
 export const AppAccessList = z.array(AppAccess);
+export const DirectoryUnitList = z.array(DirectoryUnit);
 export const DirectoryUnitMemberList = z.array(DirectoryUnitMember);
 export const DirectoryEmployeeList = z.array(DirectoryEmployee);
 export const ProductEventList = z.array(ProductEvent);
@@ -2273,6 +2275,52 @@ export const ROUTES = {
     dataSchema: ProductEventList,
     responseSchemaName: "ProductEventListResponse",
     responseDescription: "Strona kanału zdarzeń produktu.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  listProductDirectoryUnits: {
+    method: "GET",
+    path: `${API_PREFIX}/products/{productKey}/directory/units`,
+    operationId: "listProductDirectoryUnits",
+    tag: "Directory",
+    summary: "Lista jednostek firmy dla serwera produktu",
+    description:
+      "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:directory.read`). Zwraca płaską listę jednostek z polem `parentId`, opcjonalnie filtrowaną statusem, " +
+      "np. dla nazw działów w trybie wsparcia, w którym Core API nie przyjmuje tokenu operatora (ADR-0119). " +
+      "Wymaga zgodności klienta z `products.registrationClientId` oraz aktywnego dostępu firmy (`Entitlement`) do " +
+      "wskazanego produktu. Działa w kontekście RLS wskazanej firmy.",
+    auth: { scheme: "productOAuth", scopes: [DIRECTORY_READ_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    paginated: true,
+    parameters: [
+      PRODUCT_KEY_PARAM,
+      {
+        name: "organizationId",
+        in: "query",
+        required: true,
+        description: "Identyfikator firmy (UUID v7), dla której pobierane są jednostki.",
+        schema: UuidParam,
+      },
+      {
+        name: "status",
+        in: "query",
+        required: false,
+        description: "Opcjonalny filtr statusu jednostki (`ACTIVE` albo `ARCHIVED`).",
+        schema: UnitStatus,
+      },
+      ...PAGE_PARAMETERS,
+    ],
+    dataSchemaName: "DirectoryUnitList",
+    dataSchema: DirectoryUnitList,
+    responseSchemaName: "DirectoryUnitListResponse",
+    responseDescription: "Strona listy jednostek firmy.",
     errors: {
       401: ["UNAUTHENTICATED"],
       403: ["PERMISSION_DENIED"],

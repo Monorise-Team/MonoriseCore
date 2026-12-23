@@ -1018,6 +1018,10 @@ export type SnapshotUnit = z.infer<typeof SnapshotUnit>;
 export const PermissionSnapshot = permissionSnapshotSchema;
 export type PermissionSnapshot = z.infer<typeof PermissionSnapshot>;
 
+/** Jednostka firmy w katalogu dla serwera produktu: bez dat i bez osób. */
+export const DirectoryUnit = Unit.pick({ id: true, parentId: true, name: true, type: true, status: true });
+export type DirectoryUnit = z.infer<typeof DirectoryUnit>;
+
 export const DirectoryUnitMember = z.object({
   unitId: z.uuid(),
   employeeId: z.uuid(),

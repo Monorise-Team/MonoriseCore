@@ -81,6 +81,7 @@ import {
   type AppAccess,
   type DirectoryEmployee,
   type DirectoryOrganization,
+  type DirectoryUnit,
   type DirectoryUnitMember,
   type AccountStatus,
   type Employee,
@@ -331,6 +332,10 @@ const PermissionSnapshotQuery = z.object({
 const RepeatableUuidFilter = z
   .union([z.uuid().transform((id) => [id]), z.array(z.uuid()).max(MAX_DIRECTORY_FILTER_IDS)])
   .optional();
+const DirectoryUnitsFilter = z.object({
+  organizationId: z.uuid(),
+  status: UnitStatus.optional(),
+});
 const DirectoryUnitMembersFilter = z.object({
   organizationId: z.uuid(),
   unitId: RepeatableUuidFilter,
@@ -3633,6 +3638,37 @@ export function buildServer({
     }
     return org;
   }
+
+  app.route({
+    method: ROUTES.listProductDirectoryUnits.method,
+    url: toFastifyPath(ROUTES.listProductDirectoryUnits.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, DIRECTORY_READ_SCOPE);
+      const params = parseInput(ProductKeyParams, request.params);
+      const page = parsePageQuery(request.query, DirectoryUnitsFilter);
+      const product = await requireProductForMachine(
+        params.productKey,
+        machine.clientId,
+        "Ten klient nie może odczytywać katalogu wskazanego produktu",
+      );
+
+      const rows = await withOrganization(db, page.organizationId, async (tx) => {
+        await assertProductReadsDirectory(tx, page.organizationId, product.id);
+        return tx.organizationUnit.findMany({
+          where: {
+            ...(page.status ? { status: page.status } : {}),
+            ...(page.afterId ? { id: { gt: page.afterId } } : {}),
+          },
+          select: { id: true, parentId: true, name: true, type: true, status: true },
+          orderBy: { id: "asc" },
+          take: page.limit + 1,
+        });
+      });
+
+      const { items, nextCursor } = paginateRows(rows, page.limit);
+      return sendList(request, items satisfies DirectoryUnit[], nextCursor);
+    },
+  });
 
   app.route({
     method: ROUTES.listProductDirectoryUnitMembers.method,

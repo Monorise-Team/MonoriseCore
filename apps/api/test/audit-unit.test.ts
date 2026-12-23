@@ -304,6 +304,12 @@ describe("dziennik zdarzeń — testy jednostkowe bez bazy", () => {
     expect(getAuditActionLabel("unit.member.set")).toBe("Zapisano członkostwo w jednostce organizacyjnej");
     expect(getAuditActionLabel("notification.preference_changed")).toBe("Zmieniono ustawienia powiadomień");
     expect(getAuditActionLabel("timotime.entry.approved")).toBe("timotime.entry.approved");
+    expect(getAuditActionLabel("timotime.support.viewed", { view: "Miesiąc zespołu", month: "2026-11" })).toBe(
+      "Obejrzano w trybie wsparcia: Miesiąc zespołu",
+    );
+    for (const metadata of [undefined, null, {}, { view: "  " }, { view: 7 }]) {
+      expect(getAuditActionLabel("hirahr.support.viewed", metadata)).toBe("Obejrzano widok w trybie wsparcia");
+    }
     expect(getAuditActionLabel("toString")).toBe("toString");
     expect(getAuditActionLabel("constructor")).toBe("constructor");
     expect(Object.keys(AUDIT_ACTION_LABELS).length).toBeGreaterThan(15);
