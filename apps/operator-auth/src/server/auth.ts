@@ -39,6 +39,8 @@ export const auth = betterAuth({
   verification: { modelName: "operatorVerification" },
   advanced: {
     cookiePrefix: "monorise-operator",
+    // Limity prób liczą adres dopisany przez load balancer, a nie wpisany przez klienta
+    ipAddress: { trustedProxies: config.trustedProxies },
     database: { generateId: false },
   },
   emailAndPassword: { enabled: false },

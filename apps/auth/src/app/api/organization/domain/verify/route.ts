@@ -4,6 +4,7 @@ import { auth } from "@/server/auth";
 import { verifyOrganizationDomain } from "@/server/domains";
 import { CoreError } from "@/server/errors";
 import { fail, ok } from "@/server/http";
+import { requestInfo } from "@/server/request-info";
 
 /** Sprawdza rekord DNS TXT głównej domeny firmy zalogowanego konta. */
 export async function POST(request: NextRequest) {
@@ -25,8 +26,7 @@ export async function POST(request: NextRequest) {
     return ok(
       await verifyOrganizationDomain(session.user.id, {
         trustLocally: body.trustLocally ?? false,
-        ipAddress: request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip"),
-        userAgent: request.headers.get("user-agent"),
+        ...requestInfo(request.headers),
       }),
     );
   } catch (error) {

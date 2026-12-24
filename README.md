@@ -51,6 +51,7 @@ node scripts/container-smoke.mjs   # próba całości, gdy zbudowane są wszystk
 ```
 
 - Ustawienia są tylko w zmiennych środowiskowych z tabel poniżej. Obraz nie zawiera żadnych wartości, a kontrola stanu logowania zwraca błąd, gdy brakuje wymaganej zmiennej.
+- Limity zapytań w logowaniu działają tylko z `NODE_ENV=production`: 3 próby hasła albo kodu na 10 sekund z jednego adresu i 1200 zapytań o token na minutę, bo produkt odświeża tokeny wszystkich osób z jednego adresu. Sprawdza je próba obrazów.
 - Kontrola stanu nie sprawdza bazy, żeby jej przerwa nie wyłączyła wszystkich serwerów naraz.
 - Serwery działają jako zwykły użytkownik `node`. Core API po `SIGTERM` kończy trwające żądania i zadania w tle.
 - Migracje uruchamia się osobno dla każdej bazy z adresem jej właściciela w `DATABASE_URL`: `pnpm --filter @core/db run migrate:deploy` i `pnpm --filter @core/operator-db run migrate:deploy`.
@@ -62,26 +63,28 @@ Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie 
 
 ### `apps/auth`
 
-| Zmienna                           | Wymagana                           | Opis                                                                                                                                                                                                                      |
-| --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`              | tak                                | Sekret sesji i podpisów Better Auth (nigdy nie trafia do `apps/api`).                                                                                                                                                     |
-| `CORE_DOMAIN_VERIFICATION_SECRET` | na prod. tak (poza prod. zalecana) | Wspólny z `apps/api` sekret HMAC-SHA256 do rekordów DNS TXT weryfikacji domen (na produkcji wymagany, po przycięciu spacji min. 32 znaki, bez fallbacku); poza produkcją `apps/auth` może wrócić do `BETTER_AUTH_SECRET`. |
-| `BETTER_AUTH_URL`                 | nie                                | Publiczny adres serwera logowania (`iss` tokenów JWT, domyślnie `http://localhost:3100`).                                                                                                                                 |
-| `CORE_DATABASE_URL`               | tak                                | Połączenie PostgreSQL roli `core_app` (bez uprawnień właściciela i `BYPASSRLS`).                                                                                                                                          |
-| `CORE_TOKEN_AUDIENCE`             | nie                                | Odbiorcy tokenów JWT rozdzieleni przecinkami (domyślnie `http://localhost:3200`).                                                                                                                                         |
-| `CORE_SMTP_URL`                   | nie                                | Transport poczty (`smtp://…` albo `memory`, domyślnie `memory`).                                                                                                                                                          |
-| `CORE_MAIL_FROM`                  | nie                                | Nadawca wiadomości e-mail (domyślnie `Monorise <no-reply@monorise.studio>`).                                                                                                                                              |
-| `CORE_ADMIN_WEB_URL`              | na prod. do trybu wsparcia         | Adres MonoriseAdmin, z którego `/support/enter` przyjmuje bilety (lokalnie `http://admin.localhost:3800`). Na produkcji bez tej zmiennej nikt nie wejdzie w trybie wsparcia (ADR-0119).                                   |
-| `CORE_DEV_TRUST_DOMAINS`          | nie                                | `1` wyłącznie gdy `NODE_ENV` ma wartość `development` lub `test` — włącza potwierdzanie głównej domeny bez DNS (`trustLocally: true`).                                                                                    |
+| Zmienna                           | Wymagana                           | Opis                                                                                                                                                                                                                                 |
+| --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BETTER_AUTH_SECRET`              | tak                                | Sekret sesji i podpisów Better Auth (nigdy nie trafia do `apps/api`).                                                                                                                                                                |
+| `CORE_DOMAIN_VERIFICATION_SECRET` | na prod. tak (poza prod. zalecana) | Wspólny z `apps/api` sekret HMAC-SHA256 do rekordów DNS TXT weryfikacji domen (na produkcji wymagany, po przycięciu spacji min. 32 znaki, bez fallbacku); poza produkcją `apps/auth` może wrócić do `BETTER_AUTH_SECRET`.            |
+| `BETTER_AUTH_URL`                 | nie                                | Publiczny adres serwera logowania (`iss` tokenów JWT, domyślnie `http://localhost:3100`).                                                                                                                                            |
+| `CORE_DATABASE_URL`               | tak                                | Połączenie PostgreSQL roli `core_app` (bez uprawnień właściciela i `BYPASSRLS`).                                                                                                                                                     |
+| `CORE_TOKEN_AUDIENCE`             | nie                                | Odbiorcy tokenów JWT rozdzieleni przecinkami (domyślnie `http://localhost:3200`).                                                                                                                                                    |
+| `CORE_SMTP_URL`                   | nie                                | Transport poczty (`smtp://…` albo `memory`, domyślnie `memory`).                                                                                                                                                                     |
+| `CORE_MAIL_FROM`                  | nie                                | Nadawca wiadomości e-mail (domyślnie `Monorise <no-reply@monorise.studio>`).                                                                                                                                                         |
+| `CORE_TRUSTED_PROXIES`            | na AWS tak                         | Sieci load balancera po przecinku (np. `10.0.0.0/20,10.0.16.0/20`). Dziennik i limity prób biorą adres dopisany przez te sieci do `X-Forwarded-For`, a pomijają to, co wpisał klient. Lokalnie puste; błędny wpis zatrzymuje serwer. |
+| `CORE_ADMIN_WEB_URL`              | na prod. do trybu wsparcia         | Adres MonoriseAdmin, z którego `/support/enter` przyjmuje bilety (lokalnie `http://admin.localhost:3800`). Na produkcji bez tej zmiennej nikt nie wejdzie w trybie wsparcia (ADR-0119).                                              |
+| `CORE_DEV_TRUST_DOMAINS`          | nie                                | `1` wyłącznie gdy `NODE_ENV` ma wartość `development` lub `test` — włącza potwierdzanie głównej domeny bez DNS (`trustLocally: true`).                                                                                               |
 
 ### `apps/operator-auth`
 
-| Zmienna                   | Wymagana | Opis                                                                                                                                           |
-| ------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OPERATOR_AUTH_SECRET`    | tak      | Sekret sesji i ciasteczek logowania operatorów. Inny niż `BETTER_AUTH_SECRET`.                                                                 |
-| `OPERATOR_AUTH_URL`       | tak      | Adres logowania operatorów, a zarazem wystawca tokenów (`iss`). Klucze dostępu działają tylko pod jego hostem. Na produkcji wymaga `https://`. |
-| `OPERATORS_DATABASE_URL`  | tak      | Baza `monorise_operators`, rola `operators_app`.                                                                                               |
-| `OPERATOR_TOKEN_AUDIENCE` | tak      | Odbiorca tokenów (`aud`): administracyjne wejście Core API, lokalnie `http://localhost:3200/core/admin/v1`.                                    |
+| Zmienna                    | Wymagana   | Opis                                                                                                                                           |
+| -------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPERATOR_AUTH_SECRET`     | tak        | Sekret sesji i ciasteczek logowania operatorów. Inny niż `BETTER_AUTH_SECRET`.                                                                 |
+| `OPERATOR_AUTH_URL`        | tak        | Adres logowania operatorów, a zarazem wystawca tokenów (`iss`). Klucze dostępu działają tylko pod jego hostem. Na produkcji wymaga `https://`. |
+| `OPERATORS_DATABASE_URL`   | tak        | Baza `monorise_operators`, rola `operators_app`.                                                                                               |
+| `OPERATOR_TRUSTED_PROXIES` | na AWS tak | Sieci load balancera, jak `CORE_TRUSTED_PROXIES`.                                                                                              |
+| `OPERATOR_TOKEN_AUDIENCE`  | tak        | Odbiorca tokenów (`aud`): administracyjne wejście Core API, lokalnie `http://localhost:3200/core/admin/v1`.                                    |
 
 Polecenia `pnpm operator` czytają z `packages/operator-db/.env` adres właściciela tabel (`DATABASE_URL`, rola `operators_owner`) oraz `OPERATOR_AUTH_URL`, `OPERATOR_ADMIN_WEB_URL` (adres MonoriseAdmin) i `OPERATOR_TOKEN_AUDIENCE`.
 
@@ -117,6 +120,7 @@ Polecenia `pnpm operator` czytają z `packages/operator-db/.env` adres właścic
 | `CORE_S3_FORCE_PATH_STYLE`              | nie                 | Adresowanie ścieżkowe S3 (`true` domyślnie poza produkcją dla MinIO, `false` na produkcji).                                                                                                                                                |
 | `CORE_S3_ACCESS_KEY_ID`                 | nie                 | Klucz dostępu S3 (ustaw oba z sekretem albo oba zostaw puste dla domyślnego łańcucha poświadczeń).                                                                                                                                         |
 | `CORE_S3_SECRET_ACCESS_KEY`             | nie                 | Sekret dostępu S3 (ustaw oba z kluczem albo oba zostaw puste dla domyślnego łańcucha poświadczeń).                                                                                                                                         |
+| `CORE_TRUSTED_PROXIES`                  | na AWS tak          | To samo ustawienie co w `apps/auth`: bez niego dziennik zapisałby adres load balancera zamiast adresu osoby.                                                                                                                               |
 | `CORE_STORAGE_LIMIT_BYTES`              | nie                 | Domyślny limit miejsca na pliki jednej firmy w bajtach, wspólny dla wszystkich produktów (domyślnie `10737418240`, czyli 10 GB, ADR-0121).                                                                                                 |
 
 ## Logowanie i zmiana hasła (`apps/auth`)

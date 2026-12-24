@@ -1,3 +1,4 @@
+import { parseTrustedProxies } from "@core/contracts";
 import { createDb, isDevTrustDomainsEnabled, resolveDomainVerificationSecret } from "@core/db";
 import { createCoreDataExports } from "./core-data-export-loop.js";
 import { parseDataExportsIntervalMs, startDataExportsWorker } from "./data-exports.js";
@@ -101,6 +102,7 @@ const app = buildServer({
   domainVerificationSecret,
   notificationsUnsubscribeSecret,
   devTrustDomains: isDevTrustDomainsEnabled(process.env),
+  trustedProxies: parseTrustedProxies("CORE_TRUSTED_PROXIES", process.env.CORE_TRUSTED_PROXIES),
   storageLimitBytes,
   exportStorage,
   mailOutboxWorker: { wake: () => mailOutboxWorker?.wake() },

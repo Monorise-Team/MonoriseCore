@@ -260,6 +260,8 @@ export interface ServerOptions {
   pushEnabled?: boolean | undefined;
   /** Tylko lokalnie: czy zezwolić na `trustLocally: true` w weryfikacji domeny (`CORE_DEV_TRUST_DOMAINS=1`). */
   devTrustDomains?: boolean | undefined;
+  /** Sieci load balancera (`CORE_TRUSTED_PROXIES`): tylko ich wpisy w `X-Forwarded-For` ustalają adres w dzienniku. */
+  trustedProxies?: string[] | undefined;
   /** Domyślny limit miejsca na pliki firmy w bajtach (`CORE_STORAGE_LIMIT_BYTES`, ADR-0121). */
   storageLimitBytes?: number | undefined;
   /** Magazyn plików eksportu danych firmy (S3 albo lokalne MinIO, ADR-0120). */
@@ -1086,6 +1088,7 @@ export function buildServer({
   notificationsUnsubscribeSecret,
   pushEnabled = false,
   devTrustDomains = false,
+  trustedProxies = [],
   storageLimitBytes = DEFAULT_STORAGE_LIMIT_BYTES,
   exportStorage,
   resolveTxt,
@@ -1099,6 +1102,7 @@ export function buildServer({
   const app = Fastify({
     logger: logger ? { serializers: { req: requestLogSerializer } } : false,
     routerOptions: { maxParamLength: 1024 },
+    trustProxy: trustedProxies.length > 0 ? trustedProxies : false,
     genReqId: () => `req_${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`,
   });
   const openApiDocument = buildOpenApiDocument();

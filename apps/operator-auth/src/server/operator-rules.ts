@@ -11,8 +11,9 @@ import {
   type RequestInfo,
 } from "@core/operator-db";
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
-import { APIError, createAuthEndpoint, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { APIError, createAuthEndpoint, createAuthMiddleware, getIP, getSessionFromCtx } from "better-auth/api";
 import { z } from "zod";
+import { config } from "./config";
 import { db } from "./db";
 
 /** Najdłuższy czas pracy bez ponownego użycia klucza. Potem kończą się sesja i tokeny MonoriseAdmin. */
@@ -53,9 +54,11 @@ const REGISTRATION_PATHS: ReadonlySet<string> = new Set([
 /** Sesję daje tylko podpis kluczem: przy logowaniu albo zaraz po dodaniu klucza z linku. */
 const SESSION_PATHS: ReadonlySet<string> = new Set(["/passkey/verify-authentication", "/passkey/verify-registration"]);
 
-export function requestInfo(headers: Headers | undefined): RequestInfo {
+/** Adres osoby według load balancera (`OPERATOR_TRUSTED_PROXIES`): początek `X-Forwarded-For` może wpisać ona sama. */
+export function requestInfo(headers: Headers | undefined, trustedProxies = config.trustedProxies): RequestInfo {
+  const ipAddress = { trustedProxies: [...trustedProxies], ipv6Subnet: 128 };
   return {
-    ipAddress: headers?.get("x-forwarded-for") ?? headers?.get("x-real-ip") ?? null,
+    ipAddress: headers ? getIP(headers, { advanced: { ipAddress } }) : null,
     userAgent: headers?.get("user-agent") ?? null,
   };
 }

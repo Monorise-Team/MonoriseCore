@@ -68,6 +68,7 @@ const API_URL = "https://api.smoke.test";
 const OPERATORS_URL = "https://operators.smoke.test";
 const ADMIN_AUDIENCE = `${API_URL}/core/admin/v1`;
 const database = (role, name) => `postgresql://${role}:${role}@${names.database}:5432/${name}`;
+const loadBalancer = "10.0.0.0/20";
 const coreApp = database("core_app", "monorise_core");
 const domainSecret = secret();
 
@@ -109,12 +110,14 @@ async function main() {
     CORE_DATABASE_URL: coreApp,
     CORE_DOMAIN_VERIFICATION_SECRET: domainSecret,
     CORE_TOKEN_AUDIENCE: API_URL,
+    CORE_TRUSTED_PROXIES: loadBalancer,
   });
   const operators = start(names.operators, `${images}-operator-auth`, 3110, {
     OPERATOR_AUTH_URL: OPERATORS_URL,
     OPERATOR_AUTH_SECRET: secret(),
     OPERATORS_DATABASE_URL: database("operators_app", "monorise_operators"),
     OPERATOR_TOKEN_AUDIENCE: ADMIN_AUDIENCE,
+    OPERATOR_TRUSTED_PROXIES: loadBalancer,
   });
   const api = start(names.api, `${images}-api`, 3200, {
     CORE_DATABASE_URL: coreApp,
@@ -123,6 +126,7 @@ async function main() {
     CORE_AUTH_JWKS_URL: `http://${names.auth}:3100/api/auth/jwks`,
     CORE_API_AUDIENCE: API_URL,
     CORE_API_URL: API_URL,
+    CORE_TRUSTED_PROXIES: loadBalancer,
     CORE_OPERATOR_AUTH_ISSUER: OPERATORS_URL,
     CORE_OPERATOR_AUTH_JWKS_URL: `http://${names.operators}:3110/api/auth/jwks`,
     CORE_ADMIN_API_AUDIENCE: ADMIN_AUDIENCE,
@@ -142,16 +146,18 @@ async function main() {
   for (const url of pages) await until(url, async () => (await fetch(url)).status === 200);
 
   step("Token maszynowy z logowania i zapytanie do Core API");
-  const issued = await fetch(`${auth}/api/auth/oauth2/token`, {
-    method: "POST",
-    body: new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: "kivotasks-web",
-      client_secret: clientSecret,
-      scope: "core:events.read",
-      resource: API_URL,
-    }),
-  });
+  const requestToken = () =>
+    fetch(`${auth}/api/auth/oauth2/token`, {
+      method: "POST",
+      body: new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: "kivotasks-web",
+        client_secret: clientSecret,
+        scope: "core:events.read",
+        resource: API_URL,
+      }),
+    });
+  const issued = await requestToken();
   if (issued.status !== 200) throw new Error(`Logowanie nie wydało tokenu (HTTP ${issued.status})`);
   const { access_token: token } = await issued.json();
   const events = `${api}/core/v1/products/kivotasks/events`;
@@ -162,6 +168,24 @@ async function main() {
   ]);
   const statuses = answers.map((answer) => answer.status).join(", ");
   if (statuses !== "200, 401, 401") throw new Error(`Core API odpowiedziało ${statuses} zamiast 200, 401, 401`);
+
+  // Limity biblioteki logowania działają tylko w trybie produkcyjnym, więc zwykłe testy ich nie widzą
+  step("Limity: produkt odświeża wiele tokenów, a zgadywanie hasła zatrzymuje się mimo dopisanych adresów");
+  const tokens = await Promise.all(Array.from({ length: 50 }, requestToken));
+  const refused = tokens.filter((answer) => answer.status !== 200).length;
+  if (refused > 0) throw new Error(`Logowanie odrzuciło ${refused} z 50 zapytań o token`);
+  const signIn = async (forwardedFor) => {
+    const answer = await fetch(`${auth}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: AUTH_URL, "x-forwarded-for": forwardedFor },
+      body: JSON.stringify({ email: "nikt@smoke.test", password: "nieprawidlowe-haslo" }),
+    });
+    return answer.status;
+  };
+  const guesses = [];
+  for (let i = 1; i <= 4; i += 1) guesses.push(await signIn(`198.51.100.${i}, 203.0.113.7`));
+  guesses.push(await signIn("198.51.100.1, 203.0.113.8"));
+  if (guesses.join(", ") !== "401, 401, 401, 429, 401") throw new Error(`Limit logowania: ${guesses.join(", ")}`);
 
   step("Uprawnienia procesów i zamknięcie po SIGTERM");
   for (const name of [names.auth, names.operators, names.api]) {

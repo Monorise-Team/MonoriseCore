@@ -1,6 +1,5 @@
 import "server-only";
 import { resolveTxt as dnsResolveTxt } from "node:dns/promises";
-import { isIP } from "node:net";
 import {
   canManageOrganizationAssignments,
   domainVerificationHost,
@@ -50,12 +49,6 @@ export type AccountPendingDomainView =
       canManage: false;
       domain: string;
     };
-
-function sanitizeIpAddress(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const candidate = value.split(",")[0]?.trim() ?? "";
-  return candidate && isIP(candidate) !== 0 ? candidate : null;
-}
 
 async function resolveTxtWithTimeout(
   resolver: ResolveTxtFn,
@@ -241,7 +234,7 @@ export async function verifyOrganizationDomain(accountId: string, options: Verif
     verified = await txtRecordMatchesHashes(initial.domain.domain, expectedHashes, resolver, timeoutMs);
   }
 
-  const ipAddress = sanitizeIpAddress(options.ipAddress);
+  const ipAddress = options.ipAddress ?? null;
   const userAgent = options.userAgent && options.userAgent.length > 0 ? options.userAgent : null;
   const domainLockKey = `domain_verify:${initial.domain.domain.toLowerCase()}`;
 

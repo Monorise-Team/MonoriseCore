@@ -1,5 +1,4 @@
 import "server-only";
-import { isIP } from "node:net";
 import { organizationAccountActivated } from "@core/contracts";
 import { hashToken, invitationByTokenHash, uuidv7, withOrganization } from "@core/db";
 import { auth } from "./auth";
@@ -19,12 +18,6 @@ export interface AcceptInvitationOptions {
   userAgent?: string | null | undefined;
   requestId?: string | null | undefined;
   now?: Date | undefined;
-}
-
-function sanitizeIpAddress(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const candidate = value.split(",")[0]?.trim() ?? "";
-  return candidate && isIP(candidate) !== 0 ? candidate : null;
 }
 
 /**
@@ -118,7 +111,7 @@ export async function acceptInvitation(
 
   // Hashowanie hasła poza blokadą transakcji bazy, z użyciem dokładnie tego samego mechanizmu co Better Auth.
   const passwordHash = await authCtx.password.hash(input.password);
-  const ipAddress = sanitizeIpAddress(options?.ipAddress);
+  const ipAddress = options?.ipAddress ?? null;
   const userAgent = options?.userAgent && options.userAgent.length > 0 ? options.userAgent : null;
 
   const outcome = await withOrganization(db, ref.organizationId, async (tx) => {
