@@ -11,6 +11,7 @@
 **/src/generated
 .git
 .github
+.monorise
 .claude
 .husky
 .DS_Store

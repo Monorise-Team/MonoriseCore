@@ -1,0 +1,31 @@
+name: Deploy Preview
+
+# Serwery testowe dostają kod tylko z gałęzi `preview` (ADR-0097, ADR-0125). Kroki są we wspólnym workflow
+# w Monorise-Team/.github; bez zmiennej AWS_ACCOUNT_ID tylko przesuwa on gałąź do commita z dev.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [prod]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Gałąź albo commit z dev
+        default: dev
+  push:
+    tags: ["preview-*"]
+
+permissions:
+  actions: write # start wdrożenia po przesunięciu gałęzi
+  contents: write # przesunięcie gałęzi preview
+  id-token: write # tymczasowy dostęp do AWS
+  packages: read
+
+jobs:
+  preview:
+    name: Preview
+    uses: Monorise-Team/.github/.github/workflows/deploy-preview.yml@main
+    with:
+      app: core
+      targets: auth api operator-auth tools
+      services: auth api operators
