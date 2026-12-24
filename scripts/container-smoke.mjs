@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
  * Próba gotowych obrazów kontenerów (Dockerfile) bez AWS: `node scripts/container-smoke.mjs [przedrostek obrazów]`.
- * Zakłada pustą bazę kontem o prawach takich jak konto główne RDS (bez superużytkownika), uruchamia migracje
+ * Zakłada pustą bazę kontem o prawach takich jak konto główne RDS (bez superużytkownika), która tak jak RDS
+ * przyjmuje tylko połączenia szyfrowane, uruchamia migracje
  * i rejestrację klientów OAuth z obrazu `tools`, startuje trzy serwery z ustawieniami produkcyjnymi, pobiera
  * token maszynowy z logowania i czyta nim Core API, a na końcu sprawdza, czy API kończy pracę po SIGTERM.
  * Wszystko działa w osobnej sieci Dockera i znika po próbie. Hasła są losowe albo lokalne (docker/*.sql).
  */
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
@@ -45,6 +47,27 @@ async function until(label, check, seconds = 60) {
   throw new Error(`${label}: brak gotowości po ${seconds} s`, { cause: last });
 }
 
+/** Certyfikat bazy tej próby; w kontenerach zastępuje certyfikaty RDS. */
+const certificates = mkdtempSync(join(tmpdir(), `${run}-`));
+const DATABASE_CA = "/etc/ssl/smoke.pem";
+const trustDatabase = ["--volume", `${join(certificates, "server.crt")}:${DATABASE_CA}:ro`];
+
+/** Włącza TLS i odrzuca połączenia nieszyfrowane, jak RDS (`rds.force_ssl`). */
+function requireTls() {
+  const [key, crt] = ["server.key", "server.crt"].map((file) => join(certificates, file));
+  const subject = ["-subj", `/CN=${names.database}`, "-addext", `subjectAltName=DNS:${names.database}`];
+  const request = ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", ...subject];
+  execFileSync("openssl", [...request, "-keyout", key, "-out", crt], { stdio: "ignore" });
+  const data = "/var/lib/postgresql/data";
+  const asPostgres = (command, input) =>
+    docker(["exec", "--interactive", "--user", "postgres", names.database, "sh", "-c", command], { input });
+  asPostgres(`umask 077 && cat > ${data}/server.key`, readFileSync(key));
+  asPostgres(`umask 077 && cat > ${data}/server.crt`, readFileSync(crt));
+  asPostgres(`sed -i 's/^host all all all/hostssl all all all/' ${data}/pg_hba.conf`);
+  psql("postgres", "ALTER SYSTEM SET ssl = on;");
+  psql("postgres", "SELECT pg_reload_conf();");
+}
+
 const start = (name, image, port, values) => {
   docker([
     "run",
@@ -55,6 +78,7 @@ const start = (name, image, port, values) => {
     run,
     "--publish",
     `127.0.0.1::${port}`,
+    ...trustDatabase,
     ...env(values),
     image,
   ]);
@@ -63,13 +87,14 @@ const start = (name, image, port, values) => {
 
 /** Polecenia z obrazu `tools`; połączenie z bazą idzie po sieci próby. */
 const tools = (values, command) =>
-  docker(["run", "--rm", "--network", run, ...env(values), `${images}-tools`, ...command]);
+  docker(["run", "--rm", "--network", run, ...trustDatabase, ...env(values), `${images}-tools`, ...command]);
 
 const AUTH_URL = "https://auth.smoke.test";
 const API_URL = "https://api.smoke.test";
 const OPERATORS_URL = "https://operators.smoke.test";
 const ADMIN_AUDIENCE = `${API_URL}/core/admin/v1`;
-const database = (role, name) => `postgresql://${role}:${role}@${names.database}:5432/${name}`;
+const database = (role, name, options = `?sslmode=verify-full&sslrootcert=${DATABASE_CA}`) =>
+  `postgresql://${role}:${role}@${names.database}:5432/${name}${options}`;
 const loadBalancer = "10.0.0.0/20";
 const coreApp = database("core_app", "monorise_core");
 const domainSecret = secret();
@@ -94,6 +119,28 @@ async function main() {
   psql("postgres", "CREATE ROLE rds_master LOGIN PASSWORD 'postgres' NOSUPERUSER CREATEDB CREATEROLE;");
   for (const file of ["postgres-init.sql", "operators-init.sql"]) {
     psql("rds_master", readFileSync(join(root, "docker", file), "utf8"));
+  }
+
+  requireTls();
+  await until("baza z TLS", () => psql("postgres", "SHOW ssl;").includes("on"));
+
+  step("Bez szyfrowania i z obcym certyfikatem baza jest niedostępna, a certyfikaty RDS są w każdym obrazie");
+  // Pakiet bazy z obrazu `tools`, żeby sprawdzić dokładnie tę drogę, którą idą serwery
+  const connect = `import { createDb } from "./packages/db/dist/index.js";
+    const db = createDb(process.env.DATABASE_URL);
+    await db.$queryRaw\`SELECT 1\`.then(() => console.log("polaczono"), () => console.log("odmowa"));
+    await db.$disconnect();`;
+  for (const options of ["", "?sslmode=verify-full&sslrootcert=/etc/ssl/rds.pem"]) {
+    const DATABASE_URL = database("core_app", "monorise_core", options);
+    const answer = tools({ DATABASE_URL }, ["node", "--input-type=module", "--eval", connect]);
+    if (answer !== "odmowa") throw new Error(`Baza przyjęła połączenie „${options}”: ${answer}`);
+  }
+  const readCertificates = `const { X509Certificate } = require("node:crypto");
+    const all = require("node:fs").readFileSync("/etc/ssl/rds.pem", "utf8").match(/-----BEGIN[^]+?END CERTIFICATE-----/g);
+    if (!all.every((pem) => new X509Certificate(pem).subject.includes("Amazon RDS eu-central-1"))) process.exit(1);
+    console.log(all.length);`;
+  for (const image of ["tools", "auth", "operator-auth", "api"]) {
+    docker(["run", "--rm", `${images}-${image}`, "node", "--eval", readCertificates]);
   }
 
   step("Migracje i rejestracja klientów OAuth z obrazu tools");
@@ -249,4 +296,5 @@ try {
       // Sprzątanie po częściowej próbie
     }
   }
+  rmSync(certificates, { recursive: true, force: true });
 }
