@@ -15,6 +15,7 @@ import {
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { uuidv7 } from "@core/db";
+import { monoriseAppEnvironment } from "@monorise-team/config/apps";
 import { db } from "./db";
 
 export const PRODUCT_SCOPES = ["openid", "profile", "email", "offline_access"];
@@ -42,6 +43,14 @@ export const PRODUCT_MACHINE_SCOPES = [
 ];
 
 export { PORTAL_CLIENT_ID };
+
+/**
+ * Adres powrotu do Expo Go (serwer Metro z `expo start --localhost`) dla aplikacji na telefon. Tylko przy lokalnym
+ * Core: na serwerze aplikacja wraca wyłącznie własnym adresem.
+ */
+export function expoGoRedirects(authUrl: string, redirect = "exp://127.0.0.1:8081/--/oauth/callback"): string[] {
+  return monoriseAppEnvironment(authUrl) === "local" ? [redirect] : [];
+}
 
 /** Skrót sekretu klienta (ten sam w konfiguracji wtyczki OAuth i przy rejestracji aplikacji). */
 export function hashClientSecret(secret: string): string {

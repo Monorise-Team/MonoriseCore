@@ -16,10 +16,12 @@ import {
   RESOURCE_ROLES_WRITE_SCOPE,
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
+import { config } from "../src/server/config";
 import { db } from "../src/server/db";
 import {
   BASE_PRODUCT_MACHINE_SCOPES,
   ensureFirstPartyClients,
+  expoGoRedirects,
   PORTAL_CLIENT_ID,
   PRODUCT_MACHINE_SCOPES,
   PRODUCT_SCOPES,
@@ -38,8 +40,7 @@ const FYNRA_API = env("CORE_FYNRAFINANCE_API_URL", "http://fynra.localhost:3700"
 const FYNRA_WEB = env("CORE_FYNRAFINANCE_WEB_URL", "http://fynrafinance.localhost:3700");
 const CORE_API = env("CORE_API_URL", "http://localhost:3200");
 const PORTAL_WEB = env("CORE_PORTAL_WEB_URL", "http://portal.localhost:3400");
-// Expo Go podczas pracy lokalnej wraca adresem exp:// serwera Metro (`expo start --localhost`)
-const EXPO_GO = env("CORE_EXPO_GO_REDIRECT", "exp://127.0.0.1:8081/--/oauth/callback");
+const EXPO_GO = expoGoRedirects(config.authUrl, process.env.CORE_EXPO_GO_REDIRECT);
 
 const secrets = await ensureFirstPartyClients({
   resources: [
@@ -76,7 +77,7 @@ const secrets = await ensureFirstPartyClients({
     {
       clientId: "avenmail-mobile",
       name: "AvenMail na telefon",
-      redirectUris: ["avenmail://oauth/callback", EXPO_GO],
+      redirectUris: ["avenmail://oauth/callback", ...EXPO_GO],
       confidential: false,
       resources: [AVEN_API, CORE_API],
     },
@@ -97,7 +98,7 @@ const secrets = await ensureFirstPartyClients({
     {
       clientId: "timotime-mobile",
       name: "TimoTime na telefon",
-      redirectUris: ["timotime://oauth/callback", EXPO_GO],
+      redirectUris: ["timotime://oauth/callback", ...EXPO_GO],
       confidential: false,
       resources: [TIME_API, CORE_API],
     },
@@ -124,7 +125,7 @@ const secrets = await ensureFirstPartyClients({
       // Aplikacja na telefon (ADR-0124); bez tokenów serwerowych, jak każdy klient publiczny
       clientId: "kivotasks-mobile",
       name: "KivoTasks na telefon",
-      redirectUris: ["kivotasks://oauth/callback", EXPO_GO],
+      redirectUris: ["kivotasks://oauth/callback", ...EXPO_GO],
       confidential: false,
       resources: [KIVO_API, CORE_API],
     },

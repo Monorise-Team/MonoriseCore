@@ -5,7 +5,19 @@ import {
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { describe, expect, it } from "vitest";
-import { BASE_PRODUCT_MACHINE_SCOPES, PRODUCT_MACHINE_SCOPES } from "@/server/oauth-clients";
+import { BASE_PRODUCT_MACHINE_SCOPES, expoGoRedirects, PRODUCT_MACHINE_SCOPES } from "@/server/oauth-clients";
+
+describe("powrót z logowania do Expo Go", () => {
+  it("dopisuje adres Expo Go tylko przy lokalnym Core", () => {
+    expect(expoGoRedirects("http://localhost:3100")).toEqual(["exp://127.0.0.1:8081/--/oauth/callback"]);
+    expect(expoGoRedirects("http://localhost:3100", "exp://10.0.2.2:8081/--/oauth/callback")).toEqual([
+      "exp://10.0.2.2:8081/--/oauth/callback",
+    ]);
+    for (const authUrl of ["https://auth.staging.monorise.studio", "https://auth.monorise.studio"]) {
+      expect(expoGoRedirects(authUrl, "exp://10.0.2.2:8081/--/oauth/callback")).toEqual([]);
+    }
+  });
+});
 
 describe("zakresy maszynowe produktów", () => {
   it("core:employees.sync nie należy do zakresów bazowych, które dostaje każdy produkt (ADR-0106)", () => {
