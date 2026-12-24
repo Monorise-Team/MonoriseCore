@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { INVITATION_TTL_MS } from "@core/contracts";
 import { createDb, hashToken, uuidv7, withOrganization } from "@core/db";
+import { monoriseAppEnvironment } from "@monorise-team/config/apps";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as acceptInvitationRoute } from "@/app/api/invitations/accept/route";
-import { appEnvironment, appLinks } from "@/server/app-links";
+import { appLinks } from "@/server/app-links";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { ensureFirstPartyClients, PORTAL_CLIENT_ID } from "@/server/oauth-clients";
@@ -248,9 +249,13 @@ describe("linki „Twoje aplikacje”", () => {
   });
 
   it("środowisko według adresu logowania; w podglądzie adresów nie znamy, więc nie ma listy", () => {
-    expect(appEnvironment("http://localhost:3100")).toBe("local");
-    expect(appEnvironment("https://auth.monorise.studio")).toBe("production");
-    expect(appEnvironment("https://auth-git-dev.example.test")).toBeNull();
+    const links = (authUrl: string) =>
+      appLinks({ products: ["timotime"], portal: false }, "jan@acme.test", monoriseAppEnvironment(authUrl));
+    expect(links("https://auth.staging.monorise.studio")?.[0]?.href).toContain(
+      "https://timo-time.staging.monorise.studio/api/auth/sign-in",
+    );
+    expect(links("https://auth.monorise.studio")?.[0]?.href).toContain("https://timo-time.monorise.studio/");
+    expect(links("https://auth-git-dev.example.test")).toBeNull();
     expect(appLinks({ products: ["timotime"], portal: true }, "jan@acme.test", null)).toBeNull();
   });
 });
