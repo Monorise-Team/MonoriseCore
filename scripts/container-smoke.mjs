@@ -144,9 +144,24 @@ async function main() {
   }
 
   step("Migracje i rejestracja klientów OAuth z obrazu tools");
-  const migrate = (filter) => ["pnpm", "--filter", filter, "run", "migrate:deploy"];
-  tools({ DATABASE_URL: database("core_owner", "monorise_core") }, migrate("@core/db"));
-  tools({ DATABASE_URL: database("operators_owner", "monorise_operators") }, migrate("@core/operator-db"));
+  // Migracje Prismy domyślnie tylko szyfrują połączenie; certyfikat sprawdzają dopiero z tymi ustawieniami
+  const migrate = (filter, role, name, ca = DATABASE_CA) =>
+    tools({ DATABASE_URL: `${database(role, name)}&sslaccept=strict&sslcert=${ca}` }, [
+      "pnpm",
+      "--filter",
+      filter,
+      "run",
+      "migrate:deploy",
+    ]);
+  let trusted = true;
+  try {
+    migrate("@core/db", "core_owner", "monorise_core", "/etc/ssl/rds.pem");
+  } catch {
+    trusted = false;
+  }
+  if (trusted) throw new Error("Migracje przyjęły bazę z obcym certyfikatem");
+  migrate("@core/db", "core_owner", "monorise_core");
+  migrate("@core/operator-db", "operators_owner", "monorise_operators");
   // Jak na serwerze: sekrety aplikacji losuje infrastruktura i podaje je Core. Drugie uruchomienie wymienia sekret
   const products = ["avenmail-web", "timotime-web", "kivotasks-web", "hirahr-web", "fynrafinance-web"];
   const secrets = () => Object.fromEntries([...products, "monorise-portal"].map((id) => [id, clientSecretValue()]));
