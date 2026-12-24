@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { PrismaClient } from "./generated/prisma/client.js";
+import { OperatorError } from "./operators.js";
 
 /** Panel operatorów: jedyna aplikacja w logowaniu operatorów (ADR-0025). */
 export const OPERATOR_CLIENT_ID = "monorise-admin";
@@ -13,12 +14,22 @@ export function hashClientSecret(secret: string): string {
 
 /**
  * Rejestruje MonoriseAdmin i administracyjne wejście Core API (odbiorcę tokenów). Działa wielokrotnie. Zwraca
- * sekret tylko przy pierwszej rejestracji albo po `rotateSecret`; w bazie zostaje jego skrót.
+ * sekret tylko przy pierwszej rejestracji albo po `rotateSecret`; w bazie zostaje jego skrót. Na serwerze sekret
+ * podaje infrastruktura (`suppliedSecret`): zastępuje dotychczasowy i nie jest zwracany.
  */
 export async function registerOperatorClient(
   db: PrismaClient,
-  input: { adminUrl: string; audience: string; rotateSecret?: boolean },
+  input: { adminUrl: string; audience: string; rotateSecret?: boolean; suppliedSecret?: string },
 ): Promise<string | null> {
+  const { suppliedSecret } = input;
+  if (suppliedSecret !== undefined) {
+    if (input.rotateSecret)
+      throw new OperatorError("Podany sekret wymienia się w infrastrukturze, bez --rotate-secret");
+    // Bez wartości w komunikacie
+    if (!/^[\w~.-]{32,128}$/.test(suppliedSecret)) {
+      throw new OperatorError("OPERATOR_ADMIN_CLIENT_SECRET musi mieć od 32 do 128 znaków (litery, cyfry, - . _ ~)");
+    }
+  }
   const adminUrl = new URL(input.adminUrl).origin;
   const data = {
     name: "MonoriseAdmin",
@@ -42,8 +53,9 @@ export async function registerOperatorClient(
       update: { disabled: false, allowedScopes: OPERATOR_SCOPES },
     });
     const existing = await tx.oAuthClient.findUnique({ where: { clientId: OPERATOR_CLIENT_ID } });
-    const secret = !existing || input.rotateSecret ? randomBytes(32).toString("base64url") : null;
-    const clientSecret = secret ? { clientSecret: hashClientSecret(secret) } : {};
+    const secret = !suppliedSecret && (!existing || input.rotateSecret) ? randomBytes(32).toString("base64url") : null;
+    const current = suppliedSecret ?? secret;
+    const clientSecret = current ? { clientSecret: hashClientSecret(current) } : {};
     await tx.oAuthClient.upsert({
       where: { clientId: OPERATOR_CLIENT_ID },
       create: { clientId: OPERATOR_CLIENT_ID, ...data, ...clientSecret },

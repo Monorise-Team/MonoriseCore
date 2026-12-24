@@ -57,6 +57,44 @@ export function hashClientSecret(secret: string): string {
   return createHash("sha256").update(secret).digest("base64url");
 }
 
+/** Sekret trafia do formularza logowania aplikacji, więc dopuszczamy tylko znaki bezpieczne w adresach. */
+const SUPPLIED_SECRET = /^[\w~.-]{32,128}$/;
+
+/**
+ * Sekrety klientów poufnych od infrastruktury (`CORE_OAUTH_CLIENT_SECRETS`): JSON `{"kivotasks-web": "<sekret>"}`.
+ * Tę samą wartość dostaje aplikacja, dlatego Core jej nie losuje. Komunikaty błędów nigdy nie pokazują wartości.
+ */
+export function parseSuppliedSecrets(raw: string | undefined): Record<string, string> | undefined {
+  if (!raw?.trim()) return undefined;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    // Błąd JSON.parse cytuje fragment danych, więc go nie przekazujemy
+    throw new Error("CORE_OAUTH_CLIENT_SECRETS nie jest poprawnym JSON-em");
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("CORE_OAUTH_CLIENT_SECRETS musi być obiektem: identyfikator klienta i jego sekret");
+  }
+  const entries = Object.entries(value);
+  const invalid = entries.filter(([, secret]) => typeof secret !== "string" || !SUPPLIED_SECRET.test(secret));
+  if (invalid.length > 0) {
+    throw new Error(
+      `Sekret musi mieć od 32 do 128 znaków (litery, cyfry, - . _ ~): ${invalid.map(([clientId]) => clientId).join(", ")}`,
+    );
+  }
+  return Object.fromEntries(entries) as Record<string, string>;
+}
+
+/** Podane sekrety muszą dokładnie pasować do klientów poufnych: brak albo literówka wychodzi przed pierwszym zapisem. */
+function assertSuppliedSecrets(clients: FirstPartyClient[], supplied: Record<string, string>): void {
+  const confidential = clients.filter((client) => client.confidential).map((client) => client.clientId);
+  const missing = confidential.filter((clientId) => !Object.hasOwn(supplied, clientId));
+  if (missing.length > 0) throw new Error(`Brak sekretu w CORE_OAUTH_CLIENT_SECRETS: ${missing.join(", ")}`);
+  const unknown = Object.keys(supplied).filter((clientId) => !confidential.includes(clientId));
+  if (unknown.length > 0) throw new Error(`Nieznany klient w CORE_OAUTH_CLIENT_SECRETS: ${unknown.join(", ")}`);
+}
+
 export interface FirstPartyResource {
   /** Adres API produktu, a zarazem odbiorca tokenu (aud), np. https://aven.monorise.studio */
   identifier: string;
@@ -92,17 +130,21 @@ export interface FirstPartyProduct {
 /**
  * Rejestruje aplikacje Monorise jako klientów OAuth (bez ekranu zgody, z obowiązkowym PKCE), ich API jako
  * zasoby oraz opcjonalnie wpisy produktów w tabeli `products`. Działa wielokrotnie: istniejące wpisy aktualizuje.
- * Zwraca sekrety nowych klientów poufnych; w bazie zostaje tylko ich skrót, więc trzeba je zapisać od razu.
+ * Zwraca wylosowane sekrety nowych klientów poufnych; w bazie zostaje tylko ich skrót, więc trzeba je zapisać od
+ * razu. Z `suppliedSecrets` niczego nie losuje, a podany sekret zastępuje dotychczasowy.
  */
 export async function ensureFirstPartyClients({
   resources,
   clients,
   products = [],
+  suppliedSecrets,
 }: {
   resources: FirstPartyResource[];
   clients: FirstPartyClient[];
   products?: FirstPartyProduct[];
+  suppliedSecrets?: Record<string, string>;
 }): Promise<Record<string, string>> {
+  if (suppliedSecrets) assertSuppliedSecrets(clients, suppliedSecrets);
   for (const resource of resources) {
     const allowedScopes = resource.allowedScopes ?? PRODUCT_SCOPES;
     await db.authOAuthResource.upsert({
@@ -137,10 +179,14 @@ export async function ensureFirstPartyClients({
       applicationType: client.confidential ? "web" : "native",
     };
     const existing = await db.authOAuthClient.findUnique({ where: { clientId: client.clientId } });
+    const supplied = client.confidential ? suppliedSecrets?.[client.clientId] : undefined;
     if (existing) {
-      await db.authOAuthClient.update({ where: { clientId: client.clientId }, data });
+      await db.authOAuthClient.update({
+        where: { clientId: client.clientId },
+        data: supplied ? { ...data, clientSecret: hashClientSecret(supplied) } : data,
+      });
     } else {
-      const secret = client.confidential ? randomBytes(32).toString("base64url") : undefined;
+      const secret = client.confidential ? (supplied ?? randomBytes(32).toString("base64url")) : undefined;
       await db.authOAuthClient.create({
         data: {
           id: uuidv7(),
@@ -149,7 +195,7 @@ export async function ensureFirstPartyClients({
           ...data,
         },
       });
-      if (secret) secrets[client.clientId] = secret;
+      if (secret && !supplied) secrets[client.clientId] = secret;
     }
     for (const identifier of client.resources) {
       const linked = await db.authOAuthClientResource.findFirst({

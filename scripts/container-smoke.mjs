@@ -98,10 +98,33 @@ async function main() {
   const migrate = (filter) => ["pnpm", "--filter", filter, "run", "migrate:deploy"];
   tools({ DATABASE_URL: database("core_owner", "monorise_core") }, migrate("@core/db"));
   tools({ DATABASE_URL: database("operators_owner", "monorise_operators") }, migrate("@core/operator-db"));
-  // Sekret nowego klienta jest tylko w pliku kontenera, więc zostaje w tym samym poleceniu i trafia do pamięci próby
-  const readSecret = `console.log(JSON.parse(require("fs").readFileSync("apps/auth/.data/oauth-clients.json"))["kivotasks-web"])`;
-  const seed = `pnpm oauth:seed >&2 && node -e '${readSecret}'`;
-  const clientSecret = tools({ CORE_DATABASE_URL: coreApp, CORE_API_URL: API_URL }, ["sh", "-c", seed]);
+  // Jak na serwerze: sekrety aplikacji losuje infrastruktura i podaje je Core. Drugie uruchomienie wymienia sekret
+  const products = ["avenmail-web", "timotime-web", "kivotasks-web", "hirahr-web", "fynrafinance-web"];
+  const secrets = () => Object.fromEntries([...products, "monorise-portal"].map((id) => [id, secret()]));
+  const seed = (clientSecrets) =>
+    tools(
+      {
+        BETTER_AUTH_URL: AUTH_URL,
+        CORE_DATABASE_URL: coreApp,
+        CORE_API_URL: API_URL,
+        CORE_OAUTH_CLIENT_SECRETS: JSON.stringify(clientSecrets),
+      },
+      ["pnpm", "oauth:seed"],
+    );
+  seed(secrets());
+  const current = secrets();
+  seed(current);
+  const clientSecret = current["kivotasks-web"];
+  tools(
+    {
+      DATABASE_URL: database("operators_owner", "monorise_operators"),
+      OPERATOR_AUTH_URL: OPERATORS_URL,
+      OPERATOR_ADMIN_WEB_URL: "https://admin.smoke.test",
+      OPERATOR_TOKEN_AUDIENCE: ADMIN_AUDIENCE,
+      OPERATOR_ADMIN_CLIENT_SECRET: secret(),
+    },
+    ["pnpm", "operator", "client"],
+  );
 
   step("Start logowania, logowania operatorów i Core API");
   const auth = start(names.auth, `${images}-auth`, 3100, {

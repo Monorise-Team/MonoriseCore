@@ -100,6 +100,27 @@ describe("logowanie MonoriseAdmin", () => {
     for (const claim of ["org_id", "employee_id", "support_grant_id", "mfa"]) expect(payload).not.toHaveProperty(claim);
   });
 
+  it("przyjmuje sekret panelu od infrastruktury zamiast losować własny", async () => {
+    const input = { adminUrl: "http://admin.localhost:3800", audience: AUDIENCE };
+    const suppliedSecret = randomBytes(32).toString("base64url");
+    const attempt = (secret: string) =>
+      token({ client_secret: secret, grant_type: "refresh_token", refresh_token: "nieznany", resource: AUDIENCE });
+    try {
+      expect(await registerOperatorClient(ownerDb, { ...input, suppliedSecret })).toBeNull();
+      // Dobry sekret dochodzi do sprawdzenia tokenu, a poprzedni przestaje działać
+      expect((await attempt(suppliedSecret)).json.error).toBe("invalid_grant");
+      expect((await attempt(clientSecret)).json.error).toBe("invalid_client");
+      await expect(registerOperatorClient(ownerDb, { ...input, suppliedSecret, rotateSecret: true })).rejects.toThrow(
+        "--rotate-secret",
+      );
+      const weak = registerOperatorClient(ownerDb, { ...input, suppliedSecret: "za krotki" });
+      await expect(weak).rejects.toThrow("OPERATOR_ADMIN_CLIENT_SECRET");
+      await expect(weak).rejects.not.toThrow("za krotki");
+    } finally {
+      await registerOperatorClient(ownerDb, { ...input, suppliedSecret: clientSecret });
+    }
+  });
+
   it("odświeża token tylko w trwającej sesji", async () => {
     const { browser, operatorId } = await signedInOperator();
     const first = await adminTokens(browser);

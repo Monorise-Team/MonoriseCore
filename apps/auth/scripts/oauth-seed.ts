@@ -5,6 +5,9 @@
  *
  *   pnpm oauth:seed
  *
+ * Na serwerze sekrety losuje infrastruktura i podaje je w CORE_OAUTH_CLIENT_SECRETS tutaj i aplikacjom. Plik
+ * w kontenerze zniknąłby razem z nim, więc bez tej zmiennej rejestracja kończy się błędem.
+ *
  * Adresy produktów można zmienić zmiennymi środowiskowymi (domyślnie lokalne *.localhost).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,12 +19,14 @@ import {
   RESOURCE_ROLES_WRITE_SCOPE,
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
+import { monoriseAppEnvironment } from "@monorise-team/config/apps";
 import { config } from "../src/server/config";
 import { db } from "../src/server/db";
 import {
   BASE_PRODUCT_MACHINE_SCOPES,
   ensureFirstPartyClients,
   expoGoRedirects,
+  parseSuppliedSecrets,
   PORTAL_CLIENT_ID,
   PRODUCT_MACHINE_SCOPES,
   PRODUCT_SCOPES,
@@ -42,7 +47,13 @@ const CORE_API = env("CORE_API_URL", "http://localhost:3200");
 const PORTAL_WEB = env("CORE_PORTAL_WEB_URL", "http://portal.localhost:3400");
 const EXPO_GO = expoGoRedirects(config.authUrl, process.env.CORE_EXPO_GO_REDIRECT);
 
+const suppliedSecrets = parseSuppliedSecrets(process.env.CORE_OAUTH_CLIENT_SECRETS);
+if (!suppliedSecrets && monoriseAppEnvironment(config.authUrl) !== "local") {
+  throw new Error("Na serwerze sekrety klientów podaje infrastruktura: ustaw CORE_OAUTH_CLIENT_SECRETS");
+}
+
 const secrets = await ensureFirstPartyClients({
+  suppliedSecrets,
   resources: [
     { identifier: AVEN_API, name: "AvenMail API" },
     { identifier: TIME_API, name: "TimoTime API" },
@@ -190,15 +201,19 @@ const secrets = await ensureFirstPartyClients({
   ],
 });
 
-const dir = new URL("../.data/", import.meta.url);
-const file = new URL("oauth-clients.json", dir);
-mkdirSync(dir, { recursive: true });
-const previous = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Record<string, string>) : {};
-writeFileSync(file, `${JSON.stringify({ ...previous, ...secrets }, null, 2)}\n`, { mode: 0o600 });
-const created = Object.keys(secrets);
-console.log(
-  created.length
-    ? `Nowi klienci z sekretami: ${created.join(", ")} (zapisane w apps/auth/.data/oauth-clients.json).`
-    : "Klienci OAuth są aktualni.",
-);
+if (suppliedSecrets) {
+  console.log("Klienci OAuth są aktualni, z sekretami od infrastruktury.");
+} else {
+  const dir = new URL("../.data/", import.meta.url);
+  const file = new URL("oauth-clients.json", dir);
+  mkdirSync(dir, { recursive: true });
+  const previous = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Record<string, string>) : {};
+  writeFileSync(file, `${JSON.stringify({ ...previous, ...secrets }, null, 2)}\n`, { mode: 0o600 });
+  const created = Object.keys(secrets);
+  console.log(
+    created.length
+      ? `Nowi klienci z sekretami: ${created.join(", ")} (zapisane w apps/auth/.data/oauth-clients.json).`
+      : "Klienci OAuth są aktualni.",
+  );
+}
 await db.$disconnect();
