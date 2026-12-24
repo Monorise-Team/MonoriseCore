@@ -82,7 +82,11 @@ export function SignUpForm({ clientId }: { clientId?: string }) {
           onChange={set("password")}
           required
         />
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        ) : null}
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
           {busy ? "Zakładanie…" : "Załóż konto"}
         </Button>

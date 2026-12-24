@@ -5,6 +5,7 @@ import { auth } from "./auth";
 import { emitCoreEvent } from "./core-events";
 import { db } from "./db";
 import { CoreError } from "./errors";
+import { refuseLeakedPassword } from "./leaked-passwords";
 
 /** Jednolity komunikat dla każdego nieaktualnego linku — nie zdradza stanu ani istnienia zaproszenia. */
 export const INVALID_INVITATION_MESSAGE = "Link jest nieaktualny. Poproś o nowe zaproszenie.";
@@ -69,8 +70,8 @@ export async function inspectInvitation(token: string, options?: { now?: Date })
 
 /**
  * Aktywuje konto pracownika na podstawie linku z zaproszenia (ADR-0021, ADR-0024):
- * 1. Sprawdza reguły hasła skonfigurowane w Better Auth (min. 12, maks. 128 znaków) i hashuje hasło
- *    funkcją `password.hash` z kontekstu Better Auth (`auth.$context`).
+ * 1. Sprawdza reguły hasła skonfigurowane w Better Auth (min. 12, maks. 128 znaków) i listę haseł z wycieków,
+ *    a potem hashuje hasło funkcją `password.hash` z kontekstu Better Auth (`auth.$context`).
  * 2. W jednej transakcji z blokadą doradczą na zaproszeniu (równoległe żądania -> wygrywa dokładnie jedno):
  *    - weryfikuje ważność i status zaproszenia (wygasłe utrwala jako `EXPIRED`),
  *    - zapisuje poświadczenie hasła (`providerId = "credential"`, `accountId = userId`) zgodne z Better Auth,
@@ -108,6 +109,8 @@ export async function acceptInvitation(
   if (!ref) {
     throw new CoreError("CONFLICT", 409, INVALID_INVITATION_MESSAGE);
   }
+
+  await refuseLeakedPassword(input.password);
 
   // Hashowanie hasła poza blokadą transakcji bazy, z użyciem dokładnie tego samego mechanizmu co Better Auth.
   const passwordHash = await authCtx.password.hash(input.password);

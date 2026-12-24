@@ -91,7 +91,11 @@ export function InviteAcceptForm({ token, organizationName, email }: InviteAccep
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        ) : null}
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
           {busy ? "Aktywowanie…" : "Ustaw hasło i aktywuj konto"}
         </Button>
