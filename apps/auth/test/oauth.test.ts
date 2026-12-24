@@ -13,7 +13,12 @@ import { revokeUserAuthTokens, withOrganization } from "@core/db";
 import { createLocalJWKSet, jwtVerify } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auth } from "@/server/auth";
-import { ensureFirstPartyClients, PRODUCT_MACHINE_SCOPES, PRODUCT_SCOPES } from "@/server/oauth-clients";
+import {
+  ensureFirstPartyClients,
+  parseSuppliedSecrets,
+  PRODUCT_MACHINE_SCOPES,
+  PRODUCT_SCOPES,
+} from "@/server/oauth-clients";
 import { db } from "@/server/db";
 import { sentMails } from "@/server/mail";
 import { signUpOrganization } from "@/server/signup";
@@ -446,6 +451,84 @@ describe("logowanie produktu przez Core (OAuth 2.1 z PKCE)", () => {
       },
     });
     expect(exchange.status).toBe(400);
+  });
+
+  it("przyjmuje sekret klienta od infrastruktury, a podany ponownie zastępuje poprzedni", async () => {
+    const suffix = crypto.randomUUID().slice(0, 8);
+    const coreResource = `http://core-${suffix}.localhost:3200`;
+    const clientId = `kivotasks-web-test-${suffix}`;
+    const register = (suppliedSecrets: Record<string, string>) =>
+      ensureFirstPartyClients({
+        resources: [
+          {
+            identifier: coreResource,
+            name: "Core API (test)",
+            allowedScopes: [...PRODUCT_SCOPES, ...PRODUCT_MACHINE_SCOPES],
+          },
+        ],
+        clients: [
+          {
+            clientId,
+            name: "KivoTasks (test)",
+            redirectUris: [REDIRECT],
+            confidential: true,
+            resources: [coreResource],
+            clientCredentialsScopes: [...PRODUCT_MACHINE_SCOPES],
+          },
+        ],
+        suppliedSecrets,
+      });
+    const requestToken = async (secret: string) => {
+      const response = await call("/api/auth/oauth2/token", {
+        method: "POST",
+        form: {
+          grant_type: "client_credentials",
+          client_id: clientId,
+          client_secret: secret,
+          scope: PERMISSIONS_REGISTER_SCOPE,
+          resource: coreResource,
+        },
+      });
+      const { access_token, error } = (await response.json()) as { access_token?: string; error?: string };
+      return access_token ? "token" : error;
+    };
+    const first = randomBytes(32).toString("base64url");
+    const second = randomBytes(32).toString("base64url");
+
+    try {
+      // Literówka i brak sekretu wychodzą, zanim cokolwiek trafi do bazy
+      await expect(register({})).rejects.toThrow(`Brak sekretu w CORE_OAUTH_CLIENT_SECRETS: ${clientId}`);
+      await expect(register({ [clientId]: first, "kivotask-web": second })).rejects.toThrow("kivotask-web");
+      expect(await db.authOAuthClient.count({ where: { clientId } })).toBe(0);
+
+      expect(await register({ [clientId]: first })).toEqual({});
+      expect(await requestToken(first)).toBe("token");
+      expect(await register({ [clientId]: second })).toEqual({});
+      expect(await requestToken(second)).toBe("token");
+      expect(await requestToken(first)).toBe("invalid_client");
+    } finally {
+      await db.authOAuthClientResource.deleteMany({ where: { clientId } });
+      await db.authOAuthClient.deleteMany({ where: { clientId } });
+      await db.authOAuthResource.deleteMany({ where: { identifier: coreResource } });
+    }
+  });
+
+  it("odrzuca błędne sekrety od infrastruktury i nie pokazuje ich wartości", () => {
+    const secret = randomBytes(32).toString("base64url");
+    expect(parseSuppliedSecrets(undefined)).toBeUndefined();
+    expect(parseSuppliedSecrets("  ")).toBeUndefined();
+    expect(parseSuppliedSecrets(JSON.stringify({ "kivotasks-web": secret }))).toEqual({ "kivotasks-web": secret });
+    for (const raw of [`{"kivotasks-web": "${secret}`, JSON.stringify([secret]), '{"kivotasks-web": "za-krotki"}']) {
+      let message = "";
+      try {
+        parseSuppliedSecrets(raw);
+      } catch (error) {
+        message = String(error);
+      }
+      expect(message).not.toBe("");
+      expect(message).not.toContain(secret);
+      expect(message).not.toContain("za-krotki");
+    }
   });
 
   it("wydaje token maszynowy client_credentials tylko uprawnionemu klientowi poufnemu i blokuje ten zakres w logowaniu użytkownika", async () => {

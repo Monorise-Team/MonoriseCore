@@ -55,6 +55,7 @@ node scripts/container-smoke.mjs   # próba całości, gdy zbudowane są wszystk
 - Kontrola stanu nie sprawdza bazy, żeby jej przerwa nie wyłączyła wszystkich serwerów naraz.
 - Serwery działają jako zwykły użytkownik `node`. Core API po `SIGTERM` kończy trwające żądania i zadania w tle.
 - Migracje uruchamia się osobno dla każdej bazy z adresem jej właściciela w `DATABASE_URL`: `pnpm --filter @core/db run migrate:deploy` i `pnpm --filter @core/operator-db run migrate:deploy`.
+- Sekrety aplikacji losuje na serwerze infrastruktura (MonoriseInfrastructure) i podaje je aplikacji oraz poleceniom z obrazu `tools`: `CORE_OAUTH_CLIENT_SECRETS` dla `pnpm oauth:seed` (JSON `{"kivotasks-web": "<sekret>"}` z każdym klientem poufnym) i `OPERATOR_ADMIN_CLIENT_SECRET` dla `pnpm operator client`. Sekret ma od 32 do 128 znaków, a podany ponownie zastępuje poprzedni. Poza adresami lokalnymi brak tych zmiennych kończy się błędem, bo sekret zapisany w pliku zniknąłby razem z kontenerem.
 - Workflow `Containers` buduje obrazy na procesorze ARM i uruchamia próbę: pusta baza założona kontem bez superużytkownika (jak w RDS), migracje, trzy serwery i zapytanie z tokenem maszynowym.
 
 ## Zmienne środowiskowe

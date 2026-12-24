@@ -8,10 +8,13 @@
  *   pnpm operator enable --email anna@monorise.test
  *   pnpm operator client [--rotate-secret]                                   rejestracja MonoriseAdmin
  *
+ * Na serwerze sekret MonoriseAdmin podaje infrastruktura (OPERATOR_ADMIN_CLIENT_SECRET), tu i panelowi.
+ *
  * Potrzebuje DATABASE_URL właściciela tabel (lokalnie packages/operator-db/.env z pnpm setup:env).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { monoriseAppEnvironment } from "@monorise-team/config/apps";
 import {
   createOperatorDb,
   inviteOperator,
@@ -104,7 +107,12 @@ async function main(): Promise<void> {
         break;
       }
       case "client": {
+        const suppliedSecret = process.env.OPERATOR_ADMIN_CLIENT_SECRET?.trim() || undefined;
+        if (!suppliedSecret && monoriseAppEnvironment(authUrl) !== "local") {
+          throw new OperatorError("Na serwerze sekret podaje infrastruktura: ustaw OPERATOR_ADMIN_CLIENT_SECRET");
+        }
         const secret = await registerOperatorClient(db, {
+          suppliedSecret,
           adminUrl,
           audience,
           rotateSecret: values["rotate-secret"] === true,
