@@ -1,0 +1,16 @@
+# Do budowania obrazów trafia tylko kod: bez zależności, wyników, sekretów i lokalnych danych
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/.data
+**/.env
+**/.env.*
+**/*.log
+**/*.tsbuildinfo
+**/src/generated
+.git
+.github
+.claude
+.husky
+.DS_Store

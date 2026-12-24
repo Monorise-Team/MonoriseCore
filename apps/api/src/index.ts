@@ -110,9 +110,25 @@ const app = buildServer({
   logger: true,
 });
 
+// Haki onClose działają od ostatniego do pierwszego, więc baza rozłącza się po zatrzymaniu wszystkich zadań w tle
 app.addHook("onClose", async () => {
   exportStorage.close?.();
+  await db.$disconnect();
 });
+
+// Przy wdrożeniu AWS wysyła SIGTERM, a po 30 sekundach wyłącza serwer siłą. Kończymy trwające żądania i zadania w tle
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, () => {
+    app.log.info({ signal }, "zamykanie Core API");
+    app.close().then(
+      () => process.exit(0),
+      (error: unknown) => {
+        app.log.error({ err: error }, "zamykanie Core API nie powiodło się");
+        process.exit(1);
+      },
+    );
+  });
+}
 
 const summary = await registerCorePermissions(db);
 app.log.info({ summary }, "zarejestrowano uprawnienia platformy Core");

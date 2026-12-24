@@ -9,6 +9,8 @@ CREATE ROLE core_owner LOGIN PASSWORD 'core_owner';
 CREATE ROLE core_app LOGIN PASSWORD 'core_app';
 CREATE ROLE core_lookup NOLOGIN;
 GRANT core_lookup TO core_owner;
+-- Konto główne RDS nie jest superużytkownikiem: bazę dla innej roli założy tylko jako jej członek
+GRANT core_owner TO CURRENT_USER;
 CREATE DATABASE monorise_core OWNER core_owner;
 -- Osobna baza testów lokalnych, żeby testy nie mieszały danych (i kluczy podpisujących) z pracą w przeglądarce
 CREATE DATABASE monorise_core_test OWNER core_owner;

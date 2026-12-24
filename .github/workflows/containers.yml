@@ -1,0 +1,51 @@
+name: Containers
+
+# Obrazy kontenerów na procesorze ARM, takim jak w AWS (ADR-0066), i próba całości z pustą bazą
+# (scripts/container-smoke.mjs). Nic nie wysyła; wdrożenia dojdą razem z MonoriseInfrastructure.
+
+on:
+  pull_request:
+    paths:
+      [
+        Dockerfile,
+        .dockerignore,
+        "apps/**",
+        "packages/**",
+        "docker/**",
+        "scripts/container-smoke.mjs",
+        pnpm-lock.yaml,
+        pnpm-workspace.yaml,
+        .github/workflows/containers.yml,
+      ]
+  push:
+    branches: [dev, prod]
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: containers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    name: Build and run images
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Build
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for target in tools auth operator-auth api; do
+            docker build --target "$target" --secret id=github_packages_token,env=GITHUB_PACKAGES_TOKEN -t "monorise-core-$target" .
+          done
+          docker image ls --filter "reference=monorise-core-*"
+      - name: Run
+        run: node scripts/container-smoke.mjs
