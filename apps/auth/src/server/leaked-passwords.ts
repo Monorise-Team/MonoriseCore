@@ -75,7 +75,8 @@ export function leakedPasswords(): BetterAuthPlugin {
             if (newPassword.length < minPasswordLength || newPassword.length > maxPasswordLength) return;
 
             if (ctx.path === "/reset-password") {
-              const token = body.token ?? (ctx.query as { token?: unknown } | undefined)?.token;
+              // Ten sam wybór co w trasie: pusty token w treści ustępuje temu z adresu
+              const token = body.token || (ctx.query as { token?: unknown } | undefined)?.token;
               if (typeof token !== "string") return;
               if (!(await isPasswordResetTokenValid(ctx.context.internalAdapter, token))) return;
             } else if (!(await getSessionFromCtx(ctx))) return;

@@ -199,10 +199,10 @@ describe("miejsca, w których ustawia się hasło", () => {
       status: 400,
       code: "LEAKED_PASSWORD",
     });
-    // Token w adresie zamiast w treści nie omija sprawdzenia
-    expect(await post(`/reset-password?token=${token}`, { newPassword: LEAKED })).toMatchObject({
-      code: "LEAKED_PASSWORD",
-    });
+    // Token w adresie zamiast w treści nie omija sprawdzenia, także przy pustym tokenie w treści
+    for (const body of [{ newPassword: LEAKED }, { newPassword: LEAKED, token: "" }]) {
+      expect(await post(`/reset-password?token=${token}`, body)).toMatchObject({ code: "LEAKED_PASSWORD" });
+    }
     expect((await post("/reset-password", { token, newPassword: "nowe-dlugie-haslo-1" })).status).toBe(200);
     expect((await post("/sign-in/email", { email, password: "nowe-dlugie-haslo-1" })).status).toBe(200);
   });
