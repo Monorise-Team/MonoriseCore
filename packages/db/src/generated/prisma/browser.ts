@@ -45,6 +45,13 @@ export type AuthVerification = Prisma.AuthVerificationModel
  */
 export type AuthTwoFactor = Prisma.AuthTwoFactorModel
 /**
+ * Model AuthPasswordAttempt
+ * Licznik błędnych haseł (ADR-0024): konto, znane urządzenie, adres sieciowy albo sesja. Klucz to skrót HMAC,
+ * więc nie ma tu adresów e-mail ani IP, a nieistniejące konto liczy się tak samo jak istniejące.
+ * Obsługuje go tylko `apps/auth/src/server/password-attempts.ts`; wygasłe wiersze usuwa samo logowanie.
+ */
+export type AuthPasswordAttempt = Prisma.AuthPasswordAttemptModel
+/**
  * Model AuthPasskey
  * Klucz dostępu (passkey, WebAuthn) konta: tylko klucz publiczny, najwyżej 10 na konto (ADR-0117).
  */

@@ -116,6 +116,19 @@ model AuthTwoFactor {
   @@schema("auth")
 }
 
+/// Licznik błędnych haseł (ADR-0024): konto, znane urządzenie, adres sieciowy albo sesja. Klucz to skrót HMAC,
+/// więc nie ma tu adresów e-mail ani IP, a nieistniejące konto liczy się tak samo jak istniejące.
+/// Obsługuje go tylko `apps/auth/src/server/password-attempts.ts`; wygasłe wiersze usuwa samo logowanie.
+model AuthPasswordAttempt {
+  key       String   @id
+  failures  Int
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("password_attempts")
+  @@schema("auth")
+}
+
 /// Klucz dostępu (passkey, WebAuthn) konta: tylko klucz publiczny, najwyżej 10 na konto (ADR-0117).
 model AuthPasskey {
   id           String    @id @db.Uuid

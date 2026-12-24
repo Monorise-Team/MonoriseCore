@@ -70,6 +70,7 @@ export const NOT_EXPORTED_MODELS: Readonly<Record<string, string>> = {
   AuthOAuthRefreshToken: "tokeny",
   AuthOAuthResource: "dane platformy",
   AuthPasskey: "klucze dostępu osób",
+  AuthPasswordAttempt: "liczniki błędnych haseł bez danych osób, wygasają po 15 minutach",
   AuthSession: "sesje",
   AuthTwoFactor: "sekrety drugiego kroku logowania i kody zapasowe",
   AuthUser: "konto logowania; eksport podaje tylko, czy ma włączony drugi krok",

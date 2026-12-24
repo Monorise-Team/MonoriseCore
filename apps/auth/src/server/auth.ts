@@ -29,6 +29,7 @@ import {
   TRUST_DEVICE_MAX_AGE_SECONDS,
 } from "./mfa";
 import { hashClientSecret, PRODUCT_MACHINE_SCOPES, PRODUCT_SCOPES } from "./oauth-clients";
+import { passwordAttempts, rememberPasswordReset } from "./password-attempts";
 import {
   canRequestPasswordReset,
   handlePasswordReset,
@@ -49,6 +50,9 @@ async function browserAccounts(headers: Headers | undefined) {
   const { listBrowserAccounts } = await import("./browser-accounts");
   return listBrowserAccounts(headers);
 }
+
+/** Logowanie hasłem i drugi krok z jednego adresu: 30 prób, potem 10 sekund przerwy. */
+const SHARED_ADDRESS_LIMIT = { window: 10, max: 30 };
 
 /**
  * Logowanie Monorise (ADR-0017): Better Auth z bazą monorise_core. Tabele biblioteki są w schemacie
@@ -77,6 +81,16 @@ export const auth = betterAuth({
     ipAddress: { trustedProxies: config.trustedProxies },
     database: { generateId: () => uuidv7() },
   },
+  // Limity biblioteki (tylko NODE_ENV=production) liczą wszystkie próby z jednego adresu, a za jednym łączem bywa
+  // cała firma. Domyślne 3 na 10 s zatrzymywało kilka osób z Acme logujących się rano. Zgadywanie zatrzymują
+  // limity na konto: hasła w password-attempts.ts, kody w accountLockout. Te chronią serwer przed zalewem zapytań.
+  rateLimit: {
+    customRules: {
+      "/sign-in/email": SHARED_ADDRESS_LIMIT,
+      "/two-factor/verify-totp": SHARED_ADDRESS_LIMIT,
+      "/two-factor/verify-backup-code": SHARED_ADDRESS_LIMIT,
+    },
+  },
   // Metody MFA zmienia się tylko w sekcji „Bezpieczeństwo” na stronie konta (ADR-0117): po haśle, z wpisem
   // w dzienniku i e-mailem, bez usunięcia ostatniej metody, gdy MFA jest wymagane. Trasy wtyczek, które
   // robią to z pominięciem tych zasad, są wyłączone.
@@ -102,6 +116,7 @@ export const auth = betterAuth({
     },
     onPasswordReset: async ({ user }, request) => {
       await handlePasswordReset(user.id, requestInfo(request?.headers));
+      rememberPasswordReset(request, user.email);
     },
   },
   emailVerification: {
@@ -300,6 +315,8 @@ export const auth = betterAuth({
     }),
     // Zasady MFA Monorise: musi stać po twoFactor i passkey
     monoriseMfa(),
+    // Limit błędnych haseł na konto i na adres (ADR-0024): musi stać po twoFactor
+    passwordAttempts(),
     // Wejście operatora Monorise w trybie wsparcia (ADR-0119)
     monoriseSupport(),
     // Kilka kont w jednej przeglądarce (ADR-0116); limit pilnuje też hooks.before przy logowaniu
