@@ -14,6 +14,7 @@ import { emitCoreEvent } from "./core-events";
 import { db } from "./db";
 import { domainTxtValue, hashToken } from "./domains";
 import { CoreError, isUniqueViolation } from "./errors";
+import { refuseLeakedPassword } from "./leaked-passwords";
 
 /**
  * Samorejestracja firmy (ADR-0021): osoba z adresem w domenie firmy zakłada konto i firmę. Firma czeka na
@@ -45,6 +46,8 @@ export async function signUpOrganization(input: SignUpRequest): Promise<{ organi
       `Firma z domeną ${domain} już jest w Monorise. Poproś jej administratora o zaproszenie.`,
     );
   }
+
+  await refuseLeakedPassword(input.password);
 
   const { user } = await auth.api.signUpEmail({
     body: { email, password: input.password, name: `${input.firstName} ${input.lastName}`, callbackURL: "/account" },

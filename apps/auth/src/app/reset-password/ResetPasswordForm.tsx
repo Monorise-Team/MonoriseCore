@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { LEAKED_PASSWORD, LEAKED_PASSWORD_MESSAGE } from "@/lib/leaked-passwords";
 
 const INVALID_TOKEN_CODES = new Set(["INVALID_TOKEN", "TOKEN_EXPIRED", "USER_NOT_FOUND"]);
 
@@ -74,6 +75,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
         setError("Hasło może mieć co najwyżej 128 znaków.");
         return;
       }
+      // Link jest nadal ważny: osoba wpisuje inne hasło w tym samym formularzu
+      if (failure.code === LEAKED_PASSWORD) {
+        setError(LEAKED_PASSWORD_MESSAGE);
+        return;
+      }
       if (failure.status === 429) {
         setError("Zbyt wiele prób. Spróbuj ponownie za chwilę.");
         return;
@@ -121,7 +127,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        ) : null}
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
           {busy ? "Zapisywanie…" : "Zmień hasło"}
         </Button>

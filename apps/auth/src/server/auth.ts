@@ -16,6 +16,7 @@ import {
 } from "./account-chooser";
 import { config } from "./config";
 import { db } from "./db";
+import { leakedPasswords } from "./leaked-passwords";
 import { linkMail, passwordResetMail, sendMailInBackground } from "./mail";
 import {
   amrList,
@@ -94,7 +95,9 @@ export const auth = betterAuth({
   // Metody MFA zmienia się tylko w sekcji „Bezpieczeństwo” na stronie konta (ADR-0117): po haśle, z wpisem
   // w dzienniku i e-mailem, bez usunięcia ostatniej metody, gdy MFA jest wymagane. Trasy wtyczek, które
   // robią to z pominięciem tych zasad, są wyłączone.
-  disabledPaths: ["/two-factor/disable", "/passkey/delete-passkey", "/passkey/update-passkey"],
+  // Konta powstają tylko przez założenie firmy (/api/signup) i zaproszenie (ADR-0021). Trasa biblioteki
+  // zakładałaby konto logowania bez firmy, które zajmuje czyjś adres e-mail.
+  disabledPaths: ["/sign-up/email", "/two-factor/disable", "/passkey/delete-passkey", "/passkey/update-passkey"],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -315,6 +318,8 @@ export const auth = betterAuth({
     }),
     // Zasady MFA Monorise: musi stać po twoFactor i passkey
     monoriseMfa(),
+    // Nowe hasło nie może być na liście haseł z wycieków (ADR-0024): musi stać przed passwordAttempts
+    leakedPasswords(),
     // Limit błędnych haseł na konto i na adres (ADR-0024): musi stać po twoFactor
     passwordAttempts(),
     // Wejście operatora Monorise w trybie wsparcia (ADR-0119)

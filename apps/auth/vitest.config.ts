@@ -14,6 +14,8 @@ export default defineConfig({
     testTimeout: 30_000,
     hookTimeout: 30_000,
     fileParallelism: false,
+    // Testy nie pytają prawdziwej usługi z wyciekami haseł
+    setupFiles: ["./test/leaked-passwords-service.ts"],
     env: {
       // Prawdziwy PostgreSQL z rolą aplikacji (lokalnie docker compose, w CI usługa)
       CORE_DATABASE_URL:
