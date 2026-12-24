@@ -3,6 +3,11 @@
 # Cele: auth (logowanie), api (Core API), operator-auth (logowanie operatorów), tools (migracje i polecenia pnpm).
 # Klucz do prywatnych paczek @monorise-team/* jest tylko sekretem budowania i nie zostaje w żadnej warstwie.
 
+# Certyfikaty, którymi Amazon podpisuje bazy RDS we Frankfurcie. Wskazuje je adres bazy (`sslrootcert`), więc
+# ufamy im tylko przy połączeniu z bazą
+FROM scratch AS database-certificates
+ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/eu-central-1/eu-central-1-bundle.pem /rds.pem
+
 FROM node:24-alpine AS base
 ENV CI=1 HUSKY=0 NEXT_TELEMETRY_DISABLED=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /repo
@@ -31,6 +36,7 @@ RUN --mount=type=secret,id=github_packages_token,env=GITHUB_PACKAGES_TOKEN \
 
 # Migracje, rejestracja klientów OAuth i polecenia pnpm. Uruchamiane jednorazowo, nigdy jako serwer
 FROM build AS tools
+COPY --from=database-certificates /rds.pem /etc/ssl/rds.pem
 CMD ["pnpm", "run"]
 
 # Wspólny spód serwerów: bez menedżerów paczek, kod należy do roota, a proces działa jako zwykły użytkownik
@@ -38,6 +44,7 @@ FROM node:24-alpine AS server
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+COPY --from=database-certificates /rds.pem /etc/ssl/rds.pem
 WORKDIR /app
 USER node
 
