@@ -335,7 +335,7 @@ describe("apps/auth verifyOrganizationDomain i widok /account (Blockery 2-3, wyg
 
     const verified = await verifyOrganizationDomain(OWNER_ACC, {
       resolveTxt: async () => [[expected]],
-      ipAddress: "127.0.0.1, 10.0.0.1",
+      ipAddress: "127.0.0.1",
       userAgent: "MonoriseTest/1.0",
     });
     expect(verified).toEqual({ domain: "acme.test", status: "VERIFIED" });

@@ -13,6 +13,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { generateRandomString, symmetricEncrypt, type SecretConfig } from "better-auth/crypto";
 import { db } from "./db";
 import { securityMail, sendMailInBackground } from "./mail";
+import { requestInfo, type RequestInfo } from "./request-info";
 
 /** Najwyżej 10 kluczy dostępu na konto (ADR-0117). */
 export const MAX_PASSKEYS = 10;
@@ -206,11 +207,6 @@ export type MfaChange =
   | { kind: "backup_codes_regenerated" }
   | { kind: "disabled" };
 
-export interface MfaRequestInfo {
-  ipAddress?: string | null | undefined;
-  userAgent?: string | null | undefined;
-}
-
 const passkeyLabel = (name: string | null) => (name ? `„${name}”` : "bez nazwy");
 
 /** Temat i treść wiadomości do osoby po zmianie zabezpieczeń konta. */
@@ -258,7 +254,11 @@ function auditMetadata(change: MfaChange): Record<string, string> {
  * do osoby wiadomość z kategorii `security`, bez możliwości wypisania (ADR-0117). Konto bez firmy:
  * tylko wiadomość.
  */
-export async function recordMfaChange(userId: string, change: MfaChange, request: MfaRequestInfo = {}): Promise<void> {
+export async function recordMfaChange(
+  userId: string,
+  change: MfaChange,
+  request: Partial<RequestInfo> = {},
+): Promise<void> {
   const user = await db.authUser.findUnique({ where: { id: userId }, select: { email: true } });
   const claims = await accountClaims(db, userId);
   if (claims) {
@@ -283,11 +283,6 @@ export async function recordMfaChange(userId: string, change: MfaChange, request
     const { subject, intro } = mfaChangeMail(change);
     void sendMailInBackground(securityMail(user.email, subject, intro), `mfa-${change.kind}`);
   }
-}
-
-function requestInfo(headers: Headers | undefined): MfaRequestInfo {
-  const forwarded = headers?.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return { ipAddress: forwarded || headers?.get("x-real-ip") || null, userAgent: headers?.get("user-agent") || null };
 }
 
 // ── Wtyczka Monorise do Better Auth ───────────────────────────────────────────────────────────────

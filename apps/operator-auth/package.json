@@ -15,6 +15,7 @@
   "dependencies": {
     "@better-auth/oauth-provider": "^1.7.27",
     "@better-auth/passkey": "1.7.27",
+    "@core/contracts": "workspace:*",
     "@core/operator-db": "workspace:*",
     "@monorise-team/config": "0.0.1-dev.60",
     "@monorise-team/ui": "0.0.1-dev.60",

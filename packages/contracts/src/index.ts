@@ -52,6 +52,7 @@ export {
   type NotificationCategoryDefinition,
 } from "./notifications.js";
 
+export { parseTrustedProxies } from "./network.js";
 export { PUSH_PLATFORMS, PUSH_TOKEN_REGEX, PushDevice, PushPlatform, RegisterPushDevice } from "./push-devices.js";
 
 export {

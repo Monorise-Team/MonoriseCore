@@ -1,4 +1,5 @@
 import "server-only";
+import { parseTrustedProxies } from "@core/contracts";
 import { isDevTrustDomainsEnabled, resolveDomainVerificationSecret } from "@core/db";
 
 /** `next build` importuje kod tras, ale ich nie wykonuje: wtedy wystarczą wartości zastępcze. */
@@ -35,6 +36,8 @@ export const config = {
   },
   /** Dla kogo są tokeny (aud); na razie Core API, produkty dostaną własne przy logowaniu OAuth. */
   tokenAudience: (process.env.CORE_TOKEN_AUDIENCE ?? "http://localhost:3200").split(",").map((s) => s.trim()),
+  /** Sieci load balancera, którym wierzymy przy ustalaniu adresu osoby (request-info.ts). Lokalnie puste. */
+  trustedProxies: parseTrustedProxies("CORE_TRUSTED_PROXIES", process.env.CORE_TRUSTED_PROXIES),
   /** smtp://… albo „memory” (testy: wiadomości zostają w pamięci). */
   smtpUrl: process.env.CORE_SMTP_URL ?? "memory",
   mailFrom: process.env.CORE_MAIL_FROM ?? "Monorise <no-reply@monorise.studio>",

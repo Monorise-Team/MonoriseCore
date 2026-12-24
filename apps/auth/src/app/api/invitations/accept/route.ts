@@ -2,6 +2,7 @@ import { AcceptInvitationRequest } from "@core/contracts";
 import type { NextRequest } from "next/server";
 import { fail, ok } from "@/server/http";
 import { acceptInvitation } from "@/server/invitations";
+import { requestInfo } from "@/server/request-info";
 import { findInvitationReturnClient, LAST_APP_COOKIE } from "@/server/return-to-product";
 
 /**
@@ -11,10 +12,7 @@ import { findInvitationReturnClient, LAST_APP_COOKIE } from "@/server/return-to-
 export async function POST(request: NextRequest) {
   try {
     const input = AcceptInvitationRequest.parse(await request.json());
-    const account = await acceptInvitation(input, {
-      ipAddress: request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip"),
-      userAgent: request.headers.get("user-agent"),
-    });
+    const account = await acceptInvitation(input, requestInfo(request.headers));
     // Konto jest już aktywne: błąd przy szukaniu aplikacji nie może wyglądać jak nieudana aktywacja
     const returnClient = await findInvitationReturnClient(request.cookies.get(LAST_APP_COOKIE)?.value, account).catch(
       (error: unknown) => {

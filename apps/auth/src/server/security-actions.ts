@@ -3,14 +3,9 @@
 import { headers } from "next/headers";
 import { auth } from "./auth";
 import { db } from "./db";
-import {
-  blocksLastMethodRemoval,
-  disableTwoFactorIfNoMethods,
-  normalizePasskeyName,
-  recordMfaChange,
-  type MfaRequestInfo,
-} from "./mfa";
+import { blocksLastMethodRemoval, disableTwoFactorIfNoMethods, normalizePasskeyName, recordMfaChange } from "./mfa";
 import { totpQrDataUrl, totpSecretFromUri, verifyAccountPassword } from "./mfa-account";
+import { requestInfo, type RequestInfo } from "./request-info";
 
 /** Wynik akcji w sekcji „Bezpieczeństwo” na stronie konta (ADR-0117). */
 export type SecurityActionResult =
@@ -34,19 +29,11 @@ const WRONG_CODE = "Nieprawidłowy kod. Sprawdź, czy czas w telefonie ustawia s
 const LAST_METHOD_REQUIRED =
   "Twoje konto musi mieć drugi składnik logowania. Najpierw dodaj inną metodę, potem usuń tę.";
 
-async function currentAccount(): Promise<{ userId: string; requestHeaders: Headers; request: MfaRequestInfo } | null> {
+async function currentAccount(): Promise<{ userId: string; requestHeaders: Headers; request: RequestInfo } | null> {
   const requestHeaders = await headers();
   const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) return null;
-  const forwarded = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return {
-    userId: session.user.id,
-    requestHeaders,
-    request: {
-      ipAddress: forwarded || requestHeaders.get("x-real-ip") || null,
-      userAgent: requestHeaders.get("user-agent") || null,
-    },
-  };
+  return { userId: session.user.id, requestHeaders, request: requestInfo(requestHeaders) };
 }
 
 async function backupCodesCount(userId: string): Promise<number> {

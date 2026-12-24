@@ -1,5 +1,4 @@
 import "server-only";
-import { isIP } from "node:net";
 import { accountClaims, revokeUserAuthTokens, uuidv7, withOrganization } from "@core/db";
 import { db } from "./db";
 import { forgetTrustedDevices } from "./mfa";
@@ -13,12 +12,6 @@ const BLOCKED_ORGANIZATIONS = new Set(["SUSPENDED", "DELETED"]);
 /** Jednolity komunikat dla nieaktualnego, wygasłego lub zużytego linku do zmiany hasła. */
 export const INVALID_RESET_LINK_MESSAGE =
   "Ten link do zmiany hasła wygasł lub został już użyty. Poproś o nowy link. Będzie ważny przez 30 minut.";
-
-function sanitizeIpAddress(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const candidate = value.split(",")[0]?.trim() ?? "";
-  return candidate && isIP(candidate) !== 0 ? candidate : null;
-}
 
 /**
  * Zwraca `false` dla kont nieaktywnych (`INVITED`, `DEACTIVATED`) i zablokowanych firm (`SUSPENDED`, `DELETED`),
@@ -76,7 +69,7 @@ export async function handlePasswordReset(userId: string, options: HandlePasswor
     return;
   }
 
-  const ipAddress = sanitizeIpAddress(options.ipAddress);
+  const ipAddress = options.ipAddress ?? null;
   const userAgent = options.userAgent && options.userAgent.length > 0 ? options.userAgent : null;
 
   await withOrganization(db, claims.organizationId, async (tx) => {

@@ -288,7 +288,7 @@ describe("pomocniki resetu hasła (apps/auth/src/server/password-reset.ts)", () 
     const { handlePasswordReset } = await import("@/server/password-reset");
 
     await handlePasswordReset(USER_ID, {
-      ipAddress: "127.0.0.1, 10.0.0.5",
+      ipAddress: "127.0.0.1",
       userAgent: "MonoriseTest/1.0",
     });
 

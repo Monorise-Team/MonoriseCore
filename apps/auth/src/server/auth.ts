@@ -40,6 +40,7 @@ import {
   parseClientId,
   returnClientCookieOptions,
 } from "./return-to-product";
+import { requestInfo } from "./request-info";
 import { isSupportUser, monoriseSupport, SUPPORT_ENTER_PATH, supportSessionData, supportTokenClaims } from "./support";
 
 /** Konta zalogowane w przeglądarce z żądania (import w chwili użycia, bo moduł korzysta z `auth`). */
@@ -72,6 +73,8 @@ export const auth = betterAuth({
   verification: { modelName: "authVerification" },
   advanced: {
     cookiePrefix: "monorise",
+    // Limity prób liczą adres dopisany przez load balancer, a nie wpisany przez klienta
+    ipAddress: { trustedProxies: config.trustedProxies },
     database: { generateId: () => uuidv7() },
   },
   // Metody MFA zmienia się tylko w sekcji „Bezpieczeństwo” na stronie konta (ADR-0117): po haśle, z wpisem
@@ -98,10 +101,7 @@ export const auth = betterAuth({
       void sendMailInBackground(passwordResetMail(user.email, resetUrl.toString()), "password-reset");
     },
     onPasswordReset: async ({ user }, request) => {
-      await handlePasswordReset(user.id, {
-        ipAddress: request?.headers.get("x-forwarded-for") ?? request?.headers.get("x-real-ip"),
-        userAgent: request?.headers.get("user-agent"),
-      });
+      await handlePasswordReset(user.id, requestInfo(request?.headers));
     },
   },
   emailVerification: {
@@ -242,6 +242,14 @@ export const auth = betterAuth({
       // Aplikacje rejestruje tylko Core (skrypt oauth:seed). Żadne działanie na klientach i zasobach przez
       // HTTP nie jest dozwolone, także dla zalogowanych (domyślnie wtyczka pozwala na nie każdej sesji).
       allowDynamicClientRegistration: false,
+      // Produkt odświeża tokeny wszystkich osób ze swojego jednego adresu, a token żyje 5 minut: 1200 na minutę to
+      // ok. 6000 osób pracujących naraz (domyślne 20 starcza na 100). Firma za jednym adresem otwiera aplikacje rano
+      // w tej samej chwili. Limity logowania, kodów i zmiany hasła zostają domyślne.
+      rateLimit: {
+        token: { window: 60, max: 1200 },
+        revoke: { window: 60, max: 300 },
+        authorize: { window: 60, max: 300 },
+      },
       clientPrivileges: async () => false,
       resourcePrivileges: async () => false,
       storeClientSecret: { hash: async (secret: string) => hashClientSecret(secret) },

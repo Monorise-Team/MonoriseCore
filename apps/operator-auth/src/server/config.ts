@@ -1,4 +1,5 @@
 import "server-only";
+import { parseTrustedProxies } from "@core/contracts";
 
 /** `next build` importuje kod tras, ale ich nie wykonuje: wtedy wystarczą wartości zastępcze. */
 const building = process.env.NEXT_PHASE === "phase-production-build";
@@ -31,6 +32,8 @@ export const config = {
   },
   /** Odbiorca tokenów (aud): administracyjne wejście Core API, osobne od wejścia dla firm. */
   tokenAudience: required("OPERATOR_TOKEN_AUDIENCE", "https://build.invalid/core/admin/v1"),
+  /** Sieci load balancera, którym wierzymy przy ustalaniu adresu osoby. Lokalnie puste. */
+  trustedProxies: parseTrustedProxies("OPERATOR_TRUSTED_PROXIES", process.env.OPERATOR_TRUSTED_PROXIES),
   /** Tylko lokalnie: powrót do MonoriseAdmin po HTTP (*.localhost). */
   allowLocalHttpRedirects: process.env.NODE_ENV !== "production",
 };
