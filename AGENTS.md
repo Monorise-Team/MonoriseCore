@@ -101,11 +101,11 @@ Serwer platformy Monorise: jedno logowanie (`auth.monorise.studio`), firmy, prac
 pnpm install && pnpm setup:env && pnpm db:up && pnpm storage:up && pnpm db:migrate
 pnpm dev                 # logowanie: localhost:3100, Core API: localhost:3200, poczta (Mailpit): localhost:8125
 pnpm oauth:seed          # lokalni klienci OAuth AvenMail i TimoTime (sekrety w apps/auth/.data/)
-pnpm entitlement:grant   # przyznaje firmie dostęp do produktu (-- --organization <id|domena> --product <klucz>)
+pnpm entitlement:grant   # daje firmie dostęp do produktu (-- --organization <id|domena> --product <klucz>)
 pnpm organization:offboard # kończy umowę firmy (-- --organization <id|domena> --confirm-name "<nazwa>"), także organization:extend i organization:cancel-offboarding
 pnpm limit:set           # limit miejsca na pliki jednej firmy (-- --organization <id|domena> --storage 50GB), limit:reset przywraca domyślny
 pnpm invitation:create   # tworzy zaproszenie pracownika z CLI (-- --organization <id|domena> --email ... --first-name ... --last-name ...)
-pnpm openapi             # generuje openapi/*.json z kodu (pnpm openapi:check sprawdza aktualność)
+pnpm openapi             # generuje openapi/*.json z kodu (pnpm openapi:check je sprawdza)
 pnpm check               # przed pull requestem (wymaga bazy z pnpm db:up)
 ```
 

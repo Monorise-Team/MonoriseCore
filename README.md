@@ -33,6 +33,29 @@ Baza założona przed 24.12.2026 ma jeszcze starą cechę roli. Po migracji wył
 docker exec monorise-core-database psql -U postgres -c "ALTER ROLE core_lookup NOBYPASSRLS"
 ```
 
+## Obrazy kontenerów
+
+Na serwerach testowych i produkcji Core działa z obrazów budowanych z jednego `Dockerfile` (ADR-0062, ADR-0066):
+
+| Cel             | Port | Co uruchamia                                                                                       | Kontrola stanu    |
+| --------------- | ---- | -------------------------------------------------------------------------------------------------- | ----------------- |
+| `auth`          | 3100 | logowanie                                                                                          | `/api/health`     |
+| `operator-auth` | 3110 | logowanie operatorów                                                                               | `/api/health`     |
+| `api`           | 3200 | Core API i zadania w tle                                                                           | `/core/v1/health` |
+| `tools`         | -    | jednorazowo: migracje, `pnpm oauth:seed`, `pnpm operator` i pozostałe polecenia; nigdy jako serwer | -                 |
+
+```bash
+export GITHUB_PACKAGES_TOKEN=$(gh auth token)
+docker build --target api --secret id=github_packages_token,env=GITHUB_PACKAGES_TOKEN -t monorise-core-api .
+node scripts/container-smoke.mjs   # próba całości, gdy zbudowane są wszystkie cztery obrazy
+```
+
+- Ustawienia są tylko w zmiennych środowiskowych z tabel poniżej. Obraz nie zawiera żadnych wartości, a kontrola stanu logowania zwraca błąd, gdy brakuje wymaganej zmiennej.
+- Kontrola stanu nie sprawdza bazy, żeby jej przerwa nie wyłączyła wszystkich serwerów naraz.
+- Serwery działają jako zwykły użytkownik `node`. Core API po `SIGTERM` kończy trwające żądania i zadania w tle.
+- Migracje uruchamia się osobno dla każdej bazy z adresem jej właściciela w `DATABASE_URL`: `pnpm --filter @core/db run migrate:deploy` i `pnpm --filter @core/operator-db run migrate:deploy`.
+- Workflow `Containers` buduje obrazy na procesorze ARM i uruchamia próbę: pusta baza założona kontem bez superużytkownika (jak w RDS), migracje, trzy serwery i zapytanie z tokenem maszynowym.
+
 ## Zmienne środowiskowe
 
 Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie nadpisuje) ze wspólnym sekretem `CORE_DOMAIN_VERIFICATION_SECRET` dla `apps/auth` i `apps/api`.
