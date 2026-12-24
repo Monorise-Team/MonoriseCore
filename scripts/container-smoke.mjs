@@ -16,6 +16,8 @@ const images = process.argv[2] ?? "monorise-core";
 const run = `core-smoke-${randomBytes(4).toString("hex")}`;
 const names = { database: `${run}-database`, auth: `${run}-auth`, api: `${run}-api`, operators: `${run}-operators` };
 const secret = () => randomBytes(32).toString("base64");
+/** Sekret aplikacji w Core: tylko znaki bezpieczne w adresach. */
+const clientSecretValue = () => randomBytes(32).toString("base64url");
 
 const docker = (args, options = {}) =>
   execFileSync("docker", args, { encoding: "utf8", stdio: ["pipe", "pipe", "inherit"], ...options }).trim();
@@ -100,7 +102,7 @@ async function main() {
   tools({ DATABASE_URL: database("operators_owner", "monorise_operators") }, migrate("@core/operator-db"));
   // Jak na serwerze: sekrety aplikacji losuje infrastruktura i podaje je Core. Drugie uruchomienie wymienia sekret
   const products = ["avenmail-web", "timotime-web", "kivotasks-web", "hirahr-web", "fynrafinance-web"];
-  const secrets = () => Object.fromEntries([...products, "monorise-portal"].map((id) => [id, secret()]));
+  const secrets = () => Object.fromEntries([...products, "monorise-portal"].map((id) => [id, clientSecretValue()]));
   const seed = (clientSecrets) =>
     tools(
       {
@@ -121,7 +123,7 @@ async function main() {
       OPERATOR_AUTH_URL: OPERATORS_URL,
       OPERATOR_ADMIN_WEB_URL: "https://admin.smoke.test",
       OPERATOR_TOKEN_AUDIENCE: ADMIN_AUDIENCE,
-      OPERATOR_ADMIN_CLIENT_SECRET: secret(),
+      OPERATOR_ADMIN_CLIENT_SECRET: clientSecretValue(),
     },
     ["pnpm", "operator", "client"],
   );
