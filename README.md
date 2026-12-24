@@ -23,6 +23,16 @@ pnpm dev
 
 Lokalnie domenę firmy można potwierdzić bez rekordu DNS (przycisk „Potwierdź bez DNS”, sterowany zmienną `CORE_DEV_TRUST_DOMAINS=1` w `apps/auth` i `apps/api`).
 
+### Role bazy
+
+Role zakłada `docker/postgres-init.sql`: `core_owner` (właściciel tabel, migracje), `core_app` (aplikacje) i `core_lookup` (właściciel wąskich funkcji ponad granicą firm). Żadna z nich nie ma `BYPASSRLS`, bo na AWS (RDS) nie da się go nadać. Funkcje `core_lookup` widzą wiersze wszystkich firm przez polityki `core_lookup_access`, które działają tylko wewnątrz tych funkcji, więc `core_owner` i `core_app` nic przez nie nie zyskują. Nowa tabela, do której `core_lookup` dostaje prawa, potrzebuje w migracji takiej samej polityki; pilnuje tego test w `packages/db/test/rls.test.ts`.
+
+Baza założona przed 24.12.2026 ma jeszcze starą cechę roli. Po migracji wyłącz ją, żeby praca lokalna wyglądała jak na AWS:
+
+```bash
+docker exec monorise-core-database psql -U postgres -c "ALTER ROLE core_lookup NOBYPASSRLS"
+```
+
 ## Zmienne środowiskowe
 
 Polecenie `pnpm setup:env` tworzy lokalne pliki `.env.local` (istniejących nie nadpisuje) ze wspólnym sekretem `CORE_DOMAIN_VERIFICATION_SECRET` dla `apps/auth` i `apps/api`.

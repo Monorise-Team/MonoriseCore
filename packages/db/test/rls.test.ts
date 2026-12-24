@@ -135,6 +135,28 @@ describe("separacja firm (RLS)", () => {
     expect(role).toEqual({ bypass: false, owner: false });
   });
 
+  it("funkcje core_lookup działają bez BYPASSRLS, a właściciel tabel nie widzi przez to danych firm (MonoriseCore#256)", async () => {
+    // Na AWS (RDS) roli z BYPASSRLS nie da się założyć, więc nowa tabela z prawami core_lookup potrzebuje tej polityki
+    const tables = await db.$queryRaw<{ name: string; using: string | null }[]>`
+      SELECT c.relname::text AS name, p.qual AS using
+      FROM pg_class c
+      LEFT JOIN pg_policies p ON p.schemaname = 'public' AND p.tablename = c.relname
+        AND p.policyname = 'core_lookup_access' AND p.roles = '{core_lookup}' AND p.cmd = 'ALL'
+      WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relrowsecurity
+        AND (has_any_column_privilege('core_lookup', c.oid, 'SELECT, UPDATE')
+          OR has_table_privilege('core_lookup', c.oid, 'DELETE'))
+      ORDER BY 1`;
+    expect(tables.length).toBeGreaterThanOrEqual(17);
+    expect(tables.filter(({ using }) => using !== "(CURRENT_USER = 'core_lookup'::name)")).toEqual([]);
+
+    // core_owner jest członkiem core_lookup, ale poza funkcjami tej roli dalej obowiązuje go RLS
+    expect(await ownerDb.organization.count()).toBe(0);
+    expect(await ownerDb.account.count()).toBe(0);
+    const [acmeClaims] = await db.$queryRaw<{ found: boolean }[]>`
+      SELECT EXISTS (SELECT 1 FROM public.account_claims(${acme.accountId}::uuid)) AS found`;
+    expect(acmeClaims).toEqual({ found: true });
+  });
+
   it("firma widzi tylko swoich pracowników, jednostki, członkostwa i siebie", async () => {
     const employees = await withOrganization(db, acme.id, (tx) => tx.employee.findMany());
     expect(employees.map((e) => e.id)).toContain(acme.employeeId);
