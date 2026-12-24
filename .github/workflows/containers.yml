@@ -1,7 +1,7 @@
 name: Containers
 
 # Obrazy kontenerów na procesorze ARM, takim jak w AWS (ADR-0066), i próba całości z pustą bazą
-# (scripts/container-smoke.mjs). Nic nie wysyła; wdrożenia dojdą razem z MonoriseInfrastructure.
+# (scripts/container-smoke.mjs). Nic nie wysyła; wdraża deploy-preview.yml.
 
 on:
   pull_request:
