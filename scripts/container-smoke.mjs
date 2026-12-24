@@ -261,18 +261,30 @@ async function main() {
   const tokens = await Promise.all(Array.from({ length: 50 }, requestToken));
   const refused = tokens.filter((answer) => answer.status !== 200).length;
   if (refused > 0) throw new Error(`Logowanie odrzuciło ${refused} z 50 zapytań o token`);
-  const signIn = async (forwardedFor) => {
+  const signIn = async (email, forwardedFor) => {
     const answer = await fetch(`${auth}/api/auth/sign-in/email`, {
       method: "POST",
       headers: { "content-type": "application/json", origin: AUTH_URL, "x-forwarded-for": forwardedFor },
-      body: JSON.stringify({ email: "nikt@smoke.test", password: "nieprawidlowe-haslo" }),
+      body: JSON.stringify({ email, password: "nieprawidlowe-haslo" }),
     });
-    return answer.status;
+    const { code } = await answer.json();
+    return answer.status === 429 ? `429 ${code ?? "adres"}` : String(answer.status);
   };
-  const guesses = [];
-  for (let i = 1; i <= 4; i += 1) guesses.push(await signIn(`198.51.100.${i}, 203.0.113.7`));
-  guesses.push(await signIn("198.51.100.1, 203.0.113.8"));
-  if (guesses.join(", ") !== "401, 401, 401, 429, 401") throw new Error(`Limit logowania: ${guesses.join(", ")}`);
+  const count = (list, value) => list.filter((item) => item === value).length;
+  // Jeden adres dopisany przez load balancer: 30 prób na różne konta, a wpisane przez klienta adresy nic nie dają
+  const flood = await Promise.all(
+    Array.from({ length: 32 }, (_, i) => signIn(`osoba${i}@smoke.test`, `198.51.100.${i}, 203.0.113.7`)),
+  );
+  if (count(flood, "401") !== 30 || count(flood, "429 adres") !== 2) throw new Error(`Limit adresu: ${flood}`);
+  // Jedno konto z wielu adresów: 10 błędnych haseł, potem przerwa. Inne konto z tego samego adresu działa dalej
+  const guesses = await Promise.all(
+    Array.from({ length: 12 }, (_, i) => signIn("nikt@smoke.test", `203.0.113.${100 + i}`)),
+  );
+  if (count(guesses, "401") !== 10 || count(guesses, "429 TOO_MANY_PASSWORD_ATTEMPTS") !== 2) {
+    throw new Error(`Limit konta: ${guesses}`);
+  }
+  const other = await signIn("ktos@smoke.test", "203.0.113.111");
+  if (other !== "401") throw new Error(`Limit konta zatrzymał inne konto: ${other}`);
 
   step("Uprawnienia procesów i zamknięcie po SIGTERM");
   for (const name of [names.auth, names.operators, names.api]) {

@@ -56,6 +56,7 @@ export const ModelName = {
   AuthCredential: 'AuthCredential',
   AuthVerification: 'AuthVerification',
   AuthTwoFactor: 'AuthTwoFactor',
+  AuthPasswordAttempt: 'AuthPasswordAttempt',
   AuthPasskey: 'AuthPasskey',
   AuthJwks: 'AuthJwks',
   AuthOAuthClient: 'AuthOAuthClient',
@@ -192,6 +193,15 @@ export const AuthTwoFactorScalarFieldEnum = {
 } as const
 
 export type AuthTwoFactorScalarFieldEnum = (typeof AuthTwoFactorScalarFieldEnum)[keyof typeof AuthTwoFactorScalarFieldEnum]
+
+
+export const AuthPasswordAttemptScalarFieldEnum = {
+  key: 'key',
+  failures: 'failures',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AuthPasswordAttemptScalarFieldEnum = (typeof AuthPasswordAttemptScalarFieldEnum)[keyof typeof AuthPasswordAttemptScalarFieldEnum]
 
 
 export const AuthPasskeyScalarFieldEnum = {

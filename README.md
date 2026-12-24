@@ -51,7 +51,7 @@ node scripts/container-smoke.mjs   # próba całości, gdy zbudowane są wszystk
 ```
 
 - Ustawienia są tylko w zmiennych środowiskowych z tabel poniżej. Obraz nie zawiera żadnych wartości, a kontrola stanu logowania zwraca błąd, gdy brakuje wymaganej zmiennej.
-- Limity zapytań w logowaniu działają tylko z `NODE_ENV=production`: 3 próby hasła albo kodu na 10 sekund z jednego adresu i 1200 zapytań o token na minutę, bo produkt odświeża tokeny wszystkich osób z jednego adresu. Sprawdza je próba obrazów.
+- Limity zapytań w logowaniu działają tylko z `NODE_ENV=production`: 30 prób hasła albo kodu na 10 sekund z jednego adresu (za nim bywa cała firma) i 1200 zapytań o token na minutę, bo produkt odświeża tokeny wszystkich osób z jednego adresu. Zgadywanie haseł zatrzymuje osobny [limit błędnych haseł](#limit-błędnych-haseł-adr-0024), który działa zawsze. Oba sprawdza próba obrazów.
 - Kontrola stanu nie sprawdza bazy, żeby jej przerwa nie wyłączyła wszystkich serwerów naraz.
 - Serwery działają jako zwykły użytkownik `node`. Core API po `SIGTERM` kończy trwające żądania i zadania w tle.
 - Migracje uruchamia się osobno dla każdej bazy z adresem jej właściciela w `DATABASE_URL`: `pnpm --filter @core/db run migrate:deploy` i `pnpm --filter @core/operator-db run migrate:deploy`.
@@ -132,6 +132,24 @@ Ekran logowania (`/sign-in`) pozwala zalogować się adresem e-mail i hasłem, z
 
 - **Jednolita odpowiedź bez wyroczni czasowej**: formularz `/forgot-password` zawsze pokazuje ten sam komunikat niezależnie od tego, czy konto istnieje. Wiadomości logowania (potwierdzenie adresu e-mail przy rejestracji oraz reset hasła) są wysyłane od razu w tle z 3 szybkimi próbami (`0 s`, `2 s`, `5 s`, limit 30 s na próbę i krótsze limity gniazda SMTP), poza kolejką `mail_outbox` (ta służy wyłącznie do zaproszeń). Endpoint żądania resetu chroni wbudowany limit częstotliwości Better Auth.
 - **Jednorazowy link i unieważnienie sesji**: link na `/reset-password?token=…` jest ważny 30 minut i działa raz. Po ustawieniu nowego hasła (12–128 znaków) kończone są wszystkie sesje Better Auth oraz tokeny dostępu i odświeżania OAuth, a telefony do powiadomień push są usuwane (`revokeUserAuthTokens`); do dziennika firmy trafia wpis `account.password_reset` (bez haseł i tokenów).
+
+### Limit błędnych haseł (ADR-0024)
+
+Ktoś zna adres Anny i zgaduje jej hasło z wielu komputerów. Po 10 błędnych hasłach logowanie na jej konto z nieznanych urządzeń ma przerwę do 15 minut, a Anna na swoim laptopie loguje się bez przeszkód.
+
+- **Liczniki** są w bazie (`auth.password_attempts`), więc działają przy kilku serwerach logowania. Okno trwa 15 minut od pierwszego błędnego hasła:
+
+  | Licznik          | Limit | Po co                                                                                    |
+  | ---------------- | ----- | ---------------------------------------------------------------------------------------- |
+  | konto            | 10    | wszystkie nieznane urządzenia razem, więc zmiana adresu nic nie daje                     |
+  | znane urządzenie | 10    | osobno dla każdej przeglądarki, w której ta osoba już się zalogowała                     |
+  | adres sieciowy   | 100   | jedno hasło sprawdzane na wielu kontach; nie liczy poprawnych haseł ani znanych urządzeń |
+  | sesja            | 10    | hasło na stronie konta, gdy ktoś przejął zalogowaną przeglądarkę                         |
+
+- **W przerwie** hasła nie sprawdzamy: poprawne i błędne dostaje `429 TOO_MANY_PASSWORD_ATTEMPTS` z `Retry-After`, a kolejne próby jej nie wydłużają. Konto, którego nie ma, liczy się i odpowiada tak samo.
+- **Znane urządzenie** to podpisane ciasteczko `HttpOnly` `monorise.known_device` (rok, najwyżej 10 kont, bez adresów e-mail). Powstaje po pełnym logowaniu, także drugim krokiem i kluczem dostępu, oraz po ustawieniu nowego hasła z linku.
+- **Wyjście z przerwy** na nowym urządzeniu: klucz dostępu, „Nie pamiętam hasła” albo odczekanie.
+- **Dane**: klucz licznika to skrót HMAC, więc tabela nie zawiera adresów e-mail ani IP. Wygasłe wiersze usuwa logowanie. Kod: `src/server/password-attempts.ts`.
 
 ## „Twoje aplikacje” i powrót do aplikacji (ADR-0118)
 

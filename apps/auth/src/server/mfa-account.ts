@@ -2,6 +2,7 @@ import "server-only";
 import { renderSVG } from "uqr";
 import { auth } from "./auth";
 import { db } from "./db";
+import { checkWithSessionLimit, type LimitedPasswordCheck } from "./password-attempts";
 
 /** Klucz dostępu na stronie konta (bez klucza publicznego i identyfikatora poświadczenia). */
 export interface PasskeyView {
@@ -51,9 +52,16 @@ export async function getMfaStatus(userId: string): Promise<MfaStatus> {
   };
 }
 
-/** Sprawdza hasło konta przed zmianą zabezpieczeń (jak przy wyłączeniu MFA w Better Auth). */
-export async function verifyAccountPassword(userId: string, password: unknown): Promise<boolean> {
-  if (typeof password !== "string" || password.length === 0 || password.length > 128) return false;
+/**
+ * Sprawdza hasło konta przed zmianą zabezpieczeń (jak przy wyłączeniu MFA w Better Auth), z limitem błędnych
+ * haseł: przejęta sesja nie wystarcza, żeby zgadnąć hasło i wyłączyć MFA.
+ */
+export async function verifyAccountPassword(userId: string, password: unknown): Promise<LimitedPasswordCheck> {
+  if (typeof password !== "string" || password.length === 0 || password.length > 128) return "wrong";
+  return checkWithSessionLimit(userId, () => matchesPassword(userId, password));
+}
+
+async function matchesPassword(userId: string, password: string): Promise<boolean> {
   const credential = await db.authCredential.findFirst({
     where: { userId, providerId: "credential" },
     select: { password: true },

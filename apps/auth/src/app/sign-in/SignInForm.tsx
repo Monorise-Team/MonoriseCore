@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { TOO_MANY_PASSWORD_ATTEMPTS } from "@/lib/password-attempts";
+
+const TOO_MANY_REQUESTS = "Za dużo prób naraz z tego połączenia. Spróbuj ponownie za kilkanaście sekund.";
 
 type SecondFactor = { methods: string[]; mode: "totp" | "backup" };
 
@@ -92,7 +95,12 @@ export function SignInForm({
         ? "Najpierw potwierdź adres e-mail: link jest w wiadomości od Monorise."
         : failure.code === "TOO_MANY_ACCOUNTS"
           ? "W tej przeglądarce jest już 5 zalogowanych kont. Wyloguj jedno na stronie konta, żeby dodać kolejne."
-          : "Nieprawidłowy adres e-mail albo hasło.",
+          : failure.status === 429
+            ? // Limit na konto podaje, ile trwa przerwa; limit połączenia nie ma kodu
+              failure.code === TOO_MANY_PASSWORD_ATTEMPTS && failure.message
+              ? failure.message
+              : TOO_MANY_REQUESTS
+            : "Nieprawidłowy adres e-mail albo hasło.",
     );
   }
 
@@ -127,6 +135,10 @@ export function SignInForm({
         backToPassword("Za dużo błędnych kodów. Spróbuj ponownie za 5 minut.");
         return;
       default:
+        if (failure.status === 429) {
+          setError(TOO_MANY_REQUESTS);
+          return;
+        }
         setCode("");
         setError(
           secondFactor.mode === "totp"
@@ -265,7 +277,11 @@ export function SignInForm({
             Nie pamiętam hasła
           </Link>
         </div>
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        ) : null}
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
           {busy ? "Logowanie…" : "Zaloguj się"}
         </Button>

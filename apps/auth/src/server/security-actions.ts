@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { passwordBlockedMessage } from "@/lib/password-attempts";
 import { auth } from "./auth";
 import { db } from "./db";
 import { blocksLastMethodRemoval, disableTwoFactorIfNoMethods, normalizePasskeyName, recordMfaChange } from "./mfa";
@@ -36,6 +37,13 @@ async function currentAccount(): Promise<{ userId: string; requestHeaders: Heade
   return { userId: session.user.id, requestHeaders, request: requestInfo(requestHeaders) };
 }
 
+/** Odmowa po błędnym haśle albo w przerwie po zbyt wielu błędnych hasłach; `null`, gdy hasło jest poprawne. */
+async function refuseWrongPassword(userId: string, password: unknown): Promise<{ ok: false; error: string } | null> {
+  const result = await verifyAccountPassword(userId, password);
+  if (result === "correct") return null;
+  return { ok: false, error: result === "wrong" ? WRONG_PASSWORD : passwordBlockedMessage(result.retryAfter) };
+}
+
 async function backupCodesCount(userId: string): Promise<number> {
   const result = await auth.api.viewBackupCodes({ body: { userId } }).catch(() => null);
   return Array.isArray(result?.backupCodes) ? result.backupCodes.length : 0;
@@ -48,7 +56,8 @@ async function backupCodesCount(userId: string): Promise<number> {
 export async function startTotpSetup(password: string): Promise<SecurityActionResult> {
   const account = await currentAccount();
   if (!account) return { ok: false, error: SIGNED_OUT };
-  if (!(await verifyAccountPassword(account.userId, password))) return { ok: false, error: WRONG_PASSWORD };
+  const refusal = await refuseWrongPassword(account.userId, password);
+  if (refusal) return refusal;
   const previous = await db.authTwoFactor.findUnique({
     where: { userId: account.userId },
     select: { verified: true, backupCodes: true },
@@ -94,7 +103,8 @@ export async function confirmTotpSetup(code: string): Promise<SecurityActionResu
 export async function removeTotp(password: string): Promise<SecurityActionResult> {
   const account = await currentAccount();
   if (!account) return { ok: false, error: SIGNED_OUT };
-  if (!(await verifyAccountPassword(account.userId, password))) return { ok: false, error: WRONG_PASSWORD };
+  const refusal = await refuseWrongPassword(account.userId, password);
+  if (refusal) return refusal;
   const passkeys = await db.authPasskey.count({ where: { userId: account.userId } });
   if (await blocksLastMethodRemoval(account.userId, passkeys)) return { ok: false, error: LAST_METHOD_REQUIRED };
   const updated = await db.authTwoFactor.updateMany({
@@ -112,7 +122,8 @@ export async function removeTotp(password: string): Promise<SecurityActionResult
 export async function regenerateBackupCodes(password: string): Promise<SecurityActionResult> {
   const account = await currentAccount();
   if (!account) return { ok: false, error: SIGNED_OUT };
-  if (!(await verifyAccountPassword(account.userId, password))) return { ok: false, error: WRONG_PASSWORD };
+  const refusal = await refuseWrongPassword(account.userId, password);
+  if (refusal) return refusal;
   try {
     const result = await auth.api.generateBackupCodes({ headers: account.requestHeaders, body: { password } });
     await recordMfaChange(account.userId, { kind: "backup_codes_regenerated" }, account.request);
@@ -139,7 +150,8 @@ export async function renamePasskey(passkeyId: string, name: string): Promise<Se
 export async function removePasskey(passkeyId: string, password: string): Promise<SecurityActionResult> {
   const account = await currentAccount();
   if (!account) return { ok: false, error: SIGNED_OUT };
-  if (!(await verifyAccountPassword(account.userId, password))) return { ok: false, error: WRONG_PASSWORD };
+  const refusal = await refuseWrongPassword(account.userId, password);
+  if (refusal) return refusal;
   const passkey = await db.authPasskey.findFirst({
     where: { id: typeof passkeyId === "string" ? passkeyId : "", userId: account.userId },
     select: { id: true, name: true },

@@ -402,6 +402,7 @@ export const ModelName = {
   AuthCredential: 'AuthCredential',
   AuthVerification: 'AuthVerification',
   AuthTwoFactor: 'AuthTwoFactor',
+  AuthPasswordAttempt: 'AuthPasswordAttempt',
   AuthPasskey: 'AuthPasskey',
   AuthJwks: 'AuthJwks',
   AuthOAuthClient: 'AuthOAuthClient',
@@ -463,7 +464,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice" | "pushOutbox"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasswordAttempt" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice" | "pushOutbox"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -834,6 +835,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AuthTwoFactorCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AuthTwoFactorCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuthPasswordAttempt: {
+      payload: Prisma.$AuthPasswordAttemptPayload<ExtArgs>
+      fields: Prisma.AuthPasswordAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthPasswordAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthPasswordAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthPasswordAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthPasswordAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.AuthPasswordAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.AuthPasswordAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.AuthPasswordAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthPasswordAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthPasswordAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>
+        }
+        update: {
+          args: Prisma.AuthPasswordAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthPasswordAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthPasswordAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthPasswordAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthPasswordAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthPasswordAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthPasswordAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthPasswordAttempt>
+        }
+        groupBy: {
+          args: Prisma.AuthPasswordAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthPasswordAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthPasswordAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthPasswordAttemptCountAggregateOutputType> | number
         }
       }
     }
@@ -4354,6 +4429,15 @@ export const AuthTwoFactorScalarFieldEnum = {
 export type AuthTwoFactorScalarFieldEnum = (typeof AuthTwoFactorScalarFieldEnum)[keyof typeof AuthTwoFactorScalarFieldEnum]
 
 
+export const AuthPasswordAttemptScalarFieldEnum = {
+  key: 'key',
+  failures: 'failures',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AuthPasswordAttemptScalarFieldEnum = (typeof AuthPasswordAttemptScalarFieldEnum)[keyof typeof AuthPasswordAttemptScalarFieldEnum]
+
+
 export const AuthPasskeyScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -5815,6 +5899,7 @@ export type GlobalOmitConfig = {
   authCredential?: Prisma.AuthCredentialOmit
   authVerification?: Prisma.AuthVerificationOmit
   authTwoFactor?: Prisma.AuthTwoFactorOmit
+  authPasswordAttempt?: Prisma.AuthPasswordAttemptOmit
   authPasskey?: Prisma.AuthPasskeyOmit
   authJwks?: Prisma.AuthJwksOmit
   authOAuthClient?: Prisma.AuthOAuthClientOmit
