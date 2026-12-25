@@ -1351,6 +1351,8 @@ model OutboxEvent {
   organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// `core` albo klucz produktu, który opublikował zdarzenie (ADR-0105)
   source          String        @default("core")
+  /// Odbiorcy zdarzenia skierowanego (ADR-0128), a pusta lista w Prisma to `NULL` w bazie: wszystkie produkty firmy
+  recipients      String[]
   type            String
   version         Int
   resourceType    String

@@ -1,5 +1,6 @@
 import type { PublishProductEventInput, PublishProductEventsResult } from "@core/contracts";
 import { withOrganization, type Prisma, type PrismaClient, type Tx } from "@core/db";
+import { directedEventRecipients, findProductEvent, sameRecipients } from "@monorise-team/events";
 import { isDeepStrictEqual } from "node:util";
 
 /**
@@ -9,6 +10,8 @@ import { isDeepStrictEqual } from "node:util";
  * - firma każdego zdarzenia musi mieć aktywny dostęp do produktu (ten sam warunek co kanał),
  * - zdarzenie trafia do `outbox_events` ze źródłem równym kluczowi produktu i jest dostarczane innym produktom
  *   firmy (funkcja kanału nie odsyła go do nadawcy),
+ * - zdarzenie skierowane (ADR-0128) dostają tylko jego odbiorcy; ich listę dla każdego typu ma na stałe biblioteka
+ *   `@monorise-team/events`, a Core przyjmuje zdarzenie tylko z tą listą i z danymi zgodnymi ze schematem biblioteki,
  * - ponowna wysyłka tego samego `id` z tą samą treścią jest duplikatem, a z inną treścią konfliktem.
  */
 
@@ -73,6 +76,31 @@ function conflict(eventId: string): ProductEventsError {
   return new ProductEventsError(409, "CONFLICT", `Zdarzenie ${eventId} zostało już zapisane z inną treścią`);
 }
 
+/**
+ * Zdarzenie skierowane musi mieć dokładnie tych odbiorców, których ma jego typ w bibliotece, bo inaczej dane trafiłyby
+ * do złej aplikacji. Core sprawdza też same dane: dzięki temu np. koszt pracy grupy mniejszej niż trzy osoby nie
+ * przejdzie nawet przy błędzie w produkcie. Typ, którego biblioteka nie zna, nie może mieć odbiorców.
+ */
+function directedEventProblem(event: PublishProductEventInput): { field: string; message: string } | null {
+  const recipients = directedEventRecipients(event.type);
+  if (!sameRecipients(event.recipients, recipients)) {
+    return {
+      field: "recipients",
+      message: recipients
+        ? `To zdarzenie musi być skierowane do: ${recipients.join(", ")}`
+        : "Ten typ zdarzenia nie ma odbiorców w bibliotece zdarzeń",
+    };
+  }
+  if (!recipients) return null;
+  const definition = findProductEvent(event.type, event.version);
+  if (!definition) return { field: "version", message: "Core nie zna tej wersji zdarzenia skierowanego" };
+  // Bez szczegółów błędu, żeby treść danych nie trafiła do odpowiedzi ani logów
+  if (!definition.dataSchema.safeParse(event.data).success) {
+    return { field: "data", message: "Dane nie zgadzają się ze schematem zdarzenia" };
+  }
+  return null;
+}
+
 function sameEvent(
   existing: {
     organizationId: string | null;
@@ -84,6 +112,7 @@ function sameEvent(
     resourceVersion: number;
     payload: unknown;
     occurredAt: Date;
+    recipients: string[];
   },
   event: PublishProductEventInput,
   productKey: string,
@@ -97,12 +126,14 @@ function sameEvent(
     existing.resourceId === event.resourceId &&
     existing.resourceVersion === event.resourceVersion &&
     existing.occurredAt.getTime() === new Date(event.occurredAt).getTime() &&
+    // Zdarzenie bez odbiorców ma w bazie NULL, a Prisma oddaje pustą listę
+    sameRecipients(existing.recipients, event.recipients ?? []) &&
     isDeepStrictEqual(existing.payload, event.data)
   );
 }
 
 /**
- * Zapisuje zdarzenia produktu. Najpierw sprawdza wszystkie (prefiks typu, dostęp każdej firmy), dopiero potem
+ * Zapisuje zdarzenia produktu. Najpierw sprawdza wszystkie (prefiks typu, odbiorcy, dostęp każdej firmy), dopiero potem
  * zapisuje je po kolei w transakcjach firm (RLS wymaga kontekstu firmy przy zapisie do `outbox_events`). Transakcja
  * firmy sprawdza dostęp jeszcze raz pod blokadą; jeśli dostęp skończy się w trakcie paczki, wcześniejsze firmy są
  * już zapisane, a ponowienie całej paczki policzy je jako duplikaty.
@@ -126,6 +157,12 @@ export async function publishProductEvents(
       ]);
     }
     ids.add(event.id);
+    const problem = directedEventProblem(event);
+    if (problem) {
+      throw new ProductEventsError(422, "VALIDATION_FAILED", "Niepoprawne dane", [
+        { field: `events.${index}.${problem.field}`, message: problem.message },
+      ]);
+    }
   }
 
   const byOrganization = new Map<string, PublishProductEventInput[]>();
@@ -167,6 +204,7 @@ export async function publishProductEvents(
               payload: event.data as Prisma.InputJsonValue,
               occurredAt: new Date(event.occurredAt),
               publishedAt: null,
+              ...(event.recipients ? { recipients: event.recipients } : {}),
             },
           ],
           skipDuplicates: true,
@@ -187,6 +225,7 @@ export async function publishProductEvents(
             resourceVersion: true,
             payload: true,
             occurredAt: true,
+            recipients: true,
           },
         });
         // Brak wiersza mimo konfliktu: identyfikator zajęty w innej firmie (niewidoczny przez RLS)

@@ -2856,10 +2856,13 @@ export const ROUTES = {
       "`core:events.publish`, ADR-0105). Klient musi należeć do produktu `productKey` (`403`). Przyjmuje 1–50 kopert " +
       "`@monorise-team/events`; typ zdarzenia zaczyna się od klucza produktu (`422`), `data` ma najwyżej 16 KB, a każda " +
       "firma musi mieć aktywny dostęp do produktu (`403`). Zdarzenia trafiają do `outbox_events` ze źródłem równym " +
-      "kluczowi produktu i są dostarczane innym produktom firmy (nigdy z powrotem do nadawcy). Ponowne wysłanie " +
+      "kluczowi produktu i są dostarczane innym produktom firmy (nigdy z powrotem do nadawcy). Zdarzenie skierowane " +
+      "(pole `recipients`, ADR-0128) dostają tylko jego odbiorcy: musi mieć dokładnie tych, których jego typ ma w " +
+      "`@monorise-team/events`, i dane zgodne ze schematem biblioteki (`422`). Ponowne wysłanie " +
       "zdarzenia o tym samym `id` i tej samej treści jest bezpieczne (liczone jako duplikat); ten sam `id` z inną " +
       "treścią daje `409`, dlatego operacja nie używa nagłówka `Idempotency-Key`. Zasada minimum danych: bez " +
-      "wynagrodzeń, danych o zdrowiu i treści poczty.",
+      "wynagrodzeń, danych o zdrowiu i treści poczty. Jedyny wyjątek to suma kosztów pracy co najmniej trzech osób w " +
+      "zdarzeniu skierowanym do FynraFinance.",
     auth: { scheme: "productOAuth", scopes: [EVENTS_PUBLISH_SCOPE] },
     idempotencyKey: false,
     successStatus: 202,

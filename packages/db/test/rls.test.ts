@@ -1516,6 +1516,29 @@ describe("role, uprawnienia ról i przypisania ról (RLS i wyzwalacze)", () => {
           }),
         ),
       ).rejects.toThrow(/outbox_events_resource_version_nonnegative|check constraint|violates/i);
+
+      // Odbiorcy zdarzenia skierowanego (ADR-0128): bez pustej listy i bez nadawcy
+      for (const recipients of [[], ["fynrafinance", "hirahr"]]) {
+        await expect(
+          withOrganization(db, acme.id, (tx) =>
+            tx.outboxEvent.create({
+              data: {
+                id: uuidv7(),
+                organizationId: acme.id,
+                source: "hirahr",
+                recipients,
+                type: "hirahr.labor_cost.month_published",
+                version: 1,
+                resourceType: "labor_cost_month",
+                resourceId: "2026-11:1",
+                resourceVersion: 1,
+                payload: {},
+                occurredAt: new Date(),
+              },
+            }),
+          ),
+        ).rejects.toThrow(/outbox_events_recipients_valid|check constraint|violates/i);
+      }
     } finally {
       await ownerDb.outboxEvent.deleteMany({ where: { id: { in: [acmeEventId, globexEventId, platformEventId] } } });
     }

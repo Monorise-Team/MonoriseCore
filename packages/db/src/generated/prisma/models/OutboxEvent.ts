@@ -71,6 +71,7 @@ export type OutboxEventCountAggregateOutputType = {
   id: number
   organizationId: number
   source: number
+  recipients: number
   type: number
   version: number
   resourceType: number
@@ -128,6 +129,7 @@ export type OutboxEventCountAggregateInputType = {
   id?: true
   organizationId?: true
   source?: true
+  recipients?: true
   type?: true
   version?: true
   resourceType?: true
@@ -230,6 +232,7 @@ export type OutboxEventGroupByOutputType = {
   id: string
   organizationId: string | null
   source: string
+  recipients: string[]
   type: string
   version: number
   resourceType: string
@@ -268,6 +271,7 @@ export type OutboxEventWhereInput = {
   id?: Prisma.UuidFilter<"OutboxEvent"> | string
   organizationId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
   source?: Prisma.StringFilter<"OutboxEvent"> | string
+  recipients?: Prisma.StringNullableListFilter<"OutboxEvent">
   type?: Prisma.StringFilter<"OutboxEvent"> | string
   version?: Prisma.IntFilter<"OutboxEvent"> | number
   resourceType?: Prisma.StringFilter<"OutboxEvent"> | string
@@ -284,6 +288,7 @@ export type OutboxEventOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
+  recipients?: Prisma.SortOrder
   type?: Prisma.SortOrder
   version?: Prisma.SortOrder
   resourceType?: Prisma.SortOrder
@@ -304,6 +309,7 @@ export type OutboxEventWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OutboxEventWhereInput | Prisma.OutboxEventWhereInput[]
   organizationId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
   source?: Prisma.StringFilter<"OutboxEvent"> | string
+  recipients?: Prisma.StringNullableListFilter<"OutboxEvent">
   type?: Prisma.StringFilter<"OutboxEvent"> | string
   version?: Prisma.IntFilter<"OutboxEvent"> | number
   resourceType?: Prisma.StringFilter<"OutboxEvent"> | string
@@ -319,6 +325,7 @@ export type OutboxEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
+  recipients?: Prisma.SortOrder
   type?: Prisma.SortOrder
   version?: Prisma.SortOrder
   resourceType?: Prisma.SortOrder
@@ -342,6 +349,7 @@ export type OutboxEventScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"OutboxEvent"> | string
   organizationId?: Prisma.UuidNullableWithAggregatesFilter<"OutboxEvent"> | string | null
   source?: Prisma.StringWithAggregatesFilter<"OutboxEvent"> | string
+  recipients?: Prisma.StringNullableListFilter<"OutboxEvent">
   type?: Prisma.StringWithAggregatesFilter<"OutboxEvent"> | string
   version?: Prisma.IntWithAggregatesFilter<"OutboxEvent"> | number
   resourceType?: Prisma.StringWithAggregatesFilter<"OutboxEvent"> | string
@@ -356,6 +364,7 @@ export type OutboxEventScalarWhereWithAggregatesInput = {
 export type OutboxEventCreateInput = {
   id: string
   source?: string
+  recipients?: Prisma.OutboxEventCreaterecipientsInput | string[]
   type: string
   version: number
   resourceType: string
@@ -372,6 +381,7 @@ export type OutboxEventUncheckedCreateInput = {
   id: string
   organizationId?: string | null
   source?: string
+  recipients?: Prisma.OutboxEventCreaterecipientsInput | string[]
   type: string
   version: number
   resourceType: string
@@ -386,6 +396,7 @@ export type OutboxEventUncheckedCreateInput = {
 export type OutboxEventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  recipients?: Prisma.OutboxEventUpdaterecipientsInput | string[]
   type?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   resourceType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -402,6 +413,7 @@ export type OutboxEventUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  recipients?: Prisma.OutboxEventUpdaterecipientsInput | string[]
   type?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   resourceType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -417,6 +429,7 @@ export type OutboxEventCreateManyInput = {
   id: string
   organizationId?: string | null
   source?: string
+  recipients?: Prisma.OutboxEventCreaterecipientsInput | string[]
   type: string
   version: number
   resourceType: string
@@ -431,6 +444,7 @@ export type OutboxEventCreateManyInput = {
 export type OutboxEventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  recipients?: Prisma.OutboxEventUpdaterecipientsInput | string[]
   type?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   resourceType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -446,6 +460,7 @@ export type OutboxEventUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  recipients?: Prisma.OutboxEventUpdaterecipientsInput | string[]
   type?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   resourceType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -471,6 +486,7 @@ export type OutboxEventCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  recipients?: Prisma.SortOrder
   type?: Prisma.SortOrder
   version?: Prisma.SortOrder
   resourceType?: Prisma.SortOrder
@@ -564,6 +580,15 @@ export type OutboxEventUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
 }
 
+export type OutboxEventCreaterecipientsInput = {
+  set: string[]
+}
+
+export type OutboxEventUpdaterecipientsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type NullableBigIntFieldUpdateOperationsInput = {
   set?: bigint | number | null
   increment?: bigint | number
@@ -575,6 +600,7 @@ export type NullableBigIntFieldUpdateOperationsInput = {
 export type OutboxEventCreateWithoutOrganizationInput = {
   id: string
   source?: string
+  recipients?: Prisma.OutboxEventCreaterecipientsInput | string[]
   type: string
   version: number
   resourceType: string
@@ -589,6 +615,7 @@ export type OutboxEventCreateWithoutOrganizationInput = {
 export type OutboxEventUncheckedCreateWithoutOrganizationInput = {
   id: string
   source?: string
+  recipients?: Prisma.OutboxEventCreaterecipientsInput | string[]
   type: string
   version: number
   resourceType: string
@@ -633,6 +660,7 @@ export type OutboxEventScalarWhereInput = {
   id?: Prisma.UuidFilter<"OutboxEvent"> | string
   organizationId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
   source?: Prisma.StringFilter<"OutboxEvent"> | string
+  recipients?: Prisma.StringNullableListFilter<"OutboxEvent">
   type?: Prisma.StringFilter<"OutboxEvent"> | string
   version?: Prisma.IntFilter<"OutboxEvent"> | number
   resourceType?: Prisma.StringFilter<"OutboxEvent"> | string
@@ -647,6 +675,7 @@ export type OutboxEventScalarWhereInput = {
 export type OutboxEventCreateManyOrganizationInput = {
   id: string
   source?: string
+  recipients?: Prisma.OutboxEventCreaterecipientsInput | string[]
   type: string
   version: number
   resourceType: string
@@ -661,6 +690,7 @@ export type OutboxEventCreateManyOrganizationInput = {
 export type OutboxEventUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  recipients?: Prisma.OutboxEventUpdaterecipientsInput | string[]
   type?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   resourceType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -675,6 +705,7 @@ export type OutboxEventUpdateWithoutOrganizationInput = {
 export type OutboxEventUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  recipients?: Prisma.OutboxEventUpdaterecipientsInput | string[]
   type?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   resourceType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -689,6 +720,7 @@ export type OutboxEventUncheckedUpdateWithoutOrganizationInput = {
 export type OutboxEventUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  recipients?: Prisma.OutboxEventUpdaterecipientsInput | string[]
   type?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   resourceType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -706,6 +738,7 @@ export type OutboxEventSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   organizationId?: boolean
   source?: boolean
+  recipients?: boolean
   type?: boolean
   version?: boolean
   resourceType?: boolean
@@ -722,6 +755,7 @@ export type OutboxEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   organizationId?: boolean
   source?: boolean
+  recipients?: boolean
   type?: boolean
   version?: boolean
   resourceType?: boolean
@@ -738,6 +772,7 @@ export type OutboxEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   organizationId?: boolean
   source?: boolean
+  recipients?: boolean
   type?: boolean
   version?: boolean
   resourceType?: boolean
@@ -754,6 +789,7 @@ export type OutboxEventSelectScalar = {
   id?: boolean
   organizationId?: boolean
   source?: boolean
+  recipients?: boolean
   type?: boolean
   version?: boolean
   resourceType?: boolean
@@ -765,7 +801,7 @@ export type OutboxEventSelectScalar = {
   sequence?: boolean
 }
 
-export type OutboxEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "source" | "type" | "version" | "resourceType" | "resourceId" | "resourceVersion" | "payload" | "occurredAt" | "publishedAt" | "sequence", ExtArgs["result"]["outboxEvent"]>
+export type OutboxEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "source" | "recipients" | "type" | "version" | "resourceType" | "resourceId" | "resourceVersion" | "payload" | "occurredAt" | "publishedAt" | "sequence", ExtArgs["result"]["outboxEvent"]>
 export type OutboxEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OutboxEvent$organizationArgs<ExtArgs>
 }
@@ -788,6 +824,10 @@ export type $OutboxEventPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * `core` albo klucz produktu, który opublikował zdarzenie (ADR-0105)
      */
     source: string
+    /**
+     * Odbiorcy zdarzenia skierowanego (ADR-0128), a pusta lista w Prisma to `NULL` w bazie: wszystkie produkty firmy
+     */
+    recipients: string[]
     type: string
     version: number
     resourceType: string
@@ -1227,6 +1267,7 @@ export interface OutboxEventFieldRefs {
   readonly id: Prisma.FieldRef<"OutboxEvent", 'String'>
   readonly organizationId: Prisma.FieldRef<"OutboxEvent", 'String'>
   readonly source: Prisma.FieldRef<"OutboxEvent", 'String'>
+  readonly recipients: Prisma.FieldRef<"OutboxEvent", 'String[]'>
   readonly type: Prisma.FieldRef<"OutboxEvent", 'String'>
   readonly version: Prisma.FieldRef<"OutboxEvent", 'Int'>
   readonly resourceType: Prisma.FieldRef<"OutboxEvent", 'String'>

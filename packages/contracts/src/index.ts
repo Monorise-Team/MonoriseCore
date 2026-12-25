@@ -2,6 +2,7 @@
  * Kontrakt Core API (`https://api.monorise.studio/core/v1`) i serwera logowania (`https://auth.monorise.studio`).
  * Format odpowiedzi jak w standardzie API Monorise (ADR-0044): `{ data, meta, error }`.
  */
+import { EVENT_RECIPIENTS_MAX, EVENT_SOURCE_PATTERN } from "@monorise-team/events";
 import {
   grantScopeSchema,
   permissionGrantSchema,
@@ -1348,6 +1349,13 @@ export const PublishProductEventInput = z
     resourceId: z.string().min(1).max(128),
     resourceVersion: z.number().int().min(0).max(MAX_PG_INT32),
     occurredAt: IsoDatetime,
+    /** Odbiorcy zdarzenia skierowanego (ADR-0128). Bez listy zdarzenie dostają wszystkie produkty firmy. */
+    recipients: z
+      .array(z.string().regex(EVENT_SOURCE_PATTERN, "Nieprawidłowy klucz produktu"))
+      .min(1, "Podaj co najmniej jednego odbiorcę")
+      .max(EVENT_RECIPIENTS_MAX, `Zdarzenie może mieć co najwyżej ${EVENT_RECIPIENTS_MAX} odbiorców`)
+      .refine((keys) => new Set(keys).size === keys.length, "Odbiorcy nie mogą się powtarzać")
+      .optional(),
     data: z.record(z.string(), z.unknown()).refine(
       (value) => {
         const size = jsonUtf8ByteLength(value);

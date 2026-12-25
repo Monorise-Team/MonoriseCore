@@ -5351,6 +5351,7 @@ export const OutboxEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   source: 'source',
+  recipients: 'recipients',
   type: 'type',
   version: 'version',
   resourceType: 'resourceType',

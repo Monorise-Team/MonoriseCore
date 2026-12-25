@@ -26,9 +26,9 @@
     "@aws-sdk/s3-request-presigner": "^3.1194.0",
     "@core/contracts": "workspace:*",
     "@core/db": "workspace:*",
-    "@monorise-team/events": "0.0.1-dev.73",
-    "@monorise-team/permissions": "0.0.1-dev.73",
-    "@monorise-team/sdk": "0.0.1-dev.73",
+    "@monorise-team/events": "0.0.1-dev.76",
+    "@monorise-team/permissions": "0.0.1-dev.76",
+    "@monorise-team/sdk": "0.0.1-dev.76",
     "fast-xml-parser": "^5.12.1",
     "fastify": "^5.12.0",
     "jose": "^6.2.0",
@@ -36,7 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@monorise-team/config": "0.0.1-dev.73",
+    "@monorise-team/config": "0.0.1-dev.76",
     "@types/node": "^24.10.0",
     "@types/nodemailer": "^8.0.2",
     "eslint": "^10.15.0",
