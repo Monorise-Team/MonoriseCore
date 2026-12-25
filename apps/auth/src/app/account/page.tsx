@@ -2,7 +2,7 @@ import { accountApps, accountClaims, withOrganization } from "@core/db";
 import { Badge, Card } from "@monorise-team/ui";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { MAX_BROWSER_ACCOUNTS } from "@/server/account-chooser";
+import { canSignIn, MAX_BROWSER_ACCOUNTS } from "@/server/account-chooser";
 import { appLinks } from "@/server/app-links";
 import { auth } from "@/server/auth";
 import { describeBrowserAccounts, listBrowserAccounts } from "@/server/browser-accounts";
@@ -11,8 +11,10 @@ import { db } from "@/server/db";
 import { canAccountManageOrganization, resolveAccountPendingDomainView } from "@/server/domains";
 import { mfaRequirement } from "@/server/mfa";
 import { getMfaStatus } from "@/server/mfa-account";
+import { qrConfirmationMethods } from "@/server/qr-confirmation";
 import { findReturnClient, resolveAccountReturnButton, RETURN_CLIENT_COOKIE } from "@/server/return-to-product";
 import { BrowserAccounts, DomainActions, ReturnToProductAction } from "./AccountActions";
+import { PhoneSignIn } from "./PhoneSignIn";
 import { SecuritySection } from "./SecuritySection";
 import { YourApps } from "./YourApps";
 
@@ -85,6 +87,7 @@ export default async function AccountPage() {
   // Konta zalogowane w tej przeglądarce (ADR-0116); aktywne jest to, którego dotyczy ta strona
   const browserAccounts = await describeBrowserAccounts(await listBrowserAccounts(requestHeaders), session.session.id);
   const mfaStatus = await getMfaStatus(session.user.id);
+  const qrMethods = await qrConfirmationMethods(session.user.id);
   const returnButton = resolveAccountReturnButton({
     organizationStatus: organization.status,
     hasPendingPrimaryDomain: Boolean(pending),
@@ -136,6 +139,15 @@ export default async function AccountPage() {
       )}
 
       {links ? <YourApps links={links} organizationName={organization.name} /> : null}
+
+      {canSignIn(claims) ? (
+        <PhoneSignIn
+          accountId={session.user.id}
+          email={session.user.email}
+          organizationName={organization.name}
+          methods={qrMethods}
+        />
+      ) : null}
 
       <SecuritySection status={mfaStatus} required={mfaRequired} />
 

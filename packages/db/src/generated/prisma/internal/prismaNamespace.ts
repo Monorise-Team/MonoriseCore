@@ -403,6 +403,7 @@ export const ModelName = {
   AuthVerification: 'AuthVerification',
   AuthTwoFactor: 'AuthTwoFactor',
   AuthPasswordAttempt: 'AuthPasswordAttempt',
+  AuthQrSignIn: 'AuthQrSignIn',
   AuthPasskey: 'AuthPasskey',
   AuthJwks: 'AuthJwks',
   AuthOAuthClient: 'AuthOAuthClient',
@@ -464,7 +465,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasswordAttempt" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice" | "pushOutbox"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasswordAttempt" | "authQrSignIn" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice" | "pushOutbox"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -909,6 +910,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AuthPasswordAttemptCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AuthPasswordAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuthQrSignIn: {
+      payload: Prisma.$AuthQrSignInPayload<ExtArgs>
+      fields: Prisma.AuthQrSignInFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthQrSignInFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthQrSignInFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthQrSignInFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthQrSignInFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>
+        }
+        findMany: {
+          args: Prisma.AuthQrSignInFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>[]
+        }
+        create: {
+          args: Prisma.AuthQrSignInCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>
+        }
+        createMany: {
+          args: Prisma.AuthQrSignInCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthQrSignInCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthQrSignInDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>
+        }
+        update: {
+          args: Prisma.AuthQrSignInUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthQrSignInDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthQrSignInUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthQrSignInUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthQrSignInUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthQrSignInPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthQrSignInAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthQrSignIn>
+        }
+        groupBy: {
+          args: Prisma.AuthQrSignInGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthQrSignInGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthQrSignInCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthQrSignInCountAggregateOutputType> | number
         }
       }
     }
@@ -4438,6 +4513,24 @@ export const AuthPasswordAttemptScalarFieldEnum = {
 export type AuthPasswordAttemptScalarFieldEnum = (typeof AuthPasswordAttemptScalarFieldEnum)[keyof typeof AuthPasswordAttemptScalarFieldEnum]
 
 
+export const AuthQrSignInScalarFieldEnum = {
+  id: 'id',
+  codeHash: 'codeHash',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  mfa: 'mfa',
+  amr: 'amr',
+  expiresAt: 'expiresAt',
+  phoneKeyHash: 'phoneKeyHash',
+  clientId: 'clientId',
+  device: 'device',
+  number: 'number',
+  approvedAt: 'approvedAt'
+} as const
+
+export type AuthQrSignInScalarFieldEnum = (typeof AuthQrSignInScalarFieldEnum)[keyof typeof AuthQrSignInScalarFieldEnum]
+
+
 export const AuthPasskeyScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -5900,6 +5993,7 @@ export type GlobalOmitConfig = {
   authVerification?: Prisma.AuthVerificationOmit
   authTwoFactor?: Prisma.AuthTwoFactorOmit
   authPasswordAttempt?: Prisma.AuthPasswordAttemptOmit
+  authQrSignIn?: Prisma.AuthQrSignInOmit
   authPasskey?: Prisma.AuthPasskeyOmit
   authJwks?: Prisma.AuthJwksOmit
   authOAuthClient?: Prisma.AuthOAuthClientOmit

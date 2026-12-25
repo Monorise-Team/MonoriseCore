@@ -38,6 +38,9 @@ const SESSION_PASSWORD_PATHS: ReadonlySet<string> = new Set([
   "/two-factor/get-totp-uri",
 ]);
 
+/** Dokończenie logowania telefonu kodem QR (ADR-0126, `qr-sign-in.ts`). */
+export const QR_SIGN_IN_PATH = "/qr-sign-in/finish";
+
 /** Trasy, które kończą logowanie: po nich przeglądarka jest znanym urządzeniem konta. */
 const SIGNED_IN_PATHS: ReadonlySet<string> = new Set([
   "/sign-in/email",
@@ -45,6 +48,7 @@ const SIGNED_IN_PATHS: ReadonlySet<string> = new Set([
   "/two-factor/verify-backup-code",
   "/passkey/verify-authentication",
   "/verify-email",
+  QR_SIGN_IN_PATH,
 ]);
 
 /** Błędy po poprawnym haśle. Każdy inny błąd zostawia próbę policzoną. */
@@ -53,6 +57,8 @@ const RIGHT_PASSWORD_ERRORS: ReadonlySet<string> = new Set(["EMAIL_NOT_VERIFIED"
 interface Counter {
   key: string;
   max: number;
+  /** Okno licznika w sekundach; domyślnie 15 minut. */
+  window?: number;
 }
 
 function hmac(purpose: string, ...values: string[]): string {
@@ -64,6 +70,14 @@ function hmac(purpose: string, ...values: string[]): string {
 const normalizeEmail = (email: string) => email.toLowerCase();
 
 const sessionCounter = (userId: string): Counter => ({ key: hmac("session", userId), max: MAX_ACCOUNT_ATTEMPTS });
+
+/** Kody QR do logowania telefonu: najwyżej 10 na godzinę na konto (ADR-0126). */
+export const MAX_QR_CODES_PER_HOUR = 10;
+export const qrCodeCounter = (userId: string): Counter => ({
+  key: hmac("qr-code", userId),
+  max: MAX_QR_CODES_PER_HOUR,
+  window: 60 * 60,
+});
 
 /** Liczniki logowania hasłem w kolejności sprawdzania. Znane urządzenie ma tylko swój. */
 export function signInCounters(email: string, device: string | null, address: string | null): Counter[] {
@@ -78,10 +92,10 @@ export function signInCounters(email: string, device: string | null, address: st
 // ── Liczniki w bazie ──────────────────────────────────────────────────────────────────────────────
 
 /** Zajmuje jedną próbę (jedno atomowe zapytanie, czas bazy). Zwraca sekundy do końca przerwy albo `null`. */
-async function takeOne({ key, max }: Counter): Promise<number | null> {
+async function takeOne({ key, max, window = PASSWORD_ATTEMPT_WINDOW_SECONDS }: Counter): Promise<number | null> {
   const taken = await db.$queryRaw<{ failures: number }[]>`
     INSERT INTO "auth"."password_attempts" AS p ("key", "failures", "expiresAt")
-    VALUES (${key}, 1, now() + make_interval(secs => ${PASSWORD_ATTEMPT_WINDOW_SECONDS}::int))
+    VALUES (${key}, 1, now() + make_interval(secs => ${window}::int))
     ON CONFLICT ("key") DO UPDATE SET
       "failures" = CASE WHEN p."expiresAt" <= now() THEN 1 ELSE p."failures" + 1 END,
       "expiresAt" = CASE WHEN p."expiresAt" <= now() THEN EXCLUDED."expiresAt" ELSE p."expiresAt" END

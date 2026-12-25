@@ -175,8 +175,12 @@ export function linkMail(to: string, subject: string, intro: string, action: str
  * Wiadomość o zmianie zabezpieczeń konta (kategoria `security`, bez możliwości wypisania, ADR-0117),
  * np. „Do Twojego konta Monorise dodano klucz dostępu »MacBook Anny«”.
  */
-export function securityMail(to: string, subject: string, intro: string): OutgoingMail {
-  const warning = "Jeśli to nie Ty, od razu zmień hasło i powiadom administratora firmy.";
+export function securityMail(
+  to: string,
+  subject: string,
+  intro: string,
+  warning = "Jeśli to nie Ty, od razu zmień hasło i powiadom administratora firmy.",
+): OutgoingMail {
   return {
     to,
     subject,

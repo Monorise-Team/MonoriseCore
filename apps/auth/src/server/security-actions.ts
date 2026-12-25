@@ -5,7 +5,7 @@ import { passwordBlockedMessage } from "@/lib/password-attempts";
 import { auth } from "./auth";
 import { db } from "./db";
 import { blocksLastMethodRemoval, disableTwoFactorIfNoMethods, normalizePasskeyName, recordMfaChange } from "./mfa";
-import { totpQrDataUrl, totpSecretFromUri, verifyAccountPassword } from "./mfa-account";
+import { qrDataUrl, totpSecretFromUri, verifyAccountPassword } from "./mfa-account";
 import { requestInfo, type RequestInfo } from "./request-info";
 
 /** Wynik akcji w sekcji „Bezpieczeństwo” na stronie konta (ADR-0117). */
@@ -75,7 +75,7 @@ export async function startTotpSetup(password: string): Promise<SecurityActionRe
     }
     return {
       ok: true,
-      qr: totpQrDataUrl(result.totpURI),
+      qr: qrDataUrl(result.totpURI),
       secret: totpSecretFromUri(result.totpURI) ?? undefined,
       backupCodes: keepCodes ? undefined : result.backupCodes,
     };

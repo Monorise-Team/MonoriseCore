@@ -61,7 +61,7 @@ export async function verifyAccountPassword(userId: string, password: unknown): 
   return checkWithSessionLimit(userId, () => matchesPassword(userId, password));
 }
 
-async function matchesPassword(userId: string, password: string): Promise<boolean> {
+export async function matchesPassword(userId: string, password: string): Promise<boolean> {
   const credential = await db.authCredential.findFirst({
     where: { userId, providerId: "credential" },
     select: { password: true },
@@ -80,8 +80,8 @@ export function totpSecretFromUri(totpURI: string): string | null {
   }
 }
 
-/** Kod QR z adresem `otpauth://` jako obrazek SVG w adresie `data:` (tworzony na serwerze z naszych danych). */
-export function totpQrDataUrl(totpURI: string): string {
-  const svg = renderSVG(totpURI, { ecc: "M", border: 2 });
+/** Kod QR jako obrazek SVG w adresie `data:` (tworzony na serwerze z naszych danych). */
+export function qrDataUrl(text: string): string {
+  const svg = renderSVG(text, { ecc: "M", border: 2 });
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }

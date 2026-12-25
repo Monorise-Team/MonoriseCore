@@ -215,6 +215,7 @@ export type AuthUserWhereInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
   oauthAccess?: Prisma.AuthOAuthAccessTokenListRelationFilter
   oauthConsents?: Prisma.AuthOAuthConsentListRelationFilter
+  qrSignIn?: Prisma.XOR<Prisma.AuthQrSignInNullableScalarRelationFilter, Prisma.AuthQrSignInWhereInput> | null
 }
 
 export type AuthUserOrderByWithRelationInput = {
@@ -235,6 +236,7 @@ export type AuthUserOrderByWithRelationInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenOrderByRelationAggregateInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenOrderByRelationAggregateInput
   oauthConsents?: Prisma.AuthOAuthConsentOrderByRelationAggregateInput
+  qrSignIn?: Prisma.AuthQrSignInOrderByWithRelationInput
 }
 
 export type AuthUserWhereUniqueInput = Prisma.AtLeast<{
@@ -258,6 +260,7 @@ export type AuthUserWhereUniqueInput = Prisma.AtLeast<{
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
   oauthAccess?: Prisma.AuthOAuthAccessTokenListRelationFilter
   oauthConsents?: Prisma.AuthOAuthConsentListRelationFilter
+  qrSignIn?: Prisma.XOR<Prisma.AuthQrSignInNullableScalarRelationFilter, Prisma.AuthQrSignInWhereInput> | null
 }, "id" | "email">
 
 export type AuthUserOrderByWithAggregationInput = {
@@ -306,6 +309,7 @@ export type AuthUserCreateInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateInput = {
@@ -326,6 +330,7 @@ export type AuthUserUncheckedCreateInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUpdateInput = {
@@ -346,6 +351,7 @@ export type AuthUserUpdateInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateInput = {
@@ -366,6 +372,7 @@ export type AuthUserUncheckedUpdateInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateManyInput = {
@@ -502,6 +509,20 @@ export type AuthUserUpdateOneRequiredWithoutTwoFactorNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUserUpdateToOneWithWhereWithoutTwoFactorInput, Prisma.AuthUserUpdateWithoutTwoFactorInput>, Prisma.AuthUserUncheckedUpdateWithoutTwoFactorInput>
 }
 
+export type AuthUserCreateNestedOneWithoutQrSignInInput = {
+  create?: Prisma.XOR<Prisma.AuthUserCreateWithoutQrSignInInput, Prisma.AuthUserUncheckedCreateWithoutQrSignInInput>
+  connectOrCreate?: Prisma.AuthUserCreateOrConnectWithoutQrSignInInput
+  connect?: Prisma.AuthUserWhereUniqueInput
+}
+
+export type AuthUserUpdateOneRequiredWithoutQrSignInNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthUserCreateWithoutQrSignInInput, Prisma.AuthUserUncheckedCreateWithoutQrSignInInput>
+  connectOrCreate?: Prisma.AuthUserCreateOrConnectWithoutQrSignInInput
+  upsert?: Prisma.AuthUserUpsertWithoutQrSignInInput
+  connect?: Prisma.AuthUserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUserUpdateToOneWithWhereWithoutQrSignInInput, Prisma.AuthUserUpdateWithoutQrSignInInput>, Prisma.AuthUserUncheckedUpdateWithoutQrSignInInput>
+}
+
 export type AuthUserCreateNestedOneWithoutPasskeysInput = {
   create?: Prisma.XOR<Prisma.AuthUserCreateWithoutPasskeysInput, Prisma.AuthUserUncheckedCreateWithoutPasskeysInput>
   connectOrCreate?: Prisma.AuthUserCreateOrConnectWithoutPasskeysInput
@@ -609,6 +630,7 @@ export type AuthUserCreateWithoutSessionsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutSessionsInput = {
@@ -628,6 +650,7 @@ export type AuthUserUncheckedCreateWithoutSessionsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutSessionsInput = {
@@ -663,6 +686,7 @@ export type AuthUserUpdateWithoutSessionsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutSessionsInput = {
@@ -682,6 +706,7 @@ export type AuthUserUncheckedUpdateWithoutSessionsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateWithoutCredentialsInput = {
@@ -701,6 +726,7 @@ export type AuthUserCreateWithoutCredentialsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutCredentialsInput = {
@@ -720,6 +746,7 @@ export type AuthUserUncheckedCreateWithoutCredentialsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutCredentialsInput = {
@@ -755,6 +782,7 @@ export type AuthUserUpdateWithoutCredentialsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutCredentialsInput = {
@@ -774,6 +802,7 @@ export type AuthUserUncheckedUpdateWithoutCredentialsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateWithoutTwoFactorInput = {
@@ -793,6 +822,7 @@ export type AuthUserCreateWithoutTwoFactorInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutTwoFactorInput = {
@@ -812,6 +842,7 @@ export type AuthUserUncheckedCreateWithoutTwoFactorInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutTwoFactorInput = {
@@ -847,6 +878,7 @@ export type AuthUserUpdateWithoutTwoFactorInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutTwoFactorInput = {
@@ -860,6 +892,103 @@ export type AuthUserUncheckedUpdateWithoutTwoFactorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
+  account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
+  oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
+  oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type AuthUserCreateWithoutQrSignInInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  twoFactorEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  credentials?: Prisma.AuthCredentialCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyCreateNestedManyWithoutUserInput
+  account?: Prisma.AccountCreateNestedOneWithoutAuthUserInput
+  oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
+  oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+}
+
+export type AuthUserUncheckedCreateWithoutQrSignInInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  twoFactorEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  credentials?: Prisma.AuthCredentialUncheckedCreateNestedManyWithoutUserInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  passkeys?: Prisma.AuthPasskeyUncheckedCreateNestedManyWithoutUserInput
+  account?: Prisma.AccountUncheckedCreateNestedOneWithoutAuthUserInput
+  oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
+  oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type AuthUserCreateOrConnectWithoutQrSignInInput = {
+  where: Prisma.AuthUserWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthUserCreateWithoutQrSignInInput, Prisma.AuthUserUncheckedCreateWithoutQrSignInInput>
+}
+
+export type AuthUserUpsertWithoutQrSignInInput = {
+  update: Prisma.XOR<Prisma.AuthUserUpdateWithoutQrSignInInput, Prisma.AuthUserUncheckedUpdateWithoutQrSignInInput>
+  create: Prisma.XOR<Prisma.AuthUserCreateWithoutQrSignInInput, Prisma.AuthUserUncheckedCreateWithoutQrSignInInput>
+  where?: Prisma.AuthUserWhereInput
+}
+
+export type AuthUserUpdateToOneWithWhereWithoutQrSignInInput = {
+  where?: Prisma.AuthUserWhereInput
+  data: Prisma.XOR<Prisma.AuthUserUpdateWithoutQrSignInInput, Prisma.AuthUserUncheckedUpdateWithoutQrSignInInput>
+}
+
+export type AuthUserUpdateWithoutQrSignInInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.AuthCredentialUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUpdateOneWithoutUserNestedInput
+  passkeys?: Prisma.AuthPasskeyUpdateManyWithoutUserNestedInput
+  account?: Prisma.AccountUpdateOneWithoutAuthUserNestedInput
+  oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
+  oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+}
+
+export type AuthUserUncheckedUpdateWithoutQrSignInInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.AuthCredentialUncheckedUpdateManyWithoutUserNestedInput
+  twoFactor?: Prisma.AuthTwoFactorUncheckedUpdateOneWithoutUserNestedInput
   passkeys?: Prisma.AuthPasskeyUncheckedUpdateManyWithoutUserNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutAuthUserNestedInput
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
@@ -885,6 +1014,7 @@ export type AuthUserCreateWithoutPasskeysInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutPasskeysInput = {
@@ -904,6 +1034,7 @@ export type AuthUserUncheckedCreateWithoutPasskeysInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutPasskeysInput = {
@@ -939,6 +1070,7 @@ export type AuthUserUpdateWithoutPasskeysInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutPasskeysInput = {
@@ -958,6 +1090,7 @@ export type AuthUserUncheckedUpdateWithoutPasskeysInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateWithoutOauthClientsInput = {
@@ -977,6 +1110,7 @@ export type AuthUserCreateWithoutOauthClientsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutOauthClientsInput = {
@@ -996,6 +1130,7 @@ export type AuthUserUncheckedCreateWithoutOauthClientsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutOauthClientsInput = {
@@ -1031,6 +1166,7 @@ export type AuthUserUpdateWithoutOauthClientsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutOauthClientsInput = {
@@ -1050,6 +1186,7 @@ export type AuthUserUncheckedUpdateWithoutOauthClientsInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateWithoutOauthRefreshInput = {
@@ -1069,6 +1206,7 @@ export type AuthUserCreateWithoutOauthRefreshInput = {
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutOauthRefreshInput = {
@@ -1088,6 +1226,7 @@ export type AuthUserUncheckedCreateWithoutOauthRefreshInput = {
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutOauthRefreshInput = {
@@ -1123,6 +1262,7 @@ export type AuthUserUpdateWithoutOauthRefreshInput = {
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutOauthRefreshInput = {
@@ -1142,6 +1282,7 @@ export type AuthUserUncheckedUpdateWithoutOauthRefreshInput = {
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateWithoutOauthAccessInput = {
@@ -1161,6 +1302,7 @@ export type AuthUserCreateWithoutOauthAccessInput = {
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutOauthAccessInput = {
@@ -1180,6 +1322,7 @@ export type AuthUserUncheckedCreateWithoutOauthAccessInput = {
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutOauthAccessInput = {
@@ -1215,6 +1358,7 @@ export type AuthUserUpdateWithoutOauthAccessInput = {
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutOauthAccessInput = {
@@ -1234,6 +1378,7 @@ export type AuthUserUncheckedUpdateWithoutOauthAccessInput = {
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateWithoutOauthConsentsInput = {
@@ -1253,6 +1398,7 @@ export type AuthUserCreateWithoutOauthConsentsInput = {
   oauthClients?: Prisma.AuthOAuthClientCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutOauthConsentsInput = {
@@ -1272,6 +1418,7 @@ export type AuthUserUncheckedCreateWithoutOauthConsentsInput = {
   oauthClients?: Prisma.AuthOAuthClientUncheckedCreateNestedManyWithoutUserInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutOauthConsentsInput = {
@@ -1307,6 +1454,7 @@ export type AuthUserUpdateWithoutOauthConsentsInput = {
   oauthClients?: Prisma.AuthOAuthClientUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutOauthConsentsInput = {
@@ -1326,6 +1474,7 @@ export type AuthUserUncheckedUpdateWithoutOauthConsentsInput = {
   oauthClients?: Prisma.AuthOAuthClientUncheckedUpdateManyWithoutUserNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserCreateWithoutAccountInput = {
@@ -1345,6 +1494,7 @@ export type AuthUserCreateWithoutAccountInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserUncheckedCreateWithoutAccountInput = {
@@ -1364,6 +1514,7 @@ export type AuthUserUncheckedCreateWithoutAccountInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutUserInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutUserInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedCreateNestedManyWithoutUserInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUserCreateOrConnectWithoutAccountInput = {
@@ -1399,6 +1550,7 @@ export type AuthUserUpdateWithoutAccountInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUserUncheckedUpdateWithoutAccountInput = {
@@ -1418,6 +1570,7 @@ export type AuthUserUncheckedUpdateWithoutAccountInput = {
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutUserNestedInput
   oauthConsents?: Prisma.AuthOAuthConsentUncheckedUpdateManyWithoutUserNestedInput
+  qrSignIn?: Prisma.AuthQrSignInUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -1523,6 +1676,7 @@ export type AuthUserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   oauthRefresh?: boolean | Prisma.AuthUser$oauthRefreshArgs<ExtArgs>
   oauthAccess?: boolean | Prisma.AuthUser$oauthAccessArgs<ExtArgs>
   oauthConsents?: boolean | Prisma.AuthUser$oauthConsentsArgs<ExtArgs>
+  qrSignIn?: boolean | Prisma.AuthUser$qrSignInArgs<ExtArgs>
   _count?: boolean | Prisma.AuthUserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["authUser"]>
 
@@ -1570,6 +1724,7 @@ export type AuthUserInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   oauthRefresh?: boolean | Prisma.AuthUser$oauthRefreshArgs<ExtArgs>
   oauthAccess?: boolean | Prisma.AuthUser$oauthAccessArgs<ExtArgs>
   oauthConsents?: boolean | Prisma.AuthUser$oauthConsentsArgs<ExtArgs>
+  qrSignIn?: boolean | Prisma.AuthUser$qrSignInArgs<ExtArgs>
   _count?: boolean | Prisma.AuthUserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AuthUserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1587,6 +1742,7 @@ export type $AuthUserPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     oauthRefresh: Prisma.$AuthOAuthRefreshTokenPayload<ExtArgs>[]
     oauthAccess: Prisma.$AuthOAuthAccessTokenPayload<ExtArgs>[]
     oauthConsents: Prisma.$AuthOAuthConsentPayload<ExtArgs>[]
+    qrSignIn: Prisma.$AuthQrSignInPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2003,6 +2159,7 @@ export interface Prisma__AuthUserClient<T, Null = never, ExtArgs extends runtime
   oauthRefresh<T extends Prisma.AuthUser$oauthRefreshArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$oauthRefreshArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthOAuthRefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   oauthAccess<T extends Prisma.AuthUser$oauthAccessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$oauthAccessArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthOAuthAccessTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   oauthConsents<T extends Prisma.AuthUser$oauthConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$oauthConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthOAuthConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  qrSignIn<T extends Prisma.AuthUser$qrSignInArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUser$qrSignInArgs<ExtArgs>>): Prisma.Prisma__AuthQrSignInClient<runtime.Types.Result.GetResult<Prisma.$AuthQrSignInPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2636,6 +2793,25 @@ export type AuthUser$oauthConsentsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.AuthOAuthConsentScalarFieldEnum | Prisma.AuthOAuthConsentScalarFieldEnum[]
+}
+
+/**
+ * AuthUser.qrSignIn
+ */
+export type AuthUser$qrSignInArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthQrSignIn
+   */
+  select?: Prisma.AuthQrSignInSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthQrSignIn
+   */
+  omit?: Prisma.AuthQrSignInOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthQrSignInInclude<ExtArgs> | null
+  where?: Prisma.AuthQrSignInWhereInput
 }
 
 /**

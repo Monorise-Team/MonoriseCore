@@ -37,6 +37,7 @@ model AuthUser {
   oauthRefresh     AuthOAuthRefreshToken[]
   oauthAccess      AuthOAuthAccessToken[]
   oauthConsents    AuthOAuthConsent[]
+  qrSignIn         AuthQrSignIn?
 
   @@map("users")
   @@schema("auth")
@@ -58,6 +59,7 @@ model AuthSession {
   user         AuthUser                @relation(fields: [userId], references: [id], onDelete: Cascade)
   oauthRefresh AuthOAuthRefreshToken[]
   oauthAccess  AuthOAuthAccessToken[]
+  qrSignIns    AuthQrSignIn[]
 
   @@index([userId])
   @@map("sessions")
@@ -126,6 +128,34 @@ model AuthPasswordAttempt {
 
   @@index([expiresAt])
   @@map("password_attempts")
+  @@schema("auth")
+}
+
+/// Oczekujące logowanie telefonu kodem QR (ADR-0126), najwyżej jedno na konto. Kod i klucz telefonu tylko jako skróty.
+/// Wiersz znika po zalogowaniu telefonu, błędnym numerze, wylogowaniu komputera albo po czasie.
+model AuthQrSignIn {
+  id           String      @id @db.Uuid
+  codeHash     String      @unique
+  userId       String      @unique @db.Uuid
+  user         AuthUser    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Sesja komputera, na którym powstał kod.
+  sessionId    String      @db.Uuid
+  session      AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  /// Czym osoba potwierdziła się przed pokazaniem kodu; telefon dostaje sesję z tymi polami.
+  mfa          Boolean
+  amr          String
+  /// Koniec bieżącego kroku: zeskanowanie, wpisanie numeru, „Kontynuuj” na telefonie.
+  expiresAt    DateTime    @db.Timestamptz(3)
+  /// Telefon, który zeskanował kod: skrót klucza z jego ciasteczka, aplikacja, rodzaj i numer na ekranie.
+  phoneKeyHash String?     @unique
+  clientId     String?
+  device       String?
+  number       Int?        @db.SmallInt
+  approvedAt   DateTime?   @db.Timestamptz(3)
+
+  @@index([sessionId])
+  @@index([expiresAt])
+  @@map("qr_sign_ins")
   @@schema("auth")
 }
 

@@ -57,6 +57,7 @@ export const ModelName = {
   AuthVerification: 'AuthVerification',
   AuthTwoFactor: 'AuthTwoFactor',
   AuthPasswordAttempt: 'AuthPasswordAttempt',
+  AuthQrSignIn: 'AuthQrSignIn',
   AuthPasskey: 'AuthPasskey',
   AuthJwks: 'AuthJwks',
   AuthOAuthClient: 'AuthOAuthClient',
@@ -202,6 +203,24 @@ export const AuthPasswordAttemptScalarFieldEnum = {
 } as const
 
 export type AuthPasswordAttemptScalarFieldEnum = (typeof AuthPasswordAttemptScalarFieldEnum)[keyof typeof AuthPasswordAttemptScalarFieldEnum]
+
+
+export const AuthQrSignInScalarFieldEnum = {
+  id: 'id',
+  codeHash: 'codeHash',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  mfa: 'mfa',
+  amr: 'amr',
+  expiresAt: 'expiresAt',
+  phoneKeyHash: 'phoneKeyHash',
+  clientId: 'clientId',
+  device: 'device',
+  number: 'number',
+  approvedAt: 'approvedAt'
+} as const
+
+export type AuthQrSignInScalarFieldEnum = (typeof AuthQrSignInScalarFieldEnum)[keyof typeof AuthQrSignInScalarFieldEnum]
 
 
 export const AuthPasskeyScalarFieldEnum = {

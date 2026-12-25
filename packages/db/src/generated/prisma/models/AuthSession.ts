@@ -225,6 +225,7 @@ export type AuthSessionWhereInput = {
   user?: Prisma.XOR<Prisma.AuthUserScalarRelationFilter, Prisma.AuthUserWhereInput>
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
   oauthAccess?: Prisma.AuthOAuthAccessTokenListRelationFilter
+  qrSignIns?: Prisma.AuthQrSignInListRelationFilter
 }
 
 export type AuthSessionOrderByWithRelationInput = {
@@ -241,6 +242,7 @@ export type AuthSessionOrderByWithRelationInput = {
   user?: Prisma.AuthUserOrderByWithRelationInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenOrderByRelationAggregateInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenOrderByRelationAggregateInput
+  qrSignIns?: Prisma.AuthQrSignInOrderByRelationAggregateInput
 }
 
 export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
@@ -260,6 +262,7 @@ export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.AuthUserScalarRelationFilter, Prisma.AuthUserWhereInput>
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenListRelationFilter
   oauthAccess?: Prisma.AuthOAuthAccessTokenListRelationFilter
+  qrSignIns?: Prisma.AuthQrSignInListRelationFilter
 }, "id" | "token">
 
 export type AuthSessionOrderByWithAggregationInput = {
@@ -307,6 +310,7 @@ export type AuthSessionCreateInput = {
   user: Prisma.AuthUserCreateNestedOneWithoutSessionsInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionUncheckedCreateInput = {
@@ -322,6 +326,7 @@ export type AuthSessionUncheckedCreateInput = {
   userId: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionUpdateInput = {
@@ -337,6 +342,7 @@ export type AuthSessionUpdateInput = {
   user?: Prisma.AuthUserUpdateOneRequiredWithoutSessionsNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionUncheckedUpdateInput = {
@@ -352,6 +358,7 @@ export type AuthSessionUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionCreateManyInput = {
@@ -441,6 +448,11 @@ export type AuthSessionMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
 }
 
+export type AuthSessionScalarRelationFilter = {
+  is?: Prisma.AuthSessionWhereInput
+  isNot?: Prisma.AuthSessionWhereInput
+}
+
 export type AuthSessionNullableScalarRelationFilter = {
   is?: Prisma.AuthSessionWhereInput | null
   isNot?: Prisma.AuthSessionWhereInput | null
@@ -488,6 +500,20 @@ export type AuthSessionUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
 }
 
+export type AuthSessionCreateNestedOneWithoutQrSignInsInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutQrSignInsInput, Prisma.AuthSessionUncheckedCreateWithoutQrSignInsInput>
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutQrSignInsInput
+  connect?: Prisma.AuthSessionWhereUniqueInput
+}
+
+export type AuthSessionUpdateOneRequiredWithoutQrSignInsNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutQrSignInsInput, Prisma.AuthSessionUncheckedCreateWithoutQrSignInsInput>
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutQrSignInsInput
+  upsert?: Prisma.AuthSessionUpsertWithoutQrSignInsInput
+  connect?: Prisma.AuthSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthSessionUpdateToOneWithWhereWithoutQrSignInsInput, Prisma.AuthSessionUpdateWithoutQrSignInsInput>, Prisma.AuthSessionUncheckedUpdateWithoutQrSignInsInput>
+}
+
 export type AuthSessionCreateNestedOneWithoutOauthRefreshInput = {
   create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutOauthRefreshInput, Prisma.AuthSessionUncheckedCreateWithoutOauthRefreshInput>
   connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutOauthRefreshInput
@@ -532,6 +558,7 @@ export type AuthSessionCreateWithoutUserInput = {
   amr?: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionUncheckedCreateWithoutUserInput = {
@@ -546,6 +573,7 @@ export type AuthSessionUncheckedCreateWithoutUserInput = {
   amr?: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutSessionInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionCreateOrConnectWithoutUserInput = {
@@ -590,6 +618,82 @@ export type AuthSessionScalarWhereInput = {
   userId?: Prisma.UuidFilter<"AuthSession"> | string
 }
 
+export type AuthSessionCreateWithoutQrSignInsInput = {
+  id: string
+  expiresAt: Date | string
+  token: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ipAddress?: string | null
+  userAgent?: string | null
+  mfa?: boolean
+  amr?: string
+  user: Prisma.AuthUserCreateNestedOneWithoutSessionsInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutSessionInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutSessionInput
+}
+
+export type AuthSessionUncheckedCreateWithoutQrSignInsInput = {
+  id: string
+  expiresAt: Date | string
+  token: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ipAddress?: string | null
+  userAgent?: string | null
+  mfa?: boolean
+  amr?: string
+  userId: string
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutSessionInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type AuthSessionCreateOrConnectWithoutQrSignInsInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutQrSignInsInput, Prisma.AuthSessionUncheckedCreateWithoutQrSignInsInput>
+}
+
+export type AuthSessionUpsertWithoutQrSignInsInput = {
+  update: Prisma.XOR<Prisma.AuthSessionUpdateWithoutQrSignInsInput, Prisma.AuthSessionUncheckedUpdateWithoutQrSignInsInput>
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutQrSignInsInput, Prisma.AuthSessionUncheckedCreateWithoutQrSignInsInput>
+  where?: Prisma.AuthSessionWhereInput
+}
+
+export type AuthSessionUpdateToOneWithWhereWithoutQrSignInsInput = {
+  where?: Prisma.AuthSessionWhereInput
+  data: Prisma.XOR<Prisma.AuthSessionUpdateWithoutQrSignInsInput, Prisma.AuthSessionUncheckedUpdateWithoutQrSignInsInput>
+}
+
+export type AuthSessionUpdateWithoutQrSignInsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
+  user?: Prisma.AuthUserUpdateOneRequiredWithoutSessionsNestedInput
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutSessionNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutSessionNestedInput
+}
+
+export type AuthSessionUncheckedUpdateWithoutQrSignInsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  amr?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutSessionNestedInput
+  oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutSessionNestedInput
+}
+
 export type AuthSessionCreateWithoutOauthRefreshInput = {
   id: string
   expiresAt: Date | string
@@ -602,6 +706,7 @@ export type AuthSessionCreateWithoutOauthRefreshInput = {
   amr?: string
   user: Prisma.AuthUserCreateNestedOneWithoutSessionsInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionUncheckedCreateWithoutOauthRefreshInput = {
@@ -616,6 +721,7 @@ export type AuthSessionUncheckedCreateWithoutOauthRefreshInput = {
   amr?: string
   userId: string
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionCreateOrConnectWithoutOauthRefreshInput = {
@@ -646,6 +752,7 @@ export type AuthSessionUpdateWithoutOauthRefreshInput = {
   amr?: Prisma.StringFieldUpdateOperationsInput | string
   user?: Prisma.AuthUserUpdateOneRequiredWithoutSessionsNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionUncheckedUpdateWithoutOauthRefreshInput = {
@@ -660,6 +767,7 @@ export type AuthSessionUncheckedUpdateWithoutOauthRefreshInput = {
   amr?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionCreateWithoutOauthAccessInput = {
@@ -674,6 +782,7 @@ export type AuthSessionCreateWithoutOauthAccessInput = {
   amr?: string
   user: Prisma.AuthUserCreateNestedOneWithoutSessionsInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionUncheckedCreateWithoutOauthAccessInput = {
@@ -688,6 +797,7 @@ export type AuthSessionUncheckedCreateWithoutOauthAccessInput = {
   amr?: string
   userId: string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedCreateNestedManyWithoutSessionInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionCreateOrConnectWithoutOauthAccessInput = {
@@ -718,6 +828,7 @@ export type AuthSessionUpdateWithoutOauthAccessInput = {
   amr?: Prisma.StringFieldUpdateOperationsInput | string
   user?: Prisma.AuthUserUpdateOneRequiredWithoutSessionsNestedInput
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionUncheckedUpdateWithoutOauthAccessInput = {
@@ -732,6 +843,7 @@ export type AuthSessionUncheckedUpdateWithoutOauthAccessInput = {
   amr?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionCreateManyUserInput = {
@@ -758,6 +870,7 @@ export type AuthSessionUpdateWithoutUserInput = {
   amr?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionUncheckedUpdateWithoutUserInput = {
@@ -772,6 +885,7 @@ export type AuthSessionUncheckedUpdateWithoutUserInput = {
   amr?: Prisma.StringFieldUpdateOperationsInput | string
   oauthRefresh?: Prisma.AuthOAuthRefreshTokenUncheckedUpdateManyWithoutSessionNestedInput
   oauthAccess?: Prisma.AuthOAuthAccessTokenUncheckedUpdateManyWithoutSessionNestedInput
+  qrSignIns?: Prisma.AuthQrSignInUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionUncheckedUpdateManyWithoutUserInput = {
@@ -794,11 +908,13 @@ export type AuthSessionUncheckedUpdateManyWithoutUserInput = {
 export type AuthSessionCountOutputType = {
   oauthRefresh: number
   oauthAccess: number
+  qrSignIns: number
 }
 
 export type AuthSessionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   oauthRefresh?: boolean | AuthSessionCountOutputTypeCountOauthRefreshArgs
   oauthAccess?: boolean | AuthSessionCountOutputTypeCountOauthAccessArgs
+  qrSignIns?: boolean | AuthSessionCountOutputTypeCountQrSignInsArgs
 }
 
 /**
@@ -825,6 +941,13 @@ export type AuthSessionCountOutputTypeCountOauthAccessArgs<ExtArgs extends runti
   where?: Prisma.AuthOAuthAccessTokenWhereInput
 }
 
+/**
+ * AuthSessionCountOutputType without action
+ */
+export type AuthSessionCountOutputTypeCountQrSignInsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuthQrSignInWhereInput
+}
+
 
 export type AuthSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -840,6 +963,7 @@ export type AuthSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   user?: boolean | Prisma.AuthUserDefaultArgs<ExtArgs>
   oauthRefresh?: boolean | Prisma.AuthSession$oauthRefreshArgs<ExtArgs>
   oauthAccess?: boolean | Prisma.AuthSession$oauthAccessArgs<ExtArgs>
+  qrSignIns?: boolean | Prisma.AuthSession$qrSignInsArgs<ExtArgs>
   _count?: boolean | Prisma.AuthSessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
 
@@ -889,6 +1013,7 @@ export type AuthSessionInclude<ExtArgs extends runtime.Types.Extensions.Internal
   user?: boolean | Prisma.AuthUserDefaultArgs<ExtArgs>
   oauthRefresh?: boolean | Prisma.AuthSession$oauthRefreshArgs<ExtArgs>
   oauthAccess?: boolean | Prisma.AuthSession$oauthAccessArgs<ExtArgs>
+  qrSignIns?: boolean | Prisma.AuthSession$qrSignInsArgs<ExtArgs>
   _count?: boolean | Prisma.AuthSessionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AuthSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -904,6 +1029,7 @@ export type $AuthSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     user: Prisma.$AuthUserPayload<ExtArgs>
     oauthRefresh: Prisma.$AuthOAuthRefreshTokenPayload<ExtArgs>[]
     oauthAccess: Prisma.$AuthOAuthAccessTokenPayload<ExtArgs>[]
+    qrSignIns: Prisma.$AuthQrSignInPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1319,6 +1445,7 @@ export interface Prisma__AuthSessionClient<T, Null = never, ExtArgs extends runt
   user<T extends Prisma.AuthUserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthUserDefaultArgs<ExtArgs>>): Prisma.Prisma__AuthUserClient<runtime.Types.Result.GetResult<Prisma.$AuthUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   oauthRefresh<T extends Prisma.AuthSession$oauthRefreshArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthSession$oauthRefreshArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthOAuthRefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   oauthAccess<T extends Prisma.AuthSession$oauthAccessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthSession$oauthAccessArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthOAuthAccessTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  qrSignIns<T extends Prisma.AuthSession$qrSignInsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthSession$qrSignInsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthQrSignInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1804,6 +1931,30 @@ export type AuthSession$oauthAccessArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AuthOAuthAccessTokenScalarFieldEnum | Prisma.AuthOAuthAccessTokenScalarFieldEnum[]
+}
+
+/**
+ * AuthSession.qrSignIns
+ */
+export type AuthSession$qrSignInsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthQrSignIn
+   */
+  select?: Prisma.AuthQrSignInSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthQrSignIn
+   */
+  omit?: Prisma.AuthQrSignInOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthQrSignInInclude<ExtArgs> | null
+  where?: Prisma.AuthQrSignInWhereInput
+  orderBy?: Prisma.AuthQrSignInOrderByWithRelationInput | Prisma.AuthQrSignInOrderByWithRelationInput[]
+  cursor?: Prisma.AuthQrSignInWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuthQrSignInScalarFieldEnum | Prisma.AuthQrSignInScalarFieldEnum[]
 }
 
 /**
