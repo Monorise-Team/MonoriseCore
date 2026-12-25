@@ -76,6 +76,12 @@ export type AuthTwoFactor = Prisma.AuthTwoFactorModel
  */
 export type AuthPasswordAttempt = Prisma.AuthPasswordAttemptModel
 /**
+ * Model AuthQrSignIn
+ * Oczekujące logowanie telefonu kodem QR (ADR-0126), najwyżej jedno na konto. Kod i klucz telefonu tylko jako skróty.
+ * Wiersz znika po zalogowaniu telefonu, błędnym numerze, wylogowaniu komputera albo po czasie.
+ */
+export type AuthQrSignIn = Prisma.AuthQrSignInModel
+/**
  * Model AuthPasskey
  * Klucz dostępu (passkey, WebAuthn) konta: tylko klucz publiczny, najwyżej 10 na konto (ADR-0117).
  */

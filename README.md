@@ -214,6 +214,18 @@ Jak to działa:
 
 Ekrany są w Portalu (przełącznik, kolumna „MFA”, „Zresetuj MFA”), a produkty oznaczają wrażliwe uprawnienia `mfa: true` (ADR-0117).
 
+## Logowanie telefonu kodem QR (ADR-0126)
+
+Anna pracuje na komputerze i chce mieć TimoTime na nowym telefonie. Na stronie konta wybiera „Zaloguj telefon”, wpisuje hasło i skanuje kod w aplikacji. Telefon pokazuje 47, Anna wpisuje 47 na komputerze i na telefonie wybiera „Kontynuuj”.
+
+- **Tylko w jedną stronę**: kod powstaje na zalogowanym komputerze i loguje na konto tej osoby. Cudzy, podsunięty kod nie da więc nikomu dostępu do konta Anny.
+- **Potwierdzenie przed kodem** (`src/server/qr-confirmation.ts`): hasło, na koncie z MFA razem z kodem z aplikacji, albo klucz dostępu. Zaufane urządzenie i kody zapasowe nie wystarczą. Hasło i kod mają wspólny limit 10 prób w 15 minut.
+- **Kody** (`auth.qr_sign_ins`, `src/server/qr-sign-in.ts`): jeden na konto, najwyżej 10 na godzinę. Każdy krok (zeskanowanie, numer, „Kontynuuj”) trwa najwyżej 2 minuty i jest jednym zapytaniem z warunkiem, więc dwa telefony naraz nie użyją jednego kodu. W bazie są tylko skróty kodu i klucza telefonu. Jeden błędny numer, nowy kod, zamknięcie okna albo wylogowanie komputera unieważnia kod.
+- **Umowa z aplikacją**: kod QR to `<adres logowania>/qr#<kod>`. Aplikacja sprawdza adres i otwiera zwykłe `/oauth2/authorize` z PKCE, `prompt=login` i dopiskiem `#qr=<kod>`. Część po `#` zostaje w przeglądarce, więc kod nie trafia do logów. Działa tylko dla klientów `*-mobile`.
+- **Sesja telefonu** jest osobna i ma `mfa` oraz `amr` z potwierdzenia na komputerze. Konto, które musi mieć MFA, a potwierdziło się samym hasłem, trafia na „Zabezpiecz konto”. Nazwisko i firmę telefon poznaje dopiero po dobrym numerze.
+- **Dziennik i e-mail**: `account.qr_sign_in.approved` i `account.qr_sign_in.rejected` z aplikacją i rodzajem telefonu, bez kodu i numeru, oraz e-mail „Zalogowano telefon na Twoje konto Monorise”.
+- **Zwykły aparat** otwiera stronę `/qr`, która nie loguje, tylko mówi, żeby zeskanować kod w aplikacji.
+
 ## Logowanie produktów przez Core
 
 Produkty logują użytkowników przez Core w OAuth 2.1 (kod autoryzacji z PKCE). Przykład: Anna otwiera AvenMail, trafia na ekran logowania Core, a po zalogowaniu wraca do AvenMail z kodem, który serwer AvenMail wymienia na token dla swojego API.

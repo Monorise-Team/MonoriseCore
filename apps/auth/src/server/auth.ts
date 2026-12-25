@@ -30,12 +30,13 @@ import {
   TRUST_DEVICE_MAX_AGE_SECONDS,
 } from "./mfa";
 import { hashClientSecret, PRODUCT_MACHINE_SCOPES, PRODUCT_SCOPES } from "./oauth-clients";
-import { passwordAttempts, rememberPasswordReset } from "./password-attempts";
+import { passwordAttempts, QR_SIGN_IN_PATH, rememberPasswordReset } from "./password-attempts";
 import {
   canRequestPasswordReset,
   handlePasswordReset,
   PASSWORD_RESET_TOKEN_EXPIRES_IN_SECONDS,
 } from "./password-reset";
+import { monoriseQrSignIn } from "./qr-sign-in";
 import {
   LAST_APP_COOKIE,
   LAST_APP_MAX_AGE_SECONDS,
@@ -172,6 +173,8 @@ export const auth = betterAuth({
           const claims = await accountClaims(db, session.userId);
           if (!claims || claims.accountStatus !== "ACTIVE") return false;
           if (BLOCKED_ORGANIZATIONS.has(claims.organizationStatus)) return false;
+          // Telefon z kodem QR: `mfa` i `amr` z potwierdzenia na komputerze ustawiła już trasa serwera (ADR-0126)
+          if (ctx?.path === QR_SIGN_IN_PATH) return { data: session };
           // Czy sesja przeszła drugi składnik: kod, kod zapasowy albo klucz dostępu (ADR-0117)
           const twoFactorEnabled =
             ctx?.path === "/sign-in/email" &&
@@ -324,6 +327,8 @@ export const auth = betterAuth({
     passwordAttempts(),
     // Wejście operatora Monorise w trybie wsparcia (ADR-0119)
     monoriseSupport(),
+    // Logowanie telefonu kodem QR z zalogowanego komputera (ADR-0126)
+    monoriseQrSignIn(),
     // Kilka kont w jednej przeglądarce (ADR-0116); limit pilnuje też hooks.before przy logowaniu
     multiSession({ maximumSessions: MAX_BROWSER_ACCOUNTS }),
     // Ciasteczka sesji z akcji serwera Next.js (musi być ostatnia)

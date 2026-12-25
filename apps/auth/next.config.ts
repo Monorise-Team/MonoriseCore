@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // Sterowniki bazy i poczty zostają w node_modules, poza paczką serwera
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "pg", "nodemailer"],
   poweredByHeader: false,
+  // `next dev` wypisuje argumenty akcji serwera, a wśród nich są hasła i kody z telefonu
+  logging: { serverFunctions: false },
   async headers() {
     return [
       {

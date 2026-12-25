@@ -1,10 +1,18 @@
 import { createHash, randomBytes } from "node:crypto";
 import { AccessTokenClaims, SupportTokenClaims } from "@core/contracts";
-import { createSupportTicket, deleteSupportUsers, SUPPORT_ENTRY_MAX_MS, uuidv7, withOrganization } from "@core/db";
+import {
+  accountClaims,
+  createSupportTicket,
+  deleteSupportUsers,
+  SUPPORT_ENTRY_MAX_MS,
+  uuidv7,
+  withOrganization,
+} from "@core/db";
 import { decodeJwt } from "jose";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST as enterSupport } from "@/app/support/enter/route";
+import { canSignIn } from "@/server/account-chooser";
 import { auth } from "@/server/auth";
 import { listBrowserAccounts } from "@/server/browser-accounts";
 import { db } from "@/server/db";
@@ -318,6 +326,8 @@ describe("wejście operatora w trybie wsparcia (ADR-0119)", () => {
     expect((await operator.call("/token")).status).toBeGreaterThanOrEqual(400);
     // Strony konta odczytują sesję i same kierują do logowania, bo osoba wsparcia nie ma konta w firmie
     expect((await auth.api.getSession({ headers: operator.headers() }))?.user.id).toBe(entryId);
+    // Z tego samego powodu nie powstanie kod QR do zalogowania telefonu (ADR-0126)
+    expect(canSignIn(await accountClaims(db, entryId))).toBe(false);
     for (const path of ["/update-user", "/passkey/generate-register-options"]) {
       const body = path === "/update-user" ? { name: "Anna Kowalska" } : undefined;
       expect((await operator.call(path, body)).status).toBe(403);

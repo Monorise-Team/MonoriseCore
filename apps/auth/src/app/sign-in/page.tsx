@@ -1,7 +1,8 @@
 import { headers } from "next/headers";
-import { normalizeLoginHint } from "@/server/account-chooser";
+import { normalizeLoginHint, promptIncludes } from "@/server/account-chooser";
 import { listBrowserAccounts } from "@/server/browser-accounts";
 import { findSignInReturn, isPhoneClient, parseClientId } from "@/server/return-to-product";
+import { PhoneQrSignIn } from "./PhoneQrSignIn";
 import { SignInForm } from "./SignInForm";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export default async function SignInPage({
     reset?: string | string[];
     client_id?: string | string[];
     login_hint?: string | string[];
+    prompt?: string | string[];
   }>;
 }) {
   const params = await searchParams;
@@ -27,7 +29,7 @@ export default async function SignInPage({
   // Po aktywacji zaproszenia powrót do aplikacji (ADR-0118); adres wyłącznie z rejestru klientów OAuth
   const returnTo = activated ? await findSignInReturn(clientId) : null;
   const phone = await isPhoneClient(clientId);
-  return (
+  const form = (
     <SignInForm
       activated={activated}
       passwordReset={passwordReset}
@@ -38,4 +40,7 @@ export default async function SignInPage({
       addingAccount={browserAccounts.length > 0}
     />
   );
+  // Aplikacja na telefon otwiera logowanie z kodem QR po `#` (ADR-0126); widzi go tylko przeglądarka
+  const mayHaveQrCode = phone && typeof params.prompt === "string" && promptIncludes(params.prompt, "login");
+  return mayHaveQrCode ? <PhoneQrSignIn>{form}</PhoneQrSignIn> : form;
 }
