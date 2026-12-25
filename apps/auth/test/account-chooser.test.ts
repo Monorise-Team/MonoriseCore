@@ -47,7 +47,10 @@ class Browser {
   }
 
   async call(path: string, init: { method?: string; json?: unknown } = {}) {
-    const headers = this.headers(init.json === undefined ? {} : { "Content-Type": "application/json" });
+    // Przejście na stronę wygląda jak w przeglądarce, bo wtyczka OAuth odpowiada na nie inaczej niż na zapytanie skryptu
+    const headers = this.headers(
+      init.json === undefined ? { "Sec-Fetch-Mode": "navigate" } : { "Content-Type": "application/json" },
+    );
     const response = await auth.handler(
       new Request(`${BASE}${path}`, {
         method: init.method ?? "GET",
@@ -226,6 +229,56 @@ describe("kilka kont w jednej przeglądarce i wybór konta (ADR-0116)", () => {
     const { challenge } = pkce();
     const chooser = location(await browser.call(authorizePath(challenge, { prompt: "select_account" })));
     expect(chooser.pathname).toBe("/select-account");
+  });
+
+  describe("sesja starsza niż doba, którą biblioteka przedłuża", () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const makeStale = (accountId: string) =>
+      db.authSession.updateMany({
+        where: { userId: accountId },
+        data: { expiresAt: new Date(Date.now() + 5 * DAY_MS) },
+      });
+
+    it("dalej pokazuje logowanie i wybór konta, o które prosi aplikacja", async () => {
+      const [acme] = people;
+      const browser = new Browser();
+      await browser.signIn(acme!.email);
+      await makeStale(acme!.accountId);
+
+      const login = location(await browser.call(authorizePath(pkce().challenge, { prompt: "login" })));
+      expect(login.pathname).toBe("/sign-in");
+      const chooser = location(await browser.call(authorizePath(pkce().challenge, { prompt: "select_account" })));
+      expect(chooser.pathname).toBe("/select-account");
+      const hinted = location(await browser.call(authorizePath(pkce().challenge, { login_hint: "jan@nieznana.test" })));
+      expect(hinted.pathname).toBe("/select-account");
+    });
+
+    it("dalej pyta o konto, gdy w przeglądarce są dwa", async () => {
+      const [acme, beta] = people;
+      const browser = new Browser();
+      await browser.signIn(acme!.email);
+      await browser.signIn(beta!.email);
+      await makeStale(acme!.accountId);
+      await makeStale(beta!.accountId);
+      const chooser = location(await browser.call(authorizePath(pkce().challenge)));
+      expect(chooser.pathname).toBe("/select-account");
+    });
+
+    it("z jednym kontem wraca od razu do produktu i przedłuża sesję", async () => {
+      const [acme] = people;
+      const browser = new Browser();
+      await browser.signIn(acme!.email);
+      const { sessionId } = (await listBrowserAccounts(browser.headers()))[0]!;
+      await makeStale(acme!.accountId);
+      const { verifier, challenge } = pkce();
+      const response = await browser.call(authorizePath(challenge));
+      const back = location(response);
+      expect(back.origin + back.pathname).toBe(REDIRECT);
+      expect(await subjectForCode(back.searchParams.get("code")!, verifier)).toBe(acme!.accountId);
+      expect(response.headers.getSetCookie().some((cookie) => cookie.startsWith("monorise.session_token="))).toBe(true);
+      const session = await db.authSession.findUniqueOrThrow({ where: { id: sessionId } });
+      expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now() + 6 * DAY_MS);
+    });
   });
 
   it("nie pokazuje konta dezaktywowanego", async () => {

@@ -52,6 +52,22 @@ export async function needsAccountSelection(input: {
   return (await input.countBrowserAccounts()) > 1;
 }
 
+/**
+ * Czy wejście z produktu (`/oauth2/authorize`) może przy okazji przedłużyć sesję przeglądarki. Tylko wtedy, gdy osoba
+ * nie ma zobaczyć logowania ani wyboru konta. Przedłużenie ustawia ciasteczko sesji od nowa, a wtyczka OAuth uznaje
+ * to za świeże logowanie: usuwa `prompt=login`, pomija wybór konta i od razu wydaje kod.
+ */
+export async function mayRefreshSession(input: {
+  method: string | undefined;
+  query: Record<string, unknown> | undefined;
+  countBrowserAccounts: () => Promise<number>;
+}): Promise<boolean> {
+  const query = input.query ?? {};
+  // Parametry w treści żądania albo pod `request_uri` nie są tu widoczne, więc wtedy nie przedłużamy
+  if (input.method !== "GET" || query.request_uri || query.prompt || query.login_hint) return false;
+  return (await input.countBrowserAccounts()) <= 1;
+}
+
 /** Konto może się logować: aktywne konto w firmie, która nie jest wstrzymana ani usunięta. */
 export function canSignIn(claims: { accountStatus: string; organizationStatus: string } | null): boolean {
   return claims !== null && claims.accountStatus === "ACTIVE" && !BLOCKED_ORGANIZATIONS.has(claims.organizationStatus);
