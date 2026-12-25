@@ -5,12 +5,17 @@
 import {
   BillingProfile,
   BillingProfileResult,
+  InvoiceDocument,
+  InvoiceFileDownload,
+  InvoiceFiles,
   SUPPORT_ACCESS_REASON_MAX_LENGTH,
   SupportAccessEntry,
   UpdateBillingProfile,
+  UpdateInvoicePayment,
 } from "@core/contracts";
 import {
   ADMIN_API_PREFIX,
+  AdminInvoice,
   AdminOrganization,
   AdminOrganizationDetails,
   AdminSupportAccessGrant,
@@ -21,9 +26,12 @@ import {
   EmergencyAccessRequest,
   OwnerMfaReset,
   ResetOwnerMfa,
+  RetainedInvoice,
 } from "@core/contracts/admin";
 import { z } from "zod";
 import {
+  INVOICE_FILE_PARAM,
+  INVOICE_ID_PARAM,
   ORGANIZATION_ID_PARAM,
   PAGE_PARAMETERS,
   SUPPORT_ACCESS_GRANT_ID_PARAM,
@@ -38,7 +46,10 @@ export const ADMIN_TAGS: readonly TagDefinition[] = [
     name: "Organizations",
     description: "Firmy: stan, domeny, Owner i dostęp do aplikacji, bez danych produktów (ADR-0040).",
   },
-  { name: "Billing", description: "Rozliczenia firmy z Monorise: dane do faktury (ADR-0127)." },
+  {
+    name: "Billing",
+    description: "Rozliczenia firmy z Monorise: dane do faktury i faktury z numerem KSeF (ADR-0127).",
+  },
   { name: "SupportAccess", description: "Zgody Ownerów na dostęp serwisowy i wejście w trybie wsparcia (ADR-0119)." },
   {
     name: "EmergencyAccess",
@@ -58,6 +69,8 @@ export const EmergencyAccessFilter = z.object({
 });
 
 export const AdminOrganizationList = z.array(AdminOrganization);
+export const AdminInvoiceList = z.array(AdminInvoice);
+export const RetainedInvoiceList = z.array(RetainedInvoice);
 export const AdminSupportAccessGrantList = z.array(AdminSupportAccessGrant);
 export const EmergencyAccessRequestList = z.array(EmergencyAccessRequest);
 
@@ -77,6 +90,13 @@ const READ_ERRORS = {
 } as const satisfies RouteErrors;
 const ORGANIZATION_ERRORS = { ...READ_ERRORS, 404: ["NOT_FOUND"] } as const satisfies RouteErrors;
 const ACTION_ERRORS = { ...ORGANIZATION_ERRORS, 409: ["CONFLICT"] } as const satisfies RouteErrors;
+
+const INVOICE_CHECKS =
+  "`422` podaje w `details` wszystko, co trzeba poprawić, z polem `xml`, `upo`, `pdf` albo `billingProfile`: zły plik " +
+  "albo wzór inny niż FA(3), sprzedawca inny niż Monorise, nabywca z innym NIP niż w danych do faktury firmy, UPO " +
+  "innego pliku albo ze środowiska testowego KSeF, błędny numer KSeF, niezgodne sumy. `409`, gdy ten numer KSeF jest " +
+  "już dodany albo trwa usuwanie danych firmy.";
+const INVOICE_FILES_DESCRIPTION = "Trzy pliki z programu do faktur w Base64: XML FA(3) i UPO do 1 MB oraz PDF do 5 MB.";
 
 export const ADMIN_ROUTES = {
   listOrganizations: {
@@ -187,6 +207,134 @@ export const ADMIN_ROUTES = {
     responseSchemaName: "UpdatedBillingProfileResponse",
     responseDescription: "Zapisane dane do faktury.",
     errors: ORGANIZATION_ERRORS,
+  },
+  listOrganizationInvoices: {
+    method: "GET",
+    path: `${ADMIN_API_PREFIX}/organizations/{organizationId}/invoices`,
+    operationId: "listOrganizationInvoices",
+    tag: "Billing",
+    summary: "Faktury firmy",
+    description: "Stronicowana lista faktur firmy od ostatnio dodanej, razem z tym, kto je dodał (ADR-0127).",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    paginated: true,
+    parameters: [ORGANIZATION_ID_PARAM, ...PAGE_PARAMETERS],
+    dataSchemaName: "AdminInvoiceList",
+    dataSchema: AdminInvoiceList,
+    responseSchemaName: "AdminInvoiceListResponse",
+    responseDescription: "Strona faktur.",
+    errors: ORGANIZATION_ERRORS,
+  },
+  previewInvoice: {
+    method: "POST",
+    path: `${ADMIN_API_PREFIX}/organizations/{organizationId}/invoices/preview`,
+    operationId: "previewInvoice",
+    tag: "Billing",
+    summary: "Sprawdź pliki faktury",
+    description:
+      "Odczytuje fakturę z plików i robi te same kontrole co dodanie, ale niczego nie zapisuje. " + INVOICE_CHECKS,
+    auth: "bearer",
+    idempotencyKey: false,
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM],
+    requestBodySchemaName: "InvoiceFiles",
+    requestBodySchema: InvoiceFiles,
+    requestBodyDescription: INVOICE_FILES_DESCRIPTION,
+    dataSchemaName: "InvoiceDocument",
+    dataSchema: InvoiceDocument,
+    responseSchemaName: "InvoiceDocumentResponse",
+    responseDescription: "Dane odczytane z plików.",
+    errors: ACTION_ERRORS,
+  },
+  addInvoice: {
+    method: "POST",
+    path: `${ADMIN_API_PREFIX}/organizations/{organizationId}/invoices`,
+    operationId: "addInvoice",
+    tag: "Billing",
+    summary: "Dodaj fakturę",
+    description:
+      "Dodaje firmie fakturę z numerem KSeF (ADR-0127). Faktury nie da się potem zmienić ani usunąć, a błąd poprawia " +
+      "faktura korygująca. W tej samej transakcji powstają wpis `billing.invoice.created`, zdarzenie dla FynraFinance " +
+      "i e-maile do osób z `core.billing.read`. " +
+      INVOICE_CHECKS,
+    auth: "bearer",
+    // Powtórzone żądanie zatrzyma numer KSeF, a pliki nie trafiają do pamięci powtórzeń
+    idempotencyKey: false,
+    successStatus: 201,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM],
+    requestBodySchemaName: "InvoiceFiles",
+    requestBodySchema: InvoiceFiles,
+    requestBodyDescription: INVOICE_FILES_DESCRIPTION,
+    dataSchemaName: "AdminInvoice",
+    dataSchema: AdminInvoice,
+    responseSchemaName: "AdminInvoiceResponse",
+    responseDescription: "Dodana faktura.",
+    errors: ACTION_ERRORS,
+  },
+  updateInvoicePayment: {
+    method: "PUT",
+    path: `${ADMIN_API_PREFIX}/organizations/{organizationId}/invoices/{invoiceId}/payment`,
+    operationId: "updateInvoicePayment",
+    tag: "Billing",
+    summary: "Oznacz wpłatę za fakturę",
+    description:
+      "Zapisuje datę wpłaty albo ją cofa (`null`). W dzienniku firmy powstaje wpis `billing.invoice.paid` albo " +
+      "`billing.invoice.payment_reverted`. `409`, gdy za tę fakturę nie ma czego płacić, np. przy korekcie zmniejszającej.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, INVOICE_ID_PARAM],
+    requestBodySchemaName: "UpdateInvoicePayment",
+    requestBodySchema: UpdateInvoicePayment,
+    requestBodyDescription: "Data wpłaty, najpóźniej dzisiejsza, albo `null`.",
+    dataSchemaName: "AdminInvoice",
+    dataSchema: AdminInvoice,
+    responseSchemaName: "AdminInvoiceResponse",
+    responseDescription: "Faktura po zmianie.",
+    errors: ACTION_ERRORS,
+  },
+  createInvoiceDownload: {
+    method: "POST",
+    path: `${ADMIN_API_PREFIX}/organizations/{organizationId}/invoices/{invoiceId}/files/{file}/download`,
+    operationId: "createInvoiceDownload",
+    tag: "Billing",
+    summary: "Wystaw adres pobrania pliku faktury",
+    description:
+      "Krótkotrwały adres pobrania (5 minut, załącznik) pliku PDF, XML albo UPO. Działa też dla faktur firmy, której " +
+      "danych już nie ma.",
+    auth: "bearer",
+    idempotencyKey: false,
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM, INVOICE_ID_PARAM, INVOICE_FILE_PARAM],
+    dataSchemaName: "InvoiceFileDownload",
+    dataSchema: InvoiceFileDownload,
+    responseSchemaName: "InvoiceFileDownloadResponse",
+    responseDescription: "Krótkotrwały adres pobrania pliku.",
+    errors: ORGANIZATION_ERRORS,
+  },
+  listRetainedInvoices: {
+    method: "GET",
+    path: `${ADMIN_API_PREFIX}/retained-invoices`,
+    operationId: "listRetainedInvoices",
+    tag: "Billing",
+    summary: "Faktury usuniętych firm",
+    description:
+      "Faktury firm, których dane Core usunął po końcu umowy (ADR-0120), od ostatnio dodanej. Jako dokumenty księgowe " +
+      "zostają do 31 grudnia szóstego roku po roku wystawienia (`deleteAfter`), a potem Core usuwa je z plikami.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    paginated: true,
+    parameters: [...PAGE_PARAMETERS],
+    dataSchemaName: "RetainedInvoiceList",
+    dataSchema: RetainedInvoiceList,
+    responseSchemaName: "RetainedInvoiceListResponse",
+    responseDescription: "Strona faktur.",
+    errors: READ_ERRORS,
   },
   listActiveSupportAccess: {
     method: "GET",

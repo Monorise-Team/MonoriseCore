@@ -670,6 +670,40 @@ export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBigIntFilter<$PrismaModel>
 }
 
+export type EnumInvoiceKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.InvoiceKind | Prisma.EnumInvoiceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInvoiceKindFilter<$PrismaModel> | $Enums.InvoiceKind
+}
+
+export type EnumKsefEnvironmentFilter<$PrismaModel = never> = {
+  equals?: $Enums.KsefEnvironment | Prisma.EnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  in?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumKsefEnvironmentFilter<$PrismaModel> | $Enums.KsefEnvironment
+}
+
+export type EnumInvoiceKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InvoiceKind | Prisma.EnumInvoiceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInvoiceKindWithAggregatesFilter<$PrismaModel> | $Enums.InvoiceKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInvoiceKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInvoiceKindFilter<$PrismaModel>
+}
+
+export type EnumKsefEnvironmentWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.KsefEnvironment | Prisma.EnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  in?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumKsefEnvironmentWithAggregatesFilter<$PrismaModel> | $Enums.KsefEnvironment
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumKsefEnvironmentFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumKsefEnvironmentFilter<$PrismaModel>
+}
+
 export type EnumDataRequestKindFilter<$PrismaModel = never> = {
   equals?: $Enums.DataRequestKind | Prisma.EnumDataRequestKindFieldRefInput<$PrismaModel>
   in?: $Enums.DataRequestKind[] | Prisma.ListEnumDataRequestKindFieldRefInput<$PrismaModel>
@@ -1544,6 +1578,40 @@ export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedBigIntFilter<$PrismaModel>
   _min?: Prisma.NestedBigIntFilter<$PrismaModel>
   _max?: Prisma.NestedBigIntFilter<$PrismaModel>
+}
+
+export type NestedEnumInvoiceKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.InvoiceKind | Prisma.EnumInvoiceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInvoiceKindFilter<$PrismaModel> | $Enums.InvoiceKind
+}
+
+export type NestedEnumKsefEnvironmentFilter<$PrismaModel = never> = {
+  equals?: $Enums.KsefEnvironment | Prisma.EnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  in?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumKsefEnvironmentFilter<$PrismaModel> | $Enums.KsefEnvironment
+}
+
+export type NestedEnumInvoiceKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InvoiceKind | Prisma.EnumInvoiceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InvoiceKind[] | Prisma.ListEnumInvoiceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInvoiceKindWithAggregatesFilter<$PrismaModel> | $Enums.InvoiceKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInvoiceKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInvoiceKindFilter<$PrismaModel>
+}
+
+export type NestedEnumKsefEnvironmentWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.KsefEnvironment | Prisma.EnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  in?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.KsefEnvironment[] | Prisma.ListEnumKsefEnvironmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumKsefEnvironmentWithAggregatesFilter<$PrismaModel> | $Enums.KsefEnvironment
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumKsefEnvironmentFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumKsefEnvironmentFilter<$PrismaModel>
 }
 
 export type NestedEnumDataRequestKindFilter<$PrismaModel = never> = {

@@ -6,6 +6,7 @@ import { startOutboxPublisher } from "./event-feed.js";
 import { createExpoPushClient, resolveExpoAccessToken } from "./expo-push.js";
 import { createS3ExportStorage, resolveExportS3Config } from "./export-storage.js";
 import { parseIdempotencyCleanupIntervalMs, startIdempotencyCleanup } from "./idempotency.js";
+import { resolveInvoiceSettings, startInvoiceRetention } from "./invoices.js";
 import { resolveNotificationsMailConfig } from "./mail.js";
 import { parseMailOutboxIntervalMs, startMailOutboxWorker, type MailOutboxWorker } from "./mail-outbox.js";
 import { resolveApiUrl, resolveNotificationsUnsubscribeSecret } from "./notifications.js";
@@ -69,6 +70,7 @@ const idempotencyCleanupIntervalMs = parseIdempotencyCleanupIntervalMs(
 const exportStorage = createS3ExportStorage(resolveExportS3Config(process.env));
 
 const storageLimitBytes = parseStorageLimitBytes(process.env.CORE_STORAGE_LIMIT_BYTES);
+const invoiceSettings = resolveInvoiceSettings(process.env);
 
 let mailOutboxWorker: MailOutboxWorker | undefined;
 let pushOutboxWorker: WorkerLoop | undefined;
@@ -104,6 +106,7 @@ const app = buildServer({
   devTrustDomains: isDevTrustDomainsEnabled(process.env),
   trustedProxies: parseTrustedProxies("CORE_TRUSTED_PROXIES", process.env.CORE_TRUSTED_PROXIES),
   storageLimitBytes,
+  invoiceSettings,
   exportStorage,
   mailOutboxWorker: { wake: () => mailOutboxWorker?.wake() },
   pushEnabled: expoAccessToken !== null,
@@ -180,7 +183,8 @@ if (expoAccessToken === null) {
 }
 
 // Sprzątanie wygasłych kluczy powtórzeń Idempotency-Key (MonoriseCore#30), telefonów bez otwarcia aplikacji
-// od 30 dni (MonoriseCore#244) i starych wpisów kolejki push (MonoriseCore#248); 0 wyłącza
+// od 30 dni (MonoriseCore#244), starych wpisów kolejki push (MonoriseCore#248) i faktur usuniętych firm po końcu
+// terminu przechowywania (MonoriseCore#287); 0 wyłącza
 if (idempotencyCleanupIntervalMs > 0) {
   const stopIdempotencyCleanup = startIdempotencyCleanup({
     db,
@@ -192,8 +196,16 @@ if (idempotencyCleanupIntervalMs > 0) {
     intervalMs: idempotencyCleanupIntervalMs,
     onError: (error) => app.log.error({ err: error }, "sprzątanie telefonów i kolejki push nie powiodło się"),
   });
+  const stopInvoiceRetention = startInvoiceRetention({
+    db,
+    storage: exportStorage,
+    intervalMs: idempotencyCleanupIntervalMs,
+    onDeleted: (count) => app.log.info({ count }, "usunięto faktury po końcu terminu przechowywania"),
+    onError: (error, ref) =>
+      app.log.error({ err: error, ...ref }, "usuwanie faktur po końcu terminu przechowywania nie powiodło się"),
+  });
   app.addHook("onClose", async () => {
-    await Promise.all([stopIdempotencyCleanup(), stopPushCleanup()]);
+    await Promise.all([stopIdempotencyCleanup(), stopPushCleanup(), stopInvoiceRetention()]);
   });
 }
 

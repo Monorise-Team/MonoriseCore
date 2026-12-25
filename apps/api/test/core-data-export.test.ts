@@ -16,6 +16,7 @@ import { createCoreDataExports } from "../src/core-data-export-loop.js";
 import { createDataExport } from "../src/data-exports.js";
 import { anonymizeEmployee } from "../src/data-requests.js";
 import { createInMemoryExportStorage } from "../src/export-storage.js";
+import { createInvoiceRow } from "./ksef-files.js";
 
 /** Część samego Core w eksporcie danych firmy (ADR-0120, MonoriseCore#214). */
 
@@ -201,8 +202,14 @@ async function createCompany(name: string, ownerName: string): Promise<Company> 
   return { id, ...owner, unitId };
 }
 
-/** Zbiera tabele do pamięci w kształcie pliku JSON. */
-async function collect(organizationId: string, options: CollectCoreDataOptions = {}) {
+const storage = createInMemoryExportStorage();
+
+/** Zbiera tabele do pamięci w kształcie pliku JSON, a pliki do `files`. */
+async function collect(
+  organizationId: string,
+  options: Partial<CollectCoreDataOptions> = {},
+  files = new Map<string, Uint8Array>(),
+) {
   const tables = new Map<string, Row[]>();
   const writer: ExportWriter = {
     addTable: async ({ name, columns, rows }) => {
@@ -210,11 +217,13 @@ async function collect(organizationId: string, options: CollectCoreDataOptions =
       for await (const row of rows) list.push(Object.fromEntries(columns.map(({ key, value }) => [key, value(row)])));
       tables.set(name, list);
     },
-    addFile: () => Promise.reject(new Error("Core nie ma plików firmy")),
+    addFile: async ({ path, data }) => {
+      files.set(path, data as Uint8Array);
+    },
     describeFolder: () => {},
   };
   const job = { organizationId, organizationName: "Acme", exportId: uuidv7(), attempt: 1 };
-  await collectCoreData(db, writer, job, new AbortController().signal, options);
+  await collectCoreData(db, writer, job, new AbortController().signal, { storage, ...options });
   return tables;
 }
 
@@ -321,6 +330,29 @@ describe("część Core w eksporcie danych firmy", () => {
     for (const secret of SECRETS) expect(text).not.toContain(secret);
   });
 
+  it("oddaje faktury za Monorise z plikami", async () => {
+    const row = createInvoiceRow(acme.id);
+    const other = createInvoiceRow(beta.id);
+    for (const invoice of [row, other]) {
+      await withOrganization(db, invoice.organizationId, (tx) => tx.invoice.create({ data: invoice }));
+      for (const name of ["faktura.pdf", "faktura.xml", "upo.xml"]) {
+        const path = `invoices/${invoice.organizationId}/${invoice.id}/${name}`;
+        await storage.put(path, Buffer.from(`${invoice.ksefNumber} ${name}`), "application/octet-stream");
+      }
+    }
+    const files = new Map<string, Uint8Array>();
+    const tables = await collect(acme.id, {}, files);
+    expect(tables.get("faktury")).toMatchObject([
+      { number: "FV 12/2026", ksefNumber: row.ksefNumber, kind: "Faktura", issueDate: "2026-12-28", gross: 1230 },
+    ]);
+    expect([...files].map(([path, data]) => [path, Buffer.from(data).toString()])).toEqual(
+      ["faktura.pdf", "faktura.xml", "upo.xml"].map((name) => [
+        `faktury/${row.ksefNumber}/${name}`,
+        `${row.ksefNumber} ${name}`,
+      ]),
+    );
+  });
+
   it("oddaje cały dziennik po kolei, także gdy strona kończy się w środku jednej milisekundy", async () => {
     for (const pageSize of [2, 3, AUDIT_ENTRIES]) {
       const rows = (await collect(acme.id, { pageSize })).get("dziennik")!;
@@ -365,7 +397,7 @@ describe("część Core w eksporcie danych firmy", () => {
       await writeExport({
         title: "Firma i pracownicy",
         tempDirectory,
-        collect: (writer) => collectCoreData(db, writer, job, new AbortController().signal),
+        collect: (writer) => collectCoreData(db, writer, job, new AbortController().signal, { storage }),
         onArchive: async ({ path }) => {
           sizes.push((await stat(path)).size);
         },
@@ -386,7 +418,6 @@ describe("część Core w eksporcie danych firmy", () => {
         { audit: async () => {} },
       ),
     );
-    const storage = createInMemoryExportStorage();
     const wakeMailWorker = vi.fn();
     const onError = vi.fn();
     const loop = createCoreDataExports({
@@ -408,7 +439,7 @@ describe("część Core w eksporcie danych firmy", () => {
       expect(await tx.dataExport.findUniqueOrThrow({ where: { id: exported.id } })).toMatchObject({ status: "READY" });
       const [file, ...rest] = await tx.dataExportFile.findMany({});
       expect(rest).toEqual([]);
-      expect(storage.objects).toEqual(new Map([[file!.storageKey, Number(file!.sizeBytes)]]));
+      expect(storage.objects.get(file!.storageKey)).toBe(Number(file!.sizeBytes));
       expect(
         await tx.auditLog.findFirst({ where: { action: "organization.data_export.core_completed" } }),
       ).toMatchObject({ actorType: "SYSTEM", resourceId: exported.id, metadata: { fileCount: 1 } });

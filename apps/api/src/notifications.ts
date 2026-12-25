@@ -1,7 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   API_PREFIX,
-  canManageOrganizationSnapshot,
   CORE_PERMISSIONS,
   getNotificationCategory,
   hasUnsafeUrlChars,
@@ -18,6 +17,7 @@ import {
   type UnsubscribeNotificationResult,
 } from "@core/contracts";
 import { uuidv7, withOrganization, type PrismaClient, type Tx } from "@core/db";
+import { can } from "@monorise-team/permissions";
 import { z } from "zod";
 import { loadPermissionSnapshot } from "./authorization.js";
 import { escapeHtml } from "./mail.js";
@@ -398,7 +398,7 @@ export async function checkRecipientProductAccess(
 export const PLATFORM_SENDER = "core";
 const PLATFORM_SENDER_NAME = "Monorise";
 
-const COMPANY_MANAGER_SELECT = {
+const COMPANY_RECIPIENT_SELECT = {
   id: true,
   organizationId: true,
   email: true,
@@ -408,36 +408,47 @@ const COMPANY_MANAGER_SELECT = {
   organization: { select: { ownerAccountId: true } },
 } as const;
 
+type CompanyPermission = "organization.manage" | "billing.read";
+
 /**
- * Czy konto dostaje powiadomienia Core o firmie: Owner albo osoba z `core.organization.manage` w zakresie całej firmy,
- * czyli te same osoby, które zmieniają dane firmy i jej domeny.
+ * Kto poza Ownerem może dostać powiadomienie Core o firmie z tej kategorii. `billing` ma dwie grupy: osoby zarządzające
+ * firmą dostają ostrzeżenia o miejscu na pliki (ADR-0121), a osoby z dostępem do rozliczeń nowe faktury (ADR-0127).
  */
-async function companyManager(
+const recipientPermissions = (category: string): readonly CompanyPermission[] =>
+  category === "billing" ? ["organization.manage", "billing.read"] : ["organization.manage"];
+
+/** Czy konto dostaje powiadomienia Core o firmie: Owner albo osoba z jednym z uprawnień w zakresie całej firmy. */
+async function companyRecipient(
   tx: Tx,
   accountId: string,
+  permissions: readonly CompanyPermission[],
   now?: Date,
-): Promise<{ isManager: boolean; isOwner: boolean; email: string | null }> {
-  const account = await tx.account.findUnique({ where: { id: accountId }, select: COMPANY_MANAGER_SELECT });
+): Promise<{ allowed: boolean; isOwner: boolean; email: string | null }> {
+  const account = await tx.account.findUnique({ where: { id: accountId }, select: COMPANY_RECIPIENT_SELECT });
   if (!account || account.status !== "ACTIVE" || account.employee.status !== "ACTIVE") {
-    return { isManager: false, isOwner: false, email: null };
+    return { allowed: false, isOwner: false, email: null };
   }
   const isOwner = account.organization.ownerAccountId === account.id;
-  const isManager =
-    isOwner ||
-    canManageOrganizationSnapshot(
-      await loadPermissionSnapshot(tx, {
-        accountId: account.id,
-        organizationId: account.organizationId,
-        isOwner,
-        authzRevision: account.authzRevision,
-      }),
-      now,
-    );
-  return { isManager, isOwner, email: isManager ? account.email : null };
+  let allowed = isOwner;
+  if (!allowed) {
+    const snapshot = await loadPermissionSnapshot(tx, {
+      accountId: account.id,
+      organizationId: account.organizationId,
+      isOwner,
+      authzRevision: account.authzRevision,
+    });
+    allowed = permissions.some((name) => can(snapshot, CORE_PERMISSIONS.keys[name], {}, now && { now }));
+  }
+  return { allowed, isOwner, email: allowed ? account.email : null };
 }
 
-/** Konta, które dostają powiadomienia Core o firmie, w stałej kolejności. */
-export async function listCompanyManagerAccountIds(tx: Tx, organizationId: string, now: Date): Promise<string[]> {
+/** Owner i osoby z podanym uprawnieniem w zakresie całej firmy, w stałej kolejności. */
+export async function listCompanyRecipientAccountIds(
+  tx: Tx,
+  organizationId: string,
+  permission: CompanyPermission,
+  now: Date,
+): Promise<string[]> {
   const candidates = await tx.account.findMany({
     where: {
       organizationId,
@@ -450,7 +461,7 @@ export async function listCompanyManagerAccountIds(tx: Tx, organizationId: strin
               scopeType: "ORGANIZATION",
               role: {
                 archivedAt: null,
-                permissions: { some: { permission: { key: CORE_PERMISSIONS.keys["organization.manage"] } } },
+                permissions: { some: { permission: { key: CORE_PERMISSIONS.keys[permission] } } },
               },
             },
           },
@@ -460,11 +471,11 @@ export async function listCompanyManagerAccountIds(tx: Tx, organizationId: strin
     select: { id: true },
     orderBy: { id: "asc" },
   });
-  const managers: string[] = [];
+  const recipients: string[] = [];
   for (const { id } of candidates) {
-    if ((await companyManager(tx, id, now)).isManager) managers.push(id);
+    if ((await companyRecipient(tx, id, [permission], now)).allowed) recipients.push(id);
   }
-  return managers;
+  return recipients;
 }
 
 /** Zleca powiadomienie wysyłane przez sam Core, z tą samą kolejką i preferencjami co powiadomienia produktów. */
@@ -472,8 +483,9 @@ export async function createPlatformNotification(
   tx: Tx,
   input: Omit<CreateNotificationInput, "productId" | "productKey">,
 ): Promise<CreateNotificationOutcome> {
-  const { isManager } = await companyManager(tx, input.recipientAccountId, input.now);
-  return storeNotification(tx, input, PLATFORM_SENDER, isManager);
+  const permissions = recipientPermissions(input.category);
+  const { allowed } = await companyRecipient(tx, input.recipientAccountId, permissions, input.now);
+  return storeNotification(tx, input, PLATFORM_SENDER, allowed);
 }
 
 /** E-mail Core do Ownera z linkiem do strony w Portalu; `false`, gdy nie ma komu go wysłać. */
@@ -525,7 +537,8 @@ export async function resolveNotificationDelivery(
 ): Promise<NotificationDelivery | null> {
   const { recipientAccountId } = notification;
   if (notification.product === PLATFORM_SENDER) {
-    const recipient = await companyManager(tx, recipientAccountId, now);
+    const permissions = recipientPermissions(notification.category);
+    const recipient = await companyRecipient(tx, recipientAccountId, permissions, now);
     const categoryDef = getNotificationCategory(notification.category);
     return {
       senderName: PLATFORM_SENDER_NAME,
@@ -551,7 +564,7 @@ export async function resolveNotificationDelivery(
   return { senderName: product.name, email: access?.email ?? null, canUnsubscribe: true };
 }
 
-/** Owner nie wyłączy powiadomień o limitach, bo dotyczą działania całej firmy (ADR-0121). */
+/** Owner nie wyłączy powiadomień o limitach i fakturach, bo dotyczą działania całej firmy (ADR-0121, ADR-0127). */
 function isLockedForOwner(category: string, isOwner: boolean): boolean {
   return isOwner && category === "billing";
 }
@@ -786,13 +799,14 @@ export async function listNotificationPreferencesForAccount(
   const saved = new Map(preferences.map((pref) => [`${pref.channel}:${pref.category}`, pref.enabled]));
   const isEnabled = (channel: NotificationChannel, category: string) => saved.get(`${channel}:${category}`) ?? true;
 
-  const manager = await companyManager(tx, input.accountId, input.now);
+  // `billing` to jedyna kategoria Core o firmie, którą można wyłączyć
+  const recipient = await companyRecipient(tx, input.accountId, recipientPermissions("billing"), input.now);
 
   const items: NotificationPreference[] = [];
   for (const category of NOTIFICATION_CATEGORIES) {
     if (category.product !== null && !activeProducts.has(category.product)) continue;
-    if (category.product === null && category.optional && !manager.isManager) continue;
-    const optional = category.optional && !isLockedForOwner(category.key, manager.isOwner);
+    if (category.product === null && category.optional && !recipient.allowed) continue;
+    const optional = category.optional && !isLockedForOwner(category.key, recipient.isOwner);
     items.push(
       describePreference(category, {
         optional,

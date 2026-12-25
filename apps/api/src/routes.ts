@@ -106,7 +106,12 @@ import {
   DataExportDownload,
   DataExportFileUpload,
   DataRequest,
+  Invoice,
+  InvoiceFile,
+  InvoiceFileDownload,
+  INVOICES_READ_SCOPE,
   OrganizationUsage,
+  ProductInvoice,
   ReportUsage,
   SupportAccessGrant,
   USAGE_REPORT_SCOPE,
@@ -152,7 +157,10 @@ export const TAGS: readonly TagDefinition[] = [
     name: "Organization",
     description: "Firma zalogowanego użytkownika, jej dane, domeny e-mail oraz przekazanie roli Ownera.",
   },
-  { name: "Billing", description: "Rozliczenia firmy z Monorise: dane do faktury (ADR-0127)." },
+  {
+    name: "Billing",
+    description: "Rozliczenia firmy z Monorise: dane do faktury i faktury z numerem KSeF (ADR-0127).",
+  },
   { name: "Structure", description: "Jednostki organizacyjne (oddziały, działy, zespoły) i ich członkowie." },
   { name: "Permissions", description: "Rejestr uprawnień oraz migawka uprawnień dla produktów (ADR-0036)." },
   {
@@ -265,6 +273,7 @@ export const ProductEventList = z.array(ProductEvent);
 export const AuditLogEntryList = z.array(AuditLogEntry);
 export const NotificationPreferenceList = z.array(NotificationPreference);
 export const DataRequestList = z.array(DataRequest);
+export const InvoiceList = z.array(Invoice);
 export const DataExportList = z.array(DataExport);
 export const SupportAccessGrantList = z.array(SupportAccessGrant);
 export const OrganizationUsageList = z.array(OrganizationUsage);
@@ -362,6 +371,22 @@ const DATA_EXPORT_FILE_ID_PARAM: ParameterDefinition = {
   required: true,
   description: "Identyfikator pliku archiwum eksportu (UUID v7).",
   schema: UuidParam,
+};
+
+export const INVOICE_ID_PARAM: ParameterDefinition = {
+  name: "invoiceId",
+  in: "path",
+  required: true,
+  description: "Identyfikator faktury (UUID v7).",
+  schema: UuidParam,
+};
+
+export const INVOICE_FILE_PARAM: ParameterDefinition = {
+  name: "file",
+  in: "path",
+  required: true,
+  description: "Plik faktury: `pdf`, `xml` (faktura ustrukturyzowana) albo `upo` (poświadczenie odbioru z KSeF).",
+  schema: InvoiceFile,
 };
 
 const INVITATION_ID_PARAM: ParameterDefinition = {
@@ -870,6 +895,83 @@ export const ROUTES = {
     errors: {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
       403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  listInvoices: {
+    method: "GET",
+    path: `${API_PREFIX}/organization/invoices`,
+    operationId: "listInvoices",
+    tag: "Billing",
+    summary: "Faktury za Monorise",
+    description:
+      "Stronicowana lista faktur firmy od ostatnio dodanej (ADR-0127). Kwoty są w najmniejszej jednostce waluty " +
+      "i w korekcie są różnicą, więc mogą być ujemne. `amountDueMinor` i `paymentStatus` uwzględniają korekty, które " +
+      "obniżyły kwotę. Wymaga `core.billing.read` w zakresie całej firmy albo roli Ownera.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    paginated: true,
+    parameters: [...PAGE_PARAMETERS],
+    dataSchemaName: "InvoiceList",
+    dataSchema: InvoiceList,
+    responseSchemaName: "InvoiceListResponse",
+    responseDescription: "Strona faktur.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  getInvoice: {
+    method: "GET",
+    path: `${API_PREFIX}/organization/invoices/{invoiceId}`,
+    operationId: "getInvoice",
+    tag: "Billing",
+    summary: "Faktura za Monorise",
+    description:
+      "Zwraca jedną fakturę firmy (ADR-0127). Wymaga `core.billing.read` w zakresie całej firmy albo roli Ownera.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    parameters: [INVOICE_ID_PARAM],
+    dataSchemaName: "Invoice",
+    dataSchema: Invoice,
+    responseSchemaName: "InvoiceResponse",
+    responseDescription: "Faktura.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  createInvoiceDownload: {
+    method: "POST",
+    path: `${API_PREFIX}/organization/invoices/{invoiceId}/files/{file}/download`,
+    operationId: "createInvoiceDownload",
+    tag: "Billing",
+    summary: "Wystaw adres pobrania pliku faktury",
+    description:
+      "Zwraca krótkotrwały adres pobrania (5 minut, załącznik) pliku PDF, XML albo UPO (ADR-0127). Wymaga " +
+      "`core.billing.read` w zakresie całej firmy albo roli Ownera. Operacja nie używa `Idempotency-Key`, żeby " +
+      "wygasający link nie trafił do pamięci powtórzeń.",
+    auth: "bearer",
+    idempotencyKey: false,
+    successStatus: 200,
+    envelope: true,
+    parameters: [INVOICE_ID_PARAM, INVOICE_FILE_PARAM],
+    dataSchemaName: "InvoiceFileDownload",
+    dataSchema: InvoiceFileDownload,
+    responseSchemaName: "InvoiceFileDownloadResponse",
+    responseDescription: "Krótkotrwały adres pobrania pliku.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
       422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },
@@ -2803,6 +2905,33 @@ export const ROUTES = {
     dataSchema: UsageStatus,
     responseSchemaName: "UsageStatusResponse",
     responseDescription: "Stan zasobu całej firmy.",
+    errors: {
+      401: ["UNAUTHENTICATED"],
+      403: ["PERMISSION_DENIED"],
+      404: ["NOT_FOUND"],
+      422: ["VALIDATION_FAILED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  getProductInvoice: {
+    method: "GET",
+    path: `${API_PREFIX}/products/{productKey}/invoices/{organizationId}/{invoiceId}`,
+    operationId: "getProductInvoice",
+    tag: "Billing",
+    summary: "Faktura za Monorise dla serwera produktu",
+    description:
+      "Endpoint maszynowy tylko dla FynraFinance (token OAuth 2.1 `client_credentials` z zakresem " +
+      "`core:invoices.read`, ADR-0127). Produkt pyta o fakturę ze zdarzenia `billing.invoice.created`, które samo nie " +
+      "niesie kwot ani numerów. Klient musi należeć do produktu `productKey`, a firma mieć aktywny dostęp do niego " +
+      "(`403`). `pdf.url` to krótkotrwały adres pliku (5 minut).",
+    auth: { scheme: "productOAuth", scopes: [INVOICES_READ_SCOPE] },
+    successStatus: 200,
+    envelope: true,
+    parameters: [PRODUCT_KEY_PARAM, ORGANIZATION_ID_PARAM, INVOICE_ID_PARAM],
+    dataSchemaName: "ProductInvoice",
+    dataSchema: ProductInvoice,
+    responseSchemaName: "ProductInvoiceResponse",
+    responseDescription: "Faktura z adresem pliku PDF.",
     errors: {
       401: ["UNAUTHENTICATED"],
       403: ["PERMISSION_DENIED"],

@@ -11,7 +11,7 @@ export GITHUB_PACKAGES_TOKEN=$(gh auth token)   # po gh auth refresh -s read:pac
 pnpm install
 pnpm setup:env      # pliki .env.local z losowym sekretem i adresami lokalnej bazy
 pnpm db:up          # PostgreSQL i Mailpit w Dockerze (kontenery monorise-core-*)
-pnpm storage:up     # lokalny magazyn S3 MinIO na eksporty firmy i utworzenie zasobnika
+pnpm storage:up     # lokalny magazyn S3 MinIO na eksporty firmy i faktury, z utworzeniem zasobnika
 pnpm db:migrate
 pnpm dev
 ```
@@ -119,12 +119,14 @@ Polecenia `pnpm operator` czytają z `packages/operator-db/.env` adres właścic
 | `CORE_DATA_EXPORTS_INTERVAL_MS`         | nie                 | Odstęp pracy w tle przy eksportach firmy, usuwaniu firm po końcu umowy i wygasaniu dostępu serwisowego w ms (domyślnie `30000`, `0` wyłącza).                                                                                              |
 | `CORE_S3_ENDPOINT`                      | nie                 | Adres S3 dla archiwów eksportu firmy (lokalnie `http://127.0.0.1:9042`; na produkcji wyłącznie `https://`).                                                                                                                                |
 | `CORE_S3_REGION`                        | nie                 | Region S3 dla eksportów firmy (domyślnie `eu-central-1`).                                                                                                                                                                                  |
-| `CORE_S3_BUCKET`                        | na prod. tak        | Zasobnik (bucket) na archiwa eksportu firmy (lokalnie `monorise-core-exports`).                                                                                                                                                            |
+| `CORE_S3_BUCKET`                        | na prod. tak        | Zasobnik (bucket) na archiwa eksportu firmy i pliki faktur (lokalnie `monorise-core-exports`).                                                                                                                                             |
 | `CORE_S3_FORCE_PATH_STYLE`              | nie                 | Adresowanie ścieżkowe S3 (`true` domyślnie poza produkcją dla MinIO, `false` na produkcji).                                                                                                                                                |
 | `CORE_S3_ACCESS_KEY_ID`                 | nie                 | Klucz dostępu S3 (ustaw oba z sekretem albo oba zostaw puste dla domyślnego łańcucha poświadczeń).                                                                                                                                         |
 | `CORE_S3_SECRET_ACCESS_KEY`             | nie                 | Sekret dostępu S3 (ustaw oba z kluczem albo oba zostaw puste dla domyślnego łańcucha poświadczeń).                                                                                                                                         |
 | `CORE_TRUSTED_PROXIES`                  | na AWS tak          | To samo ustawienie co w `apps/auth`: bez niego dziennik zapisałby adres load balancera zamiast adresu osoby.                                                                                                                               |
 | `CORE_STORAGE_LIMIT_BYTES`              | nie                 | Domyślny limit miejsca na pliki jednej firmy w bajtach, wspólny dla wszystkich produktów (domyślnie `10737418240`, czyli 10 GB, ADR-0121).                                                                                                 |
+| `CORE_BILLING_SELLER_TAX_ID`            | nie                 | NIP Monorise, 10 cyfr (ADR-0127). Bez niego nie da się dodać faktury, bo Core nie sprawdzi sprzedawcy; błędny zatrzymuje start serwera.                                                                                                    |
+| `CORE_KSEF_ALLOW_TEST`                  | nie                 | `1` pozwala na serwerze testowym dodawać faktury ze środowisk testowych KSeF. Na produkcji nie ustawiamy; poza trybem produkcyjnym są przyjmowane zawsze.                                                                                  |
 
 ## Logowanie i zmiana hasła (`apps/auth`)
 
@@ -306,7 +308,7 @@ Wszystkie automatyczne wiadomości e-mail produktów Monorise przechodzą przez 
 
 - **Stały katalog kategorii (`@core/contracts`, `NOTIFICATION_CATEGORIES`)**:
   - `security`, `account` — kanał `login`, obowiązkowe (`optional = false`, nie można ich wyłączyć, produkty nie mogą ich zlecać),
-  - `billing` („Limity i rozliczenia”, ADR-0121) — wysyła ją sam Core (nadawca „Monorise”) do Ownera i osób z `core.organization.manage` w zakresie całej firmy; tylko te osoby widzą ją w ustawieniach. Owner nie może jej wyłączyć, a jego e-mail nie ma linku wypisania,
+  - `billing` („Limity i rozliczenia”) — wysyła ją sam Core (nadawca „Monorise”) do Ownera i osób z uprawnieniem w zakresie całej firmy: ostrzeżenia o miejscu na pliki (ADR-0121) przy `core.organization.manage`, a nowe faktury (ADR-0127) przy `core.billing.read`. Tylko te osoby widzą ją w ustawieniach. Owner nie może jej wyłączyć, a jego e-mail nie ma linku wypisania,
   - `timotime.reminders` (produkt `timotime`) oraz `kivotasks.assignments` (produkt `kivotasks`) — kanał `notifications`, opcjonalne (`optional = true`, domyślnie włączone; brak wiersza w `notification_preferences` oznacza `enabled = true`).
 - **Tabele z RLS (`ENABLE` + `FORCE`)**:
   - `notifications` — historia powiadomień (`QUEUED | SENT | SKIPPED | FAILED`, opcjonalny `skipReason`: `PREFERENCE_OFF | NO_ACCESS`, złożony klucz unikalny `(organizationId, id)` dla klucza obcego z `mail_outbox`, bez `DELETE` dla `core_app`),
@@ -377,13 +379,13 @@ Owner firmy może zlecić eksport wszystkich danych firmy (najwyżej raz na 24 g
   - `POST /core/v1/organizations/{organizationId}/data-exports/{exportId}/products/{productKey}/files`: numeruje plik (1..200 na próbę, do 5 GiB), przedłuża dzierżawę o 30 minut i zwraca jednorazowy adres wysyłki ważny 1 godzinę z `uploadHeaders` (podpis obejmuje `content-length` i `content-type: application/zip`),
   - `PUT /core/v1/organizations/{organizationId}/data-exports/{exportId}/products/{productKey}`: weryfikuje w magazynie obecność i dokładny rozmiar wszystkich plików próby (poza transakcją) i oznacza część jako gotową (`organization.data_export.product_completed`).
 - **Terminy i e-maile** (`CORE_DATA_EXPORTS_INTERVAL_MS`, domyślnie `30000`, `0` wyłącza): po ukończeniu ostatniej części status zmienia się na `READY` (7 dni na pobranie); po 24 godzinach bez wszystkich części status zmienia się na `PARTIAL` (7 dni na pobranie i wpis `error` w logach z brakującymi produktami). Powiadomienia e-mail (kategoria `account`, bez linku wypisania) trafiają do Ownera z linkiem do `/settings/data-export` w Portalu. Po `expiresAt` worker usuwa obiekty wszystkich prób z magazynu, a dopiero potem wiersze `data_export_files` i ustawia `EXPIRED`.
-- **Część Core „Firma i pracownicy”** (`core-data-export.ts`, `core-data-export-loop.ts`): ta sama pętla co w produktach (`createDataExports` z `@monorise-team/sdk/exports`), bez HTTP do samego siebie. Rusza zaraz po zleceniu i co `CORE_DATA_EXPORTS_INTERVAL_MS`. Każda tabela jest w CSV i JSON: firma, domeny, dni wolne, jednostki i ich członkowie, pracownicy, konta, zaproszenia, role z uprawnieniami i przypisaniami, aplikacje i dostęp do nich, miejsce na pliki, usunięcia danych, eksporty, ustawienia powiadomień i dziennik. Dane czytane są stronami po 500 wierszy w transakcjach tylko do odczytu. Haseł, sekretów MFA, tokenów, skrótów i kolejek technicznych w niej nie ma (`NOT_EXPORTED_MODELS` podaje powody), a szczegóły dziennika przechodzą to samo czyszczenie co w API.
+- **Część Core „Firma i pracownicy”** (`core-data-export.ts`, `core-data-export-loop.ts`): ta sama pętla co w produktach (`createDataExports` z `@monorise-team/sdk/exports`), bez HTTP do samego siebie. Rusza zaraz po zleceniu i co `CORE_DATA_EXPORTS_INTERVAL_MS`. Każda tabela jest w CSV i JSON: firma, domeny, dni wolne, jednostki i ich członkowie, pracownicy, konta, zaproszenia, role z uprawnieniami i przypisaniami, aplikacje i dostęp do nich, miejsce na pliki, faktury za Monorise, usunięcia danych, eksporty, ustawienia powiadomień i dziennik. Dane czytane są stronami po 500 wierszy w transakcjach tylko do odczytu. Haseł, sekretów MFA, tokenów, skrótów i kolejek technicznych w niej nie ma (`NOT_EXPORTED_MODELS` podaje powody), a szczegóły dziennika przechodzą to samo czyszczenie co w API.
 - **Tabele z RLS (`ENABLE` + `FORCE`):** `data_exports`, `data_export_parts` (bez `DELETE` dla `core_app`) oraz `data_export_files`. Funkcje `core_lookup`: `data_export_claim` i `data_exports_attention`.
-- **Magazyn lokalny i produkcja:** lokalnie `pnpm storage:up` uruchamia MinIO (`127.0.0.1:9042`, konsola `127.0.0.1:9043`) i tworzy zasobnik `monorise-core-exports`. Na produkcji wymagany jest prywatny zasobnik S3 z szyfrowaniem spoczynkowym, dostęp wyłącznie po HTTPS oraz reguła cyklu życia (lifecycle rule) usuwająca prefiks `exports/` po 14 dniach jako zabezpieczenie awaryjne.
+- **Magazyn lokalny i produkcja:** lokalnie `pnpm storage:up` uruchamia MinIO (`127.0.0.1:9042`, konsola `127.0.0.1:9043`) i tworzy zasobnik `monorise-core-exports`. Na produkcji wymagany jest prywatny zasobnik S3 z szyfrowaniem spoczynkowym, dostęp wyłącznie po HTTPS oraz reguła cyklu życia (lifecycle rule) usuwająca prefiks `exports/` po 14 dniach jako zabezpieczenie awaryjne. Faktury w `invoices/` muszą zostać poza tą regułą (ADR-0127).
 
 ## Koniec umowy i usunięcie firmy (ADR-0041, ADR-0120)
 
-Przykład: Acme kończy umowę 1 marca. Aplikacje wyłączają się od razu, a Anna (Owner) do 31 marca loguje się do Portalu i pobiera dane. Potem Core zleca usunięcie, aplikacje je potwierdzają, a na końcu Core usuwa firmę u siebie.
+Przykład: Acme kończy umowę 1 marca. Aplikacje wyłączają się od razu, a Anna (Owner) do 31 marca loguje się do Portalu i pobiera dane. Potem Core zleca usunięcie, aplikacje je potwierdzają, a na końcu Core usuwa firmę u siebie. Zostają tylko faktury za Monorise, bo wymagają tego przepisy (patrz „Rozliczenia firmy z Monorise”).
 
 MonoriseAdmin nie ma jeszcze tego ekranu, więc umowę kończy zespół Monorise poleceniem. `--confirm-name` to nazwa firmy, bo aplikacje wyłączają się w tej samej chwili:
 
@@ -465,6 +467,10 @@ Osobne trasy Core API dla MonoriseAdmin, z własnym opisem [openapi/core-admin-a
 | `POST …/emergency-access/{requestId}/approve` albo `/reject`    | decyzja, patrz „Dostęp awaryjny”                                                      |
 | `POST /organizations/{id}/owner/mfa-reset`                      | reset MFA Ownera po sprawdzeniu tożsamości                                            |
 | `GET` i `PUT /organizations/{id}/billing-profile`               | dane do faktury firmy (ADR-0127)                                                      |
+| `GET` i `POST /organizations/{id}/invoices`, `POST …/preview`   | faktury firmy, dodanie faktury i samo sprawdzenie plików                              |
+| `PUT …/invoices/{invoiceId}/payment`                            | data wpłaty albo jej cofnięcie                                                        |
+| `POST …/invoices/{invoiceId}/files/{file}/download`             | adres pobrania PDF, XML albo UPO                                                      |
+| `GET /retained-invoices`                                        | faktury firm, których danych już nie ma                                               |
 
 - **Bez treści z aplikacji:** operator nie widzi listy pracowników, godzin, zadań ani dokumentów (ADR-0040).
 - **Każda zmiana ma wpis** w dzienniku tej firmy w tej samej transakcji, z imieniem i nazwiskiem operatora (`audit_log.actorOperatorName`). Każde żądanie, także odczyt, zostawia w logach serwera identyfikator operatora i nazwę operacji, bez wyszukiwanych słów.
@@ -524,6 +530,22 @@ Dane do faktury (`billing_profiles`, jeden wiersz na firmę) uzupełnia Anna w P
 - **Uprawnienia** tylko w zakresie całej firmy: `core.billing.read` (bez MFA) i `core.billing.manage` (MFA). Gotowa rola „Rozliczenia” ma tylko te dwa, więc księgowa Ewa nie zmienia pracowników ani ról.
 - **Dziennik:** wpis `billing.profile.updated` podaje nazwy zmienionych pól, bez samych danych, bo NIP jednoosobowej działalności to dane osoby.
 - **Eksport i usunięcie:** dane są w eksporcie firmy („dane-do-faktury”) i znikają razem z firmą.
+
+### Faktury
+
+Przykład: Monorise wystawia Acme fakturę FV 12/2026 w programie do faktur, a ten wysyła ją do KSeF. Osoba z zespołu Monorise wgrywa w MonoriseAdmin trzy pliki: XML FA(3), UPO i PDF. Core odczytuje z nich dane, pokazuje podsumowanie, a po potwierdzeniu zapisuje fakturę (`invoices`). Anna widzi ją w Portalu, a FynraFinance robi z niej wydatek.
+
+- **Kontrole (`ksef.ts`, `invoices.ts`):** sprzedawca to Monorise (`CORE_BILLING_SELLER_TAX_ID`), nabywca ma ten sam numer co dane do faktury firmy, UPO wystawiło Ministerstwo Finansów i ma skrót SHA-256 tego samego pliku XML, numer KSeF ma dobrą sumę kontrolną i jest jedyny w całym Core, a kwoty według stawek dają należność ogółem. Core nie przyjmuje faktur, w których do zapłaty jest inna kwota niż należność ogółem (np. zaliczka albo rozliczenie), ani procedur VAT, których nie obsługuje. Pliki XML z definicją DTD odrzuca przed odczytem.
+- **Czego Core nie sprawdza:** podpisu pod UPO i zgodności PDF z XML. Pliki dodaje tylko operator, a każda faktura ma link sprawdzający w KSeF (`verificationUrl`).
+- **Po dodaniu** zmienia się tylko data wpłaty. Błąd poprawia faktura korygująca. Pilnuje tego też baza: `core_app` może zmienić jedną kolumnę, a usunięcie przed terminem zatrzymuje wyzwalacz.
+- **Korekty:** kwoty w korekcie są różnicą. Korekta zmniejszająca obniża `amountDueMinor` poprawianej faktury, także przez korektę korekty, a korekta z dopłatą ma własną kwotę i termin. Korekta kilku faktur naraz nie mówi, ile przypada na każdą, więc nie zmienia ich kwot.
+- **Stan płatności (`paymentStatus`):** `DUE` (do zapłaty), `OVERDUE` (po terminie, według polskiej daty), `PAID` i `NOTHING_DUE` (nie ma czego płacić).
+- **Trasy Portalu** z `core.billing.read` w zakresie całej firmy: `GET /core/v1/organization/invoices`, `GET …/{invoiceId}` i `POST …/{invoiceId}/files/{file}/download` (adres ważny 5 minut).
+- **FynraFinance:** zdarzenie `billing.invoice.created` niesie tylko rodzaj (`kind`), bo dostają je wszystkie aplikacje firmy. Szczegóły i PDF daje `GET /core/v1/products/{productKey}/invoices/{organizationId}/{invoiceId}` z zakresem `core:invoices.read`, który ma tylko klient `fynrafinance-web`.
+- **E-mail:** „Nowa faktura” z numerem, kwotą, terminem i linkiem do Portalu dostają Owner i osoby z `core.billing.read`. Bez załącznika.
+- **Pliki** są w zasobniku eksportów pod `invoices/{firma}/{faktura}/` i nie liczą się do miejsca firmy.
+- **Koniec umowy:** Owner widzi faktury do dnia usunięcia danych firmy, potem widzi je tylko zespół Monorise. Core usuwa je z plikami po 31 grudnia szóstego roku po roku wystawienia, w tym samym rytmie co stare klucze idempotencji (`CORE_IDEMPOTENCY_CLEANUP_INTERVAL_MS`). Funkcje `core_lookup`: `admin_retained_invoices` i `expired_invoices` (tylko identyfikatory).
+- **Praca lokalna:** `pnpm setup:env` ustawia zmyślony NIP Monorise `1111111111`. Przykładowe pliki tworzy `apps/api/test/ksef-files.ts`.
 
 ## Dostęp do aplikacji, migawka uprawnień dla produktów i zdarzenia (etap 3 dziedziny Core)
 

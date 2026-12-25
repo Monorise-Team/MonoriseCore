@@ -2,7 +2,7 @@
  * Część samego Core w eksporcie danych firmy (ADR-0120, MonoriseCore#214): „Firma i pracownicy”.
  * Nową tabelę w bazie dopisz do eksportu albo do `NOT_EXPORTED_MODELS` z powodem; pilnuje tego test.
  */
-import { NOTIFICATION_CATEGORIES, WorkSchedule } from "@core/contracts";
+import { INVOICE_FILES, NOTIFICATION_CATEGORIES, WorkSchedule } from "@core/contracts";
 import {
   withOrganization,
   type AccountStatus,
@@ -16,6 +16,7 @@ import {
   type EntitlementSourceType,
   type EntitlementStatus,
   type InvitationStatus,
+  type InvoiceKind,
   type OrganizationStatus,
   type Prisma,
   type PrismaClient,
@@ -29,6 +30,8 @@ import {
 } from "@core/db";
 import type { DataExportJob, ExportColumn, ExportWriter } from "@monorise-team/sdk/exports";
 import { getAuditActionLabel, sanitizeAuditMetadata } from "./audit.js";
+import type { ExportStorage } from "./export-storage.js";
+import { correctedInvoices, readInvoiceFile, storedInvoiceFileName } from "./invoices.js";
 import { DEFAULT_STORAGE_LIMIT_BYTES } from "./usage.js";
 
 export const EXPORTED_MODELS = [
@@ -42,6 +45,7 @@ export const EXPORTED_MODELS = [
   "Employee",
   "Entitlement",
   "Invitation",
+  "Invoice",
   "NotificationPreference",
   "Organization",
   "OrganizationDayOff",
@@ -143,6 +147,7 @@ const ENTITLEMENT_SOURCE: Record<EntitlementSourceType, string> = {
   OFFER: "Oferta",
   PACKAGE: "Pakiet",
 };
+const INVOICE_KIND: Record<InvoiceKind, string> = { INVOICE: "Faktura", CORRECTION: "Korekta" };
 const APP_ACCESS_STATUS: Record<AppAccessStatus, string> = { ACTIVE: "Włączony", REVOKED: "Wyłączony" };
 const DATA_REQUEST_STATUS: Record<DataRequestStatus, string> = { PENDING: "W toku", COMPLETED: "Zakończone" };
 const RETENTION_REASON: Record<DataRetentionReason, string> = {
@@ -195,6 +200,8 @@ export function workScheduleText(value: Prisma.JsonValue | null): string | null 
 }
 
 export interface CollectCoreDataOptions {
+  /** Magazyn z plikami faktur. */
+  readonly storage: Pick<ExportStorage, "get">;
   /** Limit miejsca na pliki firmy bez własnego limitu. */
   readonly storageLimitBytes?: number;
   readonly pageSize?: number;
@@ -210,7 +217,7 @@ export async function collectCoreData(
   writer: ExportWriter,
   job: DataExportJob,
   signal: AbortSignal,
-  options: CollectCoreDataOptions = {},
+  options: CollectCoreDataOptions,
 ): Promise<void> {
   const { organizationId } = job;
   const pageSize = options.pageSize ?? 500;
@@ -314,6 +321,46 @@ export async function collectCoreData(
     ["invoiceEmail", "E-mail do faktur", (row) => row.invoiceEmail],
     ["updatedAt", "Data ostatniej zmiany", (row) => row.updatedAt],
   ]);
+
+  const invoices = () => pages<Prisma.InvoiceModel>((tx, after) => tx.invoice.findMany(byId(after)));
+  await table("faktury", "Faktury za Monorise; kwoty w korektach są różnicą", invoices(), [
+    ["id", "Identyfikator", (row) => row.id],
+    ["number", "Numer", (row) => row.number],
+    ["ksefNumber", "Numer KSeF", (row) => row.ksefNumber],
+    ["kind", "Rodzaj", (row) => INVOICE_KIND[row.kind]],
+    [
+      "corrects",
+      "Poprawiane faktury",
+      (row) =>
+        correctedInvoices(row)
+          .map(({ number }) => number)
+          .join(", "),
+    ],
+    ["correctionReason", "Przyczyna korekty", (row) => row.correctionReason],
+    ["issueDate", "Data wystawienia", (row) => day(row.issueDate)],
+    ["periodFrom", "Okres od", (row) => day(row.periodFrom)],
+    ["periodTo", "Okres do", (row) => day(row.periodTo)],
+    ["currency", "Waluta", (row) => row.currency],
+    ["net", "Netto", (row) => Number(row.netMinor) / 100],
+    ["vat", "VAT", (row) => Number(row.vatMinor) / 100],
+    ["gross", "Brutto", (row) => Number(row.grossMinor) / 100],
+    ["dueDate", "Termin płatności", (row) => day(row.dueDate)],
+    ["paidDate", "Data wpłaty", (row) => day(row.paidDate)],
+    ["seller", "Sprzedawca", (row) => row.sellerName],
+    ["buyer", "Nabywca", (row) => row.buyerName],
+    ["buyerTaxId", "NIP albo numer VAT UE nabywcy", (row) => row.buyerTaxId],
+    ["createdAt", "Data dodania", (row) => row.createdAt],
+  ]);
+  writer.describeFolder("faktury", "Pliki faktur za Monorise: PDF, XML i UPO, w folderach z numerem KSeF");
+  for await (const invoice of invoices()) {
+    for (const file of INVOICE_FILES) {
+      signal.throwIfAborted();
+      await writer.addFile({
+        path: `faktury/${invoice.ksefNumber}/${storedInvoiceFileName(file)}`,
+        data: await readInvoiceFile(options.storage, invoice, file),
+      });
+    }
+  }
 
   await table(
     "domeny",

@@ -17,6 +17,7 @@ import {
   EVENTS_PUBLISH_SCOPE,
   NOTIFICATIONS_SEND_SCOPE,
   RESOURCE_ROLES_WRITE_SCOPE,
+  INVOICES_READ_SCOPE,
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { monoriseAppEnvironment } from "@monorise-team/config/apps";
@@ -174,6 +175,8 @@ const secrets = await ensureFirstPartyClients({
         NOTIFICATIONS_SEND_SCOPE,
         // Tylko produkty, które trzymają pliki firmy (ADR-0121)
         USAGE_REPORT_SCOPE,
+        // Tylko FynraFinance zapisuje faktury za Monorise jako wydatki (ADR-0127)
+        INVOICES_READ_SCOPE,
       ],
     },
     {

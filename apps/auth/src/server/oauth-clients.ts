@@ -12,6 +12,7 @@ import {
   PERMISSIONS_REGISTER_SCOPE,
   PORTAL_CLIENT_ID,
   RESOURCE_ROLES_WRITE_SCOPE,
+  INVOICES_READ_SCOPE,
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { uuidv7 } from "@core/db";
@@ -40,6 +41,8 @@ export const PRODUCT_MACHINE_SCOPES = [
   RESOURCE_ROLES_WRITE_SCOPE,
   // Tylko dla produktów z plikami, nadawane w rejestracji klienta (ADR-0121)
   USAGE_REPORT_SCOPE,
+  // Tylko dla klienta FynraFinance, nadawane w rejestracji klienta (ADR-0127)
+  INVOICES_READ_SCOPE,
 ];
 
 export { PORTAL_CLIENT_ID };

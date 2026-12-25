@@ -569,6 +569,18 @@ export async function listExpiredSupportAccess(db: PrismaClient | Tx, limit = 10
     SELECT * FROM "public"."support_access_expired"(${limit}::integer)`;
 }
 
+/**
+ * Faktury firm, których danych już nie ma, z minionym terminem przechowywania, według `id`
+ * (`public.expired_invoices`, `SECURITY DEFINER`, `core_lookup`, według zegara bazy, ADR-0127).
+ */
+export async function listExpiredInvoices(
+  db: PrismaClient | Tx,
+  query: { afterId?: string | undefined; take: number },
+): Promise<{ organizationId: string; id: string }[]> {
+  return db.$queryRaw<{ organizationId: string; id: string }[]>`
+    SELECT * FROM "public"."expired_invoices"(${query.afterId ?? null}::uuid, ${query.take}::integer)`;
+}
+
 export interface RevokedUserAuthTokens {
   accessTokens: number;
   refreshTokens: number;
