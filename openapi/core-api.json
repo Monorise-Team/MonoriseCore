@@ -6930,7 +6930,7 @@
         ],
         "operationId": "publishProductEvents",
         "summary": "Publikacja zdarzeń produktu w kanale zdarzeń",
-        "description": "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem `core:events.publish`, ADR-0105). Klient musi należeć do produktu `productKey` (`403`). Przyjmuje 1–50 kopert `@monorise-team/events`; typ zdarzenia zaczyna się od klucza produktu (`422`), `data` ma najwyżej 16 KB, a każda firma musi mieć aktywny dostęp do produktu (`403`). Zdarzenia trafiają do `outbox_events` ze źródłem równym kluczowi produktu i są dostarczane innym produktom firmy (nigdy z powrotem do nadawcy). Ponowne wysłanie zdarzenia o tym samym `id` i tej samej treści jest bezpieczne (liczone jako duplikat); ten sam `id` z inną treścią daje `409`, dlatego operacja nie używa nagłówka `Idempotency-Key`. Zasada minimum danych: bez wynagrodzeń, danych o zdrowiu i treści poczty.",
+        "description": "Endpoint maszynowy dla serwerów produktów (token OAuth 2.1 `client_credentials` z zakresem `core:events.publish`, ADR-0105). Klient musi należeć do produktu `productKey` (`403`). Przyjmuje 1–50 kopert `@monorise-team/events`; typ zdarzenia zaczyna się od klucza produktu (`422`), `data` ma najwyżej 16 KB, a każda firma musi mieć aktywny dostęp do produktu (`403`). Zdarzenia trafiają do `outbox_events` ze źródłem równym kluczowi produktu i są dostarczane innym produktom firmy (nigdy z powrotem do nadawcy). Zdarzenie skierowane (pole `recipients`, ADR-0128) dostają tylko jego odbiorcy: musi mieć dokładnie tych, których jego typ ma w `@monorise-team/events`, i dane zgodne ze schematem biblioteki (`422`). Ponowne wysłanie zdarzenia o tym samym `id` i tej samej treści jest bezpieczne (liczone jako duplikat); ten sam `id` z inną treścią daje `409`, dlatego operacja nie używa nagłówka `Idempotency-Key`. Zasada minimum danych: bez wynagrodzeń, danych o zdrowiu i treści poczty. Jedyny wyjątek to suma kosztów pracy co najmniej trzech osób w zdarzeniu skierowanym do FynraFinance.",
         "security": [
           {
             "productOAuth": [
@@ -14034,6 +14034,15 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "recipients": {
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*$"
+                  }
                 },
                 "data": {
                   "type": "object",
