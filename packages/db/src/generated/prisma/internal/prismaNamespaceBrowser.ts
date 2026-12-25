@@ -86,6 +86,7 @@ export const ModelName = {
   UsageRecord: 'UsageRecord',
   OrganizationLimit: 'OrganizationLimit',
   BillingProfile: 'BillingProfile',
+  Invoice: 'Invoice',
   LimitAlert: 'LimitAlert',
   DataRequest: 'DataRequest',
   DataRequestPart: 'DataRequestPart',
@@ -690,6 +691,39 @@ export const BillingProfileScalarFieldEnum = {
 } as const
 
 export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
+
+
+export const InvoiceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  number: 'number',
+  ksefNumber: 'ksefNumber',
+  ksefEnvironment: 'ksefEnvironment',
+  issueDate: 'issueDate',
+  periodFrom: 'periodFrom',
+  periodTo: 'periodTo',
+  dueDate: 'dueDate',
+  currency: 'currency',
+  netMinor: 'netMinor',
+  vatMinor: 'vatMinor',
+  grossMinor: 'grossMinor',
+  vatLines: 'vatLines',
+  sellerName: 'sellerName',
+  sellerTaxId: 'sellerTaxId',
+  buyerName: 'buyerName',
+  buyerTaxId: 'buyerTaxId',
+  bankAccount: 'bankAccount',
+  corrects: 'corrects',
+  correctionReason: 'correctionReason',
+  paidDate: 'paidDate',
+  xmlSha256: 'xmlSha256',
+  createdByOperatorId: 'createdByOperatorId',
+  createdByOperatorName: 'createdByOperatorName',
+  createdAt: 'createdAt'
+} as const
+
+export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
 
 
 export const LimitAlertScalarFieldEnum = {

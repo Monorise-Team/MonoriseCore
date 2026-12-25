@@ -5,6 +5,7 @@
 import { productNameSchema } from "@monorise-team/permissions";
 import { z } from "zod";
 import { AccountStatus, DomainStatus, OrganizationStatus } from "./index.js";
+import { Invoice } from "./invoices.js";
 import { SUPPORT_ACCESS_REASON_MAX_LENGTH, SupportAccessGrant, SupportAccessProducts } from "./support-access.js";
 
 export const ADMIN_API_PREFIX = "/core/admin/v1";
@@ -146,3 +147,18 @@ export const OwnerMfaReset = z.object({
   revokedSessions: z.number().int().nonnegative(),
 });
 export type OwnerMfaReset = z.infer<typeof OwnerMfaReset>;
+
+/** Faktura w panelu operatorów: razem z tym, kto ją dodał. */
+export const AdminInvoice = Invoice.extend({ createdBy: OperatorRef });
+export type AdminInvoice = z.infer<typeof AdminInvoice>;
+
+/**
+ * Faktura firmy, której dane już usunięto po końcu umowy (ADR-0120). Core trzyma ją do końca terminu dla dokumentów
+ * księgowych, a dawną firmę opisują już tylko dane nabywcy z faktury.
+ */
+export const RetainedInvoice = AdminInvoice.extend({
+  organizationId: z.uuid(),
+  /** Ostatni dzień przechowywania; potem Core usuwa fakturę razem z plikami. */
+  deleteAfter: z.iso.date(),
+});
+export type RetainedInvoice = z.infer<typeof RetainedInvoice>;

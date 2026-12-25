@@ -45,6 +45,7 @@ import {
   EMPLOYEES_SYNC_SCOPE,
   EVENTS_PUBLISH_SCOPE,
   EVENTS_READ_SCOPE,
+  INVOICES_READ_SCOPE,
   USAGE_REPORT_SCOPE,
   DirectoryCalendar,
   DirectoryEmployee,
@@ -661,6 +662,7 @@ export function buildOpenApiDocument(): OpenApiSpec {
               [AUDIT_WRITE_SCOPE]: "Dopisywanie wpisów produktu do dziennika firmy (ADR-0100).",
               [EMPLOYEES_SYNC_SCOPE]: "Zapis zmian kadrowych z HiraHR w Core (ADR-0106).",
               [USAGE_REPORT_SCOPE]: "Zgłaszanie zajętego miejsca na pliki firmy (ADR-0121).",
+              [INVOICES_READ_SCOPE]: "Odczyt faktur za Monorise, tylko dla FynraFinance (ADR-0127).",
               [DATA_REQUESTS_WRITE_SCOPE]:
                 "Potwierdzanie usunięcia danych osoby i przekazywanie części eksportu danych firmy (ADR-0120).",
             },

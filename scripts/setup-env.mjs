@@ -60,6 +60,8 @@ const files = {
     "CORE_S3_ACCESS_KEY_ID=monorise_core_storage",
     "CORE_S3_SECRET_ACCESS_KEY=monorise_core_storage_local",
     "CORE_DEV_TRUST_DOMAINS=1",
+    "# Zmyślony NIP Monorise do przykładowych faktur (ADR-0127)",
+    "CORE_BILLING_SELLER_TAX_ID=1111111111",
   ],
 };
 for (const [rel, lines] of Object.entries(files)) {

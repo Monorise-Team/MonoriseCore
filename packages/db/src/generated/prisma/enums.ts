@@ -154,6 +154,23 @@ export const AppAccessStatus = {
 export type AppAccessStatus = (typeof AppAccessStatus)[keyof typeof AppAccessStatus]
 
 
+export const InvoiceKind = {
+  INVOICE: 'INVOICE',
+  CORRECTION: 'CORRECTION'
+} as const
+
+export type InvoiceKind = (typeof InvoiceKind)[keyof typeof InvoiceKind]
+
+
+export const KsefEnvironment = {
+  PRODUCTION: 'PRODUCTION',
+  DEMO: 'DEMO',
+  TEST: 'TEST'
+} as const
+
+export type KsefEnvironment = (typeof KsefEnvironment)[keyof typeof KsefEnvironment]
+
+
 export const DataRequestKind = {
   PERSON_ANONYMIZATION: 'PERSON_ANONYMIZATION',
   ORGANIZATION_DELETION: 'ORGANIZATION_DELETION'

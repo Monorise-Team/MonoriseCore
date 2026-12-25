@@ -102,6 +102,7 @@ export {
   UnitEventData,
   UnitMemberAddedEventData,
   UnitMemberEventData,
+  billingInvoiceCreated,
   organizationAccountActivated,
   organizationAccountDeactivated,
   organizationAccountInvited,
@@ -173,6 +174,29 @@ export {
   SupportAccessPerson,
   SupportAccessStatus,
 } from "./support-access.js";
+
+export {
+  CorrectedInvoice,
+  Invoice,
+  INVOICE_FILE_MAX_BYTES,
+  INVOICE_FILES,
+  INVOICE_KINDS,
+  INVOICE_MAX_CORRECTED,
+  INVOICE_PAYMENT_STATUSES,
+  INVOICE_VAT_RATES,
+  InvoiceDocument,
+  InvoiceFile,
+  InvoiceFileDownload,
+  InvoiceFiles,
+  InvoiceKind,
+  InvoiceParty,
+  InvoicePaymentStatus,
+  INVOICES_READ_SCOPE,
+  InvoiceVatLine,
+  InvoiceVatRate,
+  ProductInvoice,
+  UpdateInvoicePayment,
+} from "./invoices.js";
 
 export {
   OrganizationUsage,

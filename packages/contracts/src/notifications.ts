@@ -28,8 +28,9 @@ export type NotificationSkipReason = z.infer<typeof NotificationSkipReason>;
 /**
  * Stały katalog kategorii powiadomień platformy Monorise (ADR-0048).
  * Kategorie kanału `login` (`security`, `account`) są obowiązkowe (nie można ich wyłączyć)
- * i produkty nie mogą ich zlecać. `billing` (ADR-0121) wysyła Core do Ownera i osób zarządzających firmą;
- * wyłączyć może ją każda z tych osób poza Ownerem. Kategorie produktów korzystają z kanału `notifications`
+ * i produkty nie mogą ich zlecać. `billing` wysyła Core: o miejscu na pliki do Ownera i osób zarządzających firmą
+ * (ADR-0121), o nowej fakturze do osób z `core.billing.read` (ADR-0127); wyłączyć może ją każda z nich poza Ownerem.
+ * Kategorie produktów korzystają z kanału `notifications`
  * i są domyślnie włączone (brak wiersza w `notification_preferences` oznacza `enabled = true`).
  * `push: true` ma kategoria, którą aplikacja wysyła też na telefon (ADR-0124); e-mail i telefon wyłącza się osobno.
  */
@@ -59,7 +60,7 @@ export const NOTIFICATION_CATEGORIES = [
     optional: true,
     push: false,
     name: "Limity i rozliczenia",
-    description: "Ostrzeżenia, gdy firmie kończy się miejsce na pliki.",
+    description: "Nowe faktury za Monorise i ostrzeżenia, gdy firmie kończy się miejsce na pliki.",
   },
   {
     key: "timotime.reminders",

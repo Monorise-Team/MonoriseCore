@@ -432,6 +432,7 @@ export const ModelName = {
   UsageRecord: 'UsageRecord',
   OrganizationLimit: 'OrganizationLimit',
   BillingProfile: 'BillingProfile',
+  Invoice: 'Invoice',
   LimitAlert: 'LimitAlert',
   DataRequest: 'DataRequest',
   DataRequestPart: 'DataRequestPart',
@@ -466,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasswordAttempt" | "authQrSignIn" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "billingProfile" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice" | "pushOutbox"
+    modelProps: "authUser" | "authSession" | "authCredential" | "authVerification" | "authTwoFactor" | "authPasswordAttempt" | "authQrSignIn" | "authPasskey" | "authJwks" | "authOAuthClient" | "authOAuthResource" | "authOAuthClientResource" | "authOAuthRefreshToken" | "authOAuthAccessToken" | "authOAuthConsent" | "authOAuthClientAssertion" | "organization" | "organizationDomain" | "organizationDayOff" | "employee" | "account" | "invitation" | "organizationUnit" | "unitMembership" | "product" | "permission" | "role" | "rolePermission" | "roleAssignment" | "auditLog" | "entitlement" | "appAccess" | "usageRecord" | "organizationLimit" | "billingProfile" | "invoice" | "limitAlert" | "dataRequest" | "dataRequestPart" | "organizationDeletion" | "dataExport" | "dataExportPart" | "dataExportFile" | "supportAccessGrant" | "supportAccessGrantProduct" | "emergencyAccessRequest" | "emergencyAccessRequestProduct" | "supportAccessEntry" | "outboxEvent" | "idempotencyKey" | "mailOutbox" | "notification" | "notificationPreference" | "pushDevice" | "pushOutbox"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3060,6 +3061,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Invoice: {
+      payload: Prisma.$InvoicePayload<ExtArgs>
+      fields: Prisma.InvoiceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InvoiceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InvoiceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>
+        }
+        findFirst: {
+          args: Prisma.InvoiceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InvoiceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>
+        }
+        findMany: {
+          args: Prisma.InvoiceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>[]
+        }
+        create: {
+          args: Prisma.InvoiceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>
+        }
+        createMany: {
+          args: Prisma.InvoiceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InvoiceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>[]
+        }
+        delete: {
+          args: Prisma.InvoiceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>
+        }
+        update: {
+          args: Prisma.InvoiceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>
+        }
+        deleteMany: {
+          args: Prisma.InvoiceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InvoiceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InvoiceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>[]
+        }
+        upsert: {
+          args: Prisma.InvoiceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>
+        }
+        aggregate: {
+          args: Prisma.InvoiceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInvoice>
+        }
+        groupBy: {
+          args: Prisma.InvoiceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvoiceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InvoiceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvoiceCountAggregateOutputType> | number
+        }
+      }
+    }
     LimitAlert: {
       payload: Prisma.$LimitAlertPayload<ExtArgs>
       fields: Prisma.LimitAlertFieldRefs
@@ -5074,6 +5149,39 @@ export const BillingProfileScalarFieldEnum = {
 export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
 
 
+export const InvoiceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  number: 'number',
+  ksefNumber: 'ksefNumber',
+  ksefEnvironment: 'ksefEnvironment',
+  issueDate: 'issueDate',
+  periodFrom: 'periodFrom',
+  periodTo: 'periodTo',
+  dueDate: 'dueDate',
+  currency: 'currency',
+  netMinor: 'netMinor',
+  vatMinor: 'vatMinor',
+  grossMinor: 'grossMinor',
+  vatLines: 'vatLines',
+  sellerName: 'sellerName',
+  sellerTaxId: 'sellerTaxId',
+  buyerName: 'buyerName',
+  buyerTaxId: 'buyerTaxId',
+  bankAccount: 'bankAccount',
+  corrects: 'corrects',
+  correctionReason: 'correctionReason',
+  paidDate: 'paidDate',
+  xmlSha256: 'xmlSha256',
+  createdByOperatorId: 'createdByOperatorId',
+  createdByOperatorName: 'createdByOperatorName',
+  createdAt: 'createdAt'
+} as const
+
+export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
+
+
 export const LimitAlertScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -5720,6 +5828,34 @@ export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'InvoiceKind'
+ */
+export type EnumInvoiceKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoiceKind'>
+    
+
+
+/**
+ * Reference to a field of type 'InvoiceKind[]'
+ */
+export type ListEnumInvoiceKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoiceKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'KsefEnvironment'
+ */
+export type EnumKsefEnvironmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KsefEnvironment'>
+    
+
+
+/**
+ * Reference to a field of type 'KsefEnvironment[]'
+ */
+export type ListEnumKsefEnvironmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KsefEnvironment[]'>
+    
+
+
+/**
  * Reference to a field of type 'DataRequestKind'
  */
 export type EnumDataRequestKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataRequestKind'>
@@ -6114,6 +6250,7 @@ export type GlobalOmitConfig = {
   usageRecord?: Prisma.UsageRecordOmit
   organizationLimit?: Prisma.OrganizationLimitOmit
   billingProfile?: Prisma.BillingProfileOmit
+  invoice?: Prisma.InvoiceOmit
   limitAlert?: Prisma.LimitAlertOmit
   dataRequest?: Prisma.DataRequestOmit
   dataRequestPart?: Prisma.DataRequestPartOmit

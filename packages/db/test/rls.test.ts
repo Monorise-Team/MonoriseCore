@@ -15,12 +15,15 @@ import {
   listActiveSupportAccess,
   listAdminOrganizations,
   listEmergencyAccessRequestRefs,
+  listExpiredInvoices,
+  listRetainedInvoiceRefs,
   releaseCompetingDomainClaims,
   releasePushDevice,
   SUPPORT_ENTRY_MAX_MS,
   supportEntryClaims,
   uuidv7,
   withOrganization,
+  type Tx,
 } from "../src/index.js";
 
 // Rola aplikacji (core_app): RLS obowiązuje ją zawsze. Lokalnie: pnpm db:up && pnpm db:migrate.
@@ -2941,6 +2944,125 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
     } finally {
       await withOrganization(ownerDb, acme.id, (tx) => tx.billingProfile.deleteMany({}));
     }
+  });
+
+  it("faktury widzi tylko ich firma, zmienia się w nich tylko data wpłaty, a usunąć je można dopiero po terminie (ADR-0127)", async () => {
+    const invoice = (organizationId: string, issueDate = "2026-12-28", extra: Record<string, unknown> = {}) => {
+      const id = uuidv7();
+      const random = id.replaceAll("-", "").slice(-14).toUpperCase();
+      return {
+        id,
+        organizationId,
+        kind: "INVOICE" as const,
+        number: "FV 1/2026",
+        ksefNumber: `1111111111-${issueDate.replaceAll("-", "")}-${random.slice(0, 12)}-${random.slice(12)}`,
+        ksefEnvironment: "PRODUCTION" as const,
+        issueDate: new Date(issueDate),
+        currency: "PLN",
+        netMinor: 1000,
+        vatMinor: 230,
+        grossMinor: 1230,
+        vatLines: [],
+        sellerName: "Monorise",
+        sellerTaxId: "1111111111",
+        buyerName: "Acme",
+        buyerTaxId: "1234563218",
+        corrects: [] as { number: string; ksefNumber: string | null }[],
+        xmlSha256: "a".repeat(64),
+        createdByOperatorId: uuidv7(),
+        createdByOperatorName: "Ola Operator",
+        ...extra,
+      };
+    };
+    // Faktury nie da się usunąć, więc wszystko dzieje się w transakcjach, które wycofujemy
+    const rollback = new Error("wycofanie");
+    const attempt = async (organizationId: string, run: Parameters<typeof withOrganization>[2]) => {
+      await expect(
+        withOrganization(db, organizationId, async (tx) => {
+          await run(tx);
+          throw rollback;
+        }),
+      ).rejects.toBe(rollback);
+    };
+    const refused = (run: Parameters<typeof withOrganization>[2], reason: RegExp) =>
+      expect(withOrganization(db, acme.id, run)).rejects.toThrow(reason);
+
+    const own = invoice(acme.id);
+    const context = (tx: Tx, organizationId: string) =>
+      tx.$executeRaw`SELECT set_config('app.organization_id', ${organizationId}, true)`;
+    await attempt(acme.id, async (tx) => {
+      await tx.invoice.create({ data: own });
+      await tx.invoice.update({ where: { id: own.id }, data: { paidDate: new Date("2026-12-29") } });
+      await context(tx, globex.id);
+      expect(await tx.invoice.count()).toBe(0);
+      expect((await tx.invoice.updateMany({ data: { paidDate: null } })).count).toBe(0);
+      expect((await tx.invoice.deleteMany({})).count).toBe(0);
+      await context(tx, acme.id);
+      expect(await tx.invoice.findMany({ select: { id: true } })).toEqual([{ id: own.id }]);
+      // Lista operatora ma tylko faktury firm, których już nie ma
+      const retained = await listRetainedInvoiceRefs(tx, { take: 201 });
+      expect(retained.map(({ id }) => id)).not.toContain(own.id);
+    });
+    await refused((tx) => tx.invoice.create({ data: invoice(globex.id) }), /row-level security/);
+    await refused(async (tx) => {
+      await tx.invoice.create({ data: own });
+      await tx.invoice.updateMany({ data: { grossMinor: 1 } });
+    }, /permission denied/);
+    // Także dawny termin nie wystarcza, dopóki firma istnieje
+    for (const issueDate of ["2026-12-28", "2000-01-01"]) {
+      await refused(async (tx) => {
+        const row = invoice(acme.id, issueDate);
+        await tx.invoice.create({ data: row });
+        await tx.invoice.delete({ where: { id: row.id } });
+      }, /przed końcem terminu przechowywania/);
+    }
+    for (const [constraint, extra] of [
+      ["invoices_amounts", { grossMinor: 1231 }],
+      ["invoices_ksefNumber_format", { sellerTaxId: "2222222222" }],
+      ["invoices_corrects", { kind: "CORRECTION" }],
+      ["invoices_corrects", { corrects: [{ number: "FV 0/2026", ksefNumber: null }] }],
+      ["invoices_period", { periodFrom: new Date("2027-01-01") }],
+      ["invoices_paidDate", { netMinor: -1000, vatMinor: 0, grossMinor: -1000, paidDate: new Date("2026-12-29") }],
+    ] as const) {
+      await refused((tx) => tx.invoice.create({ data: invoice(acme.id, undefined, extra) }), new RegExp(constraint));
+    }
+
+    // Firma, której danych już nie ma: baza oddaje same identyfikatory i pozwala usunąć tylko fakturę po terminie
+    const goneId = uuidv7();
+    const [kept, expired] = [invoice(goneId), invoice(goneId, "2000-01-01")];
+    await attempt(goneId, async (tx) => {
+      await tx.invoice.createMany({ data: [kept, expired] });
+      const retained = await listRetainedInvoiceRefs(tx, { take: 201 });
+      expect(retained.filter(({ organizationId }) => organizationId === goneId)).toEqual([
+        { organizationId: goneId, id: [kept.id, expired.id].sort().at(-1) },
+        { organizationId: goneId, id: [kept.id, expired.id].sort()[0] },
+      ]);
+      const due = await listExpiredInvoices(tx, { take: 201 });
+      expect(due.filter(({ organizationId }) => organizationId === goneId)).toEqual([
+        { organizationId: goneId, id: expired.id },
+      ]);
+      await tx.invoice.delete({ where: { id: expired.id } });
+      await expect(tx.invoice.delete({ where: { id: kept.id } })).rejects.toThrow(
+        /przed końcem terminu przechowywania/,
+      );
+    });
+    for (const take of [0, 202]) {
+      await expect(listRetainedInvoiceRefs(db, { take })).rejects.toThrow(/1\.\.201/);
+      await expect(listExpiredInvoices(db, { take })).rejects.toThrow(/1\.\.201/);
+    }
+    const privileges = await db.$queryRaw<{ name: string; app: boolean; everyone: boolean; owner: string }[]>`
+      SELECT p.proname AS name, pg_get_userbyid(p.proowner) AS owner,
+             has_function_privilege('core_app', p.oid, 'EXECUTE') AS app,
+             has_function_privilege('public', p.oid, 'EXECUTE') AS everyone
+      FROM pg_proc p WHERE p.proname IN ('admin_retained_invoices', 'expired_invoices') ORDER BY 1`;
+    expect(privileges).toEqual(
+      ["admin_retained_invoices", "expired_invoices"].map((name) => ({
+        name,
+        owner: "core_lookup",
+        app: true,
+        everyone: false,
+      })),
+    );
   });
 
   it("eksporty danych firmy, ich części i pliki widzi i zapisuje tylko ta firma (ADR-0120)", async () => {

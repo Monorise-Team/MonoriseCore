@@ -22,6 +22,7 @@ import {
 import { registerCorePermissions } from "../src/permissions-registry.js";
 import { buildServer } from "../src/server.js";
 import { createMachineTokenVerifier, createTokenVerifier } from "../src/tokens.js";
+import { createInvoiceRow } from "./ksef-files.js";
 
 /** Koniec umowy i usunięcie danych firmy (ADR-0041, ADR-0120, MonoriseCore#216). */
 
@@ -504,6 +505,8 @@ describe("usunięcie danych firmy", () => {
     const betaBefore = await traces(beta);
     const now = new Date();
     const supportUserId = await enterAsSupport(acme);
+    // Faktura za Monorise jest dokumentem księgowym, więc zostaje po firmie (ADR-0127)
+    await withOrganization(db, acme.id, (tx) => tx.invoice.create({ data: createInvoiceRow(acme.id) }));
     await startOffboarding(db, { organization: acme.id, confirmName: acme.name, now });
 
     // Przypomnienie 7 dni przed terminem, tylko raz
@@ -577,7 +580,7 @@ describe("usunięcie danych firmy", () => {
     });
     expect(step).toBe("deleted");
     expect(deleted).toEqual([acme.id]);
-    expect(await traces(acme)).toEqual({ "public.organization_deletions": 1 });
+    expect(await traces(acme)).toEqual({ "public.invoices": 1, "public.organization_deletions": 1 });
     // Osoba wsparcia nie ma konta w firmie, więc baza nie usunęłaby jej razem z firmą
     expect(await db.authUser.count({ where: { id: supportUserId } })).toBe(0);
     expect(await rowsContaining(acme.id, [acme.accountId, acme.employeeId, acme.email])).toEqual({});

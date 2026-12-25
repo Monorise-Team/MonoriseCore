@@ -51,3 +51,12 @@ export async function listEmergencyAccessRequestRefs(
     SELECT * FROM "public"."admin_emergency_access_requests"(
       ${query.pending}::boolean, ${query.afterId ?? null}::uuid, ${query.take}::integer)`;
 }
+
+/** Faktury firm, których dane już usunięto, od najnowszych (`public.admin_retained_invoices`, ADR-0127). */
+export async function listRetainedInvoiceRefs(
+  db: PrismaClient | Tx,
+  query: { afterId?: string | undefined; take: number },
+): Promise<OrganizationRecordRef[]> {
+  return db.$queryRaw<OrganizationRecordRef[]>`
+    SELECT * FROM "public"."admin_retained_invoices"(${query.afterId ?? null}::uuid, ${query.take}::integer)`;
+}

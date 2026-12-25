@@ -979,6 +979,62 @@ model BillingProfile {
   @@schema("public")
 }
 
+enum InvoiceKind {
+  INVOICE
+  CORRECTION
+
+  @@schema("public")
+}
+
+/// Z którego środowiska KSeF pochodzi UPO; serwer produkcyjny przyjmuje tylko `PRODUCTION`.
+enum KsefEnvironment {
+  PRODUCTION
+  DEMO
+  TEST
+
+  @@schema("public")
+}
+
+/// Faktura za Monorise (ADR-0127), odczytana z plików KSeF. Bez relacji do firmy, bo jako dokument księgowy zostaje
+/// w Core także po usunięciu danych firmy; potem usuwa ją `apps/api/src/invoice-retention.ts`. Po dodaniu zmienia się
+/// tylko `paidDate`. Pliki leżą w magazynie pod `invoices/<organizationId>/<id>/`.
+model Invoice {
+  id                    String          @id @db.Uuid
+  organizationId        String          @db.Uuid
+  kind                  InvoiceKind
+  number                String
+  ksefNumber            String          @unique
+  ksefEnvironment       KsefEnvironment
+  issueDate             DateTime        @db.Date
+  periodFrom            DateTime?       @db.Date
+  periodTo              DateTime?       @db.Date
+  dueDate               DateTime?       @db.Date
+  currency              String          @db.Char(3)
+  netMinor              BigInt
+  vatMinor              BigInt
+  grossMinor            BigInt
+  /// [{ vatRate, netMinor, vatMinor }]
+  vatLines              Json
+  sellerName            String
+  sellerTaxId           String
+  buyerName             String
+  buyerTaxId            String
+  bankAccount           String?
+  /// Poprawiane faktury: [{ number, ksefNumber }]
+  corrects              Json
+  correctionReason      String?
+  paidDate              DateTime?       @db.Date
+  /// Skrót pliku XML (hex), z którego powstaje link „Sprawdź w KSeF”
+  xmlSha256             String
+  createdByOperatorId   String          @db.Uuid
+  createdByOperatorName String
+  createdAt             DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, id])
+  @@map("invoices")
+  @@schema("public")
+}
+
 /// Kiedy ostatnio wysłano ostrzeżenie o progu (80 albo 100 procent). Wiersze znikają, gdy zużycie spadnie poniżej 75%.
 model LimitAlert {
   id             String       @id @db.Uuid

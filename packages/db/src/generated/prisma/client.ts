@@ -233,6 +233,13 @@ export type OrganizationLimit = Prisma.OrganizationLimitModel
  */
 export type BillingProfile = Prisma.BillingProfileModel
 /**
+ * Model Invoice
+ * Faktura za Monorise (ADR-0127), odczytana z plików KSeF. Bez relacji do firmy, bo jako dokument księgowy zostaje
+ * w Core także po usunięciu danych firmy; potem usuwa ją `apps/api/src/invoice-retention.ts`. Po dodaniu zmienia się
+ * tylko `paidDate`. Pliki leżą w magazynie pod `invoices/<organizationId>/<id>/`.
+ */
+export type Invoice = Prisma.InvoiceModel
+/**
  * Model LimitAlert
  * Kiedy ostatnio wysłano ostrzeżenie o progu (80 albo 100 procent). Wiersze znikają, gdy zużycie spadnie poniżej 75%.
  */

@@ -2,6 +2,7 @@ import {
   DATA_REQUESTS_WRITE_SCOPE,
   EMPLOYEES_SYNC_SCOPE,
   RESOURCE_ROLES_WRITE_SCOPE,
+  INVOICES_READ_SCOPE,
   USAGE_REPORT_SCOPE,
 } from "@core/contracts";
 import { describe, expect, it } from "vitest";
@@ -38,6 +39,11 @@ describe("zakresy maszynowe produktów", () => {
     // Zakres nadaje rejestracja klientów z plikami (kivotasks-web, hirahr-web i fynrafinance-web w oauth-seed)
     expect(BASE_PRODUCT_MACHINE_SCOPES).not.toContain(USAGE_REPORT_SCOPE);
     expect(PRODUCT_MACHINE_SCOPES).toContain(USAGE_REPORT_SCOPE);
+  });
+
+  it("core:invoices.read nie należy do zakresów bazowych, bo faktury czyta tylko FynraFinance (ADR-0127)", () => {
+    expect(BASE_PRODUCT_MACHINE_SCOPES).not.toContain(INVOICES_READ_SCOPE);
+    expect(PRODUCT_MACHINE_SCOPES).toContain(INVOICES_READ_SCOPE);
   });
 
   it("core:data_requests.write dostaje każdy produkt, bo każdy usuwa u siebie dane osoby (ADR-0120)", () => {

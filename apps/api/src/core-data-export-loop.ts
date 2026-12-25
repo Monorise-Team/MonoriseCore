@@ -24,7 +24,10 @@ export function createCoreDataExports(options: CoreDataExportsOptions): DataExpo
     productKey: "core",
     title: DATA_EXPORT_CORE_PART_NAME,
     collect: (writer, job, signal) =>
-      collectCoreData(db, writer, job, signal, storageLimitBytes === undefined ? {} : { storageLimitBytes }),
+      collectCoreData(db, writer, job, signal, {
+        storage,
+        ...(storageLimitBytes === undefined ? {} : { storageLimitBytes }),
+      }),
     core: {
       claimProductDataExport: () => claimDataExport(db, null),
       createProductDataExportFile: ({ path, body }) =>

@@ -28,6 +28,11 @@ export const S3_MAX_ATTEMPTS = 2;
 /** Limit czasu usuwania obiektu S3/MinIO w ms. */
 export const S3_DELETE_TIMEOUT_MS = 5_000;
 
+/** Limit czasu zapisu i odczytu pliku faktury (najwyżej 5 MB) w ms. */
+const S3_FILE_TIMEOUT_MS = 30_000;
+
+const EXPORT_CONTENT_TYPE = "application/zip";
+
 export const LOCAL_MINIO_ENDPOINT = "http://127.0.0.1:9042";
 export const LOCAL_MINIO_REGION = "eu-central-1";
 export const LOCAL_MINIO_BUCKET = "monorise-core-exports";
@@ -36,7 +41,16 @@ export const LOCAL_MINIO_SECRET_ACCESS_KEY = "monorise_core_storage_local";
 
 export interface ExportStorage {
   createUploadUrl(input: { key: string; sizeBytes: number }): Promise<{ url: string; expiresAt: Date }>;
-  createDownloadUrl(input: { key: string; fileName: string }): Promise<{ url: string; expiresAt: Date }>;
+  /** Bez `contentType` plik jest archiwum ZIP eksportu. */
+  createDownloadUrl(input: {
+    key: string;
+    fileName: string;
+    contentType?: string;
+  }): Promise<{ url: string; expiresAt: Date }>;
+  /** Zapisuje plik, który Core ma w pamięci (faktury z ADR-0127). */
+  put(key: string, body: Uint8Array, contentType: string): Promise<void>;
+  /** Zawartość pliku; błąd, gdy go nie ma. */
+  get(key: string): Promise<Uint8Array>;
   /** Rozmiar obiektu albo `null`, gdy go nie ma. */
   size(key: string): Promise<number | null>;
   delete(key: string): Promise<void>;
@@ -180,7 +194,7 @@ export function createS3ExportStorage(
       const command = new PutObjectCommand({
         Bucket: config.bucket,
         Key: key,
-        ContentType: "application/zip",
+        ContentType: EXPORT_CONTENT_TYPE,
         ContentLength: sizeBytes,
       });
       const url = await getSignedUrl(client, command, {
@@ -190,16 +204,31 @@ export function createS3ExportStorage(
       return { url, expiresAt: new Date(now().getTime() + expiresIn * 1000) };
     },
 
-    async createDownloadUrl({ key, fileName }) {
+    async createDownloadUrl({ key, fileName, contentType = EXPORT_CONTENT_TYPE }) {
       const expiresIn = EXPORT_DOWNLOAD_URL_TTL_SECONDS;
       const command = new GetObjectCommand({
         Bucket: config.bucket,
         Key: key,
         ResponseContentDisposition: buildAttachmentContentDisposition(fileName),
-        ResponseContentType: "application/zip",
+        ResponseContentType: contentType,
       });
       const url = await getSignedUrl(client, command, { expiresIn });
       return { url, expiresAt: new Date(now().getTime() + expiresIn * 1000) };
+    },
+
+    async put(key, body, contentType) {
+      await client.send(
+        new PutObjectCommand({ Bucket: config.bucket, Key: key, Body: body, ContentType: contentType }),
+        { abortSignal: AbortSignal.timeout(S3_FILE_TIMEOUT_MS) },
+      );
+    },
+
+    async get(key) {
+      const response = await client.send(new GetObjectCommand({ Bucket: config.bucket, Key: key }), {
+        abortSignal: AbortSignal.timeout(S3_FILE_TIMEOUT_MS),
+      });
+      if (!response.Body) throw new Error("Pusta odpowiedź magazynu plików");
+      return response.Body.transformToByteArray();
     },
 
     async size(key) {
@@ -231,6 +260,8 @@ export function createS3ExportStorage(
 export interface InMemoryExportStorage extends ExportStorage {
   readonly objects: Map<string, number>;
   readonly deletedKeys: string[];
+  /** Zawartość plików zapisanych przez `put`. */
+  readonly contents: Map<string, Uint8Array>;
   setObject(key: string, sizeBytes: number): void;
   setDeleteFailure(error: Error | null): void;
   setSizeFailure(error: Error | null): void;
@@ -239,6 +270,7 @@ export interface InMemoryExportStorage extends ExportStorage {
 /** Prosty magazyn eksportu w pamięci (do testów jednostkowych i integracyjnych bez MinIO). */
 export function createInMemoryExportStorage(options: { now?: (() => Date) | undefined } = {}): InMemoryExportStorage {
   const objects = new Map<string, number>();
+  const contents = new Map<string, Uint8Array>();
   const deletedKeys: string[] = [];
   let deleteFailure: Error | null = null;
   let sizeFailure: Error | null = null;
@@ -246,6 +278,7 @@ export function createInMemoryExportStorage(options: { now?: (() => Date) | unde
 
   return {
     objects,
+    contents,
     deletedKeys,
     setObject(key, sizeBytes) {
       objects.set(key, sizeBytes);
@@ -270,6 +303,15 @@ export function createInMemoryExportStorage(options: { now?: (() => Date) | unde
         expiresAt,
       };
     },
+    async put(key, body) {
+      objects.set(key, body.byteLength);
+      contents.set(key, body);
+    },
+    async get(key) {
+      const body = contents.get(key);
+      if (!body) throw new Error(`Brak pliku ${key}`);
+      return body;
+    },
     async size(key) {
       if (sizeFailure) throw sizeFailure;
       return objects.get(key) ?? null;
@@ -278,6 +320,7 @@ export function createInMemoryExportStorage(options: { now?: (() => Date) | unde
       if (deleteFailure) throw deleteFailure;
       deletedKeys.push(key);
       objects.delete(key);
+      contents.delete(key);
     },
   };
 }

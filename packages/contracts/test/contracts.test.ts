@@ -16,6 +16,7 @@ import {
   AuditActorType,
   AuditLogEntry,
   canManageOrganizationAssignments,
+  billingInvoiceCreated,
   canManageOrganizationSnapshot,
   CORE_EVENT_CATALOG,
   CreateDataExportFile,
@@ -1517,7 +1518,7 @@ describe("kontrakty", () => {
     expect(EVENTS_READ_SCOPE).toBe("core:events.read");
     expect(EVENTS_PUBLISH_SCOPE).toBe("core:events.publish");
     expect(AUDIT_WRITE_SCOPE).toBe("core:audit.write");
-    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(19);
+    expect(CORE_EVENT_CATALOG.definitions).toHaveLength(20);
 
     const occurredAt = new Date("2026-12-01T10:00:00.000Z");
     const samples = [
@@ -1682,6 +1683,15 @@ describe("kontrakty", () => {
         occurredAt,
         data: { exportId: UUID_3 },
       }),
+      billingInvoiceCreated.create({
+        source: "core",
+        organizationId: UUID_1,
+        resourceType: "invoice",
+        resourceId: UUID_2,
+        resourceVersion: 1,
+        occurredAt,
+        data: { kind: "INVOICE" },
+      }),
     ];
 
     for (const sample of samples) {
@@ -1694,6 +1704,7 @@ describe("kontrakty", () => {
     }
 
     // Schematy data są ścisłe — nie przepuszczają danych osobowych ani obcych pól
+    expect(billingInvoiceCreated.dataSchema.safeParse({ kind: "INVOICE", grossMinor: 123000 }).success).toBe(false);
     expect(
       organizationEmployeeUpdated.dataSchema.safeParse({
         status: "ACTIVE",

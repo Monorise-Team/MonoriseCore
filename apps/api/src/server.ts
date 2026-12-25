@@ -64,6 +64,8 @@ import {
   UpdateOrganization,
   UpdateRole,
   UpdateUnit,
+  INVOICES_READ_SCOPE,
+  InvoiceFile,
   USAGE_REPORT_SCOPE,
   VerifyOrganizationDomain,
   workScheduleEquals,
@@ -89,6 +91,7 @@ import {
   type Me,
   type OrganizationDomain,
   type OrganizationOwner,
+  type ProductInvoice,
   type Permission,
   type ProductResourceRole,
   type Role,
@@ -201,6 +204,13 @@ import {
   serializeInvitation,
   type InvitationActor,
 } from "./invitations.js";
+import {
+  createInvoiceDownload,
+  getInvoice,
+  listInvoices,
+  resolveInvoiceSettings,
+  type InvoiceSettings,
+} from "./invoices.js";
 import { formatMailError, type MailOutboxWorker } from "./mail-outbox.js";
 import { mfaResetMail, sendMail, type OutgoingMail } from "./mail.js";
 import {
@@ -266,7 +276,9 @@ export interface ServerOptions {
   trustedProxies?: string[] | undefined;
   /** Domyślny limit miejsca na pliki firmy w bajtach (`CORE_STORAGE_LIMIT_BYTES`, ADR-0121). */
   storageLimitBytes?: number | undefined;
-  /** Magazyn plików eksportu danych firmy (S3 albo lokalne MinIO, ADR-0120). */
+  /** Skąd Core przyjmuje faktury za Monorise (ADR-0127); domyślnie ze zmiennych środowiskowych. */
+  invoiceSettings?: InvoiceSettings | undefined;
+  /** Magazyn plików eksportu danych firmy i faktur (S3 albo lokalne MinIO, ADR-0120, ADR-0127). */
   exportStorage?: ExportStorage | undefined;
   /** Nadpisanie funkcji odpytywania DNS TXT (np. w testach). */
   resolveTxt?: ResolveTxtFn | undefined;
@@ -310,8 +322,11 @@ const InvitationIdParams = z.object({ invitationId: z.uuid() });
 const DomainIdParams = z.object({ domainId: z.uuid() });
 const DayOffIdParams = z.object({ dayOffId: z.uuid() });
 const SupportAccessGrantIdParams = z.object({ grantId: z.uuid() });
+const InvoiceIdParams = z.object({ invoiceId: z.uuid() });
+const InvoiceFileParams = InvoiceIdParams.extend({ file: InvoiceFile });
 const OrganizationIdParams = z.object({ organizationId: z.uuid() });
 const OrganizationProductParams = OrganizationIdParams.extend(ProductKeyParams.shape);
+const OrganizationProductInvoiceParams = OrganizationProductParams.extend(InvoiceIdParams.shape);
 const OrganizationProductAssignmentParams = OrganizationProductParams.extend(AssignmentIdParams.shape);
 const QueryCalendarYear = z.union([
   CalendarYear,
@@ -1092,6 +1107,7 @@ export function buildServer({
   devTrustDomains = false,
   trustedProxies = [],
   storageLimitBytes = DEFAULT_STORAGE_LIMIT_BYTES,
+  invoiceSettings = resolveInvoiceSettings(process.env),
   exportStorage,
   resolveTxt,
   mailOutboxWorker,
@@ -1180,9 +1196,11 @@ export function buildServer({
                             ? new ApiFailure(404, "NOT_FOUND", "Nie ma takiego zasobu")
                             : statusCode === 415 || errorCode === "FST_ERR_CTP_INVALID_MEDIA_TYPE"
                               ? new ApiFailure(422, "VALIDATION_FAILED", "Nieobsługiwany typ treści żądania")
-                              : statusCode === 400
-                                ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
-                                : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
+                              : statusCode === 413
+                                ? new ApiFailure(422, "VALIDATION_FAILED", "Treść żądania jest za duża")
+                                : statusCode === 400
+                                  ? new ApiFailure(422, "VALIDATION_FAILED", "Nieprawidłowa treść żądania")
+                                  : new ApiFailure(500, "INTERNAL_ERROR", "Wewnętrzny błąd serwera");
     if (failure.status >= 500) request.log.error({ err: error }, "błąd Core API");
     const body: ApiResponse<null> = {
       data: null,
@@ -1248,7 +1266,7 @@ export function buildServer({
 
   function requireExportStorage(): ExportStorage {
     if (!exportStorage) {
-      throw new ApiFailure(503, "INTERNAL_ERROR", "Magazyn plików eksportu jest niedostępny");
+      throw new ApiFailure(503, "INTERNAL_ERROR", "Magazyn plików jest niedostępny");
     }
     return exportStorage;
   }
@@ -1589,6 +1607,53 @@ export function buildServer({
         return saveBillingProfile(tx, who.organizationId, body, (entry) => writeAudit(tx, request, who, entry));
       });
       return send(request, profile);
+    },
+  });
+
+  const canReadInvoices = async (tx: Tx, who: Caller): Promise<void> =>
+    assertCorePermission(await loadPermissionSnapshot(tx, who), CORE_PERMISSIONS.keys["billing.read"], {});
+
+  app.route({
+    method: ROUTES.listInvoices.method,
+    url: toFastifyPath(ROUTES.listInvoices.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const query = parsePageQuery(request.query);
+      const rows = await withOrganization(db, who.organizationId, async (tx) => {
+        await canReadInvoices(tx, who);
+        const { organizationId } = who;
+        return listInvoices(tx, { organizationId, afterId: query.afterId, take: query.limit + 1, now: getNow() });
+      });
+      const { items, nextCursor } = paginateRows(rows, query.limit);
+      return sendList(request, items, nextCursor);
+    },
+  });
+
+  app.route({
+    method: ROUTES.getInvoice.method,
+    url: toFastifyPath(ROUTES.getInvoice.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const { invoiceId } = parseInput(InvoiceIdParams, request.params);
+      const invoice = await withOrganization(db, who.organizationId, async (tx) => {
+        await canReadInvoices(tx, who);
+        return getInvoice(tx, who.organizationId, invoiceId, getNow());
+      });
+      return send(request, invoice);
+    },
+  });
+
+  // Bez registerPostRoute: krótkotrwały adres pobrania nie może trafić do idempotency_keys.
+  app.route({
+    method: ROUTES.createInvoiceDownload.method,
+    url: toFastifyPath(ROUTES.createInvoiceDownload.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const { organizationId } = who;
+      const { invoiceId, file } = parseInput(InvoiceFileParams, request.params);
+      await withOrganization(db, organizationId, (tx) => canReadInvoices(tx, who));
+      const storage = requireExportStorage();
+      return send(request, await createInvoiceDownload(db, storage, { organizationId, invoiceId, file }));
     },
   });
 
@@ -3733,6 +3798,26 @@ export function buildServer({
   });
 
   app.route({
+    method: ROUTES.getProductInvoice.method,
+    url: toFastifyPath(ROUTES.getProductInvoice.path),
+    handler: async (request) => {
+      const machine = await machineCaller(request, INVOICES_READ_SCOPE);
+      const { productKey, organizationId, invoiceId } = parseInput(OrganizationProductInvoiceParams, request.params);
+      const product = await requireProductForMachine(
+        productKey,
+        machine.clientId,
+        "Ten klient nie może czytać faktur wskazanego produktu",
+      );
+      const invoice = await withOrganization(db, organizationId, async (tx) => {
+        await assertProductReadsDirectory(tx, organizationId, product.id);
+        return getInvoice(tx, organizationId, invoiceId, getNow());
+      });
+      const pdf = await createInvoiceDownload(db, requireExportStorage(), { organizationId, invoiceId, file: "pdf" });
+      return send(request, { ...invoice, pdf } satisfies ProductInvoice);
+    },
+  });
+
+  app.route({
     method: ROUTES.createProductAuditEntry.method,
     url: toFastifyPath(ROUTES.createProductAuditEntry.path),
     config: { idempotent: true },
@@ -4907,7 +4992,14 @@ export function buildServer({
   });
 
   if (verifyOperatorToken) {
-    registerAdminRoutes(app, { db, verifyOperatorToken, getNow, wakeMailWorker: () => mailOutboxWorker?.wake() });
+    registerAdminRoutes(app, {
+      db,
+      verifyOperatorToken,
+      getNow,
+      wakeMailWorker: () => mailOutboxWorker?.wake(),
+      requireStorage: requireExportStorage,
+      invoiceSettings,
+    });
   }
 
   return app;

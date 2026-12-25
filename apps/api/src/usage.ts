@@ -14,7 +14,7 @@ import { uuidv7, type Tx } from "@core/db";
 import {
   createPlatformNotification,
   isOrganizationBlockedForNotifications,
-  listCompanyManagerAccountIds,
+  listCompanyRecipientAccountIds,
 } from "./notifications.js";
 
 const GIB = 1024 ** 3;
@@ -219,7 +219,12 @@ async function warnAboutUsage(
   const actionUrl = portal?.uri ? new URL(PORTAL_STORAGE_PATH, portal.uri).href : null;
   const { title, body } = usageMail(input.organizationName, status);
   let queued = false;
-  for (const recipientAccountId of await listCompanyManagerAccountIds(tx, organizationId, now)) {
+  for (const recipientAccountId of await listCompanyRecipientAccountIds(
+    tx,
+    organizationId,
+    "organization.manage",
+    now,
+  )) {
     const created = await createPlatformNotification(tx, {
       organizationId,
       category: "billing",

@@ -9,6 +9,7 @@ import { defineEvent, defineEventCatalog, organizationPermissionsChanged } from 
 import { productNameSchema } from "@monorise-team/permissions";
 import { z } from "zod";
 import { CalendarYear } from "./calendar.js";
+import { InvoiceKind } from "./invoices.js";
 
 export const ORGANIZATION_UPDATED_FIELDS = ["name", "timeZone", "defaultWorkSchedule"] as const;
 export const OrganizationUpdatedField = z.enum(ORGANIZATION_UPDATED_FIELDS);
@@ -216,6 +217,16 @@ export const organizationAppAccessRevoked = defineEvent({
   data: AppAccessEventData,
 });
 
+export const BillingInvoiceEventData = z.object({ kind: InvoiceKind }).strict();
+export type BillingInvoiceEventData = z.infer<typeof BillingInvoiceEventData>;
+
+/** Nowa faktura za Monorise; kwoty i numery produkt pobiera z Core (ADR-0127), bo kanał czytają wszystkie aplikacje. */
+export const billingInvoiceCreated = defineEvent({
+  type: "billing.invoice.created",
+  version: 1,
+  data: BillingInvoiceEventData,
+});
+
 export { organizationPermissionsChanged };
 
 /** Pełny katalog zdarzeń publikowanych przez Core (ADR-0100 + ADR-0105). */
@@ -239,4 +250,5 @@ export const CORE_EVENT_CATALOG = defineEventCatalog([
   organizationAppAccessGranted,
   organizationAppAccessRevoked,
   organizationPermissionsChanged,
+  billingInvoiceCreated,
 ] as const);
