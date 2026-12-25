@@ -175,6 +175,7 @@ Anna pracuje w dwóch firmach i ma konta `anna@acme.com` i `anna@beta.com`. Logu
 
 - **Najwyżej 5 kont** w jednej przeglądarce. Szóste logowanie dostaje odmowę `TOO_MANY_ACCOUNTS`; ponowne logowanie konta, które już jest w przeglądarce, przechodzi.
 - **„Kontynuuj jako…” (`/select-account`)**: logowanie z produktu trafia tu, gdy w przeglądarce jest więcej niż jedno konto, gdy aplikacja wymusi wybór (`prompt=select_account`) albo gdy wskaże w `login_hint` inne konto niż aktywne. Z jednym kontem Core od razu wraca do produktu, jak wcześniej.
+- **Przedłużanie sesji:** `/oauth2/authorize` przedłuża sesję przeglądarki tylko wtedy, gdy od razu wraca do produktu (`mayRefreshSession`). Inaczej wtyczka OAuth uznałaby nowe ciasteczko za świeże logowanie i pominęła `prompt=login` oraz wybór konta. Testy takich wejść wysyłają `Sec-Fetch-Mode: navigate`, jak przeglądarka; bez tego nagłówka błąd się nie pokaże.
 - **`login_hint`**: wskazane konto z tej przeglądarki wybiera się samo; adres, którego nie ma w przeglądarce, trafia do formularza logowania. Podpowiedź nigdy nie loguje bez hasła.
 - **Lista kont** pokazuje tylko konta, które mogą się logować (aktywne konto w firmie, która nie jest wstrzymana ani usunięta). Tokeny sesji nie trafiają do przeglądarki: wybór i wylogowanie to akcje serwera, które szukają sesji po jej identyfikatorze (`src/server/account-actions.ts`, `src/server/browser-accounts.ts`).
 - **Strona konta** (`/account`): przełączanie na inne konto, „Wyloguj z tego konta” i „Wyloguj ze wszystkich kont” (np. na wspólnym komputerze).

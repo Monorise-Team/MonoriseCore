@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canSignIn,
   loginHintFromOAuthQuery,
+  mayRefreshSession,
   needsAccountSelection,
   normalizeLoginHint,
   promptIncludes,
@@ -47,6 +48,18 @@ describe("reguły wyboru konta (ADR-0116)", () => {
         countBrowserAccounts: count(1),
       }),
     ).toBe(true);
+  });
+
+  it("przedłuża sesję tylko przy wejściu z produktu, które nie pokaże logowania ani wyboru konta", async () => {
+    const enter = (query: Record<string, string>, accounts = 1, method = "GET") =>
+      mayRefreshSession({ method, query, countBrowserAccounts: async () => accounts });
+    expect(await enter({})).toBe(true);
+    expect(await enter({ prompt: "login" })).toBe(false);
+    expect(await enter({ prompt: "select_account" })).toBe(false);
+    expect(await enter({ login_hint: "anna@acme.test" })).toBe(false);
+    expect(await enter({}, 2)).toBe(false);
+    expect(await enter({ request_uri: "urn:ietf:params:oauth:request_uri:abc" })).toBe(false);
+    expect(await enter({}, 1, "POST")).toBe(false);
   });
 
   it("dopuszcza tylko aktywne konta w działających firmach", () => {

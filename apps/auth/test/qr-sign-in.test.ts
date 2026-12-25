@@ -56,7 +56,10 @@ class Browser {
     const response = await auth.handler(
       new Request(`${BASE}/api/auth${path}`, {
         method: json === undefined ? "GET" : "POST",
-        headers: this.headers(json === undefined ? {} : { "Content-Type": "application/json" }),
+        // Przejście na stronę wygląda jak w przeglądarce; wtyczka OAuth odpowiada na nie inaczej niż na zapytanie skryptu
+        headers: this.headers(
+          json === undefined ? { "Sec-Fetch-Mode": "navigate" } : { "Content-Type": "application/json" },
+        ),
         ...(json === undefined ? {} : { body: JSON.stringify(json) }),
         redirect: "manual",
       }),
@@ -146,6 +149,27 @@ async function openSignIn(phone: Browser, client: "phone" | "web" = "phone") {
   const page = new URL(response.headers.get("location")!, BASE);
   expect(page.pathname).toBe("/sign-in");
   return { verifier, search: page.search };
+}
+
+/** Aplikacja wymienia kod z adresu powrotu na token; zwraca pola tokenu dostępu. */
+async function tokenClaims(returnUrl: string, verifier: string) {
+  const response = await auth.handler(
+    new Request(`${BASE}/api/auth/oauth2/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: BASE },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        code: new URL(returnUrl).searchParams.get("code")!,
+        redirect_uri: PHONE_REDIRECT,
+        client_id: PHONE_CLIENT,
+        code_verifier: verifier,
+        resource: RESOURCE,
+      }),
+    }),
+  );
+  expect(response.status).toBe(200);
+  const { access_token: accessToken } = (await response.json()) as { access_token: string };
+  return decodeJwt(accessToken);
 }
 
 const withPassword = (code?: string) => ({ method: "password" as const, password: PASSWORD, code });
@@ -251,23 +275,11 @@ describe("logowanie telefonu kodem QR (ADR-0126)", () => {
     expect(back.href.startsWith(`${PHONE_REDIRECT}?`)).toBe(true);
     expect(back.searchParams.get("state")).toBe("stan-k03");
 
-    const tokens = await auth.handler(
-      new Request(`${BASE}/api/auth/oauth2/token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: BASE },
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          code: back.searchParams.get("code")!,
-          redirect_uri: PHONE_REDIRECT,
-          client_id: PHONE_CLIENT,
-          code_verifier: verifier,
-          resource: RESOURCE,
-        }),
-      }),
-    );
-    expect(tokens.status).toBe(200);
-    const { access_token: accessToken } = (await tokens.json()) as { access_token: string };
-    expect(decodeJwt(accessToken)).toMatchObject({ sub: anna.accountId, org_id: anna.organizationId, mfa: false });
+    expect(await tokenClaims(finished.url, verifier)).toMatchObject({
+      sub: anna.accountId,
+      org_id: anna.organizationId,
+      mfa: false,
+    });
 
     // Telefon ma własną sesję, a kodu już nie ma, więc nikt nie użyje go drugi raz
     expect(await phoneSessions(anna.accountId)).toMatchObject([{ mfa: false, amr: "pwd" }]);
@@ -301,6 +313,25 @@ describe("logowanie telefonu kodem QR (ADR-0126)", () => {
     phone.absorb(headers);
     const session = await auth.api.getSession({ headers: phone.headers() });
     expect(session?.user.id).toBe(anna.accountId);
+  });
+
+  it("przeglądarka telefonu pamięta sesję innej osoby sprzed kilku dni, a kod i tak loguje właściciela kodu", async () => {
+    const other = await person("beta");
+    const { computer, id, code } = await computerWithCode(anna);
+    const phone = await new Browser(IPHONE).signIn(other.email);
+    // Taką sesję biblioteka przedłuża przy wejściu z aplikacji i dawniej od razu wydawała kod dla tej osoby
+    await db.authSession.updateMany({
+      where: { userId: other.accountId },
+      data: { expiresAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000) },
+    });
+
+    const { verifier, search } = await openSignIn(phone);
+    const claimed = await phone.as(() => claimQrCode(code, search));
+    if (!claimed.ok) throw new Error(claimed.error);
+    expect(await computer.as(() => submitQrNumber(id, claimed.number))).toEqual({ ok: true });
+    const finished = await phone.as(() => finishPhoneQrSignIn(search));
+    if (!finished.ok) throw new Error(finished.error);
+    expect(await tokenClaims(finished.url, verifier)).toMatchObject({ sub: anna.accountId });
   });
 
   it("błędny numer unieważnia kod i zostaje w dzienniku firmy, a niepełny jest tylko pomyłką", async () => {

@@ -3,7 +3,7 @@ import { getOAuthProviderState, oauthProvider } from "@better-auth/oauth-provide
 import { passkey } from "@better-auth/passkey";
 import { accountClaims, uuidv7, withOrganization } from "@core/db";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, setShouldSkipSessionRefresh } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { jwt, multiSession, twoFactor } from "better-auth/plugins";
@@ -11,6 +11,7 @@ import {
   BLOCKED_ORGANIZATIONS,
   loginHintFromOAuthQuery,
   MAX_BROWSER_ACCOUNTS,
+  mayRefreshSession,
   needsAccountSelection,
   normalizeLoginHint,
 } from "./account-chooser";
@@ -140,9 +141,18 @@ export const auth = betterAuth({
     },
   },
   hooks: {
-    // Najwyżej 5 kont w jednej przeglądarce (ADR-0116): szóste konto dopiero po wylogowaniu jednego z nich.
-    // Ponowne logowanie konta, które już jest w przeglądarce, zawsze przechodzi.
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/oauth2/authorize") {
+        const mayRefresh = await mayRefreshSession({
+          method: ctx.method,
+          query: ctx.query,
+          countBrowserAccounts: async () => (await browserAccounts(ctx.headers)).length,
+        });
+        if (!mayRefresh) await setShouldSkipSessionRefresh(true);
+        return;
+      }
+      // Najwyżej 5 kont w jednej przeglądarce (ADR-0116): szóste konto dopiero po wylogowaniu jednego z nich.
+      // Ponowne logowanie konta, które już jest w przeglądarce, zawsze przechodzi.
       if (ctx.path !== "/sign-in/email") return;
       const email = normalizeLoginHint((ctx.body as { email?: unknown } | undefined)?.email);
       const accounts = await browserAccounts(ctx.headers);
