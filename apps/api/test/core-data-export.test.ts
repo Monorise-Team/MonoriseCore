@@ -107,6 +107,18 @@ async function createCompany(name: string, ownerName: string): Promise<Company> 
     await tx.organizationDayOff.create({
       data: { id: uuidv7(), organizationId: id, date: new Date("2026-12-31"), name: `Sylwester ${name}` },
     });
+    await tx.billingProfile.create({
+      data: {
+        organizationId: id,
+        legalName: `${name} sp. z o.o.`,
+        taxId: "1234563218",
+        addressLine1: "ul. Długa 1",
+        postalCode: "30-001",
+        city: "Kraków",
+        countryCode: "PL",
+        invoiceEmail: `faktury-${name}@core-export.test`.toLowerCase(),
+      },
+    });
     await tx.organizationUnit.create({
       data: { id: unitId, organizationId: id, name: `Biuro ${name}`, type: "BRANCH" },
     });
@@ -273,6 +285,7 @@ describe("część Core w eksporcie danych firmy", () => {
 
     expect(tables.get("firma")).toMatchObject([{ name: "Acme", status: "Aktywna", owner: "Anna Acme" }]);
     expect(tables.get("dni-wolne-firmy")).toMatchObject([{ date: "2026-12-31", name: "Sylwester Acme" }]);
+    expect(tables.get("dane-do-faktury")).toMatchObject([{ legalName: "Acme sp. z o.o.", taxId: "1234563218" }]);
     expect(tables.get("osoby-w-jednostkach")).toMatchObject([
       { employee: "Anna Acme", unit: "Biuro Acme", role: "Kierownik" },
     ]);

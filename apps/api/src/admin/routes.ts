@@ -2,7 +2,13 @@
  * Katalog tras wejścia administracyjnego (`/core/admin/v1`): jedno źródło dla serwera i `openapi/core-admin-api.json`.
  * Nie ma go w `/core/v1/openapi.json`, więc klient produktów w `@monorise-team/sdk` tych tras nie zna.
  */
-import { SUPPORT_ACCESS_REASON_MAX_LENGTH, SupportAccessEntry } from "@core/contracts";
+import {
+  BillingProfile,
+  BillingProfileResult,
+  SUPPORT_ACCESS_REASON_MAX_LENGTH,
+  SupportAccessEntry,
+  UpdateBillingProfile,
+} from "@core/contracts";
 import {
   ADMIN_API_PREFIX,
   AdminOrganization,
@@ -32,6 +38,7 @@ export const ADMIN_TAGS: readonly TagDefinition[] = [
     name: "Organizations",
     description: "Firmy: stan, domeny, Owner i dostęp do aplikacji, bez danych produktów (ADR-0040).",
   },
+  { name: "Billing", description: "Rozliczenia firmy z Monorise: dane do faktury (ADR-0127)." },
   { name: "SupportAccess", description: "Zgody Ownerów na dostęp serwisowy i wejście w trybie wsparcia (ADR-0119)." },
   {
     name: "EmergencyAccess",
@@ -141,6 +148,45 @@ export const ADMIN_ROUTES = {
     responseSchemaName: "OwnerMfaResetResponse",
     responseDescription: "Co usunął reset.",
     errors: ACTION_ERRORS,
+  },
+  getBillingProfile: {
+    method: "GET",
+    path: `${ADMIN_API_PREFIX}/organizations/{organizationId}/billing-profile`,
+    operationId: "getBillingProfile",
+    tag: "Billing",
+    summary: "Dane do faktury firmy",
+    description: "Dane, na które wystawiamy firmie fakturę (ADR-0127), albo `null`, dopóki nikt ich nie uzupełni.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM],
+    dataSchemaName: "BillingProfileResult",
+    dataSchema: BillingProfileResult,
+    responseSchemaName: "BillingProfileResponse",
+    responseDescription: "Dane do faktury albo `null`.",
+    errors: ORGANIZATION_ERRORS,
+  },
+  updateBillingProfile: {
+    method: "PUT",
+    path: `${ADMIN_API_PREFIX}/organizations/{organizationId}/billing-profile`,
+    operationId: "updateBillingProfile",
+    tag: "Billing",
+    summary: "Zapisz dane do faktury firmy",
+    description:
+      "Zapisuje całe dane do faktury, np. przy podpisaniu umowy. Zasady pól są takie same jak w Portalu. W dzienniku " +
+      "firmy powstaje wpis `billing.profile.updated` z nazwami zmienionych pól, bez samych danych.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    parameters: [ORGANIZATION_ID_PARAM],
+    requestBodySchemaName: "UpdateBillingProfile",
+    requestBodySchema: UpdateBillingProfile,
+    requestBodyDescription: "Całe dane do faktury.",
+    dataSchemaName: "BillingProfile",
+    dataSchema: BillingProfile,
+    responseSchemaName: "UpdatedBillingProfileResponse",
+    responseDescription: "Zapisane dane do faktury.",
+    errors: ORGANIZATION_ERRORS,
   },
   listActiveSupportAccess: {
     method: "GET",

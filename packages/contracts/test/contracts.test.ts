@@ -535,8 +535,10 @@ describe("kontrakty", () => {
       "core.app_access.manage",
       "core.audit.read",
       "core.organization.manage",
+      "core.billing.read",
+      "core.billing.manage",
     ]);
-    expect(RegisterPermissionsRequest.parse(CORE_PERMISSIONS.manifest)).toHaveLength(7);
+    expect(RegisterPermissionsRequest.parse(CORE_PERMISSIONS.manifest)).toHaveLength(9);
     expect(PERMISSIONS_READ_SCOPE).toBe("core:permissions.read");
 
     expect(ProductKey.safeParse("timotime").success).toBe(true);
@@ -597,8 +599,7 @@ describe("kontrakty", () => {
   });
 
   it("waliduje schematy ról, szablonów, przypisań i przekazania Ownera", () => {
-    expect(CORE_ROLE_TEMPLATES).toHaveLength(1);
-    expect(CORE_ROLE_TEMPLATES[0]?.key).toBe("core.company_admin");
+    expect(CORE_ROLE_TEMPLATES.map(({ key }) => key)).toEqual(["core.company_admin", "core.billing"]);
     expect(CORE_ROLE_TEMPLATES[0]?.permissions).toEqual(CORE_PERMISSIONS.manifest.map((p) => p.key));
     expect(CORE_ROLE_TEMPLATES[0]?.permissions).toContain("core.organization.manage");
 

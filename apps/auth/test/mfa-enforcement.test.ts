@@ -258,11 +258,13 @@ describe("kto musi mieć MFA (ADR-0117)", () => {
     expect(await accountMfaRequirement(db, accountId)).toBe("ORGANIZATION");
   });
 
-  it("uprawnienia core.* wymagają MFA, a core.audit.read nie", async () => {
+  it("uprawnienia core.* wymagają MFA, a sam odczyt dziennika i faktur nie", async () => {
     // Migracja oznacza istniejące uprawnienia Core, a Core API robi to przy każdym starcie
     const core = await db.permission.findMany({ where: { productId: null, key: { startsWith: "core." } } });
     for (const permission of core) {
-      expect(permission.requiresMfa, permission.key).toBe(permission.key !== "core.audit.read");
+      expect(permission.requiresMfa, permission.key).toBe(
+        !["core.audit.read", "core.billing.read"].includes(permission.key),
+      );
     }
   });
 });

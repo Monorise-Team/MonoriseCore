@@ -85,12 +85,15 @@ import {
   UnitMember,
   UnitStatus,
   UnsubscribeNotificationResult,
+  UpdateBillingProfile,
   UpdateEmployee,
   UpdateNotificationPreference,
   UpdateOrganization,
   UpdateRole,
   UpdateUnit,
   AnonymizeEmployee,
+  BillingProfile,
+  BillingProfileResult,
   ClaimDataDeletionResult,
   ClaimDataExportResult,
   CompleteDataExportPart,
@@ -120,6 +123,7 @@ export type RouteTag =
   | "People"
   | "Invitations"
   | "Organization"
+  | "Billing"
   | "Structure"
   | "Permissions"
   | "Roles"
@@ -148,6 +152,7 @@ export const TAGS: readonly TagDefinition[] = [
     name: "Organization",
     description: "Firma zalogowanego użytkownika, jej dane, domeny e-mail oraz przekazanie roli Ownera.",
   },
+  { name: "Billing", description: "Rozliczenia firmy z Monorise: dane do faktury (ADR-0127)." },
   { name: "Structure", description: "Jednostki organizacyjne (oddziały, działy, zespoły) i ich członkowie." },
   { name: "Permissions", description: "Rejestr uprawnień oraz migawka uprawnień dla produktów (ADR-0036)." },
   {
@@ -816,6 +821,56 @@ export const ROUTES = {
     errors: {
       401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
       403: ["PERMISSION_DENIED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  getBillingProfile: {
+    method: "GET",
+    path: `${API_PREFIX}/organization/billing-profile`,
+    operationId: "getBillingProfile",
+    tag: "Billing",
+    summary: "Pobierz dane do faktury",
+    description:
+      "Zwraca dane do faktury za Monorise (ADR-0127) albo `null`, dopóki nikt ich nie uzupełni. Wymaga " +
+      "`core.billing.read` albo `core.billing.manage` w zakresie całej firmy albo roli Ownera.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    dataSchemaName: "BillingProfileResult",
+    dataSchema: BillingProfileResult,
+    responseSchemaName: "BillingProfileResponse",
+    responseDescription: "Dane do faktury albo `null`.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      500: ["INTERNAL_ERROR"],
+    },
+  },
+  updateBillingProfile: {
+    method: "PUT",
+    path: `${API_PREFIX}/organization/billing-profile`,
+    operationId: "updateBillingProfile",
+    tag: "Billing",
+    summary: "Zapisz dane do faktury",
+    description:
+      "Zapisuje całe dane do faktury za Monorise (ADR-0127). `taxId` to NIP (10 cyfr z poprawną cyfrą kontrolną) " +
+      "albo numer VAT UE z prefiksem kraju; spacje i myślniki Core usuwa, a `PL` przed NIP pomija. Wymaga " +
+      "`core.billing.manage` w zakresie całej firmy albo roli Ownera. Wpis `billing.profile.updated` w dzienniku " +
+      "podaje tylko nazwy zmienionych pól.",
+    auth: "bearer",
+    successStatus: 200,
+    envelope: true,
+    requestBodySchemaName: "UpdateBillingProfile",
+    requestBodySchema: UpdateBillingProfile,
+    requestBodyDescription: "Całe dane do faktury.",
+    dataSchemaName: "BillingProfile",
+    dataSchema: BillingProfile,
+    responseSchemaName: "UpdatedBillingProfileResponse",
+    responseDescription: "Zapisane dane do faktury.",
+    errors: {
+      401: ["UNAUTHENTICATED", "ACCOUNT_DEACTIVATED"],
+      403: ["PERMISSION_DENIED"],
+      422: ["VALIDATION_FAILED"],
       500: ["INTERNAL_ERROR"],
     },
   },

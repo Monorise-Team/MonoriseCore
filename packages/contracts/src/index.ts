@@ -52,6 +52,15 @@ export {
   type NotificationCategoryDefinition,
 } from "./notifications.js";
 
+export {
+  BillingProfile,
+  BillingProfileResult,
+  isValidEuVatNumber,
+  isValidNip,
+  normalizeTaxId,
+  UpdateBillingProfile,
+} from "./billing.js";
+
 export { parseTrustedProxies } from "./network.js";
 export { PUSH_PLATFORMS, PUSH_TOKEN_REGEX, PushDevice, PushPlatform, RegisterPushDevice } from "./push-devices.js";
 
