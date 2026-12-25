@@ -144,6 +144,18 @@ async function createCompany(label: string, options: { products?: boolean } = {}
     await tx.limitAlert.create({
       data: { id: uuidv7(), organizationId: id, limitKey: "storage.bytes", threshold: 80, sentAt: now },
     });
+    await tx.billingProfile.create({
+      data: {
+        organizationId: id,
+        legalName: "Acme sp. z o.o.",
+        taxId: "1234563218",
+        addressLine1: "ul. Długa 1",
+        postalCode: "30-001",
+        city: "Kraków",
+        countryCode: "PL",
+        invoiceEmail: "faktury@acme.test",
+      },
+    });
     await tx.idempotencyKey.create({
       data: {
         id: uuidv7(),

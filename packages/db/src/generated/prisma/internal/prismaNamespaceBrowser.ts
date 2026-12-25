@@ -85,6 +85,7 @@ export const ModelName = {
   AppAccess: 'AppAccess',
   UsageRecord: 'UsageRecord',
   OrganizationLimit: 'OrganizationLimit',
+  BillingProfile: 'BillingProfile',
   LimitAlert: 'LimitAlert',
   DataRequest: 'DataRequest',
   DataRequestPart: 'DataRequestPart',
@@ -672,6 +673,23 @@ export const OrganizationLimitScalarFieldEnum = {
 } as const
 
 export type OrganizationLimitScalarFieldEnum = (typeof OrganizationLimitScalarFieldEnum)[keyof typeof OrganizationLimitScalarFieldEnum]
+
+
+export const BillingProfileScalarFieldEnum = {
+  organizationId: 'organizationId',
+  legalName: 'legalName',
+  taxId: 'taxId',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  postalCode: 'postalCode',
+  city: 'city',
+  countryCode: 'countryCode',
+  invoiceEmail: 'invoiceEmail',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
 
 
 export const LimitAlertScalarFieldEnum = {

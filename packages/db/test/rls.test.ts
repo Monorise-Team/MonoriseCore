@@ -2911,6 +2911,38 @@ describe("powiadomienia, preferencje i mail_outbox NOTIFICATION (MonoriseCore#86
     }
   });
 
+  it("dane do faktury widzi i zapisuje tylko ta firma, a baza przyjmuje tylko NIP bez separatorów albo VAT UE (ADR-0127)", async () => {
+    const profile = (organizationId: string, taxId = "1234563218") => ({
+      organizationId,
+      legalName: "Acme sp. z o.o.",
+      taxId,
+      addressLine1: "ul. Długa 1",
+      postalCode: "30-001",
+      city: "Kraków",
+      countryCode: "PL",
+      invoiceEmail: "faktury@acme.test",
+    });
+    const write = (run: Parameters<typeof withOrganization>[2]) => withOrganization(db, acme.id, run);
+    try {
+      await write((tx) => tx.billingProfile.create({ data: profile(acme.id) }));
+      expect(await withOrganization(db, globex.id, (tx) => tx.billingProfile.count())).toBe(0);
+      expect(await db.billingProfile.count({ where: { organizationId: acme.id } })).toBe(0);
+
+      await expect(write((tx) => tx.billingProfile.create({ data: profile(globex.id) }))).rejects.toThrow(
+        /row-level security/,
+      );
+      await expect(write((tx) => tx.billingProfile.deleteMany({}))).rejects.toThrow(/permission denied/);
+      for (const taxId of ["123-456-32-18", "PL", "de123456789"]) {
+        await expect(
+          write((tx) => tx.billingProfile.updateMany({ data: { taxId } })),
+          taxId,
+        ).rejects.toThrow(/billing_profiles_taxId_normalized/);
+      }
+    } finally {
+      await withOrganization(ownerDb, acme.id, (tx) => tx.billingProfile.deleteMany({}));
+    }
+  });
+
   it("eksporty danych firmy, ich części i pliki widzi i zapisuje tylko ta firma (ADR-0120)", async () => {
     const productId = uuidv7();
     await ownerDb.product.create({

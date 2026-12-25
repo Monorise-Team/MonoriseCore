@@ -204,6 +204,11 @@ export type UsageRecord = Prisma.UsageRecordModel
  */
 export type OrganizationLimit = Prisma.OrganizationLimitModel
 /**
+ * Model BillingProfile
+ * Dane do faktury za Monorise (ADR-0127), jeden wiersz na firmę. NIP jednoosobowej działalności to dane osoby.
+ */
+export type BillingProfile = Prisma.BillingProfileModel
+/**
  * Model LimitAlert
  * Kiedy ostatnio wysłano ostrzeżenie o progu (80 albo 100 procent). Wiersze znikają, gdy zużycie spadnie poniżej 75%.
  */

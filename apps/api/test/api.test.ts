@@ -809,12 +809,14 @@ describe("Core API", () => {
     }
   });
 
-  it("zapisuje z manifestu, które uprawnienia wymagają MFA, a uprawnienia Core poza core.audit.read wymagają go zawsze (ADR-0117)", async () => {
+  it("zapisuje z manifestu, które uprawnienia wymagają MFA, a uprawnienia Core poza odczytem dziennika i faktur wymagają go zawsze (ADR-0117)", async () => {
     await registerCorePermissions(db);
     const core = await db.permission.findMany({ where: { key: { in: CORE_PERMISSIONS.manifest.map((e) => e.key) } } });
     expect(core).toHaveLength(CORE_PERMISSIONS.manifest.length);
     for (const permission of core) {
-      expect(permission.requiresMfa, permission.key).toBe(permission.key !== "core.audit.read");
+      expect(permission.requiresMfa, permission.key).toBe(
+        !["core.audit.read", "core.billing.read"].includes(permission.key),
+      );
     }
 
     const productKey = `mfa${uuidv7().replaceAll("-", "").slice(-6)}`;

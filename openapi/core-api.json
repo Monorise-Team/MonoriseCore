@@ -38,6 +38,10 @@
       "description": "Firma zalogowanego użytkownika, jej dane, domeny e-mail oraz przekazanie roli Ownera."
     },
     {
+      "name": "Billing",
+      "description": "Rozliczenia firmy z Monorise: dane do faktury (ADR-0127)."
+    },
+    {
       "name": "Structure",
       "description": "Jednostki organizacyjne (oddziały, działy, zespoły) i ich członkowie."
     },
@@ -3024,6 +3028,139 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrganizationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Brak albo nieważny token dostępu albo wyłączone konto (UNAUTHENTICATED, ACCOUNT_DEACTIVATED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Brak uprawnień (PERMISSION_DENIED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Błędne dane wejściowe (VALIDATION_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Wewnętrzny błąd serwera (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/organization/billing-profile": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "getBillingProfile",
+        "summary": "Pobierz dane do faktury",
+        "description": "Zwraca dane do faktury za Monorise (ADR-0127) albo `null`, dopóki nikt ich nie uzupełni. Wymaga `core.billing.read` albo `core.billing.manage` w zakresie całej firmy albo roli Ownera.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dane do faktury albo `null`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Brak albo nieważny token dostępu albo wyłączone konto (UNAUTHENTICATED, ACCOUNT_DEACTIVATED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Brak uprawnień (PERMISSION_DENIED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Wewnętrzny błąd serwera (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "updateBillingProfile",
+        "summary": "Zapisz dane do faktury",
+        "description": "Zapisuje całe dane do faktury za Monorise (ADR-0127). `taxId` to NIP (10 cyfr z poprawną cyfrą kontrolną) albo numer VAT UE z prefiksem kraju; spacje i myślniki Core usuwa, a `PL` przed NIP pomija. Wymaga `core.billing.manage` w zakresie całej firmy albo roli Ownera. Wpis `billing.profile.updated` w dzienniku podaje tylko nazwy zmienionych pól.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Całe dane do faktury.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBillingProfile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Zapisane dane do faktury.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatedBillingProfileResponse"
                 }
               }
             }
@@ -9233,6 +9370,85 @@
         ],
         "additionalProperties": false
       },
+      "BillingProfile": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "invoiceEmail": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "legalName",
+          "taxId",
+          "addressLine1",
+          "addressLine2",
+          "postalCode",
+          "city",
+          "countryCode",
+          "invoiceEmail",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "BillingProfileResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BillingProfileResult"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ApiMeta"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "BillingProfileResult": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/BillingProfile"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "CalendarDate": {
         "type": "string",
         "format": "date",
@@ -13902,6 +14118,67 @@
         ],
         "additionalProperties": false
       },
+      "UpdateBillingProfile": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "taxId": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "addressLine1": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "addressLine2": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postalCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "invoiceEmail": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "legalName",
+          "taxId",
+          "addressLine1",
+          "addressLine2",
+          "postalCode",
+          "city",
+          "countryCode",
+          "invoiceEmail"
+        ],
+        "additionalProperties": false
+      },
       "UpdateEmployee": {
         "type": "object",
         "properties": {
@@ -14045,6 +14322,26 @@
             "$ref": "#/components/schemas/UnitStatus"
           }
         },
+        "additionalProperties": false
+      },
+      "UpdatedBillingProfileResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BillingProfile"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ApiMeta"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "error"
+        ],
         "additionalProperties": false
       },
       "UsageStatus": {

@@ -35,6 +35,7 @@ export const EXPORTED_MODELS = [
   "Account",
   "AppAccess",
   "AuditLog",
+  "BillingProfile",
   "DataExport",
   "DataRequest",
   "DataRequestPart",
@@ -267,7 +268,8 @@ export async function collectCoreData(
   const person = (employeeId: string | null) => employeeId && personNames.get(employeeId);
   const account = (accountId: string | null) => accountId && accountNames.get(accountId);
 
-  const { organization, customLimits, unitNames, productNames } = await read(async (tx) => ({
+  const { organization, billingProfile, customLimits, unitNames, productNames } = await read(async (tx) => ({
+    billingProfile: await tx.billingProfile.findUnique({ where: { organizationId } }),
     organization: await tx.organization.findUniqueOrThrow({ where: { id: organizationId } }),
     customLimits: await tx.organizationLimit.findMany({ where: { organizationId } }),
     unitNames: new Map(
@@ -300,6 +302,18 @@ export async function collectCoreData(
       ["deletionScheduledAt", "Termin usunięcia danych firmy", (row) => row.deletionScheduledAt],
     ],
   );
+
+  await table("dane-do-faktury", "Dane do faktur za Monorise", billingProfile ? [billingProfile] : [], [
+    ["legalName", "Pełna nazwa", (row) => row.legalName],
+    ["taxId", "NIP albo numer VAT UE", (row) => row.taxId],
+    ["addressLine1", "Ulica i numer", (row) => row.addressLine1],
+    ["addressLine2", "Druga linia adresu", (row) => row.addressLine2],
+    ["postalCode", "Kod pocztowy", (row) => row.postalCode],
+    ["city", "Miejscowość", (row) => row.city],
+    ["countryCode", "Kraj", (row) => row.countryCode],
+    ["invoiceEmail", "E-mail do faktur", (row) => row.invoiceEmail],
+    ["updatedAt", "Data ostatniej zmiany", (row) => row.updatedAt],
+  ]);
 
   await table(
     "domeny",

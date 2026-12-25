@@ -198,7 +198,7 @@ Drugi składnik jest obowiązkowy dla (`accountMfaRequirement` w `@core/db`, kol
 
 1. **Ownera** firmy (`OWNER`);
 2. **wszystkich w firmie**, gdy firma włączy `Organization.mfaRequiredForAll` (`ORGANIZATION`);
-3. **osoby z aktywną rolą** (w dowolnym zakresie, bez zarchiwizowanych, wygasłych i przyszłych przypisań), która ma uprawnienie z `requiresMfa` (`PERMISSION`). Core oznacza tak wszystkie `core.*` poza `core.audit.read`; produkt oznacza swoje uprawnienia polem `mfa: true` w manifeście (`PUT /core/v1/products/{productKey}/permissions`), np. dane wrażliwe w HiraHR.
+3. **osoby z aktywną rolą** (w dowolnym zakresie, bez zarchiwizowanych, wygasłych i przyszłych przypisań), która ma uprawnienie z `requiresMfa` (`PERMISSION`). Core oznacza tak wszystkie `core.*` poza odczytem (`core.audit.read` i `core.billing.read`); produkt oznacza swoje uprawnienia polem `mfa: true` w manifeście (`PUT /core/v1/products/{productKey}/permissions`), np. dane wrażliwe w HiraHR.
 
 Jak to działa:
 
@@ -464,6 +464,7 @@ Osobne trasy Core API dla MonoriseAdmin, z własnym opisem [openapi/core-admin-a
 | `GET /emergency-access?pending=`, `POST …/emergency-access`     | lista próśb i nowa prośba                                                             |
 | `POST …/emergency-access/{requestId}/approve` albo `/reject`    | decyzja, patrz „Dostęp awaryjny”                                                      |
 | `POST /organizations/{id}/owner/mfa-reset`                      | reset MFA Ownera po sprawdzeniu tożsamości                                            |
+| `GET` i `PUT /organizations/{id}/billing-profile`               | dane do faktury firmy (ADR-0127)                                                      |
 
 - **Bez treści z aplikacji:** operator nie widzi listy pracowników, godzin, zadań ani dokumentów (ADR-0040).
 - **Każda zmiana ma wpis** w dzienniku tej firmy w tej samej transakcji, z imieniem i nazwiskiem operatora (`audit_log.actorOperatorName`). Każde żądanie, także odczyt, zostawia w logach serwera identyfikator operatora i nazwę operacji, bez wyszukiwanych słów.
@@ -514,6 +515,16 @@ pnpm limit:set   -- --organization acme.com --storage 50GB
 pnpm limit:reset -- --organization acme.com
 ```
 
+## Rozliczenia firmy z Monorise (ADR-0127)
+
+Dane do faktury (`billing_profiles`, jeden wiersz na firmę) uzupełnia Anna w Portalu albo zespół Monorise przy umowie: nazwa, NIP albo numer VAT UE, adres i e-mail do faktur.
+
+- **Numer podatkowy** zapisujemy w jednej postaci: NIP jako 10 cyfr z poprawną cyfrą kontrolną, a numer VAT UE z prefiksem kraju. `PL 123-456-32-18` i `1234563218` to ten sam numer. Pilnuje tego też baza.
+- **Trasy:** `GET` i `PUT /core/v1/organization/billing-profile` dla Portalu oraz te same pod `/core/admin/v1/organizations/{id}/billing-profile` dla operatorów. Zapis zawsze obejmuje całe dane, a przed uzupełnieniem `GET` zwraca `null`.
+- **Uprawnienia** tylko w zakresie całej firmy: `core.billing.read` (bez MFA) i `core.billing.manage` (MFA). Gotowa rola „Rozliczenia” ma tylko te dwa, więc księgowa Ewa nie zmienia pracowników ani ról.
+- **Dziennik:** wpis `billing.profile.updated` podaje nazwy zmienionych pól, bez samych danych, bo NIP jednoosobowej działalności to dane osoby.
+- **Eksport i usunięcie:** dane są w eksporcie firmy („dane-do-faktury”) i znikają razem z firmą.
+
 ## Dostęp do aplikacji, migawka uprawnień dla produktów i zdarzenia (etap 3 dziedziny Core)
 
 Dostęp pracownika do produktu działa dwustopniowo (ADR-0035, ADR-0051, ADR-0052):
@@ -562,7 +573,7 @@ const allowed = can(snapshot, "timotime.entries.approve", { unitIds: [employeeUn
 
 System ról i uprawnień w Core korzysta bezpośrednio ze wspólnej biblioteki `@monorise-team/permissions` (ADR-0033, ADR-0034, ADR-0035):
 
-- **Gotowe role (szablony)**: współdzielone między firmami (`organizationId = null`, unikalny klucz `<produkt>.<nazwa>`). Przy starcie Core API automatycznie rejestruje szablon platformy `core.company_admin` („Administrator firmy”, wszystkie uprawnienia `core.*`, wpis audytu `role_templates.registered` przy zmianach). Produkty wysyłają swoje szablony tym samym tokenem maszynowym co manifest uprawnień (`PUT /core/v1/products/{productKey}/role-templates`, zakres `core:permissions.register`, wpis audytu `product.role_templates.registered`). Zmiany szablonów od produktów **nie podbijają** `authzRevision` kont w firmach — wchodzą w życie najpóźniej w ciągu 5 minut wraz z odświeżeniem pamięci podręcznej.
+- **Gotowe role (szablony)**: współdzielone między firmami (`organizationId = null`, unikalny klucz `<produkt>.<nazwa>`). Przy starcie Core API automatycznie rejestruje szablony platformy `core.company_admin` („Administrator firmy”, wszystkie uprawnienia `core.*`) i `core.billing` („Rozliczenia”, tylko faktury i dane do faktury, ADR-0127), z wpisem audytu `role_templates.registered` przy zmianach. Produkty wysyłają swoje szablony tym samym tokenem maszynowym co manifest uprawnień (`PUT /core/v1/products/{productKey}/role-templates`, zakres `core:permissions.register`, wpis audytu `product.role_templates.registered`). Zmiany szablonów od produktów **nie podbijają** `authzRevision` kont w firmach — wchodzą w życie najpóźniej w ciągu 5 minut wraz z odświeżeniem pamięci podręcznej.
 - **Role firmowe i kopiowanie**: uprawnienie `core.roles.manage` (zakres `ORGANIZATION`) pozwala tworzyć role firmowe od zera, kopiować szablony lub własne role (`copiedFromRoleId`), edytować aktywne role firmy i je archiwizować (archiwizacja wymaga braku przypisań, inaczej `409 CONFLICT`). Gotowych szablonów firmy nie mogą edytować ani archiwizować (`403`).
 - **Przypisania z zakresem i delegowanie**: przypisanie wiąże konto z rolą w zakresie `ORGANIZATION`, `UNIT` (obejmuje jednostkę i całe jej poddrzewo) albo `RESOURCE`, opcjonalnie na czas określony (`validFrom`, `validUntil`). Nadanie i odebranie roli wymaga roli Ownera albo jednocześnie uprawnienia `core.roles.assign` obejmującego docelowy zakres (`RESOURCE` i `ORGANIZATION` wymagają zakresu całej firmy) oraz posiadania każdego uprawnienia tej roli w tym zakresie (`canDelegate`). Konta z `core.roles.assign` lub `core.roles.manage` (w dowolnym zakresie) oraz Owner widzą wszystkie przypisania firmy; pozostałe konta widzą wyłącznie własne.
 - **Egzekwowanie w Core API i `authzRevision`**: zarządzanie pracownikami wymaga `core.employees.manage` (`ORGANIZATION`), a struktura firmy — `core.structure.manage` na odpowiedniej jednostce (albo `ORGANIZATION` dla jednostek głównych). Każde nadanie/odebranie przypisania, zmiana uprawnień roli firmy i przekazanie Ownera zwiększa `accounts.authzRevision` zainteresowanych kont i zapisuje wpis w `audit_log`.

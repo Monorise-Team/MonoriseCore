@@ -58,6 +58,7 @@ import {
   SetOrganizationMfaRequirement,
   TransferOrganizationOwner,
   UnitStatus,
+  UpdateBillingProfile,
   UpdateEmployee,
   UpdateNotificationPreference,
   UpdateOrganization,
@@ -138,6 +139,7 @@ import {
   loadPermissionSnapshot,
   toGrantScope,
 } from "./authorization.js";
+import { assertCanReadBillingProfile, getBillingProfile, saveBillingProfile } from "./billing-profile.js";
 import {
   CalendarError,
   createOrganizationDayOff,
@@ -1560,6 +1562,33 @@ export function buildServer({
         return getOrganizationUsage(tx, who.organizationId, usageLimits);
       });
       return send(request, usage);
+    },
+  });
+
+  app.route({
+    method: ROUTES.getBillingProfile.method,
+    url: toFastifyPath(ROUTES.getBillingProfile.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const profile = await withOrganization(db, who.organizationId, async (tx) => {
+        assertCanReadBillingProfile(await loadPermissionSnapshot(tx, who));
+        return getBillingProfile(tx, who.organizationId);
+      });
+      return send(request, profile);
+    },
+  });
+
+  app.route({
+    method: ROUTES.updateBillingProfile.method,
+    url: toFastifyPath(ROUTES.updateBillingProfile.path),
+    handler: async (request) => {
+      const who = await caller(request);
+      const body = parseInput(UpdateBillingProfile, request.body);
+      const profile = await withOrganization(db, who.organizationId, async (tx) => {
+        assertCorePermission(await loadPermissionSnapshot(tx, who), CORE_PERMISSIONS.keys["billing.manage"], {});
+        return saveBillingProfile(tx, who.organizationId, body, (entry) => writeAudit(tx, request, who, entry));
+      });
+      return send(request, profile);
     },
   });
 

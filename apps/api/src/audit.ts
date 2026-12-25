@@ -56,6 +56,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   "organization.offboarding.cancelled": "Wycofano zakończenie umowy firmy",
   "organization.data_deletion.requested": "Zlecono usunięcie danych firmy",
   "organization.data_deletion.product_completed": "Aplikacja usunęła dane firmy",
+  "billing.profile.updated": "Zmieniono dane do faktury",
   "employee.created": "Dodano pracownika",
   "employee.updated": "Zaktualizowano dane pracownika",
   "employee.anonymized": "Usunięto dane osoby",

@@ -3,7 +3,7 @@
  * zawsze z tokenu, a firma jawnie w ścieżce. Każda zmiana zostawia wpis w dzienniku tej firmy w tej samej transakcji,
  * a każde żądanie ślad w logach serwera.
  */
-import { IDEMPOTENCY_REPLAYED_HEADER } from "@core/contracts";
+import { IDEMPOTENCY_REPLAYED_HEADER, UpdateBillingProfile } from "@core/contracts";
 import {
   CreateEmergencyAccessRequest,
   CreateSupportAccessEntry,
@@ -20,6 +20,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { writeOperatorAudit, type Operator } from "../audit.js";
+import { getBillingProfile, saveBillingProfile } from "../billing-profile.js";
 import { ApiFailure, paginateRows, parseInput, parsePageQuery, send, sendList } from "../http.js";
 import {
   executeWithIdempotency,
@@ -146,6 +147,32 @@ export function registerAdminRoutes(
       request,
       await withOrganization(db, organizationId, (tx) => getOrganizationForOperator(tx, organizationId)),
     );
+  });
+
+  get(ADMIN_ROUTES.getBillingProfile, async (request) => {
+    const { organizationId } = parseInput(OrganizationParams, request.params);
+    const profile = await withOrganization(db, organizationId, async (tx) => {
+      await organizationRef(tx, organizationId);
+      return getBillingProfile(tx, organizationId);
+    });
+    return send(request, profile);
+  });
+
+  app.route({
+    method: "PUT",
+    url: toFastifyPath(ADMIN_ROUTES.updateBillingProfile.path),
+    handler: async (request) => {
+      const operator = await operatorOf(request, ADMIN_ROUTES.updateBillingProfile);
+      const { organizationId } = parseInput(OrganizationParams, request.params);
+      const body = parseInput(UpdateBillingProfile, request.body);
+      const profile = await withOrganization(db, organizationId, async (tx) => {
+        await organizationRef(tx, organizationId);
+        return saveBillingProfile(tx, organizationId, body, (entry) =>
+          writeOperatorAudit(tx, { organizationId, operator, requestId: request.id }, entry),
+        );
+      });
+      return send(request, profile);
+    },
   });
 
   get(ADMIN_ROUTES.listOrganizationSupportAccess, async (request) => {

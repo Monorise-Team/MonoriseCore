@@ -19,6 +19,8 @@ export const CORE_PERMISSIONS = definePermissions("core", {
   "app_access.manage": "Włączanie i wyłączanie aplikacji pracownikom",
   "audit.read": "Przegląd dziennika zdarzeń firmy",
   "organization.manage": "Zmiana danych firmy i zarządzanie jej domenami",
+  "billing.read": "Przegląd i pobieranie faktur za Monorise",
+  "billing.manage": "Zmiana danych do faktury",
 });
 
 export type CorePermissionKey = PermissionKeyOf<typeof CORE_PERMISSIONS>;
@@ -27,7 +29,10 @@ export type CorePermissionKey = PermissionKeyOf<typeof CORE_PERMISSIONS>;
  * Uprawnienia Core, które niczego nie zmieniają. Tylko one nie wymagają MFA: każde inne uprawnienie `core.*`
  * w dowolnym zakresie wymaga drugiego składnika logowania (ADR-0117).
  */
-export const CORE_READ_ONLY_PERMISSIONS: readonly CorePermissionKey[] = [CORE_PERMISSIONS.keys["audit.read"]];
+export const CORE_READ_ONLY_PERMISSIONS: readonly CorePermissionKey[] = [
+  CORE_PERMISSIONS.keys["audit.read"],
+  CORE_PERMISSIONS.keys["billing.read"],
+];
 
 /** Manifest uprawnień `core.*` rejestrowany przy starcie Core API, z oznaczeniem MFA (ADR-0117). */
 export const CORE_PERMISSION_MANIFEST = CORE_PERMISSIONS.manifest.map((entry) => ({
@@ -44,6 +49,13 @@ export const CORE_ROLE_TEMPLATES = [
     name: "Administrator firmy",
     description: "Zarządza firmą, pracownikami, strukturą, rolami, dostępem do aplikacji i dziennikiem zdarzeń",
     permissions: CORE_PERMISSIONS.manifest.map((entry) => entry.key),
+  },
+  {
+    // Osoba od faktur nie dostaje przy okazji władzy nad pracownikami i rolami (spec §14.7, ADR-0127)
+    key: "core.billing",
+    name: "Rozliczenia",
+    description: "Widzi i pobiera faktury za Monorise oraz zmienia dane do faktury",
+    permissions: [CORE_PERMISSIONS.keys["billing.read"], CORE_PERMISSIONS.keys["billing.manage"]],
   },
 ] as const;
 
